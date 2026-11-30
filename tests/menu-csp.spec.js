@@ -1,0 +1,91 @@
+// O menu (components.js) nas páginas com a regra de segurança rígida. A conta,
+// o login, o admin, o professor e a turma proíbem onclick="..." no HTML (CSP
+// script-src-attr 'none'), e o menu era todo feito assim: até 27/nov/2026, na
+// "Minha conta", nenhum botão do menu fazia nada (Trilha, Cursos, Jogos, Sair).
+const { test, expect } = require('playwright/test');
+const fs = require('fs');
+const path = require('path');
+
+const ALUNA = { id: 'aluna-teste', name: 'Ana Souza', email: 'ana@example.test', role: 'student' };
+const vercel = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'vercel.json'), 'utf8'));
+const cspDe = trecho => vercel.headers.find(h => h.source.includes(trecho)).headers.find(h => /content-security-policy/i.test(h.key)).value;
+const CSP_RIGIDA = cspDe('account.html');
+const CSP_GERAL = cspDe('/((?!');
+
+async function abrir(page, pagina, { logoQuebrada = false } = {}) {
+  const violacoes = [];
+  await page.addInitScript(a => {
+    localStorage.setItem('capySession', JSON.stringify(a));
+    window.__violacoes = [];
+    document.addEventListener('securitypolicyviolation', e => window.__violacoes.push(e.violatedDirective), true);
+  }, ALUNA);
+  page.on('console', m => { if (/Content Security Policy/i.test(m.text())) violacoes.push(m.text().slice(0, 120)); });
+  await page.route('**/*', async route => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (url.hostname === 'cdn.tailwindcss.com') return route.fulfill({ contentType: 'application/javascript', body: '' });
+    if (!/^127\.0\.0\.1$|^localhost$/.test(url.hostname)) return route.abort();
+    if (url.pathname === '/api/auth/session') return route.fulfill({ json: { ok: true, user: ALUNA, csrfToken: 'csrf-teste' } });
+    if (url.pathname === '/api/auth/logout') return route.fulfill({ json: { ok: true } });
+    if (url.pathname === '/api/profile') return route.fulfill({ json: { onboarding_complete: true } });
+    if (url.pathname.startsWith('/api/')) return route.fulfill({ json: {} });
+    if (logoQuebrada && url.pathname === '/logo-capy.png') return route.fulfill({ status: 404, body: '' });
+    if (req.resourceType() === 'document') {
+      const r = await route.fetch();
+      const rigida = /\/(account|4_Login_Capy_Yara_Welcomes_You|admin|professor|turma)\.html$/.test(url.pathname);
+      return route.fulfill({ response: r, headers: { ...r.headers(), 'content-security-policy': rigida ? CSP_RIGIDA : CSP_GERAL } });
+    }
+    return route.continue();
+  });
+  await page.goto('/' + pagina);
+  await page.waitForFunction(() => document.querySelector('[data-capy-href], [onclick*="location.href"]'));
+  return violacoes;
+}
+
+test.describe('celular', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test('Minha conta: a Trilha do menu de baixo abre, sem violar a regra de segurança', async ({ page }) => {
+    const violacoes = await abrir(page, 'account.html');
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.__violacoes)).toEqual([]);
+    expect(violacoes).toEqual([]);
+    await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Trilha/ }).tap();
+    await page.waitForURL(/\/learn\.html$/);
+  });
+
+  test('Minha conta: o "Mais" abre e fecha, e leva à Yara', async ({ page }) => {
+    await abrir(page, 'account.html');
+    await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Mais/ }).tap();
+    await expect(page.locator('#more-sheet-overlay')).toBeVisible();
+    await page.locator('#more-sheet').getByRole('button', { name: /Yara/ }).first().tap();
+    await page.waitForURL(/\/ai_chat\.html$/);
+  });
+
+  test('página comum (Cursos): o menu continua navegando', async ({ page }) => {
+    await abrir(page, 'classes.html');
+    await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Jogos/ }).tap();
+    await page.waitForURL(/\/5_Game_Pavilion_Forest_Edition\.html$/);
+  });
+});
+
+test.describe('computador', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('Minha conta: Cursos no menu lateral, a logo e o "Sair" funcionam', async ({ page }) => {
+    const violacoes = await abrir(page, 'account.html', { logoQuebrada: true });
+    // a logo quebrada vira a capivara, sem onerror="..." no HTML
+    await expect(page.locator('#top-nav-placeholder')).toContainText('🐾');
+    expect(await page.evaluate(() => window.__violacoes)).toEqual([]);
+    expect(violacoes).toEqual([]);
+    await page.locator('#side-nav-placeholder button[title="Cursos"]').click();
+    await page.waitForURL(/\/classes\.html$/);
+
+    await page.goto('/account.html');
+    await page.locator('#top-nav-placeholder').evaluate(n => {
+      const b = [...n.querySelectorAll('button')].find(x => /Sign Out/.test(x.textContent));
+      b.click();
+    });
+    await page.waitForURL(/4_Login_Capy_Yara_Welcomes_You\.html/);
+  });
+});
