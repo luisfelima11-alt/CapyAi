@@ -1,5 +1,19 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-11-30 — Hangman de 8 trilhas: Enter duas vezes no fim pagava o XP em dobro
+
+**Sintoma:** no Hangman novo (8 trilhas, 21/nov), quem apertava Enter duas vezes ao terminar uma palavra pulava a palavra seguinte; na última, o fim do jogo abria de novo e pagava o XP duas vezes.
+
+**Causa raiz:** o botão "Próxima palavra" recebe o foco ao fim da rodada. O 1º Enter passa pelo ouvinte do teclado (que clica no botão); o 2º Enter ativa o botão focado direto. O clique fazia `roundIdx++` sem conferir se a rodada ainda estava encerrada.
+
+**Correção:** o clique só avança com a rodada encerrada (`roundOver`) e a reabre na hora: um avanço por palavra.
+
+**Como pegar isso de novo:** `tests/jogos.spec.js` › Hangman (Enter duas vezes paga o fim uma vez). Os testes de Phrase Path, Hangman e Word Scramble foram reescritos para as versões de 8 trilhas, com a mesma intenção da caça de 20/nov.
+
+**Por que aconteceu:** os jogos foram reescritos no ramo `main` em paralelo à caça; as travas novas cobriam o toque duplo, mas não o foco do botão.
+
+---
+
 ## 2026-11-20 — Hangman: digitar no teclado depois do fim da palavra contava erros e repetia o fim do jogo
 
 **Sintoma:** no Hangman, quem joga pelo teclado do computador e continuava digitando depois de a palavra

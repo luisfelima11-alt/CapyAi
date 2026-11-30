@@ -59,6 +59,6 @@ test('IA fora do ar: frases prontas avisadas, sem colar sozinhas no quadro', asy
   expect(await cartoesNoQuadro(page)).toEqual([]);
 
   // O professor ainda pode usar as prontas, se quiser.
-  await page.getByRole('button', { name: /Colar todos na lousa/ }).click();
+  await page.getByRole('button', { name: /Colar todos/ }).click();
   await expect.poll(async () => (await cartoesNoQuadro(page)).length).toBeGreaterThan(0);
 });

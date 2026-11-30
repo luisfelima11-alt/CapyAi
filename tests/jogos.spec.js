@@ -106,38 +106,6 @@ test.describe('Jogos da lição (lessons.html): trocar de aba logo depois de res
   });
 });
 
-test.describe('Phrase Path (phrase_path_game.html)', () => {
-  async function montarFrase(page) {
-    await page.evaluate(() => {
-      const palavras = PHRASES[order[step]];
-      palavras.forEach((_, i) => document.querySelector(`#bank button[data-i="${i}"]`).click());
-    });
-  }
-
-  test('dois toques em "Conferir frase" pagam a frase uma vez e não pulam a próxima', async ({ page }) => {
-    await entrarComoAluna(page);
-    await page.goto('/phrase_path_game.html');
-    await montarFrase(page);
-    await page.dblclick('#check');
-    await page.waitForTimeout(1500);
-    expect(await page.evaluate(() => step)).toBe(1);
-    expect(await page.evaluate(() => points)).toBe(12);
-    await expect(page.locator('#round')).toHaveText('2 / 7');
-  });
-
-  test('na última frase, dois toques terminam a trilha com o XP uma vez', async ({ page }) => {
-    await entrarComoAluna(page);
-    await page.goto('/phrase_path_game.html');
-    await page.evaluate(() => { step = 6; points = 72; render(); });
-    const antes = await xpDaAluna(page);
-    await montarFrase(page);
-    await page.dblclick('#check');
-    await expect(page.getByText('Trilha completa!')).toBeVisible();
-    await page.waitForTimeout(1500);
-    expect(await xpDaAluna(page) - antes).toBe(84);
-  });
-});
-
 test.describe('Forest Puzzle (forest_puzzle_game.html)', () => {
   test('acertar e tocar em "Check" paga a palavra uma vez e não pula a próxima', async ({ page }) => {
     await entrarComoAluna(page);
@@ -158,84 +126,136 @@ test.describe('Forest Puzzle (forest_puzzle_game.html)', () => {
   });
 });
 
+
+// ── Versões de 8 trilhas (21/nov/2026): os jogos foram reescritos, e as travas
+// contra toque duplo (caça de 20/nov) continuam provadas aqui com os nomes novos.
+// Conta quantas vezes o jogo paga o XP final (Store.addXP).
+async function contarPagamentos(page) {
+  await page.evaluate(() => {
+    window.__pagamentos = 0;
+    const original = Store.addXP.bind(Store);
+    Store.addXP = n => { window.__pagamentos++; return original(n); };
+  });
+}
+
+test.describe('Phrase Path (phrase_path_game.html)', () => {
+  async function montarFrase(page) {
+    await page.evaluate(() => {
+      const usados = new Set();
+      order[step].blocks.forEach(bloco => {
+        const btn = [...document.querySelectorAll('#bank button')]
+          .find(x => x.querySelector('span:last-child').textContent.trim() === bloco && !usados.has(x.dataset.i) && !x.disabled);
+        usados.add(btn.dataset.i);
+        btn.click();
+      });
+    });
+  }
+
+  test('dois toques em "Conferir" pagam a frase uma vez e não pulam a próxima', async ({ page }) => {
+    await entrarComoAluna(page);
+    await page.goto('/phrase_path_game.html');
+    await page.waitForFunction(() => typeof order !== 'undefined' && order.length > 1);
+    await montarFrase(page);
+    await page.dblclick('#check');
+    await page.waitForTimeout(2300);
+    expect(await page.evaluate(() => step)).toBe(1);
+    expect(await page.evaluate(() => historyLog.length)).toBe(1);
+  });
+
+  test('na última frase, dois toques terminam a trilha com o XP pago uma vez', async ({ page }) => {
+    await entrarComoAluna(page);
+    await page.goto('/phrase_path_game.html');
+    await page.waitForFunction(() => typeof order !== 'undefined' && order.length > 1);
+    await page.evaluate(() => { step = order.length - 1; render(); });
+    await contarPagamentos(page);
+    await montarFrase(page);
+    await page.dblclick('#check');
+    await page.waitForTimeout(2600);
+    expect(await page.evaluate(() => window.__pagamentos)).toBe(1);
+  });
+});
+
 test.describe('Hangman (hangman_game.html)', () => {
-  // Letras que NÃO estão na palavra atual, para errar de propósito pelo teclado.
   const letrasErradas = page => page.evaluate(() => {
     const palavra = shuffled[roundIdx].word;
     return 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(l => !palavra.includes(l));
   });
 
-  test('pelo teclado, continuar digitando depois da 6ª letra errada não termina o jogo 2x', async ({ page }) => {
+  test('pelo teclado, continuar digitando depois do último erro não soma erro, e Enter duas vezes paga o fim uma vez', async ({ page }) => {
     await entrarComoAluna(page);
     await page.goto('/hangman_game.html');
+    await page.waitForFunction(() => typeof shuffled !== 'undefined' && shuffled.length > 0);
     await page.evaluate(() => { roundIdx = shuffled.length - 1; startRound(); });
-    const antes = await xpDaAluna(page);
+    await contarPagamentos(page);
     const erradas = await letrasErradas(page);
-    for (const l of erradas.slice(0, 8)) await page.keyboard.press(l);
-    await expect(page.locator('#fin')).toHaveCount(1);
-    await page.waitForTimeout(800);
-    await expect(page.locator('#fin')).toHaveCount(1);
-    expect(await xpDaAluna(page) - antes).toBe(10);
+    for (const l of erradas.slice(0, 10)) await page.keyboard.press(l);
+    expect(await page.evaluate(() => wrongCount)).toBe(await page.evaluate(() => MAX_WRONG));
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => window.__pagamentos)).toBe(1);
   });
 
   test('pelo teclado, digitar depois de acertar a palavra não conta como erro', async ({ page }) => {
     await entrarComoAluna(page);
     await page.goto('/hangman_game.html');
+    await page.waitForFunction(() => typeof shuffled !== 'undefined' && shuffled.length > 0);
     const palavra = await page.evaluate(() => shuffled[roundIdx].word);
     for (const l of new Set(palavra)) await page.keyboard.press(l);
     const erradas = await letrasErradas(page);
     for (const l of erradas.slice(0, 6)) await page.keyboard.press(l);
-    await page.waitForTimeout(800);
     expect(await page.evaluate(() => wrongCount)).toBe(0);
-    await expect(page.getByText('Oops!')).toHaveCount(0);
-    await expect(page.getByText('Correct!')).toHaveCount(1);
+    await expect(page.locator('#round-feedback')).toContainText('Acertou');
   });
 });
 
 test.describe('Word Scramble (word_scramble_game.html)', () => {
-  // Monta a palavra certa tocando nas peças, como o aluno faz.
   async function montarPalavra(page) {
     await page.evaluate(() => {
       const palavra = shuffledWords[wordIdx].word;
       const usadas = new Set();
       for (const letra of palavra) {
         const peca = [...document.querySelectorAll('#tiles-row .tile')]
-          .find(t => t.textContent === letra && !usadas.has(t.id));
-        usadas.add(peca.id);
+          .find(t => t.textContent === letra && !usadas.has(t.dataset.tile) && !t.classList.contains('used'));
+        usadas.add(peca.dataset.tile);
         peca.click();
       }
     });
   }
 
-  test('acertar e tocar em "Check" paga a palavra uma vez e não pula a próxima', async ({ page }) => {
+  test('acertar e tocar em "Skip" logo depois paga a palavra uma vez e não pula a próxima', async ({ page }) => {
     await entrarComoAluna(page);
     await page.goto('/word_scramble_game.html');
+    await page.waitForFunction(() => typeof shuffledWords !== 'undefined' && shuffledWords.length > 1);
     await montarPalavra(page);
-    await page.click('button:has-text("Check")');
-    await page.waitForTimeout(2200);
+    await page.waitForTimeout(400);           // o auto-check confere e trava
+    await page.click('#btn-skip');
+    await page.waitForTimeout(2300);
     expect(await page.evaluate(() => wordIdx)).toBe(1);
-    expect(await page.evaluate(() => score)).toBe(25);
-  });
-
-  test('na última palavra, "Check" depois do acerto termina o jogo uma vez só (XP uma vez)', async ({ page }) => {
-    await entrarComoAluna(page);
-    await page.goto('/word_scramble_game.html');
-    await page.evaluate(() => { wordIdx = shuffledWords.length - 1; loadWord(); });
-    const antes = await xpDaAluna(page);
-    await montarPalavra(page);
-    await page.click('button:has-text("Check")');
-    await expect(page.locator('#fin')).toHaveCount(1);
-    await page.waitForTimeout(2000);
-    await expect(page.locator('#fin')).toHaveCount(1);
-    expect(await xpDaAluna(page) - antes).toBe(10);
+    expect(await page.evaluate(() => historyLog.length)).toBe(1);
+    expect(await page.evaluate(() => solvedCount)).toBe(1);
   });
 
   test('"Skip" tocado duas vezes pula uma palavra só', async ({ page }) => {
     await entrarComoAluna(page);
     await page.goto('/word_scramble_game.html');
-    await page.click('button:has-text("Skip")');
-    await page.click('button:has-text("Skip")');
-    await page.waitForTimeout(2000);
+    await page.waitForFunction(() => typeof shuffledWords !== 'undefined' && shuffledWords.length > 1);
+    await page.click('#btn-skip');
+    await page.click('#btn-skip');
+    await page.waitForTimeout(2400);
     expect(await page.evaluate(() => wordIdx)).toBe(1);
+  });
+
+  test('na última palavra, acertar e tocar em "Skip" termina o jogo com o XP pago uma vez', async ({ page }) => {
+    await entrarComoAluna(page);
+    await page.goto('/word_scramble_game.html');
+    await page.waitForFunction(() => typeof shuffledWords !== 'undefined' && shuffledWords.length > 1);
+    await page.evaluate(() => { wordIdx = shuffledWords.length - 1; loadWord(); });
+    await contarPagamentos(page);
+    await montarPalavra(page);
+    await page.waitForTimeout(400);
+    await page.click('#btn-skip');
+    await page.waitForTimeout(2600);
+    expect(await page.evaluate(() => window.__pagamentos)).toBe(1);
   });
 });
