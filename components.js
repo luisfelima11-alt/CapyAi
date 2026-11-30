@@ -45,10 +45,10 @@ const Components = {
                 <!-- Logo. Abaixo de 640px encolhe e, no aperto, corta com "…" (min-w-0 +
                      truncate) em vez de empurrar o avatar para fora da tela. A partir de
                      sm o overflow volta a visible: o truncate cortaria 1px do "h" final. -->
-                <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 cursor-pointer" onclick="window.location.href='6_Home_Forest_Expedition.html'">
+                <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 cursor-pointer" data-capy-href="6_Home_Forest_Expedition.html">
                     <div class="w-8 h-8 rounded-full overflow-hidden border-2 border-pink-400/60 shadow-md flex-shrink-0 bg-pink-100 flex items-center justify-center">
                         <img src="logo-capy.png?v=lg2" alt="Yara" class="w-full h-full object-cover"
-                             onerror="this.style.display='none';this.parentElement.innerHTML='🐾'"/>
+                             data-capy-falha="capy"/>
                     </div>
                     <span class="text-base sm:text-xl font-black tracking-tight text-navy dark:text-blue-100 truncate sm:overflow-visible">Capy Yara English</span>
                 </div>
@@ -65,7 +65,7 @@ const Components = {
                         <span id="nav-streak" class="font-black text-xs text-orange-500">${streakDays}</span>
                     </div>
                     <!-- XP + Level pill -->
-                    <div id="nav-xp-pill" class="hidden sm:flex items-center gap-1.5 bg-amber-50 dark:bg-yellow-500/10 border border-amber-100 dark:border-yellow-400/20 px-3 py-1.5 rounded-full cursor-pointer hover:bg-amber-100 transition-colors" onclick="window.location.href='progress.html'">
+                    <div id="nav-xp-pill" class="hidden sm:flex items-center gap-1.5 bg-amber-50 dark:bg-yellow-500/10 border border-amber-100 dark:border-yellow-400/20 px-3 py-1.5 rounded-full cursor-pointer hover:bg-amber-100 transition-colors" data-capy-href="progress.html">
                         <span class="material-symbols-outlined text-amber-500 dark:text-yellow-400" style="font-variation-settings:'FILL' 1;font-size:14px;display:inline-block;width:14px;overflow:hidden;white-space:nowrap;flex-shrink:0">star</span>
                         <span id="nav-level" class="font-black text-amber-700 dark:text-yellow-300 text-xs">Lv.1</span>
                         <span class="text-slate-300 text-xs">·</span>
@@ -96,7 +96,7 @@ const Components = {
                                 <span class="material-symbols-outlined text-slate-400 text-base" style="display:inline-block;width:1em;overflow:hidden;white-space:nowrap;flex-shrink:0;">settings</span> Settings
                             </a>
                             <div class="border-t border-slate-100 dark:border-slate-800">
-                                <button onclick="(function(){ try{ var a=window.Auth||null; if(a){ a.logout(); } else { localStorage.removeItem('capySession'); window.location.href='4_Login_Capy_Yara_Welcomes_You.html'; } }catch(e){ localStorage.removeItem('capySession'); window.location.href='4_Login_Capy_Yara_Welcomes_You.html'; } })()"
+                                <button data-capy-acao="sair"
                                         class="w-full flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 font-bold text-sm transition-colors text-left">
                                     <span class="material-symbols-outlined text-base" style="display:inline-block;width:1em;overflow:hidden;white-space:nowrap;flex-shrink:0;">logout</span> Sign Out
                                 </button>
@@ -149,7 +149,7 @@ const Components = {
             <aside id="side-nav-aside" class="fixed left-4 top-24 bottom-8 w-20 rounded-[3rem] flex flex-col items-center py-4 gap-1 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-lg shadow-[0_32px_64px_-15px_rgba(0,0,0,0.1)] hidden md:flex overflow-hidden">
 
                 <!-- Up arrow -->
-                <button id="sidenav-up" onclick="sideNavScroll(-1)"
+                <button id="sidenav-up" data-capy-acao="subir"
                         class="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-full text-slate-300 hover:text-slate-600 hover:bg-slate-100 active:scale-90 transition-all"
                         style="opacity:0;pointer-events:none">
                     <span class="material-symbols-outlined" style="font-size:20px">keyboard_arrow_up</span>
@@ -159,40 +159,40 @@ const Components = {
                 <div id="side-nav-window" class="flex-1 w-full overflow-hidden" style="position:relative">
                     <!-- Sliding inner list — moved via translateY -->
                     <div id="side-nav-inner" class="flex flex-col gap-3 items-center w-full" style="transition:transform 0.25s ease;will-change:transform">
-                        <button onclick="window.location.href='6_Home_Forest_Expedition.html'" title="Home" class="${activeTab === 'home' ? 'bg-pink-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-pink-500/40' : 'text-slate-400 p-2'} active:scale-90 hover:rotate-6 transition-all duration-300">
+                        <button data-capy-href="6_Home_Forest_Expedition.html" title="Home" class="${activeTab === 'home' ? 'bg-pink-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-pink-500/40' : 'text-slate-400 p-2'} active:scale-90 hover:rotate-6 transition-all duration-300">
                             <span class="material-symbols-outlined text-2xl" ${activeTab === 'home' ? 'style="font-variation-settings:\'FILL\' 1;"' : ''}>home</span>
                         </button>
-                        <button onclick="window.location.href='learn.html'" title="Trilha Diária" class="${activeTab === 'lessons' ? 'bg-amber-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-amber-500/40' : 'text-slate-400 p-2'} hover:text-amber-500 active:scale-90 hover:rotate-6 transition-all duration-300">
+                        <button data-capy-href="learn.html" title="Trilha Diária" class="${activeTab === 'lessons' ? 'bg-amber-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-amber-500/40' : 'text-slate-400 p-2'} hover:text-amber-500 active:scale-90 hover:rotate-6 transition-all duration-300">
                             <span class="material-symbols-outlined text-2xl">route</span>
                         </button>
-                        <button onclick="window.location.href='classes.html'" title="Cursos" class="${activeTab === 'classes' ? 'bg-violet-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-violet-500/40' : 'text-slate-400 p-2'} hover:text-violet-500 active:scale-90 hover:rotate-6 transition-all duration-300">
+                        <button data-capy-href="classes.html" title="Cursos" class="${activeTab === 'classes' ? 'bg-violet-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-violet-500/40' : 'text-slate-400 p-2'} hover:text-violet-500 active:scale-90 hover:rotate-6 transition-all duration-300">
                             <span class="material-symbols-outlined text-2xl">menu_book</span>
                         </button>
-                        <button onclick="window.location.href='5_Game_Pavilion_Forest_Edition.html'" title="Games" class="${activeTab === 'games' ? 'bg-emerald-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-emerald-500/40' : 'text-slate-400 p-2'} hover:text-emerald-500 active:scale-90 hover:rotate-6 transition-all duration-300">
+                        <button data-capy-href="5_Game_Pavilion_Forest_Edition.html" title="Games" class="${activeTab === 'games' ? 'bg-emerald-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-emerald-500/40' : 'text-slate-400 p-2'} hover:text-emerald-500 active:scale-90 hover:rotate-6 transition-all duration-300">
                             <span class="material-symbols-outlined text-2xl">sports_esports</span>
                         </button>
-                        <button onclick="window.location.href='ai_chat.html'" title="Yara AI"
+                        <button data-capy-href="ai_chat.html" title="Yara AI"
                                 class="${activeTab === 'ai' ? 'bg-pink-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-pink-500/40' : 'text-slate-400 p-2'} hover:text-pink-500 active:scale-90 hover:rotate-6 transition-all duration-300 relative">
                             <span class="material-symbols-outlined text-2xl" style="font-variation-settings:'FILL' 1;">auto_awesome</span>
                             <span class="absolute top-1 right-1 w-2.5 h-2.5 bg-pink-500 rounded-full border border-white animate-pulse"></span>
                         </button>
-                        <button onclick="window.location.href='youtube_lab.html'" title="YouTube Lab"
+                        <button data-capy-href="youtube_lab.html" title="YouTube Lab"
                                 class="${activeTab === 'youtube' ? 'bg-red-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-red-500/40' : 'text-slate-400 p-2'} hover:text-red-500 active:scale-90 hover:rotate-6 transition-all duration-300">
                             <span class="material-symbols-outlined text-2xl">smart_display</span>
                         </button>
-                        <button onclick="window.location.href='music_lab.html'" title="Music Lab"
+                        <button data-capy-href="music_lab.html" title="Music Lab"
                                 class="${activeTab === 'music' ? 'bg-purple-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-purple-500/40' : 'text-slate-400 p-2'} hover:text-purple-500 active:scale-90 hover:rotate-6 transition-all duration-300">
                             <span class="material-symbols-outlined text-2xl">music_note</span>
                         </button>
-                        <button onclick="window.location.href='study_plan.html'" title="Meu Plano"
+                        <button data-capy-href="study_plan.html" title="Meu Plano"
                                 class="${activeTab === 'studyplan' ? 'bg-indigo-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-indigo-500/40' : 'text-slate-400 p-2'} hover:text-indigo-500 active:scale-90 hover:rotate-6 transition-all duration-300">
                             <span class="material-symbols-outlined text-2xl">calendar_month</span>
                         </button>
-                        <button onclick="window.location.href='2_Flashcard_Journey_Expedition_Edition.html'" title="Flashcards"
+                        <button data-capy-href="2_Flashcard_Journey_Expedition_Edition.html" title="Flashcards"
                                 class="${activeTab === 'flashcards' ? 'bg-cyan-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-cyan-500/40' : 'text-slate-400 p-2'} hover:text-cyan-500 active:scale-90 hover:rotate-6 transition-all duration-300">
                             <span class="material-symbols-outlined text-2xl">style</span>
                         </button>
-                        <button onclick="window.location.href='quadro.html'" title="Quadro Branco"
+                        <button data-capy-href="quadro.html" title="Quadro Branco"
                                 class="${activeTab === 'quadro' ? 'bg-lime-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-lime-500/40' : 'text-slate-400 p-2'} hover:text-lime-500 active:scale-90 hover:rotate-6 transition-all duration-300">
                             <span class="material-symbols-outlined text-2xl">stylus</span>
                         </button>
@@ -200,7 +200,7 @@ const Components = {
                 </div>
 
                 <!-- Down arrow -->
-                <button id="sidenav-down" onclick="sideNavScroll(1)"
+                <button id="sidenav-down" data-capy-acao="descer"
                         class="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 active:scale-90 transition-all">
                     <span class="material-symbols-outlined" style="font-size:20px">keyboard_arrow_down</span>
                 </button>
@@ -247,30 +247,30 @@ const Components = {
             <!-- Bottom Nav (5 tabs): Início · Trilha · Cursos · Jogos · Mais (home nova, 29/out/2026).
                  A Yara tem o cartão de ligação na home, o widget em toda página e o Mais. -->
             <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-2 py-3 flex justify-around items-center z-50 border-t border-slate-100 dark:border-slate-800">
-                <button onclick="window.location.href='6_Home_Forest_Expedition.html'" class="${activeTab === 'home' ? 'text-pink-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'home' ? 'bg-pink-50' : ''}">
+                <button data-capy-href="6_Home_Forest_Expedition.html" class="${activeTab === 'home' ? 'text-pink-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'home' ? 'bg-pink-50' : ''}">
                     <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'home')}">home</span>
                     <span class="text-[10px] font-black">Início</span>
                 </button>
-                <button onclick="window.location.href='learn.html'" class="${activeTab === 'lessons' ? 'text-amber-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'lessons' ? 'bg-amber-50' : ''}">
+                <button data-capy-href="learn.html" class="${activeTab === 'lessons' ? 'text-amber-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'lessons' ? 'bg-amber-50' : ''}">
                     <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'lessons')}">route</span>
                     <span class="text-[10px] font-black">Trilha</span>
                 </button>
-                <button onclick="window.location.href='classes.html'" class="${activeTab === 'classes' ? 'text-violet-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'classes' ? 'bg-violet-50' : ''}">
+                <button data-capy-href="classes.html" class="${activeTab === 'classes' ? 'text-violet-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'classes' ? 'bg-violet-50' : ''}">
                     <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'classes')}">menu_book</span>
                     <span class="text-[10px] font-black">Cursos</span>
                 </button>
-                <button onclick="window.location.href='5_Game_Pavilion_Forest_Edition.html'" class="${activeTab === 'games' ? 'text-emerald-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'games' ? 'bg-emerald-50' : ''}">
+                <button data-capy-href="5_Game_Pavilion_Forest_Edition.html" class="${activeTab === 'games' ? 'text-emerald-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'games' ? 'bg-emerald-50' : ''}">
                     <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'games')}">sports_esports</span>
                     <span class="text-[10px] font-black">Jogos</span>
                 </button>
-                <button onclick="openMoreSheet()" class="${['ai','youtube','music','studyplan','flashcards','quadro','leaderboard','progress','settings'].includes(activeTab) ? 'text-slate-700' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl">
+                <button data-capy-acao="mais-abrir" class="${['ai','youtube','music','studyplan','flashcards','quadro','leaderboard','progress','settings'].includes(activeTab) ? 'text-slate-700' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl">
                     <span class="material-symbols-outlined text-2xl" style="${ico}">grid_view</span>
                     <span class="text-[10px] font-black">Mais</span>
                 </button>
             </nav>
 
             <!-- More Sheet Overlay -->
-            <div id="more-sheet-overlay" class="md:hidden fixed inset-0 bg-black/40 z-[60] hidden" onclick="closeMoreSheet()"></div>
+            <div id="more-sheet-overlay" class="md:hidden fixed inset-0 bg-black/40 z-[60] hidden" data-capy-acao="mais-fechar"></div>
 
             <!-- More Sheet Panel -->
             <div id="more-sheet" class="md:hidden fixed bottom-0 left-0 right-0 z-[70] bg-white dark:bg-slate-900 rounded-t-3xl pb-10 pt-4 px-5 shadow-2xl"
@@ -281,35 +281,35 @@ const Components = {
 
                 <!-- Feature grid -->
                 <div class="grid grid-cols-4 gap-3 mb-5">
-                    <button onclick="window.location.href='ai_chat.html'" class="flex flex-col items-center gap-2 bg-pink-50 dark:bg-pink-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'ai' ? 'ring-2 ring-pink-400' : ''}">
+                    <button data-capy-href="ai_chat.html" class="flex flex-col items-center gap-2 bg-pink-50 dark:bg-pink-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'ai' ? 'ring-2 ring-pink-400' : ''}">
                         <span class="material-symbols-outlined text-pink-500 text-2xl" style="${ico}${cheio(true)}">auto_awesome</span>
                         <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Yara AI</span>
                     </button>
-                    <button onclick="window.location.href='youtube_lab.html'" class="flex flex-col items-center gap-2 bg-red-50 dark:bg-red-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'youtube' ? 'ring-2 ring-red-400' : ''}">
+                    <button data-capy-href="youtube_lab.html" class="flex flex-col items-center gap-2 bg-red-50 dark:bg-red-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'youtube' ? 'ring-2 ring-red-400' : ''}">
                         <span class="material-symbols-outlined text-red-500 text-2xl" style="${ico}${cheio(true)}">smart_display</span>
                         <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">YouTube</span>
                     </button>
-                    <button onclick="window.location.href='music_lab.html'" class="flex flex-col items-center gap-2 bg-purple-50 dark:bg-purple-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'music' ? 'ring-2 ring-purple-400' : ''}">
+                    <button data-capy-href="music_lab.html" class="flex flex-col items-center gap-2 bg-purple-50 dark:bg-purple-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'music' ? 'ring-2 ring-purple-400' : ''}">
                         <span class="material-symbols-outlined text-purple-500 text-2xl" style="${ico}${cheio(true)}">music_note</span>
                         <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Music Lab</span>
                     </button>
-                    <button onclick="window.location.href='study_plan.html'" class="flex flex-col items-center gap-2 bg-indigo-50 dark:bg-indigo-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'studyplan' ? 'ring-2 ring-indigo-400' : ''}">
+                    <button data-capy-href="study_plan.html" class="flex flex-col items-center gap-2 bg-indigo-50 dark:bg-indigo-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'studyplan' ? 'ring-2 ring-indigo-400' : ''}">
                         <span class="material-symbols-outlined text-indigo-500 text-2xl" style="${ico}${cheio(true)}">calendar_month</span>
                         <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Meu Plano</span>
                     </button>
-                    <button onclick="window.location.href='2_Flashcard_Journey_Expedition_Edition.html'" class="flex flex-col items-center gap-2 bg-cyan-50 dark:bg-cyan-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'flashcards' ? 'ring-2 ring-cyan-400' : ''}">
+                    <button data-capy-href="2_Flashcard_Journey_Expedition_Edition.html" class="flex flex-col items-center gap-2 bg-cyan-50 dark:bg-cyan-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'flashcards' ? 'ring-2 ring-cyan-400' : ''}">
                         <span class="material-symbols-outlined text-cyan-500 text-2xl" style="${ico}${cheio(true)}">style</span>
                         <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">🃏 Flashcards</span>
                     </button>
-                    <button onclick="window.location.href='quadro.html'" class="flex flex-col items-center gap-2 bg-lime-50 dark:bg-lime-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'quadro' ? 'ring-2 ring-lime-400' : ''}">
+                    <button data-capy-href="quadro.html" class="flex flex-col items-center gap-2 bg-lime-50 dark:bg-lime-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'quadro' ? 'ring-2 ring-lime-400' : ''}">
                         <span class="material-symbols-outlined text-lime-500 text-2xl" style="${ico}${cheio(true)}">stylus</span>
                         <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">🖊️ Quadro</span>
                     </button>
-                    <button onclick="window.location.href='entrevista.html'" class="flex flex-col items-center gap-2 bg-violet-50 dark:bg-violet-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all">
+                    <button data-capy-href="entrevista.html" class="flex flex-col items-center gap-2 bg-violet-50 dark:bg-violet-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all">
                         <span class="material-symbols-outlined text-violet-500 text-2xl" style="${ico}${cheio(true)}">work</span>
                         <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Entrevista</span>
                     </button>
-                    <button onclick="window.location.href='pronun_practice.html'" class="flex flex-col items-center gap-2 bg-teal-50 dark:bg-teal-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all">
+                    <button data-capy-href="pronun_practice.html" class="flex flex-col items-center gap-2 bg-teal-50 dark:bg-teal-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all">
                         <span class="material-symbols-outlined text-teal-500 text-2xl" style="${ico}${cheio(true)}">mic</span>
                         <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Pronúncia</span>
                     </button>
@@ -2162,3 +2162,45 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (e) {}
     }, 4000);
 });
+
+
+// ── Menu sem onclick escrito no HTML ─────────────────────────────────────────
+// As páginas com a regra de segurança rígida (conta, login, admin, professor,
+// turma) proíbem onclick="..." no HTML (CSP script-src-attr 'none'). O menu era
+// todo assim, e nelas nenhum botão do menu fazia nada: na "Minha conta" o aluno
+// não conseguia voltar para a Trilha, os Cursos ou sair (até 27/nov/2026). Agora o
+// menu marca o destino em data-capy-href / data-capy-acao, e este ouvinte (que
+// vem de um arquivo do próprio site, permitido pela regra) faz a mesma coisa em
+// todas as páginas.
+(function ligarMenuSemOnclick() {
+    if (window.__capyMenuLigado) return;
+    window.__capyMenuLigado = true;
+    function sair() {
+        try {
+            const a = window.Auth || null;
+            if (a) { a.logout(); return; }
+        } catch (e) {}
+        try { localStorage.removeItem('capySession'); } catch (e) {}
+        window.location.href = '4_Login_Capy_Yara_Welcomes_You.html';
+    }
+    document.addEventListener('click', function (e) {
+        const el = e.target && e.target.closest ? e.target.closest('[data-capy-href],[data-capy-acao]') : null;
+        if (!el) return;
+        const destino = el.getAttribute('data-capy-href');
+        if (destino) { window.location.href = destino; return; }
+        const acao = el.getAttribute('data-capy-acao');
+        if (acao === 'subir' && window.sideNavScroll) window.sideNavScroll(-1);
+        else if (acao === 'descer' && window.sideNavScroll) window.sideNavScroll(1);
+        else if (acao === 'mais-abrir' && window.openMoreSheet) window.openMoreSheet();
+        else if (acao === 'mais-fechar' && window.closeMoreSheet) window.closeMoreSheet();
+        else if (acao === 'sair') sair();
+    });
+    // A logo que não carrega vira a capivara 🐾 (antes: onerror="..." no <img>).
+    // O evento "error" de imagem não sobe: só a fase de captura o vê.
+    document.addEventListener('error', function (e) {
+        const img = e.target;
+        if (!img || img.tagName !== 'IMG' || img.getAttribute('data-capy-falha') !== 'capy') return;
+        img.style.display = 'none';
+        if (img.parentElement) img.parentElement.textContent = '🐾';
+    }, true);
+})();
