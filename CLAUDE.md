@@ -258,6 +258,30 @@ Tudo sai dos geradores (`build-gpstronic-aula.mjs` e `build-agro-aula.mjs`). Dep
   - sem curso na URL, a página abre o último curso usado (`capyPrepCurso`); `?curso=agro` escolhe.
 - **Testes:** `tests/preparacao-pagina.{test,spec}.js`.
 
+## Smart Notebook: as palavras que o aluno salva (01/dez/2026)
+
+O aluno toca numa palavra (balão de tradução do `CapyTranslate`, `components.js`) e depois em
+**"＋ Smart Notebook"**. A palavra vai para o caderno com a frase (`ctx`), a aula (`origem {titulo, url}`)
+e o idioma (`lang`, de `YARA_WIDGET.lang`).
+- **Onde mora:** na memória de palavras que já existe (`user_state` linha `mem_<id>`, `GET /api/memory`).
+  Uma palavra está no caderno quando `salvaEm > removidaEm`. Sem SQL novo.
+- **Tetos:** salvas até 2000; as palavras erradas das aulas (não salvas) continuam com 80.
+  `memory.js` guarda no aparelho só as das aulas.
+- **Rotas** (sessão + CSRF, id da sessão): `POST /api/notebook {en, pt, ctx, origem, lang}`,
+  `POST /api/notebook/remover {en}`, `POST /api/notebook/importar {words≤50}`. A `origem.url` só aceita
+  endereço relativo do próprio site.
+- **Revisão:** a mais recente vence (`revistaEm`); mesma régua da trilha (+1 dia, +3 dias, dominada no 3º acerto).
+- **Cliente:** `window.CapyNotebook` (`components.js`: `salvar`, `jaSalva`, `marcar`). Visitante salva em
+  `capyNotebookLocal`; a página importa quando ele entra.
+- **Página:** `smart_notebook.html` + `smart-notebook.js` (lista, busca sem acento, filtros, áudio, remover,
+  revisão de 5 com +10 XP por dia, grava `capyRevisaoDia`). `?revisar=1` abre a revisão.
+  No Mais e no menu lateral (`activeTab` `'notebook'`).
+- **Plano de hoje** (`plano-hoje.js`): o passo Revisão leva às palavras do caderno que venceram.
+- **Analytics:** `notebook_word_saved`, `notebook_review_done`.
+- **Testes:** `tests/smart-notebook.test.js` (servidor, no `test:security`) e `tests/smart-notebook.spec.js`.
+- **2ª fase (ideias, não feito):** IA que completa cada palavra, jogos "Meu caderno", Story Time com as
+  palavras, painel do professor, medalhas.
+
 ## Extensão "Capy no YouTube" (Fase 1, 07/nov/2026)
 
 Pasta `extensao/` (Manifest V3, Chrome e Edge). Ela não vai para o site: está no `.vercelignore`.

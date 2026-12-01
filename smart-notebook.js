@@ -217,11 +217,15 @@
         $('nb-carregando').classList.add('hidden');
         const agora = Date.now();
         $('nb-total').textContent = palavras.length;
-        $('nb-dominadas').textContent = palavras.filter(w => w.mastered).length;
+        const dominadas = palavras.filter(w => w.mastered).length;
+        $('nb-dominadas').textContent = dominadas;
+        $('nb-dominadas-txt').textContent = dominadas === 1 ? 'dominada' : 'dominadas';
+        $('nb-total-txt').textContent = palavras.length === 1 ? 'palavra' : 'palavras';
 
         const vencidas = palavras.filter(w => vencida(w, agora)).length;
-        $('nb-vencidas').textContent = vencidas;
-        $('nb-revisar-n').textContent = Math.min(POR_SESSAO, vencidas);
+        $('nb-vencidas').textContent = vencidas === 1 ? '1 palavra esperando' : vencidas + ' palavras esperando';
+        const nSessao = Math.min(POR_SESSAO, vencidas);
+        $('nb-revisar-n').textContent = 'Revisar ' + nSessao + (nSessao === 1 ? ' palavra' : ' palavras');
         $('nb-revisao-card').classList.toggle('hidden', !vencidas || !$('nb-sessao').classList.contains('hidden'));
 
         const vazio = !palavras.length;
@@ -334,6 +338,8 @@
         } else {
             $('nb-fim-xp').classList.add('hidden');
         }
+        // O passo "Revisão" do Plano de hoje (plano-hoje.js) conta como feito.
+        try { localStorage.setItem('capyRevisaoDia', new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })); } catch (e) {}
         try { if (typeof window.capyTrack === 'function') window.capyTrack('notebook_review_done', { total: fila.length, lembrou }); } catch (e) {}
         desenhar();
     }

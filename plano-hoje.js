@@ -10,7 +10,7 @@
  * tirada na home errava quando o progresso do servidor chegava depois):
  *   trilha   → a mini aberta hoje (capyLastMini_en.at) já está concluída;
  *   conversa → ai_chat.html grava capyConversaDia (resposta da Yara ou ligação > 30 s);
- *   revisão  → lessons.html?review=1 grava capyRevisaoDia.
+ *   revisão  → lessons.html?review=1 ou smart_notebook.html?revisar=1 gravam capyRevisaoDia.
  *
  * O horário fica em Store.state.horarioEstudo (vai junto no /api/db). "Pôr na
  * agenda" abre o Google Agenda ou baixa /api/agenda.ics (iPhone e Outlook), um
@@ -71,7 +71,14 @@
             ? id => Store.isTrailLessonDone(id, 'en') : null;
         const prox = proximaMini(indice || [], s.completedMinis, ultima, licaoFeita);
         const licao = prox && (indice || []).find(l => l.id === prox.lessonId);
-        const palavras = memoria && Array.isArray(memoria.words) ? memoria.words.length : 0;
+        // Smart Notebook (1/dez/2026): as palavras salvas pelo "＋" do balão que
+        // venceram na revisão vêm primeiro (até 5 por dia, smart_notebook.html).
+        const todas = memoria && Array.isArray(memoria.words) ? memoria.words : [];
+        const doCaderno = w => (Number(w && w.salvaEm) || 0) > (Number(w && w.removidaEm) || 0);
+        const agora = Date.now();
+        const vencidasCaderno = todas.filter(w => doCaderno(w) && !w.mastered
+            && (Number(w.srs && w.srs.nextDue) || 0) <= agora).length;
+        const palavras = todas.filter(w => !doCaderno(w)).length;
         const plano = (me && me.plan) || s.planType || 'free';
         const vozTeste = me && me.vozTeste;
         const conversa = plano === 'super'
@@ -99,8 +106,13 @@
             {
                 id: 'revisao', min: 5,
                 titulo: 'Revisão de palavras',
-                detalhe: palavras ? `${palavras} palavra${palavras === 1 ? '' : 's'} que você errou` : 'As palavras das últimas lições',
-                href: 'lessons.html?review=1',
+                ...(vencidasCaderno ? {
+                    detalhe: `${Math.min(5, vencidasCaderno)} palavra${vencidasCaderno === 1 ? '' : 's'} do seu Smart Notebook`,
+                    href: 'smart_notebook.html?revisar=1',
+                } : {
+                    detalhe: palavras ? `${palavras} palavra${palavras === 1 ? '' : 's'} que você errou` : 'As palavras das últimas lições',
+                    href: 'lessons.html?review=1',
+                }),
                 feito: ler('capyRevisaoDia') === dia,
             },
         ];
