@@ -89,3 +89,32 @@ test.describe('computador', () => {
     await page.waitForURL(/4_Login_Capy_Yara_Welcomes_You\.html/);
   });
 });
+
+// Itens que existiam no site sem nenhum caminho pelo menu (30/nov/2026).
+const NOVOS = [
+  { nome: /Preparação/, pagina: /\/preparacao\.html$/ },
+  { nome: /Story Time/, pagina: /\/story_time\.html$/ },
+  { nome: /Ranking/, pagina: /\/leaderboard\.html$/ },
+];
+
+test.describe('Mais (celular): Preparação, Story Time e Ranking', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  for (const item of NOVOS) {
+    test(`o Mais leva a ${item.nome.source}`, async ({ page }) => {
+      await abrir(page, 'classes.html');
+      await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Mais/ }).tap();
+      await page.locator('#more-sheet').getByRole('button', { name: item.nome }).tap();
+      await page.waitForURL(item.pagina);
+    });
+  }
+});
+
+test('menu lateral (computador): Preparação, Story Time e Ranking, também na Minha conta', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await abrir(page, 'account.html');
+  for (const titulo of ['Preparação de aula', 'Story Time', 'Ranking']) {
+    await expect(page.locator(`#side-nav-placeholder button[title="${titulo}"]`)).toHaveCount(1);
+  }
+  await page.locator('#side-nav-placeholder button[title="Ranking"]').evaluate(b => b.click());
+  await page.waitForURL(/\/leaderboard\.html$/);
+});

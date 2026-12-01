@@ -196,6 +196,18 @@ const Components = {
                                 class="${activeTab === 'quadro' ? 'bg-lime-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-lime-500/40' : 'text-slate-400 p-2'} hover:text-lime-500 active:scale-90 hover:rotate-6 transition-all duration-300">
                             <span class="material-symbols-outlined text-2xl">stylus</span>
                         </button>
+                        <button data-capy-href="preparacao.html" title="Preparação de aula"
+                                class="${activeTab === 'preparacao' ? 'bg-orange-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-orange-500/40' : 'text-slate-400 p-2'} hover:text-orange-500 active:scale-90 hover:rotate-6 transition-all duration-300">
+                            <span class="material-symbols-outlined text-2xl">school</span>
+                        </button>
+                        <button data-capy-href="story_time.html" title="Story Time"
+                                class="${activeTab === 'story' ? 'bg-amber-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-amber-500/40' : 'text-slate-400 p-2'} hover:text-amber-500 active:scale-90 hover:rotate-6 transition-all duration-300">
+                            <span class="material-symbols-outlined text-2xl">auto_stories</span>
+                        </button>
+                        <button data-capy-href="leaderboard.html" title="Ranking"
+                                class="${activeTab === 'leaderboard' ? 'bg-sky-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-sky-500/40' : 'text-slate-400 p-2'} hover:text-sky-500 active:scale-90 hover:rotate-6 transition-all duration-300">
+                            <span class="material-symbols-outlined text-2xl">leaderboard</span>
+                        </button>
                     </div>
                 </div>
 
@@ -312,6 +324,18 @@ const Components = {
                     <button data-capy-href="pronun_practice.html" class="flex flex-col items-center gap-2 bg-teal-50 dark:bg-teal-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all">
                         <span class="material-symbols-outlined text-teal-500 text-2xl" style="${ico}${cheio(true)}">mic</span>
                         <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Pronúncia</span>
+                    </button>
+                    <button data-capy-href="preparacao.html" class="flex flex-col items-center gap-2 bg-orange-50 dark:bg-orange-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all">
+                        <span class="material-symbols-outlined text-orange-500 text-2xl" style="${ico}${cheio(true)}">school</span>
+                        <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Preparação</span>
+                    </button>
+                    <button data-capy-href="story_time.html" class="flex flex-col items-center gap-2 bg-amber-50 dark:bg-amber-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all">
+                        <span class="material-symbols-outlined text-amber-500 text-2xl" style="${ico}${cheio(true)}">auto_stories</span>
+                        <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Story Time</span>
+                    </button>
+                    <button data-capy-href="leaderboard.html" class="flex flex-col items-center gap-2 bg-sky-50 dark:bg-sky-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all">
+                        <span class="material-symbols-outlined text-sky-500 text-2xl" style="${ico}${cheio(true)}">leaderboard</span>
+                        <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Ranking</span>
                     </button>
                 </div>
 
