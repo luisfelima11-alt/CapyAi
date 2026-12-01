@@ -208,6 +208,10 @@ const Components = {
                                 class="${activeTab === 'leaderboard' ? 'bg-sky-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-sky-500/40' : 'text-slate-400 p-2'} hover:text-sky-500 active:scale-90 hover:rotate-6 transition-all duration-300">
                             <span class="material-symbols-outlined text-2xl">leaderboard</span>
                         </button>
+                        <button data-capy-href="smart_notebook.html" title="Smart Notebook"
+                                class="${activeTab === 'notebook' ? 'bg-pink-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-pink-500/40' : 'text-slate-400 p-2'} hover:text-pink-500 active:scale-90 hover:rotate-6 transition-all duration-300">
+                            <span class="material-symbols-outlined text-2xl">menu_book</span>
+                        </button>
                     </div>
                 </div>
 
@@ -275,7 +279,7 @@ const Components = {
                     <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'games')}">sports_esports</span>
                     <span class="text-[10px] font-black">Jogos</span>
                 </button>
-                <button data-capy-acao="mais-abrir" class="${['ai','youtube','music','studyplan','flashcards','quadro','leaderboard','progress','settings'].includes(activeTab) ? 'text-slate-700' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl">
+                <button data-capy-acao="mais-abrir" class="${['ai','youtube','music','studyplan','flashcards','quadro','leaderboard','notebook','progress','settings'].includes(activeTab) ? 'text-slate-700' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl">
                     <span class="material-symbols-outlined text-2xl" style="${ico}">grid_view</span>
                     <span class="text-[10px] font-black">Mais</span>
                 </button>
@@ -336,6 +340,10 @@ const Components = {
                     <button data-capy-href="leaderboard.html" class="flex flex-col items-center gap-2 bg-sky-50 dark:bg-sky-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all">
                         <span class="material-symbols-outlined text-sky-500 text-2xl" style="${ico}${cheio(true)}">leaderboard</span>
                         <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Ranking</span>
+                    </button>
+                    <button data-capy-href="smart_notebook.html" class="flex flex-col items-center gap-2 bg-pink-50 dark:bg-pink-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all">
+                        <span class="material-symbols-outlined text-pink-500 text-2xl" style="${ico}${cheio(true)}">menu_book</span>
+                        <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Smart Notebook</span>
                     </button>
                 </div>
 
@@ -1791,6 +1799,74 @@ window.CapyTTS = {
     }
 };
 
+// ── CapyNotebook: o Smart Notebook do aluno (1/dez/2026) ───────────────────
+// Guarda as palavras que o aluno salva pelo "＋" do balão de tradução. Com
+// conta: POST /api/notebook (linha mem_<id>, a mesma memória da Yara e do
+// Plano de hoje). Sem conta: no aparelho (capyNotebookLocal), importado pela
+// página smart_notebook.html quando ele entra. capyNotebookSalvas é só um
+// atalho para o botão já nascer com ✓.
+window.CapyNotebook = (function () {
+    const LOCAL  = 'capyNotebookLocal';
+    const SALVAS = 'capyNotebookSalvas';
+    const chave = w => String(w || '').trim().toLowerCase();
+    const ler = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
+    const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+    function logado() {
+        try {
+            const s = JSON.parse(localStorage.getItem('capySession') || 'null');
+            return !!(s && s.id && s.id !== 'guest');
+        } catch (e) { return false; }
+    }
+
+    function salvas() { return new Set(ler(SALVAS, [])); }
+    function marcar(lista) { gravar(SALVAS, Array.from(new Set(lista.map(chave).filter(Boolean))).slice(-3000)); }
+    function jaSalva(word) { return salvas().has(chave(word)); }
+
+    function origemAtual() {
+        let titulo = '';
+        try { titulo = (window.YARA_WIDGET && window.YARA_WIDGET.lessonTitle) || document.title || ''; } catch (e) {}
+        let url = '';
+        try { url = (location.pathname || '').replace(/^\//, '') + (location.hash || ''); } catch (e) {}
+        return { titulo: String(titulo).slice(0, 80), url: url.slice(0, 120) };
+    }
+    function idiomaAtual() {
+        try { return (window.YARA_WIDGET && window.YARA_WIDGET.lang) || 'en'; } catch (e) { return 'en'; }
+    }
+
+    async function salvar(p) {
+        const en = String(p && p.en || '').trim().slice(0, 60);
+        if (!en) return { ok: false };
+        const item = {
+            en, pt: p.pt == null ? null : String(p.pt).slice(0, 80),
+            ctx: String(p.ctx || '').slice(0, 200),
+            origem: p.origem || origemAtual(),
+            lang: p.lang || idiomaAtual(),
+        };
+        try { if (typeof window.capyTrack === 'function') window.capyTrack('notebook_word_saved', { lang: item.lang, origem: item.origem.url.split(/[?#]/)[0] }); } catch (e) {}
+        if (!logado()) {
+            const lista = ler(LOCAL, []).filter(w => chave(w.en) !== chave(en));
+            lista.push({ ...item, criadaEm: Date.now() });
+            gravar(LOCAL, lista.slice(-500));
+            marcar([...salvas(), en]);
+            return { ok: true, local: true };
+        }
+        try {
+            const r = await fetch('/api/notebook', {
+                method: 'POST', credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(item),
+            });
+            if (!r.ok) return { ok: false };
+            const d = await r.json().catch(() => ({}));
+            if (Array.isArray(d.words)) marcar(d.words.map(w => w.en)); else marcar([...salvas(), en]);
+            return { ok: true, words: d.words };
+        } catch (e) { return { ok: false }; }
+    }
+
+    return { salvar, jaSalva, marcar, logado, origemAtual, LOCAL, SALVAS };
+})();
+
 // ── CapyTranslate: shared click-to-translate word component ────────────────
 // Extracted from the newsline.html / historyline.html inline implementations
 // (renderClickable / onWordClick / tokenize + nl-tooltip + capyNewsTrans_
@@ -1833,6 +1909,12 @@ window.CapyTranslate = (function () {
 .capy-t-word:hover{background:#fce7f3}
 .capy-t-word.capy-t-learned{text-decoration:underline;text-decoration-color:#f9a8d4;text-decoration-style:dotted;text-underline-offset:2px}
 #${TOOLTIP_ID}{display:none;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.35}
+.capy-nb-add{display:block;width:100%;margin-top:8px;padding:6px 10px;border:0;border-radius:9999px;background:#ec4899;color:#fff;font:800 11px/1.2 'Plus Jakarta Sans',sans-serif;cursor:pointer;transition:transform .1s}
+.capy-nb-add:active{transform:scale(.98)}
+.capy-nb-add[disabled]{cursor:default;opacity:.9}
+.capy-nb-add.capy-nb-ok{background:#10b981}
+.capy-nb-aviso{margin-top:6px;font-weight:600;font-size:11px;color:#fbcfe8}
+.capy-nb-aviso a{color:#fff;text-decoration:underline}
 `;
         document.head.appendChild(style);
     }
@@ -1888,6 +1970,49 @@ window.CapyTranslate = (function () {
         } catch (e) {}
     }
 
+    // "＋ Smart Notebook" no balão (1/dez/2026). Montado por DOM, sem onclick,
+    // para valer também nas páginas com CSP rígida (script-src-attr 'none').
+    function botaoCaderno(tip, word, pt, context) {
+        try {
+            const nb = window.CapyNotebook;
+            if (!nb || !word) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'capy-nb-add';
+            const marcarSalva = () => {
+                btn.textContent = '✓ No seu Smart Notebook';
+                btn.classList.add('capy-nb-ok');
+                btn.disabled = true;
+            };
+            if (nb.jaSalva(word)) marcarSalva();
+            else btn.textContent = '＋ Smart Notebook';
+            btn.addEventListener('click', async e => {
+                e.stopPropagation();
+                if (btn.disabled) return;
+                btn.disabled = true;
+                btn.textContent = 'Salvando…';
+                const r = await nb.salvar({ en: word, pt, ctx: context });
+                if (!r || !r.ok) {
+                    btn.disabled = false;
+                    btn.textContent = '⚠️ Não salvou. Tocar de novo';
+                    return;
+                }
+                marcarSalva();
+                if (r.local && !tip.querySelector('.capy-nb-aviso')) {
+                    const aviso = document.createElement('p');
+                    aviso.className = 'capy-nb-aviso';
+                    aviso.append('Salva neste aparelho. ');
+                    const a = document.createElement('a');
+                    a.href = '4_Login_Capy_Yara_Welcomes_You.html';
+                    a.textContent = 'Crie sua conta grátis';
+                    aviso.append(a, ' para guardar suas palavras.');
+                    tip.appendChild(aviso);
+                }
+            });
+            tip.appendChild(btn);
+        } catch (e) { /* o balão continua funcionando sem o botão */ }
+    }
+
     async function onWordClick(span) {
         try {
             const word    = span.dataset.word || '';
@@ -1899,6 +2024,7 @@ window.CapyTranslate = (function () {
             const cached = getCachedTranslation(word);
             if (cached) {
                 tip.innerHTML = `<p class="text-sm">${escapeHtml(word)}</p><p class="text-pink-300">${escapeHtml(cached)}</p>`;
+                botaoCaderno(tip, word, cached, context);
                 positionTooltip(tip, span);
                 span.classList.add('capy-t-learned');
                 return;
@@ -1917,6 +2043,7 @@ window.CapyTranslate = (function () {
                 const translation = obj.translation || '—';
                 setCachedTranslation(word, translation);
                 tip.innerHTML = `<p class="text-sm">${escapeHtml(word)}</p><p class="text-pink-300">${escapeHtml(translation)}</p>`;
+                if (translation !== '—') botaoCaderno(tip, word, translation, context);
                 positionTooltip(tip, span);
                 span.classList.add('capy-t-learned');
             } catch (e) {
