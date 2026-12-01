@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta http-equiv="Pragma" content="no-cache"/>
+<meta http-equiv="Expires" content="0"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Smart Notebook — Capy Yara English</title>
+<meta name="description" content="Seu Smart Notebook: as palavras que você salvou tocando no ＋ do balão de tradução, com a frase de onde vieram e revisão diária."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config={darkMode:"class",theme:{extend:{
+    colors:{"navy":"#001f3f","navy-light":"#002d5c","pink-brand":"#ec4899","green-brand":"#10b981"},
+    fontFamily:{"headline":["Plus Jakarta Sans"],"body":["Plus Jakarta Sans"],"label":["Plus Jakarta Sans"]},
+    borderRadius:{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"}
+  }}}
+</script>
+<style>
+  body{font-family:'Plus Jakarta Sans',sans-serif}
+  .hidden{display:none!important}
+  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
+  .nb-chip{border-radius:9999px;padding:.45rem .9rem;font-weight:800;font-size:.8rem;background:#f1f5f9;color:#334155;transition:transform .1s}
+  .nb-chip:active,.nb-btn:active{transform:scale(.98)}
+  .nb-chip.ativo{background:#ec4899;color:#fff}
+  .nb-btn{border-radius:9999px;font-weight:900;transition:transform .1s}
+  .nb-ctx mark{background:#fce7f3;color:#be185d;border-radius:.35rem;padding:0 .15rem}
+  @keyframes nbIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .nb-in{animation:nbIn .35s ease both}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
+<script src="analytics.js?v=ga1" defer></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+<div id="top-nav-placeholder"></div>
+<div id="side-nav-placeholder"></div>
+
+<main class="md:pl-32 pt-28 pb-32 md:pb-16 px-4 sm:px-6 max-w-3xl mx-auto flex flex-col gap-6">
+
+  <!-- Hero -->
+  <section class="relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-navy via-violet-950 to-pink-600 text-white p-7 sm:p-9">
+    <div class="absolute -right-4 -top-4 text-7xl opacity-20 select-none" aria-hidden="true">📒</div>
+    <p class="text-pink-200 text-xs font-black uppercase tracking-widest">Suas palavras</p>
+    <h1 class="text-3xl sm:text-4xl font-black mt-1">Smart Notebook</h1>
+    <p class="text-white/80 text-sm mt-2 max-w-md">Toque numa palavra em qualquer aula e depois no <b>＋ Smart Notebook</b>. Ela fica guardada aqui, com a frase de onde veio.</p>
+    <div class="flex flex-wrap gap-3 mt-5 text-sm font-black">
+      <span class="bg-white/15 rounded-full px-4 py-2"><span id="nb-total">0</span> <span id="nb-total-txt">palavras</span></span>
+      <span class="bg-white/15 rounded-full px-4 py-2">🌳 <span id="nb-dominadas">0</span> <span id="nb-dominadas-txt">dominadas</span></span>
+    </div>
+  </section>
+
+  <!-- Aviso visitante -->
+  <section id="nb-visitante" class="hidden rounded-[1.5rem] bg-pink-50 text-pink-900 p-5 text-sm font-semibold">
+    Suas palavras estão salvas só neste aparelho.
+    <a href="4_Login_Capy_Yara_Welcomes_You.html" class="font-black underline">Crie sua conta grátis</a>
+    para guardá-las e revisar em qualquer lugar.
+  </section>
+
+  <!-- Revisão do dia -->
+  <section id="nb-revisao-card" class="hidden rounded-[3rem] bg-white p-6 sm:p-7 shadow-sm">
+    <div class="flex items-center justify-between gap-4 flex-wrap">
+      <div>
+        <p class="text-xs font-black uppercase tracking-widest text-pink-500">Revisão do dia</p>
+        <h2 class="text-xl font-black mt-1"><span id="nb-vencidas">0 palavras esperando</span> por você</h2>
+        <p class="text-slate-500 text-sm mt-1">Uns 2 minutos. Veja a palavra, tente lembrar e confira.</p>
+      </div>
+      <button id="nb-revisar" type="button" class="nb-btn bg-pink-500 text-white px-6 py-3 shadow-lg shadow-pink-500/30"><span id="nb-revisar-n">Revisar 5 palavras</span></button>
+    </div>
+  </section>
+
+  <!-- Sessão de revisão -->
+  <section id="nb-sessao" class="hidden rounded-[3rem] bg-navy text-white p-6 sm:p-8 nb-in">
+    <div class="flex items-center justify-between text-xs font-black text-white/60">
+      <span id="nb-sessao-pos">1 de 5</span>
+      <button id="nb-sessao-sair" type="button" class="nb-btn bg-white/10 px-3 py-1">Sair</button>
+    </div>
+    <div id="nb-cartao" class="text-center py-6">
+      <p id="nb-cartao-palavra" class="text-4xl font-black break-words"></p>
+      <button id="nb-cartao-ouvir" type="button" class="nb-btn mt-3 bg-white/10 px-4 py-2 text-sm"><span class="material-symbols-outlined align-middle text-base">volume_up</span> Ouvir</button>
+      <div id="nb-cartao-verso" class="hidden mt-5">
+        <p id="nb-cartao-traducao" class="text-2xl font-black text-pink-300"></p>
+        <p id="nb-cartao-ctx" class="nb-ctx mt-3 text-white/80 text-sm italic"></p>
+      </div>
+    </div>
+    <div id="nb-acoes-frente" class="flex justify-center">
+      <button id="nb-mostrar" type="button" class="nb-btn bg-pink-500 text-white px-8 py-3">Mostrar tradução</button>
+    </div>
+    <div id="nb-acoes-verso" class="hidden grid grid-cols-2 gap-3">
+      <button id="nb-nao-lembrei" type="button" class="nb-btn bg-white/10 px-4 py-3">Não lembrei</button>
+      <button id="nb-lembrei" type="button" class="nb-btn bg-emerald-500 px-4 py-3">Lembrei ✓</button>
+    </div>
+  </section>
+
+  <section id="nb-fim" class="hidden rounded-[3rem] bg-emerald-50 text-emerald-900 p-7 text-center nb-in">
+    <div class="text-5xl">🏆</div>
+    <h2 class="text-xl font-black mt-2">Revisão feita!</h2>
+    <p id="nb-fim-placar" class="text-sm font-semibold mt-1"></p>
+    <p id="nb-fim-xp" class="hidden text-sm font-black mt-2 text-emerald-700">+10 XP 🔥</p>
+    <button id="nb-fim-ok" type="button" class="nb-btn mt-4 bg-emerald-500 text-white px-6 py-2.5">Voltar ao caderno</button>
+  </section>
+
+  <!-- Busca e filtros -->
+  <section id="nb-ferramentas" class="flex flex-col gap-3">
+    <label class="relative block">
+      <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+      <input id="nb-busca" type="search" placeholder="Buscar palavra, tradução ou frase" autocomplete="off"
+             class="w-full rounded-full border-0 bg-white shadow-sm pl-12 pr-5 py-3 text-base font-semibold focus:ring-2 focus:ring-pink-400"/>
+    </label>
+    <div id="nb-status" class="flex flex-wrap gap-2">
+      <button type="button" class="nb-chip ativo" data-status="">Todas</button>
+      <button type="button" class="nb-chip" data-status="nova">🌱 Novas</button>
+      <button type="button" class="nb-chip" data-status="aprendendo">🌿 Aprendendo</button>
+      <button type="button" class="nb-chip" data-status="dominada">🌳 Dominadas</button>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <select id="nb-idioma" class="rounded-full border-0 bg-white shadow-sm text-sm font-bold py-2 pl-4 pr-9"><option value="">Todos os idiomas</option></select>
+      <select id="nb-origem" class="rounded-full border-0 bg-white shadow-sm text-sm font-bold py-2 pl-4 pr-9 max-w-[16rem]"><option value="">Todas as aulas</option></select>
+    </div>
+  </section>
+
+  <!-- Lista -->
+  <section id="nb-lista" class="flex flex-col gap-3" aria-live="polite"></section>
+
+  <section id="nb-vazio" class="hidden rounded-[3rem] bg-white p-8 text-center shadow-sm">
+    <div class="text-5xl">📒</div>
+    <h2 class="text-xl font-black mt-3">Seu caderno ainda está vazio</h2>
+    <p class="text-slate-500 text-sm mt-2 max-w-sm mx-auto">Numa aula, toque em qualquer palavra para ver a tradução. No balão, toque em <b class="text-pink-500">＋ Smart Notebook</b> e ela aparece aqui.</p>
+    <a href="classes.html" class="nb-btn inline-block mt-5 bg-pink-500 text-white px-6 py-3">Ir para as aulas</a>
+  </section>
+  <p id="nb-sem-resultado" class="hidden text-center text-slate-500 font-semibold py-6">Nenhuma palavra com esse filtro.</p>
+  <p id="nb-carregando" class="text-center text-slate-400 font-semibold py-6">Abrindo seu caderno…</p>
+</main>
+
+<div id="footer-placeholder"></div>
+<div id="mobile-nav-placeholder"></div>
+
+<script src="capy-skins.js?v=skins1"></script>
+<script src="auth-secure.js?v=seg1"></script>
+<script src="store.js?v=xpfix"></script>
+<script src="streak-overlay.js?v=land1"></script>
+<script src="badge-toast.js?v=c52d7db"></script>
+<script src="components.js?v=seg3"></script>
+<script src="tts-fr.js?v=fr1"></script>
+<script src="tts-en.js?v=som2"></script>
+<script src="smart-notebook.js?v=nb1"></script>
+<script>
+  Components.mount('top-nav-placeholder', Components.renderTopNav('notebook'));
+  Components.mount('side-nav-placeholder', Components.renderSideNav('notebook'));
+  Components.mount('mobile-nav-placeholder', Components.renderMobileNav('notebook'));
+  Components.mount('footer-placeholder', Components.renderFooter());
+</script>
+</body>
+</html>

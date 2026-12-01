@@ -81,8 +81,13 @@
 
     function gravarLocal(lista) {
         try {
+            // As palavras do Smart Notebook (salvaEm > removidaEm) têm lista e
+            // revisão próprias (smart_notebook.html) e moram no servidor sem
+            // teto de 80: aqui ficam só as das aulas, senão um caderno grande
+            // empurraria para fora as palavras erradas que a trilha revisa.
+            const doCaderno = w => (Number(w && w.salvaEm) || 0) > (Number(w && w.removidaEm) || 0);
             const cortada = lista
-                .slice()
+                .filter(w => !doCaderno(w))
                 .sort((a, b) => (a.mastered - b.mastered) || (a.srs.nextDue - b.srs.nextDue))
                 .slice(0, TETO);
             localStorage.setItem(CHAVE_LOCAL, JSON.stringify(cortada));

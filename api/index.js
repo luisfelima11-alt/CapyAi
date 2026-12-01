@@ -2560,19 +2560,51 @@ async function lerMemoria(appUserId) {
     return { words: Array.isArray(d?.data?.words) ? d.data.words : [], updatedAt: d?.updated_at || null };
 }
 
+// Smart Notebook (1/dez/2026): a palavra que o aluno salvou de propósito (o "+" do
+// balão de tradução) mora nesta mesma memória, com campos a mais. "Salva" e
+// "removida" são carimbos de hora, não flags: a união continua comutativa (vence
+// o maior carimbo) e um aparelho com uma cópia velha não ressuscita palavra que o
+// aluno tirou do caderno.
+const NOTEBOOK_LANGS = new Set(['en', 'fr', 'es', 'it', 'tr']);
+const NOTEBOOK_TETO = 2000;     // palavras salvas; as erradas continuam com teto de 80
+const carimbo = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.min(n, 4102444800000) : 0; };
+const estaNoCaderno = w => carimbo(w && w.salvaEm) > carimbo(w && w.removidaEm);
+function origemDoCaderno(o) {
+    if (!o || typeof o !== 'object') return null;
+    const titulo = String(o.titulo || '').replace(/[<>]/g, '').trim().slice(0, 80);
+    // Só endereço do próprio site, relativo: nada de http:, //, javascript:.
+    // Uma barra no começo (location.pathname) é aceita; "//host" é outro site.
+    const bruto = String(o.url || '').trim();
+    const url = bruto.startsWith('//') ? '' : bruto.replace(/^\//, '').slice(0, 120);
+    const urlOk = /^[\w\-.\/?=&%#]+$/.test(url) && !/^[a-z]+:/i.test(url) && !url.startsWith('/');
+    return (titulo || urlOk) ? { titulo, url: urlOk ? url : '' } : null;
+}
+
 async function mesclarMemoria(appUserId, entrando) {
     const chave = w => String(w?.en || '').trim().toLowerCase();
-    const limpar = w => ({
-        en:       String(w.en || '').slice(0, 60),
-        pt:       w.pt == null ? null : String(w.pt).slice(0, 80),
-        source:   String(w.source || '').slice(0, 40),
-        lessonId: Number(w.lessonId) || 0,
-        mastered: Boolean(w.mastered),
-        srs: {
-            streak:  Math.max(0, Math.min(99, Number(w?.srs?.streak) || 0)),
-            nextDue: Math.max(0, Number(w?.srs?.nextDue) || 0),
-        },
-    });
+    const limpar = w => {
+        const out = {
+            en:       String(w.en || '').slice(0, 60),
+            pt:       w.pt == null ? null : String(w.pt).slice(0, 80),
+            source:   String(w.source || '').slice(0, 40),
+            lessonId: Number(w.lessonId) || 0,
+            mastered: Boolean(w.mastered),
+            srs: {
+                streak:  Math.max(0, Math.min(99, Number(w?.srs?.streak) || 0)),
+                nextDue: Math.max(0, Number(w?.srs?.nextDue) || 0),
+            },
+        };
+        // Campos do Smart Notebook: só entram quando vêm, para não inchar as
+        // palavras erradas das aulas.
+        if (carimbo(w.salvaEm)) out.salvaEm = carimbo(w.salvaEm);
+        if (carimbo(w.removidaEm)) out.removidaEm = carimbo(w.removidaEm);
+        if (carimbo(w.revistaEm)) out.revistaEm = carimbo(w.revistaEm);
+        if (w.ctx) out.ctx = String(w.ctx).replace(/[<>]/g, '').slice(0, 200);
+        const origem = origemDoCaderno(w.origem);
+        if (origem) out.origem = origem;
+        if (NOTEBOOK_LANGS.has(w.lang)) out.lang = w.lang;
+        return out;
+    };
 
     const atual = await lerMemoria(appUserId);
     const mapa = new Map();
@@ -2587,23 +2619,42 @@ async function mesclarMemoria(appUserId, entrando) {
         const novo = limpar(bruto);
         const velho = mapa.get(k);
         if (!velho) { mapa.set(k, novo); continue; }
-        const vence = novo.srs.streak > velho.srs.streak ? novo : velho;
-        mapa.set(k, {
+        // A revisão do caderno grava a hora (revistaEm): a revisão mais recente
+        // vence, e assim "não lembrei" consegue baixar o streak. Sem essa hora,
+        // vale a regra antiga: o maior streak.
+        const rn = carimbo(novo.revistaEm), rv = carimbo(velho.revistaEm);
+        const vence = (rn || rv) ? (rn > rv ? novo : velho)
+                                 : (novo.srs.streak > velho.srs.streak ? novo : velho);
+        const junta = {
             ...vence,
             // Domínio é fato positivo: uma vez dominada, fica dominada. Numa
             // união, ausência seria ambígua ("dominei" e "nunca vi neste
             // aparelho" ficariam idênticos) — por isso a flag, não a remoção.
             mastered: velho.mastered || novo.mastered,
             pt:       velho.pt || novo.pt,
-        });
+        };
+        // Caderno: cada carimbo fica com o maior; frase e origem, com a primeira.
+        for (const c of ['salvaEm', 'removidaEm', 'revistaEm']) {
+            const m = Math.max(carimbo(velho[c]), carimbo(novo[c]));
+            if (m) junta[c] = m; else delete junta[c];
+        }
+        const ctx = velho.ctx || novo.ctx; if (ctx) junta.ctx = ctx;
+        const origem = velho.origem || novo.origem; if (origem) junta.origem = origem;
+        const lang = velho.lang || novo.lang; if (lang) junta.lang = lang;
+        mapa.set(k, junta);
     }
 
     // Teto explícito, ANTES do sanitizeStoredJson, que corta arrays em 100
     // em silêncio. Quem decide o corte é esta regra, com ordem que faz
     // sentido (o que vence mais cedo fica), não o truncamento cego.
-    const words = [...mapa.values()]
-        .sort((a, b) => (a.mastered - b.mastered) || (a.srs.nextDue - b.srs.nextDue))
-        .slice(0, 80);
+    const ordem = (a, b) => (a.mastered - b.mastered) || (a.srs.nextDue - b.srs.nextDue);
+    const todas = [...mapa.values()];
+    // As salvas no caderno têm teto próprio (o aluno escolheu guardar); as
+    // erradas das aulas continuam com o teto de 80.
+    const words = [
+        ...todas.filter(estaNoCaderno).sort((a, b) => carimbo(b.salvaEm) - carimbo(a.salvaEm)).slice(0, NOTEBOOK_TETO),
+        ...todas.filter(w => !estaNoCaderno(w)).sort(ordem).slice(0, 80),
+    ].sort(ordem);
 
     await sb('/user_state', {
         method: 'POST',
@@ -4583,6 +4634,32 @@ Respond ONLY with valid JSON, no markdown:
         const entrando = Array.isArray(body.words) ? body.words : [];
         if (!entrando.length) { res.status(200).json(await lerMemoria(identity.appUserId)); return; }
         res.status(200).json(await mesclarMemoria(identity.appUserId, entrando));
+        return;
+    }
+
+    // ── Smart Notebook (1/dez/2026): o "+" do balão de tradução ─────────────
+    // Uma palavra por pedido (o corpo do POST /api/memory tem limite e manda a
+    // lista inteira). O id vem da sessão; a leitura continua no GET /api/memory.
+    if (req.method === 'POST' && (url === '/api/notebook' || url === '/api/notebook/remover' || url === '/api/notebook/importar')) {
+        assertCsrf(req);
+        const identity = await requireAppUser(req, res);
+        const body = (await readBody(req)) || {};
+        const agora = Date.now();
+        let entrando = [];
+        if (url === '/api/notebook/importar') {
+            entrando = (Array.isArray(body.words) ? body.words : []).slice(0, 50)
+                .map(w => ({ ...w, salvaEm: Math.min(carimbo(w && w.criadaEm) || agora, agora), removidaEm: 0, revistaEm: 0, mastered: false, srs: {} }));
+        } else {
+            const en = String(body.en || '').trim().slice(0, 60);
+            if (!en) throw new HttpError(400, 'palavra_obrigatoria', 'Escolha uma palavra.');
+            entrando = url === '/api/notebook'
+                ? [{ en, pt: body.pt, ctx: body.ctx, origem: body.origem, lang: body.lang, salvaEm: agora, srs: { streak: 0, nextDue: agora } }]
+                : [{ en, removidaEm: agora }];
+        }
+        entrando = entrando.filter(w => w && String(w.en || '').trim());
+        if (!entrando.length) { res.status(400).json({ error: 'sem_palavras' }); return; }
+        const mem = await mesclarMemoria(identity.appUserId, entrando);
+        res.status(200).json({ ok: true, words: mem.words.filter(estaNoCaderno) });
         return;
     }
 

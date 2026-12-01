@@ -95,6 +95,7 @@ const NOVOS = [
   { nome: /Preparação/, pagina: /\/preparacao\.html$/ },
   { nome: /Story Time/, pagina: /\/story_time\.html$/ },
   { nome: /Ranking/, pagina: /\/leaderboard\.html$/ },
+  { nome: /Smart Notebook/, pagina: /\/smart_notebook\.html$/ },
 ];
 
 test.describe('Mais (celular): Preparação, Story Time e Ranking', () => {
@@ -112,7 +113,7 @@ test.describe('Mais (celular): Preparação, Story Time e Ranking', () => {
 test('menu lateral (computador): Preparação, Story Time e Ranking, também na Minha conta', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await abrir(page, 'account.html');
-  for (const titulo of ['Preparação de aula', 'Story Time', 'Ranking']) {
+  for (const titulo of ['Preparação de aula', 'Story Time', 'Ranking', 'Smart Notebook']) {
     await expect(page.locator(`#side-nav-placeholder button[title="${titulo}"]`)).toHaveCount(1);
   }
   await page.locator('#side-nav-placeholder button[title="Ranking"]').evaluate(b => b.click());
