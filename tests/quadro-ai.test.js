@@ -135,3 +135,18 @@ test('pedido vazio não gasta IA', async () => {
   assert.equal(r.json.error, 'mensagem_obrigatoria');
   assert.equal(pedidosIa.length, 0);
 });
+
+test('a Yara vê os cartões da lousa e diz se acrescenta, substitui ou não mexe', async () => {
+  pedidosIa = [];
+  const cartoes = [{ reply: 'x', cards: [{ en: 'Hello there.', pt: 'Olá.' }] }];
+  respostaDaIa = { status: 200, texto: JSON.stringify({ ...cartoes[0], boardAction: 'replace' }) };
+  let r = await pedir({ sala: 'geral', message: 'Limpe e coloque frases novas', boardCards: [{ badge: 'Frase 1', en: 'Good morning <b>class</b>', pt: 'Bom dia' }] });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.boardAction, 'replace');
+  assert.match(pedidosIa[0].messages[0].content, /CARDS CURRENTLY ON THE WHITEBOARD/);
+  assert.match(pedidosIa[0].messages[0].content, /Good morning/);
+
+  respostaDaIa = { status: 200, texto: JSON.stringify({ ...cartoes[0], boardAction: 'apagar-tudo' }) };
+  r = await pedir({ sala: 'geral', message: 'Mais frases' });
+  assert.equal(r.json.boardAction, 'append', 'ação desconhecida vira "acrescentar"');
+});
