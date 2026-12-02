@@ -52,6 +52,13 @@ const ICONES = {
   busca: [['circle', { cx: 11, cy: 11, r: 8 }], ['path', { d: 'm21 21-4.3-4.3' }]],
   mais: [['path', { d: 'M12 5v14M5 12h14' }]],
   enviar: [['path', { d: 'm22 2-7 20-4-9-9-4z' }], ['path', { d: 'M22 2 11 13' }]],
+  // Seção Plano (admin-plano.js)
+  fechar: [['path', { d: 'M18 6 6 18M6 6l12 12' }]],
+  calendario: [['rect', { x: 3, y: 4, width: 18, height: 18, rx: 2 }], ['path', { d: 'M16 2v4M8 2v4M3 10h18' }]],
+  mapa: [['circle', { cx: 12, cy: 12, r: 3 }], ['circle', { cx: 4, cy: 5, r: 2 }], ['circle', { cx: 20, cy: 5, r: 2 }], ['circle', { cx: 4, cy: 19, r: 2 }], ['circle', { cx: 20, cy: 19, r: 2 }],
+    ['path', { d: 'M9.5 10.5 5.5 6.5M14.5 10.5l4-4M9.5 13.5l-4 4M14.5 13.5l4 4' }]],
+  lapis: [['path', { d: 'M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z' }]],
+  plano: [['path', { d: 'M9 11l3 3L22 4' }], ['path', { d: 'M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11' }]],
 };
 function icone(nome, tam = 18) {
   const NS = 'http://www.w3.org/2000/svg';
@@ -368,10 +375,13 @@ $('logout-btn').addEventListener('click', () => Auth.logout());
 // #hoje · #alunos · #aluno/<id> · #conteudo · #dinheiro · #avisos
 const TITULOS = { hoje: 'Hoje', alunos: 'Alunos', aluno: 'Aluno', conteudo: 'Conteúdo', dinheiro: 'Dinheiro', avisos: 'Avisos' };
 
+// A tela inicial é o Plano (dez/2026: o foco do Luis é vender), se a seção carregou.
+const telaInicial = () => (Object.prototype.hasOwnProperty.call(TITULOS, 'plano') ? 'plano' : 'hoje');
+
 function rotaAtual() {
-  const h = String((window.location && window.location.hash) || '#hoje').slice(1);
+  const h = String((window.location && window.location.hash) || '').slice(1) || telaInicial();
   const [nome, ...resto] = h.split('/');
-  if (!Object.prototype.hasOwnProperty.call(TITULOS, nome)) return { nome: 'hoje', id: null };
+  if (!Object.prototype.hasOwnProperty.call(TITULOS, nome)) return { nome: telaInicial(), id: null };
   let id = null;
   try { id = resto.length ? decodeURIComponent(resto.join('/')) : null; } catch (e) { id = null; }
   return { nome, id };
@@ -393,7 +403,8 @@ function render() {
   fecharMenu();
   const r = rotaAtual();
   for (const s of document.querySelectorAll('[data-secao]')) s.classList.toggle('hidden', s.dataset.secao !== r.nome);
-  const naNav = r.nome === 'aluno' ? 'alunos' : r.nome;
+  // A ficha do aluno acende "Alunos"; uma página do plano acende o link dela.
+  const naNav = r.nome === 'aluno' ? 'alunos' : (r.nome === 'plano-pagina' && r.id ? `plano-pagina/${r.id}` : r.nome);
   for (const a of document.querySelectorAll('[data-nav]')) {
     if (a.dataset.nav === naNav) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -539,7 +550,12 @@ async function telaHoje() {
     .sort((x, y) => (x.status === 'never_started' ? 0 : 1) - (y.status === 'never_started' ? 0 : 1) || (y.daysSincePractice || 0) - (x.daysSincePractice || 0))
     .slice(0, 3);
 
+  // O que o plano de vendas manda fazer hoje (admin-plano.js), quando a seção existe.
+  const planoHoje = PLANO && PLANO.blocoHoje ? await PLANO.blocoHoje().catch(() => null) : null;
+  if (!aindaEm('hoje')) return;
+
   montar(S,
+    planoHoje,
     bloco('A turma hoje', null, kpis),
     cartaoYara,
     bloco('Quem precisa de você', { href: '#alunos', texto: 'Ver todos' },
@@ -1047,6 +1063,14 @@ async function telaAvisos() {
 }
 
 const TELAS = { hoje: telaHoje, alunos: telaAlunos, aluno: telaAluno, conteudo: telaConteudo, dinheiro: telaDinheiro, avisos: telaAvisos };
+
+// ── Seção Plano (admin-plano.js, carregado ANTES deste arquivo) ─────────────
+// O plano de vendas registra as telas dele aqui, com as mesmas ferramentas deste
+// script. Sem o arquivo (ou num teste que roda só este), o admin segue como era.
+const PLANO = typeof window.CapyAdminPlano === 'function'
+  ? window.CapyAdminPlano({ el, icone, api, postar, toast, montar, carregando, mostrarErro, aindaEm, bloco, carregar, esquecer, copiar, linkWhatsApp, hojeISO, numero, FUSO })
+  : null;
+if (PLANO) { Object.assign(TITULOS, PLANO.titulos); Object.assign(TELAS, PLANO.telas); }
 
 // ── Boot ───────────────────────────────────────────────────────────────────
 Auth.ready().then(user => {
