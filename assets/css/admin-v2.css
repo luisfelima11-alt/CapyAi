@@ -455,3 +455,99 @@ a.linha:hover { background: var(--cartao-2); color: var(--texto); }
 .mfa-aviso { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 20px 0; }
 .mfa-aviso p { margin: 0; }
 .mfa-aviso .botao { white-space: nowrap; flex-shrink: 0; }
+
+/* ══ Vendas (03/dez/2026): leads, ficha do lead, funil e agenda ═══════════ */
+.barra-acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+input.busca { flex: 1 1 240px; width: auto; font-size: 16px; color: var(--texto); outline: none; }
+input.busca:focus { border-color: var(--agua); }
+.filtros__sep { width: 1px; align-self: stretch; background: var(--linha); margin: 0 2px; }
+.aviso--acao { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.linha--link { flex: 1 1 200px; padding: 0; min-height: 44px; flex-wrap: nowrap; }
+a.linha--link:hover { background: none; }
+a.linha--link:hover .linha__titulo { color: var(--agua-claro); }
+.tag--atrasada { background: var(--erro-suave); color: var(--erro); }
+.coluna { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.form-lead select, .form-conversa select, .form-conversa textarea, .form-reuniao select, .form-reuniao input {
+  width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid var(--linha-forte); border-radius: 10px;
+  background: var(--fundo); color: var(--texto); font-size: 16px;
+}
+.form-conversa textarea { padding: 12px 14px; min-height: 72px; resize: vertical; line-height: 1.5; }
+.form-conversa, .form-reuniao { display: flex; flex-direction: column; gap: 10px; }
+.form-reuniao { padding: 14px; border-radius: 12px; background: var(--cartao-2); }
+.form-reuniao input, .form-reuniao select { background: var(--fundo); }
+.caixa-linha { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--texto-2); cursor: pointer; }
+.caixa-linha input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--agua); flex-shrink: 0; }
+.linha-form input[type="date"] { flex: 0 1 160px; }
+
+/* Ficha do lead */
+.ficha__topo .linha { padding: 0; min-height: 0; }
+.ficha__nome { font-size: 20px; font-weight: 800; overflow-wrap: anywhere; }
+.ficha__valor { font-size: 18px; font-weight: 800; color: var(--rosa-claro); white-space: nowrap; }
+.ficha__perfil { margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--texto-2); }
+.ficha__perfil strong { color: var(--texto); }
+.trilha { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.trilha__passo {
+  flex: 1 0 auto; min-height: 42px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--linha-forte);
+  background: var(--cartao); color: var(--texto-2); font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.trilha__passo:hover { color: var(--texto); background: var(--cartao-2); }
+.trilha__passo[aria-pressed="true"] { background: var(--agua); border-color: var(--agua); color: var(--navy); font-weight: 800; }
+.trilha__passo--ganho[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); }
+.trilha__passo--perdido[aria-pressed="true"] { background: var(--erro); border-color: var(--erro); color: #2a0b0b; }
+.modelo { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; }
+.modelo__texto { font-size: 13px; color: var(--texto-2); line-height: 1.5; }
+.tempo { list-style: none; margin: 0; padding: 0 0 0 14px; display: flex; flex-direction: column; gap: 12px; border-left: 2px solid var(--linha); }
+.tempo__item { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.tempo__item::before {
+  content: ""; position: absolute; left: -20px; top: 5px; width: 10px; height: 10px; border-radius: 5px;
+  background: var(--agua); box-shadow: 0 0 0 3px var(--fundo);
+}
+.tempo__item--entrada::before { background: var(--rosa); }
+.tempo__quando { font-size: 12px; color: var(--texto-3); font-weight: 600; }
+.tempo__texto { font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Reuniões (ficha e agenda) */
+.reuniao { display: flex; align-items: center; gap: 12px; padding: 12px 14px; flex-wrap: wrap; }
+.reuniao--cancelada { opacity: .55; }
+.reuniao__hora {
+  width: 58px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding: 6px 0;
+  border-radius: 10px; background: var(--agua-suave); color: var(--agua-claro);
+}
+.reuniao__hora strong { font-size: 15px; font-weight: 800; }
+.reuniao__hora span { font-size: 11px; font-weight: 600; }
+.reuniao__acoes { display: flex; gap: 6px; flex-wrap: wrap; width: 100%; }
+.reuniao__acoes:empty { display: none; }
+
+/* Funil em colunas (kanban). No celular, rola de lado. */
+.kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
+.kanban__coluna {
+  display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px; border-radius: var(--raio-grande);
+  background: var(--lateral); border: 1px solid var(--linha); min-height: 240px; transition: border-color .15s, background .15s;
+}
+.kanban__coluna--alvo { border-color: var(--agua); background: rgba(46, 196, 182, .06); }
+.kanban__topo { display: flex; flex-direction: column; gap: 4px; }
+.kanban__nome { align-self: flex-start; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+.kanban__conta { font-size: 12px; color: var(--texto-3); font-weight: 600; }
+.kanban__cartoes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.kanban__cartao {
+  display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 12px;
+  background: var(--cartao); border: 1px solid var(--linha); cursor: grab;
+}
+.kanban__cartao:hover { border-color: var(--linha-forte); }
+.kanban__cartao--arrastando { opacity: .45; }
+.kanban__titulo { font-size: 14px; font-weight: 800; color: var(--texto); overflow-wrap: anywhere; }
+.kanban__titulo:hover { color: var(--agua-claro); }
+.kanban__sub { font-size: 12px; color: var(--texto-3); }
+.kanban__tarefa { font-size: 12px; color: var(--agua-claro); font-weight: 600; }
+.kanban__tarefa--atrasada { color: var(--erro); }
+.kanban__parado { font-size: 12px; color: var(--texto-3); }
+.kanban__parado--alerta { color: var(--atencao); font-weight: 700; }
+.kanban__mover {
+  margin-top: 4px; min-height: 36px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--linha);
+  background: var(--fundo); color: var(--texto-2); font-size: 13px;
+}
+.kanban__vazio { padding: 18px 8px; text-align: center; font-size: 12px; color: var(--texto-3); border: 1px dashed var(--linha-forte); border-radius: 12px; }
+@media (min-width: 900px) { .kanban__mover { display: none; } }
+@media (min-width: 1280px) { .kanban { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow-x: visible; } }
+@media (max-width: 520px) { .form-lead .linha-campos { grid-template-columns: minmax(0, 1fr); } }

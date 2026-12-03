@@ -59,6 +59,9 @@ const ICONES = {
     ['path', { d: 'M9.5 10.5 5.5 6.5M14.5 10.5l4-4M9.5 13.5l-4 4M14.5 13.5l4 4' }]],
   lapis: [['path', { d: 'M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z' }]],
   plano: [['path', { d: 'M9 11l3 3L22 4' }], ['path', { d: 'M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11' }]],
+  // Vendas (admin-vendas.js)
+  telefone: [['path', { d: 'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z' }]],
+  funil: [['path', { d: 'M22 3H2l8 9.46V19l4 2v-8.54L22 3z' }]],
 };
 function icone(nome, tam = 18) {
   const NS = 'http://www.w3.org/2000/svg';
@@ -404,7 +407,7 @@ function render() {
   const r = rotaAtual();
   for (const s of document.querySelectorAll('[data-secao]')) s.classList.toggle('hidden', s.dataset.secao !== r.nome);
   // A ficha do aluno acende "Alunos"; uma página do plano acende o link dela.
-  const naNav = r.nome === 'aluno' ? 'alunos' : (r.nome === 'plano-pagina' && r.id ? `plano-pagina/${r.id}` : r.nome);
+  const naNav = r.nome === 'aluno' ? 'alunos' : r.nome === 'lead' ? 'leads' : (r.nome === 'plano-pagina' && r.id ? `plano-pagina/${r.id}` : r.nome);
   for (const a of document.querySelectorAll('[data-nav]')) {
     if (a.dataset.nav === naNav) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -552,9 +555,12 @@ async function telaHoje() {
 
   // O que o plano de vendas manda fazer hoje (admin-plano.js), quando a seção existe.
   const planoHoje = PLANO && PLANO.blocoHoje ? await PLANO.blocoHoje().catch(() => null) : null;
+  // E o que as vendas pedem hoje (admin-vendas.js): reuniões, tarefas, leads esquecidos.
+  const vendasHoje = VENDAS && VENDAS.blocoHoje ? await VENDAS.blocoHoje().catch(() => null) : null;
   if (!aindaEm('hoje')) return;
 
   montar(S,
+    vendasHoje,
     planoHoje,
     bloco('A turma hoje', null, kpis),
     cartaoYara,
@@ -1071,6 +1077,13 @@ const PLANO = typeof window.CapyAdminPlano === 'function'
   ? window.CapyAdminPlano({ el, icone, api, postar, toast, montar, carregando, mostrarErro, aindaEm, bloco, carregar, esquecer, copiar, linkWhatsApp, hojeISO, numero, FUSO })
   : null;
 if (PLANO) { Object.assign(TITULOS, PLANO.titulos); Object.assign(TELAS, PLANO.telas); }
+
+// ── Vendas: leads, funil e agenda (admin-vendas.js, também carregado ANTES) ──
+const VENDAS = typeof window.CapyAdminVendas === 'function'
+  ? window.CapyAdminVendas({ el, icone, api, postar, toast, montar, carregando, mostrarErro, aindaEm, bloco, carregar, esquecer, copiar, linkWhatsApp, hojeISO, numero, FUSO,
+    reais, dataCurta, quandoFoi, iniciais, primeiroNome, semAcento })
+  : null;
+if (VENDAS) { Object.assign(TITULOS, VENDAS.titulos); Object.assign(TELAS, VENDAS.telas); }
 
 // ── Boot ───────────────────────────────────────────────────────────────────
 Auth.ready().then(user => {
