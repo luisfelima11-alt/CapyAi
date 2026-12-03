@@ -659,6 +659,101 @@ async function requireProfessor(req, res) {
 
 const diaBrasil = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
 
+// ── Plano de vendas do admin (02/dez/2026) ───────────────────────────────────
+// A seção Plano do admin (admin-plano.js). O conteúdo vive nas tabelas plano_*
+// (supabase/migrations/202612020001_plano_de_vendas.sql); até lá, e para toda
+// página que o Luis ainda não editou, vale o rascunho abaixo, combinado com ele.
+// Cada página é uma lista de seções { titulo, texto, itens[] }.
+const PLANO_PAGINAS_PADRAO = {
+    branding: { titulo: 'Branding', blocos: [
+        { titulo: 'Posicionamento', texto: 'O único curso de inglês feito do zero para a sua vida.', itens: [
+            'Curso 100% personalizado: profissão, objetivo, nível e gostos do aluno',
+            'Aulas temáticas com o que a pessoa ama: música, séries, viagem',
+            'A Yara, a IA que lembra do aluno e conversa com ele entre as aulas',
+            'Professor poliglota: inglês, e aprendendo francês e turco em público'] },
+        { titulo: 'Provas', itens: ['Curso Agro English do Luan (do zero, agronomia)', 'GPS Tronic (turma de empresa)', 'Medical English, Entrevista de Emprego e Intermediate'] },
+        { titulo: 'Tom de voz', itens: ['Próximo e leve, como amigo que é professor', 'Mostrar o processo, não só o resultado'] },
+        { titulo: 'Bio dos perfis', itens: ['Pessoal: professor de inglês · aprendendo francês e turco · curso feito para você', 'Capy: inglês conversando com a Yara · aula grátis no link'] },
+    ] },
+    indicacao: { titulo: 'Plano de indicação', blocos: [
+        { titulo: 'Meta de dezembro', texto: 'Pedir indicação e repost a 10 amigos, um por dia útil.' },
+        { titulo: 'Recompensa', texto: 'Aluno que indica e o indicado fecha: R$ 50 de desconto na mensalidade seguinte.' },
+        { titulo: 'Como pedir', itens: ['Mensagem pessoal, 1 a 1 (script "Pedir indicação")', 'Pedir repost do post fixo do perfil pessoal', 'Agradecer e avisar quando a indicação fechar'] },
+    ] },
+    organico: { titulo: 'Plano orgânico', blocos: [
+        { titulo: 'Perfil pessoal (3 vídeos por semana)', itens: ['Aprendendo turco: dia a dia do progresso', 'Aprendendo francês: frases da semana', 'Bastidores: montando o curso personalizado de um aluno'] },
+        { titulo: 'Perfil do Capy (stories todo dia + 4 posts por semana)', itens: ['Dicas de inglês curtas (erros de brasileiro)', 'A Yara em ação (ligação, memória)', 'Story: repost do vídeo do perfil pessoal'] },
+        { titulo: 'Banco de ideias de vídeo', itens: ['"Me conta o que você faz que eu monto seu curso"', 'Inglês do agro em 30 segundos', 'Aula temática de música: aprendendo com uma canção'] },
+    ] },
+    anuncio: { titulo: 'Plano de anúncio', blocos: [
+        { titulo: 'Situação', texto: 'Sem verba por enquanto. Quando decidir, impulsionar os 2 melhores vídeos orgânicos.' },
+        { titulo: 'Conta para 10 alunos (estimativa)', itens: ['Anúncio ruim: ~R$ 1.000 por aluno, ~R$ 10.000 no total', 'Anúncio ok: ~R$ 125 por aluno, ~R$ 1.250', 'Anúncio muito bom: ~R$ 35 por aluno, ~R$ 350', 'O que mais pesa é a aula grátis fechar bem, não o anúncio'] },
+    ] },
+    scripts: { titulo: 'Scripts', blocos: [
+        { titulo: 'Pedir indicação', texto: 'Oi, {nome}! Tudo bem? Tô montando turmas de inglês com um jeito novo: o curso é feito do zero para a vida de cada aluno. Você conhece alguém que quer aprender inglês? Quem indicar e a pessoa fechar ganha R$ 50 de desconto. Se puder repostar meu post fixo, já me ajuda demais!' },
+        { titulo: 'Primeiro contato com lead', texto: 'Oi, {nome}! Aqui é o Luis, professor de inglês. Vi que você quer aprender inglês. Me conta: para que você precisa do inglês e do que você gosta? Com isso eu monto uma aula grátis só para você.' },
+        { titulo: 'Confirmar a aula grátis', texto: 'Oi, {nome}! Passando para confirmar nossa aula grátis de {dia} às {hora}. Preparei ela com os seus interesses. Até lá!' },
+        { titulo: 'Follow-up depois da aula', texto: 'Oi, {nome}! Gostou da aula? Fiquei pensando no plano que montei para você. Quer começar na semana que vem?' },
+        { titulo: 'Objeções', itens: ['"Tá caro": o curso é feito só para você; o 1º mês é sem fidelidade', '"Não tenho tempo": 2 aulas por semana + a Yara nos intervalos', '"Vou pensar": o que falta para você decidir hoje?'] },
+    ] },
+    pedagogico: { titulo: 'Pedagógico', blocos: [
+        { titulo: 'Aula grátis (diagnóstico)', itens: ['Descobrir profissão, objetivo, nível e gostos', 'Dar uma aula montada nesses interesses', 'No fim, a apresentação com o plano e os preços'] },
+        { titulo: 'O que o aluno recebe', itens: ['Curso personalizado (trilha e temas dele)', 'Aulas ao vivo + aulas temáticas', 'A Yara para praticar entre as aulas', 'Reposição grátis no fim de semana se faltar'] },
+    ] },
+    precos: { titulo: 'Preços', blocos: [
+        { titulo: 'Individual', itens: ['1 aula por semana: R$ 280', '2 aulas por semana: R$ 400 (o mais escolhido)', '3 aulas por semana: R$ 600', 'Aula avulsa de quem não é aluno: R$ 70', 'Aula experimental: grátis'] },
+        { titulo: 'Dupla e grupo (2 aulas por semana, por pessoa)', itens: ['Dupla: R$ 300', 'Trio: R$ 250', '4 pessoas: R$ 220', 'Dupla em 1 aula por semana: R$ 200'] },
+        { titulo: 'Empresa', texto: 'Por hora da turma, com nota fiscal. Valor a definir.' },
+    ] },
+    contratos: { titulo: 'Contratos', blocos: [
+        { titulo: 'Fidelidade', itens: ['1º mês sem fidelidade', 'Depois, ciclos de 6 meses', 'Cancelar no meio do ciclo: multa de 1 mensalidade (exceto força maior comprovada)'] },
+        { titulo: 'Faltas e reposição', itens: ['Falta: 1 reposição grátis no fim de semana', 'Remarcar em outro horário: avisar com 24 horas', 'Falta sem aviso ou a partir da 2ª no mês: aula avulsa de R$ 50'] },
+        { titulo: 'Pagamento', itens: ['Todo dia 5, por Pix; cartão com a taxa da maquininha', 'Atraso de mais de 5 dias: multa de 2% + juros de 1% ao mês', 'Reajuste só na renovação, com 30 dias de aviso'] },
+        { titulo: 'Outros', itens: ['Férias de 1 mês só depois dos 6 meses (ciclo estende 1 mês)', 'Aula cancelada pelo professor: reposição ou devolução proporcional', 'Uso de imagem: termo separado, opcional e revogável', 'O texto final passa por um advogado'] },
+    ] },
+};
+const PLANO_SLUGS = Object.keys(PLANO_PAGINAS_PADRAO);
+
+// O calendário de dezembro e janeiro que o admin mostra até o Luis salvar o dele.
+function planoCalendarioPadrao(ano = 2026) {
+    const itens = [];
+    const temasPessoal = ['Aprendendo turco: o progresso da semana', 'Aprendendo francês: frases da semana', 'Bastidores: montando o curso de um aluno'];
+    let video = 0;
+    const add = (data, perfil, canal, acao, script) => itens.push({ id: `padrao-${itens.length + 1}`, data, perfil, canal, acao, script_slug: script || null, feito: false });
+    const pad = n => String(n).padStart(2, '0');
+    for (const [anoReal, m] of [[ano, 12], [ano + 1, 1]]) {
+        const dias = new Date(Date.UTC(anoReal, m, 0)).getUTCDate();
+        for (let d = 1; d <= dias; d++) {
+            if (m === 12 && d < 2) continue;
+            const data = `${anoReal}-${pad(m)}-${pad(d)}`;
+            const sem = new Date(`${data}T12:00:00Z`).getUTCDay();   // 0 = domingo
+            if (m === 12 && d === 2) add(data, 'vendas', 'Indicação', 'Listar os 10 amigos para pedir indicação');
+            if (m === 12 && d === 3) add(data, 'vendas', 'Branding', 'Arrumar a bio dos dois perfis');
+            if (m === 12 && d === 4) add(data, 'vendas', 'Indicação', 'Fixar um post no perfil pessoal para os amigos repostarem');
+            // 10 dias úteis de 8 a 21/dez: um amigo por dia.
+            if (m === 12 && d >= 8 && d <= 21 && sem >= 1 && sem <= 5) add(data, 'vendas', 'Indicação', 'Pedir indicação e repost a 1 amigo', 'scripts');
+            if ([1, 3, 5].includes(sem)) add(data, 'pessoal', 'Reels', temasPessoal[video++ % temasPessoal.length]);
+            if ([1, 2, 4, 6].includes(sem)) add(data, 'capy', 'Post', m === 12 && d >= 22 ? 'Post da série "meta de 2027: falar inglês"' : 'Post de dica de inglês');
+            add(data, 'capy', 'Story', 'Story no Capy (Yara ou repost do pessoal)');
+        }
+    }
+    return itens;
+}
+
+const PLANO_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PLANO_STATUS_AMIGO = ['a_pedir', 'pedi', 'respondeu', 'repostou', 'indicou'];
+const planoTexto = (v, max) => sanitizeStoredJson(String(v == null ? '' : v).trim().slice(0, max));
+
+// Limpa as seções de uma página antes de gravar: só titulo, texto e itens de texto.
+function planoLimparBlocos(blocos) {
+    if (!Array.isArray(blocos)) return [];
+    return blocos.slice(0, 30).map(b => ({
+        titulo: planoTexto(b && b.titulo, 120),
+        texto: planoTexto(b && b.texto, 2000),
+        itens: Array.isArray(b && b.itens) ? b.itens.slice(0, 40).map(i => planoTexto(i, 300)).filter(Boolean) : [],
+    })).filter(b => b.titulo || b.texto || b.itens.length);
+}
+
 // Teto do XP que um POST /api/db pode somar (ranking público). Uma aula inteira
 // dá ~300 XP e o maior prêmio único é 250: os tetos são folgados de propósito.
 // Quem passa deles (visitante que estudou muito e criou a conta) não perde
@@ -5807,6 +5902,109 @@ Rules:
             memoria: fatos.map(f => ({ id: f.id, texto: f.texto, tipo: f.tipo, em: f.em, canal: f.canal })),
             notas,
         });
+        return;
+    }
+
+    // ── Plano de vendas (02/dez/2026) ──────────────────────────────────────
+    // GET /api/admin/plano → páginas, calendário e lista de indicação. Sem as
+    // tabelas plano_* (migração ainda não rodada), volta o rascunho e tabelas:false.
+    if (req.method === 'GET' && url === '/api/admin/plano') {
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const [pags, cal, ami] = await Promise.all([
+            sb('/plano_paginas?select=slug,titulo,blocos,atualizado_em'),
+            sb('/plano_calendario?select=id,data,perfil,canal,acao,script_slug,feito&order=data.asc,criado_em.asc&limit=2000'),
+            sb('/plano_indicacoes?select=id,amigo,contato,status,notas,atualizado_em&order=criado_em.asc&limit=200'),
+        ]);
+        const tabelas = Array.isArray(pags) && Array.isArray(cal) && Array.isArray(ami);
+        const paginas = {};
+        for (const slug of PLANO_SLUGS) paginas[slug] = { ...PLANO_PAGINAS_PADRAO[slug], padrao: true };
+        for (const p of Array.isArray(pags) ? pags : []) {
+            if (PLANO_SLUGS.includes(p.slug)) paginas[p.slug] = { titulo: p.titulo || PLANO_PAGINAS_PADRAO[p.slug].titulo, blocos: Array.isArray(p.blocos) ? p.blocos : [], padrao: false, em: p.atualizado_em };
+        }
+        const calendarioPadrao = !Array.isArray(cal) || cal.length === 0;
+        res.status(200).json({
+            tabelas,
+            paginas,
+            calendario: calendarioPadrao ? planoCalendarioPadrao() : cal,
+            calendarioPadrao,
+            indicacoes: Array.isArray(ami) ? ami : [],
+        });
+        return;
+    }
+
+    // POST /api/admin/plano/... → grava. Todas pedem CSRF e conta de admin.
+    if (req.method === 'POST' && url.startsWith('/api/admin/plano/')) {
+        assertCsrf(req);
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const body = (await readBody(req)) || {};
+        const rota = url.slice('/api/admin/plano/'.length);
+
+        if (rota === 'pagina') {
+            const slug = String(body.slug || '');
+            if (!PLANO_SLUGS.includes(slug)) { res.status(400).json({ error: 'pagina_invalida' }); return; }
+            const linha = { slug, titulo: planoTexto(body.titulo, 120) || PLANO_PAGINAS_PADRAO[slug].titulo, blocos: planoLimparBlocos(body.blocos), atualizado_em: new Date().toISOString() };
+            await sb('/plano_paginas', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(linha) });
+            res.status(200).json({ ok: true, pagina: { ...linha, padrao: false } });
+            return;
+        }
+
+        // Grava o calendário padrão de uma vez, na primeira vez que o Luis mexe nele.
+        if (rota === 'semear') {
+            const existentes = await sb('/plano_calendario?select=id&limit=1');
+            if (Array.isArray(existentes) && existentes.length) { res.status(200).json({ ok: true, semeado: false }); return; }
+            const linhas = planoCalendarioPadrao().map(({ id, ...resto }) => resto);
+            const criados = await sb('/plano_calendario', { method: 'POST', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify(linhas) });
+            res.status(200).json({ ok: true, semeado: true, calendario: Array.isArray(criados) ? criados : [] });
+            return;
+        }
+
+        if (rota === 'calendario') {
+            const data = String(body.data || '');
+            const perfil = ['pessoal', 'capy', 'vendas'].includes(body.perfil) ? body.perfil : 'capy';
+            const acao = planoTexto(body.acao, 300);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !acao) { res.status(400).json({ error: 'dados_invalidos' }); return; }
+            const script = /^[a-z0-9-]{1,40}$/.test(String(body.script_slug || '')) ? body.script_slug : null;
+            const linha = { data, perfil, canal: planoTexto(body.canal, 40), acao, script_slug: script, feito: body.feito === true };
+            if (body.id) {
+                if (!PLANO_UUID.test(String(body.id))) { res.status(400).json({ error: 'id_invalido' }); return; }
+                const r = await sb(`/plano_calendario?id=eq.${body.id}`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify(linha) });
+                res.status(200).json({ ok: true, item: Array.isArray(r) ? r[0] : null });
+            } else {
+                const r = await sb('/plano_calendario', { method: 'POST', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify(linha) });
+                res.status(200).json({ ok: true, item: Array.isArray(r) ? r[0] : null });
+            }
+            return;
+        }
+
+        if (rota === 'indicacao') {
+            const amigo = planoTexto(body.amigo, 80);
+            if (!amigo) { res.status(400).json({ error: 'amigo_vazio' }); return; }
+            const linha = {
+                amigo, contato: planoTexto(body.contato, 80), notas: planoTexto(body.notas, 500),
+                status: PLANO_STATUS_AMIGO.includes(body.status) ? body.status : 'a_pedir', atualizado_em: new Date().toISOString(),
+            };
+            if (body.id) {
+                if (!PLANO_UUID.test(String(body.id))) { res.status(400).json({ error: 'id_invalido' }); return; }
+                const r = await sb(`/plano_indicacoes?id=eq.${body.id}`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify(linha) });
+                res.status(200).json({ ok: true, item: Array.isArray(r) ? r[0] : null });
+            } else {
+                const r = await sb('/plano_indicacoes', { method: 'POST', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify(linha) });
+                res.status(200).json({ ok: true, item: Array.isArray(r) ? r[0] : null });
+            }
+            return;
+        }
+
+        if (rota === 'calendario/apagar' || rota === 'indicacao/apagar') {
+            const id = String(body.id || '');
+            if (!PLANO_UUID.test(id)) { res.status(400).json({ error: 'id_invalido' }); return; }
+            const tabela = rota === 'calendario/apagar' ? 'plano_calendario' : 'plano_indicacoes';
+            await sb(`/${tabela}?id=eq.${id}`, { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
+            await writeSecurityAudit(req, `admin.plano.${tabela}.delete`, tabela, id);
+            res.status(200).json({ ok: true });
+            return;
+        }
+
+        res.status(404).json({ error: 'not_found' });
         return;
     }
 
