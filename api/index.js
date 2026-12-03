@@ -754,6 +754,79 @@ function planoLimparBlocos(blocos) {
     })).filter(b => b.titulo || b.texto || b.itens.length);
 }
 
+// ── Vendas do admin (03/dez/2026): leads, funil e agenda ─────────────────────
+// Tabelas crm_* (migração 202612030001_crm_vendas.sql), só pelo servidor.
+// Regras de negócio que moram aqui, e não na tela:
+//  - mudar de etapa grava uma atividade;
+//  - entrar em "conversa" cria os follow-ups D+2, D+5 e D+10;
+//  - o lead respondeu (atividade de entrada) → os follow-ups pendentes somem;
+//  - ganho ou perdido → as tarefas pendentes somem; perdido exige o motivo;
+//  - marcar reunião com um lead em novo/conversa passa ele para "marcado".
+const CRM_ETAPAS = ['novo', 'conversa', 'marcado', 'proposta', 'ganho', 'perdido'];
+const CRM_ORIGENS = ['site', 'whatsapp', 'indicacao', 'instagram', 'manual'];
+const CRM_TIPOS_ATIVIDADE = ['nota', 'whatsapp', 'ligacao', 'email', 'reuniao'];
+const CRM_TIPOS_REUNIAO = ['reuniao', 'experimental', 'ligacao'];
+const CRM_STATUS_REUNIAO = ['marcada', 'feita', 'faltou', 'cancelada'];
+const CRM_FOLLOWUPS = [2, 5, 10];
+const CRM_DATA = /^\d{4}-\d{2}-\d{2}$/;
+
+function crmSomaDias(iso, n) {
+    const d = new Date(iso + 'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+}
+
+// Os campos editáveis do lead, limpos. A etapa não entra aqui: muda pela rota própria.
+function crmContatoLimpo(b) {
+    const valor = Math.round(Math.min(100000, Math.max(0, Number(b && b.valor) || 0)) * 100) / 100;
+    return {
+        tipo: b && b.tipo === 'empresa' ? 'empresa' : 'aluno',
+        nome: planoTexto(b && b.nome, 100),
+        empresa: planoTexto(b && b.empresa, 100),
+        whatsapp: planoTexto(b && b.whatsapp, 30).replace(/[^\d+()\s-]/g, ''),
+        email: planoTexto(b && b.email, 120),
+        cidade: planoTexto(b && b.cidade, 80),
+        origem: CRM_ORIGENS.includes(b && b.origem) ? b.origem : 'manual',
+        indicado_por: planoTexto(b && b.indicado_por, 100),
+        objetivo: planoTexto(b && b.objetivo, 300),
+        interesses: planoTexto(b && b.interesses, 300),
+        notas: planoTexto(b && b.notas, 2000),
+        valor,
+    };
+}
+
+// Os follow-ups de quem entrou em conversa hoje.
+function crmFollowups(contatoId, nome, hoje) {
+    return CRM_FOLLOWUPS.map(n => ({
+        contato_id: contatoId, origem: 'followup', vence: crmSomaDias(hoje, n),
+        titulo: `Follow-up D+${n}: ${String(nome || 'lead').slice(0, 80)}`,
+    }));
+}
+
+// Lead do CRM antigo (user_state.__admin_leads) → linha de crm_contatos.
+function crmDoLegado(l) {
+    const etapa = { lead: 'novo', conversando: 'conversa', aluno: 'ganho', pausado: 'perdido' }[l && l.status] || 'novo';
+    const notas = [l && l.notes, l && l.nextAction ? `Próximo passo (CRM antigo): ${l.nextAction}${l.nextActionDate ? ` em ${l.nextActionDate}` : ''}` : '']
+        .filter(Boolean).join('\n');
+    const contato = String((l && l.contact) || '');
+    const fonte = String((l && l.source) || '');
+    const criado = Date.parse(l && l.createdAt);
+    return {
+        ...crmContatoLimpo({
+            nome: (l && l.name) || 'Sem nome',
+            whatsapp: /@/.test(contato) ? '' : contato,
+            email: /@/.test(contato) ? contato : '',
+            origem: /indica/i.test(fonte) ? 'indicacao' : /insta/i.test(fonte) ? 'instagram' : /site/i.test(fonte) ? 'site' : /whats/i.test(fonte) ? 'whatsapp' : 'manual',
+            notas,
+        }),
+        etapa,
+        motivo_perda: etapa === 'perdido' ? 'Pausado no CRM antigo' : '',
+        fechado_em: etapa === 'ganho' || etapa === 'perdido' ? new Date().toISOString() : null,
+        legado_id: /^lead_[A-Za-z0-9_-]{1,40}$/.test(String(l && l.id)) ? String(l.id) : null,
+        criado_em: Number.isFinite(criado) ? new Date(criado).toISOString() : new Date().toISOString(),
+    };
+}
+
 // Teto do XP que um POST /api/db pode somar (ranking público). Uma aula inteira
 // dá ~300 XP e o maior prêmio único é 250: os tetos são folgados de propósito.
 // Quem passa deles (visitante que estudou muito e criou a conta) não perde
@@ -6000,6 +6073,201 @@ Rules:
             const tabela = rota === 'calendario/apagar' ? 'plano_calendario' : 'plano_indicacoes';
             await sb(`/${tabela}?id=eq.${id}`, { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
             await writeSecurityAudit(req, `admin.plano.${tabela}.delete`, tabela, id);
+            res.status(200).json({ ok: true });
+            return;
+        }
+
+        res.status(404).json({ error: 'not_found' });
+        return;
+    }
+
+    // ── Vendas: leads, funil e agenda (03/dez/2026) ──────────────────────────
+    // GET /api/admin/crm → todos os leads, as reuniões de 30 dias atrás em diante e
+    // as tarefas pendentes. Sem as tabelas crm_* volta tabelas:false (a tela avisa).
+    if (req.method === 'GET' && url === '/api/admin/crm') {
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const desde = new Date(Date.now() - 30 * 86400000).toISOString();
+        const [contatos, reunioes, tarefas, legado] = await Promise.all([
+            sb('/crm_contatos?select=*&order=atualizado_em.desc&limit=1000'),
+            sb(`/crm_reunioes?select=*&inicio=gte.${encodeURIComponent(desde)}&order=inicio.asc&limit=500`),
+            sb('/crm_tarefas?select=*&feita=eq.false&order=vence.asc&limit=500'),
+            sb('/user_state?user_id=eq.__admin_leads&select=data'),
+        ]);
+        const tabelas = Array.isArray(contatos) && Array.isArray(reunioes) && Array.isArray(tarefas);
+        const antigos = Array.isArray(legado?.[0]?.data?.leads) ? legado[0].data.leads : [];
+        const importados = new Set((Array.isArray(contatos) ? contatos : []).map(c => c.legado_id).filter(Boolean));
+        res.status(200).json({
+            tabelas,
+            contatos: Array.isArray(contatos) ? contatos : [],
+            reunioes: Array.isArray(reunioes) ? reunioes : [],
+            tarefas: Array.isArray(tarefas) ? tarefas : [],
+            legadoPendente: antigos.filter(l => !importados.has(l.id)).length,
+        });
+        return;
+    }
+
+    // GET /api/admin/crm/contato?id=<uuid> → o lead com linha do tempo, reuniões e tarefas.
+    if (req.method === 'GET' && url === '/api/admin/crm/contato') {
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const id = new URL(req.url, 'http://localhost').searchParams.get('id') || '';
+        if (!PLANO_UUID.test(id)) { res.status(400).json({ error: 'id_invalido' }); return; }
+        const [c, atividades, reunioes, tarefas] = await Promise.all([
+            sb(`/crm_contatos?id=eq.${id}&select=*`),
+            sb(`/crm_atividades?contato_id=eq.${id}&select=*&order=em.desc&limit=200`),
+            sb(`/crm_reunioes?contato_id=eq.${id}&select=*&order=inicio.desc&limit=50`),
+            sb(`/crm_tarefas?contato_id=eq.${id}&select=*&order=feita.asc,vence.asc&limit=100`),
+        ]);
+        if (!Array.isArray(c) || !c[0]) { res.status(404).json({ error: 'nao_encontrado' }); return; }
+        res.status(200).json({ contato: c[0], atividades: atividades || [], reunioes: reunioes || [], tarefas: tarefas || [] });
+        return;
+    }
+
+    // POST /api/admin/crm/... → grava. Todas pedem CSRF e conta de admin.
+    if (req.method === 'POST' && url.startsWith('/api/admin/crm/')) {
+        assertCsrf(req);
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const body = (await readBody(req)) || {};
+        const rota = url.slice('/api/admin/crm/'.length);
+        const agora = new Date().toISOString();
+        const hoje = diaBrasil();
+        const um = r => (Array.isArray(r) ? r[0] || null : null);
+        const idDe = v => { const id = String(v || ''); if (!PLANO_UUID.test(id)) throw new HttpError(400, 'id_invalido', 'Invalid id.'); return id; };
+        const registrar = (contatoId, tipo, texto, direcao = 'saida') => sb('/crm_atividades', {
+            method: 'POST', headers: { 'Prefer': 'return=minimal' },
+            body: JSON.stringify({ contato_id: contatoId, tipo, texto: planoTexto(texto, 2000) || tipo, direcao }),
+        });
+        const apagarPendentes = (contatoId, soFollowup) => sb(
+            `/crm_tarefas?contato_id=eq.${contatoId}&feita=eq.false${soFollowup ? '&origem=eq.followup' : ''}`,
+            { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
+
+        // Criar ou editar o lead (os campos; a etapa só na criação).
+        if (rota === 'contato') {
+            const campos = crmContatoLimpo(body);
+            if (!campos.nome) { res.status(400).json({ error: 'nome_vazio' }); return; }
+            if (body.id) {
+                const id = idDe(body.id);
+                const r = await sb(`/crm_contatos?id=eq.${id}`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({ ...campos, atualizado_em: agora }) });
+                res.status(200).json({ ok: true, contato: um(r) });
+                return;
+            }
+            const etapa = ['novo', 'conversa'].includes(body.etapa) ? body.etapa : 'novo';
+            const novo = um(await sb('/crm_contatos', { method: 'POST', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({ ...campos, etapa }) }));
+            if (novo) {
+                await registrar(novo.id, 'sistema', 'Lead criado no admin.');
+                if (etapa === 'conversa') await sb('/crm_tarefas', { method: 'POST', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify(crmFollowups(novo.id, novo.nome, hoje)) });
+            }
+            res.status(200).json({ ok: true, contato: novo });
+            return;
+        }
+
+        // Mudar de etapa (arrastar no funil ou a trilha da ficha).
+        if (rota === 'etapa') {
+            const id = idDe(body.id);
+            const etapa = String(body.etapa || '');
+            if (!CRM_ETAPAS.includes(etapa)) { res.status(400).json({ error: 'etapa_invalida' }); return; }
+            const motivo = planoTexto(body.motivo, 200);
+            if (etapa === 'perdido' && !motivo) { res.status(400).json({ error: 'motivo_obrigatorio' }); return; }
+            const atual = um(await sb(`/crm_contatos?id=eq.${id}&select=id,nome,etapa`));
+            if (!atual) { res.status(404).json({ error: 'nao_encontrado' }); return; }
+            if (atual.etapa === etapa) { res.status(200).json({ ok: true, contato: atual }); return; }
+            const fechado = etapa === 'ganho' || etapa === 'perdido';
+            const r = await sb(`/crm_contatos?id=eq.${id}`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({
+                etapa, motivo_perda: etapa === 'perdido' ? motivo : '', fechado_em: fechado ? agora : null, atualizado_em: agora,
+            }) });
+            await registrar(id, 'etapa', `Etapa: ${atual.etapa} → ${etapa}${etapa === 'perdido' ? ` (motivo: ${motivo})` : ''}`);
+            if (fechado) await apagarPendentes(id, false);
+            else if (etapa === 'conversa') {
+                await apagarPendentes(id, true);
+                await sb('/crm_tarefas', { method: 'POST', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify(crmFollowups(id, atual.nome, hoje)) });
+            }
+            res.status(200).json({ ok: true, contato: um(r) });
+            return;
+        }
+
+        // Registrar conversa ou nota. "entrada" = o lead respondeu: os follow-ups somem.
+        if (rota === 'atividade') {
+            const id = idDe(body.contato_id);
+            const tipo = CRM_TIPOS_ATIVIDADE.includes(body.tipo) ? body.tipo : 'nota';
+            const texto = planoTexto(body.texto, 2000);
+            if (!texto) { res.status(400).json({ error: 'texto_vazio' }); return; }
+            const direcao = body.direcao === 'entrada' ? 'entrada' : 'saida';
+            await registrar(id, tipo, texto, direcao);
+            if (direcao === 'entrada') await apagarPendentes(id, true);
+            const r = await sb(`/crm_contatos?id=eq.${id}`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify(
+                tipo === 'nota' ? { atualizado_em: agora } : { ultimo_contato: agora, atualizado_em: agora }) });
+            res.status(200).json({ ok: true, contato: um(r) });
+            return;
+        }
+
+        // Marcar ou editar reunião / aula experimental / ligação.
+        if (rota === 'reuniao') {
+            const contatoId = idDe(body.contato_id);
+            const inicio = Date.parse(String(body.inicio || ''));
+            const titulo = planoTexto(body.titulo, 120);
+            if (!Number.isFinite(inicio) || !titulo) { res.status(400).json({ error: 'dados_invalidos' }); return; }
+            const linha = {
+                contato_id: contatoId, titulo, inicio: new Date(inicio).toISOString(),
+                tipo: CRM_TIPOS_REUNIAO.includes(body.tipo) ? body.tipo : 'experimental',
+                duracao_min: Math.min(480, Math.max(5, Math.round(Number(body.duracao_min) || 60))),
+                local: planoTexto(body.local, 300), notas: planoTexto(body.notas, 1000),
+                status: CRM_STATUS_REUNIAO.includes(body.status) ? body.status : 'marcada',
+            };
+            let reuniao;
+            if (body.id) {
+                const id = idDe(body.id);
+                const antes = um(await sb(`/crm_reunioes?id=eq.${id}&select=status`));
+                reuniao = um(await sb(`/crm_reunioes?id=eq.${id}`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify(linha) }));
+                if (antes && antes.status !== linha.status) await registrar(contatoId, 'reuniao', `${titulo}: ${linha.status}`);
+            } else {
+                reuniao = um(await sb('/crm_reunioes', { method: 'POST', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify(linha) }));
+                await registrar(contatoId, 'reuniao', `Marcado: ${titulo} em ${new Date(inicio).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })}`);
+                const c = um(await sb(`/crm_contatos?id=eq.${contatoId}&select=etapa`));
+                if (c && (c.etapa === 'novo' || c.etapa === 'conversa')) {
+                    await sb(`/crm_contatos?id=eq.${contatoId}`, { method: 'PATCH', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify({ etapa: 'marcado', atualizado_em: agora }) });
+                    await registrar(contatoId, 'etapa', `Etapa: ${c.etapa} → marcado`);
+                    await apagarPendentes(contatoId, true);
+                }
+            }
+            res.status(200).json({ ok: true, reuniao });
+            return;
+        }
+
+        // Criar tarefa, ou marcar como feita.
+        if (rota === 'tarefa') {
+            if (body.id) {
+                const id = idDe(body.id);
+                const feita = body.feita === true;
+                const r = await sb(`/crm_tarefas?id=eq.${id}`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({ feita, feita_em: feita ? agora : null }) });
+                res.status(200).json({ ok: true, tarefa: um(r) });
+                return;
+            }
+            const titulo = planoTexto(body.titulo, 200);
+            const vence = CRM_DATA.test(String(body.vence || '')) ? body.vence : hoje;
+            if (!titulo) { res.status(400).json({ error: 'titulo_vazio' }); return; }
+            const contatoId = body.contato_id ? idDe(body.contato_id) : null;
+            const r = await sb('/crm_tarefas', { method: 'POST', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({ contato_id: contatoId, titulo, vence, origem: 'manual' }) });
+            res.status(200).json({ ok: true, tarefa: um(r) });
+            return;
+        }
+
+        // Copia os leads do CRM antigo uma vez (legado_id único: rodar de novo não duplica).
+        if (rota === 'importar') {
+            const rows = await sb('/user_state?user_id=eq.__admin_leads&select=data');
+            const antigos = Array.isArray(rows?.[0]?.data?.leads) ? rows[0].data.leads : [];
+            const linhas = antigos.slice(0, 500).map(crmDoLegado).filter(l => l.legado_id);
+            if (linhas.length) {
+                await sb('/crm_contatos?on_conflict=legado_id', { method: 'POST', headers: { 'Prefer': 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(linhas) });
+            }
+            await writeSecurityAudit(req, 'admin.crm.importar', 'crm_contatos', String(linhas.length));
+            res.status(200).json({ ok: true, importados: linhas.length });
+            return;
+        }
+
+        if (rota === 'contato/apagar' || rota === 'reuniao/apagar' || rota === 'tarefa/apagar') {
+            const id = idDe(body.id);
+            const tabela = { 'contato/apagar': 'crm_contatos', 'reuniao/apagar': 'crm_reunioes', 'tarefa/apagar': 'crm_tarefas' }[rota];
+            await sb(`/${tabela}?id=eq.${id}`, { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
+            await writeSecurityAudit(req, `admin.crm.${tabela}.delete`, tabela, id);
             res.status(200).json({ ok: true });
             return;
         }

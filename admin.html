@@ -11,7 +11,7 @@
      passam para cá. CSP estrita: nada de script inline nem onclick — tudo em
      assets/js/pages/admin-v2.js; estilo em assets/css/admin-v2.css. -->
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="assets/css/admin-v2.css?v=adm3-plano"/>
+<link rel="stylesheet" href="assets/css/admin-v2.css?v=adm4-vendas"/>
 <link rel="icon" href="/favicon.ico" sizes="any"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
@@ -74,6 +74,10 @@
     <a href="#plano-pagina/pedagogico" data-nav="plano-pagina/pedagogico">Pedagógico</a>
     <a href="#plano-pagina/precos" data-nav="plano-pagina/precos">Preços</a>
     <a href="#plano-pagina/contratos" data-nav="plano-pagina/contratos">Contratos</a>
+    <p class="lateral__titulo">Vendas</p>
+    <a href="#leads" data-nav="leads">Leads</a>
+    <a href="#funil" data-nav="funil">Funil</a>
+    <a href="#agenda" data-nav="agenda">Agenda</a>
     <p class="lateral__titulo">Alunos e negócio</p>
     <a href="#hoje" data-nav="hoje">Hoje</a>
     <a href="#alunos" data-nav="alunos">Alunos</a>
@@ -97,6 +101,9 @@
     </div>
     <div id="menu" class="menu hidden">
       <!-- No celular, as páginas que não cabem na barra de baixo. -->
+      <a class="so-celular" href="#plano-calendario">Calendário</a>
+      <a class="so-celular" href="#alunos">Alunos</a>
+      <a class="so-celular" href="#dinheiro">Dinheiro</a>
       <a class="so-celular" href="#plano-mapa">Mapa mental</a>
       <a class="so-celular" href="#plano-indicacao">Indicação</a>
       <a class="so-celular" href="#plano-pagina/organico">Orgânico</a>
@@ -117,6 +124,10 @@
       <section id="secao-plano-calendario" class="secao hidden" data-secao="plano-calendario" aria-label="Calendário"></section>
       <section id="secao-plano-indicacao" class="secao hidden" data-secao="plano-indicacao" aria-label="Indicação"></section>
       <section id="secao-plano-pagina" class="secao hidden" data-secao="plano-pagina" aria-label="Página do plano"></section>
+      <section id="secao-leads" class="secao hidden" data-secao="leads" aria-label="Leads"></section>
+      <section id="secao-lead" class="secao hidden" data-secao="lead" aria-label="Ficha do lead"></section>
+      <section id="secao-funil" class="secao hidden" data-secao="funil" aria-label="Funil"></section>
+      <section id="secao-agenda" class="secao hidden" data-secao="agenda" aria-label="Agenda"></section>
       <section id="secao-hoje" class="secao hidden" data-secao="hoje" aria-label="Hoje"></section>
       <section id="secao-alunos" class="secao hidden" data-secao="alunos" aria-label="Alunos"></section>
       <section id="secao-aluno" class="secao hidden" data-secao="aluno" aria-label="Ficha do aluno"></section>
@@ -131,14 +142,14 @@
     <div class="nav__itens">
       <a href="#plano" data-nav="plano">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>Plano</a>
-      <a href="#plano-calendario" data-nav="plano-calendario">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>Calendário</a>
       <a href="#hoje" data-nav="hoje">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V21h14V9.5"></path></svg>Hoje</a>
-      <a href="#alunos" data-nav="alunos">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>Alunos</a>
-      <a href="#dinheiro" data-nav="dinheiro">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path><path d="M16 15h2"></path></svg>Dinheiro</a>
+      <a href="#leads" data-nav="leads">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6M22 11h-6"></path></svg>Leads</a>
+      <a href="#funil" data-nav="funil">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"></path></svg>Funil</a>
+      <a href="#agenda" data-nav="agenda">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"></path></svg>Agenda</a>
     </div>
   </nav>
 </div>
@@ -148,6 +159,7 @@
 <script src="capy-skins.js?v=skins1"></script>
 <script src="auth-secure.js?v=seg1"></script>
 <script src="assets/js/pages/admin-plano.js?v=plano1"></script>
-<script src="assets/js/pages/admin-v2.js?v=adm3-plano"></script>
+<script src="assets/js/pages/admin-vendas.js?v=vendas1"></script>
+<script src="assets/js/pages/admin-v2.js?v=adm4-vendas"></script>
 </body>
 </html>
