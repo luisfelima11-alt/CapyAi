@@ -236,6 +236,8 @@ const RATE_LIMITS = {
     // e salvar na revisão (sem IA, só um teto contra abuso).
     'extensao-traduzir': { free: 30, pro: 300, super: 600 },
     'extensao-salvar':   { free: 100, pro: 300, super: 300 },
+    // Formulário de aula particular da landing (/api/lead): público, por IP.
+    lead:         { free:   5, pro:   5, super:   5 },
 };
 
 // Whitelist of funnel-analytics events accepted by POST /api/track.
@@ -801,6 +803,32 @@ function crmFollowups(contatoId, nome, hoje) {
         contato_id: contatoId, origem: 'followup', vence: crmSomaDias(hoje, n),
         titulo: `Follow-up D+${n}: ${String(nome || 'lead').slice(0, 80)}`,
     }));
+}
+
+// Pedido do formulário da landing (/api/lead) → linha de crm_contatos.
+// Devolve {robo:true} quando o campo isca veio preenchido (responde ok sem
+// gravar), {erro} quando falta dado, ou {contato, texto} para gravar.
+function leadDoSite(b) {
+    if (String((b && b.website) || '').trim()) return { robo: true };
+    const nome = planoTexto(b && b.nome, 100);
+    const whatsapp = String((b && b.whatsapp) || '').replace(/\D/g, '').slice(0, 15);
+    if (nome.length < 2) return { erro: 'nome_vazio' };
+    if (whatsapp.length < 10 || whatsapp.length > 13) return { erro: 'whatsapp_invalido' };
+    const tipo = b && b.tipo === 'empresa' ? 'empresa' : 'aluno';
+    const contato = {
+        ...crmContatoLimpo({
+            tipo, nome, whatsapp,
+            empresa: tipo === 'empresa' ? b && b.empresa : '',
+            objetivo: b && b.objetivo,
+            origem: 'site',
+            valor: tipo === 'empresa' ? 0 : 400,
+        }),
+        etapa: 'novo',
+    };
+    const texto = `Pedido pelo formulário do site (${tipo === 'empresa' ? 'para a empresa' : 'para mim'}).`
+        + (contato.empresa ? ` Empresa: ${contato.empresa}.` : '')
+        + (contato.objetivo ? ` Objetivo: ${contato.objetivo}` : '');
+    return { contato, texto };
 }
 
 // Lead do CRM antigo (user_state.__admin_leads) → linha de crm_contatos.
@@ -4141,6 +4169,53 @@ module.exports = async (req, res) => {
             console.error('[lembrancas] extracao falhou:', e.message);
         }
         res.status(204).end();
+        return;
+    }
+
+    // POST /api/lead {nome, whatsapp, tipo, empresa, objetivo, website}
+    // Formulário "Aulas particulares" da landing (05/dez/2026). Público: sem
+    // sessão e sem CSRF, mas só do nosso site (Origin obrigatório), com limite
+    // por IP e campo isca. Grava o lead como origem 'site' no CRM do admin, uma
+    // atividade de formulário e a tarefa "responder" para hoje. Se o mesmo
+    // WhatsApp já tem um lead aberto, só registra o novo pedido nele.
+    // Resposta: 200 {ok} (também para robô), 400 dado faltando, 429 limite,
+    // 503 banco fora (a página então oferece o WhatsApp com os dados).
+    if (req.method === 'POST' && url === '/api/lead') {
+        if (!req.headers.origin) throw new HttpError(403, 'invalid_origin', 'Request origin is not allowed.');
+        assertOrigin(req);
+        const body = (await readBody(req)) || {};
+        const pedido = leadDoSite(body);
+        if (pedido.robo) { res.status(200).json({ ok: true }); return; }
+        if (pedido.erro) { res.status(400).json({ error: pedido.erro }); return; }
+        const limite = await checkRateLimit(req, 'lead', null);
+        if (!limite.ok) {
+            res.setHeader('Retry-After', String(limite.retryAfter || 60));
+            res.status(429).json({ error: 'muitos_pedidos' });
+            return;
+        }
+        const { contato, texto } = pedido;
+        const hoje = diaBrasil();
+        try {
+            const abertos = await sb(`/crm_contatos?whatsapp=eq.${contato.whatsapp}&etapa=not.in.(ganho,perdido)&select=id&limit=1`);
+            if (!Array.isArray(abertos)) throw new Error('crm_indisponivel');
+            let id = abertos[0] && abertos[0].id;
+            if (id) {
+                // Ele voltou a pedir: os follow-ups de quem não respondia perdem o sentido.
+                await sb(`/crm_tarefas?contato_id=eq.${id}&feita=eq.false&origem=eq.followup`, { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
+                await sb(`/crm_contatos?id=eq.${id}`, { method: 'PATCH', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify({ ultimo_contato: new Date().toISOString(), atualizado_em: new Date().toISOString() }) });
+            } else {
+                const novo = await sb('/crm_contatos', { method: 'POST', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify(contato) });
+                id = Array.isArray(novo) && novo[0] && novo[0].id;
+                if (!id) throw new Error('crm_sem_id');
+            }
+            await sb('/crm_atividades', { method: 'POST', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify({ contato_id: id, tipo: 'formulario', texto: planoTexto(texto, 2000), direcao: 'entrada' }) });
+            await sb('/crm_tarefas', { method: 'POST', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify({ contato_id: id, titulo: `Responder lead do site: ${contato.nome}`.slice(0, 200), vence: hoje, origem: 'manual' }) });
+        } catch (e) {
+            console.error('[lead] não gravou:', e.message);
+            res.status(503).json({ error: 'indisponivel' });
+            return;
+        }
+        res.status(200).json({ ok: true });
         return;
     }
 

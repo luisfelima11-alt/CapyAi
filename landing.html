@@ -82,7 +82,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
-  <link rel="stylesheet" href="assets/css/landing.css?v=20260906"/>
+  <link rel="stylesheet" href="assets/css/landing.css?v=lead1"/>
 <script src="analytics.js?v=ga1" defer></script>
 </head>
 <body class="capy-landing bg-[#001229] text-white overflow-x-hidden">
@@ -449,22 +449,47 @@ function toggleBilling() {
 <!-- ══════════════════════════════════════════════════════════════════
      PRIVATE LESSONS CTA
 ═══════════════════════════════════════════════════════════════════ -->
-<section class="landing-private py-20 px-6 reveal">
-  <div class="max-w-2xl mx-auto">
-    <div class="bg-gradient-to-br from-teal-900/40 to-teal-800/20 border border-teal-500/25 rounded-3xl p-10 text-center">
-      <div class="text-5xl mb-4">👨‍🏫</div>
-      <h2 class="font-black text-3xl text-white mb-3">Aulas Particulares</h2>
-      <p class="text-slate-400 text-base leading-relaxed mb-8 max-w-md mx-auto">
-        Quer acelerar ainda mais com aulas ao vivo? Fale com o professor diretamente pelo WhatsApp e monte um plano personalizado pra você.
-      </p>
-      <a href="https://wa.me/5567998667499?text=Olá!%20Tenho%20interesse%20nas%20aulas%20particulares%20de%20inglês%20da%20Capy%20English%20🐾"
-         target="_blank" rel="noopener noreferrer"
-         class="inline-flex items-center gap-3 bg-[#25D366] hover:bg-[#1eb858] text-white font-black px-8 py-4 rounded-2xl text-lg shadow-xl shadow-green-500/20 hover:scale-105 active:scale-95 transition-all">
-        <svg class="w-6 h-6 fill-white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.196.593 4.25 1.627 6.015L.057 23.882a.5.5 0 0 0 .612.612l5.867-1.57A11.95 11.95 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.882a9.874 9.874 0 0 1-5.031-1.38l-.36-.214-3.732.979.999-3.648-.235-.375A9.862 9.862 0 0 1 2.118 12C2.118 6.48 6.48 2.118 12 2.118S21.882 6.48 21.882 12 17.52 21.882 12 21.882z"/></svg>
-        Falar com o Professor
-      </a>
-      <p class="text-slate-600 text-xs mt-5">Sem preços fixos · Conversa sem compromisso</p>
+<section class="landing-lead reveal" id="aulas-particulares" aria-labelledby="lead-titulo">
+  <div class="lead-wrap">
+    <div class="lead-texto">
+      <p class="lead-selo">Aulas particulares ao vivo</p>
+      <h2 id="lead-titulo">O único curso de inglês feito do zero para a sua vida</h2>
+      <p class="lead-sub">Seu trabalho, seu objetivo, seus gostos: o professor Luis monta as aulas em cima de você. E a Yara continua praticando com você entre uma aula e outra.</p>
+      <ul class="lead-lista">
+        <li>Primeira aula grátis, montada nos seus interesses</li>
+        <li>Para você, em dupla, em grupo ou para a sua empresa</li>
+        <li>Online, no horário que cabe na sua semana</li>
+      </ul>
     </div>
+    <form class="lead-form" id="lead-form" novalidate>
+      <h3>Quero minha aula grátis</h3>
+      <label class="lead-campo">
+        <span>Seu nome</span>
+        <input type="text" name="nome" autocomplete="name" maxlength="100" required>
+      </label>
+      <label class="lead-campo">
+        <span>WhatsApp com DDD</span>
+        <input type="tel" name="whatsapp" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="(67) 99999-9999" required>
+      </label>
+      <fieldset class="lead-tipo">
+        <legend>As aulas são</legend>
+        <label><input type="radio" name="tipo" value="aluno" checked> Para mim</label>
+        <label><input type="radio" name="tipo" value="empresa"> Para minha empresa</label>
+      </fieldset>
+      <label class="lead-campo" id="lead-empresa" hidden>
+        <span>Nome da empresa</span>
+        <input type="text" name="empresa" autocomplete="organization" maxlength="100">
+      </label>
+      <label class="lead-campo">
+        <span>Para que você quer o inglês? <em>(opcional)</em></span>
+        <input type="text" name="objetivo" maxlength="300" placeholder="Viagem, trabalho, entrevista...">
+      </label>
+      <label class="lead-isca" aria-hidden="true">Site <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      <button type="submit" class="lead-enviar">Quero minha aula grátis</button>
+      <p class="lead-aviso" id="lead-aviso" role="status" aria-live="polite"></p>
+      <a class="lead-whats" id="lead-whats" href="https://wa.me/5567998667499?text=Ol%C3%A1!%20Tenho%20interesse%20nas%20aulas%20particulares%20de%20ingl%C3%AAs%20da%20Capy%20English." target="_blank" rel="noopener noreferrer">Prefiro chamar no WhatsApp</a>
+      <p class="lead-privado">O professor responde pelo WhatsApp. Seus dados ficam só com ele.</p>
+    </form>
   </div>
 </section>
 
@@ -514,6 +539,7 @@ function toggleBilling() {
 ═══════════════════════════════════════════════════════════════════ -->
 <script src="capy-skins.js?v=skins1"></script>
 <script src="auth-secure.js?v=seg1"></script>
+<script src="assets/js/pages/landing-lead.js?v=lead1" defer></script>
 <script>
 (async () => {
   try {
