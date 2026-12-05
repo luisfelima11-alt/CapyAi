@@ -212,6 +212,14 @@ const Components = {
                                 class="${activeTab === 'notebook' ? 'bg-pink-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-pink-500/40' : 'text-slate-400 p-2'} hover:text-pink-500 active:scale-90 hover:rotate-6 transition-all duration-300">
                             <span class="material-symbols-outlined text-2xl">menu_book</span>
                         </button>
+                        <button data-capy-href="reading_room.html" title="Reading Room"
+                                class="${activeTab === 'reading' ? 'bg-violet-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-violet-500/40' : 'text-slate-400 p-2'} hover:text-violet-500 active:scale-90 hover:rotate-6 transition-all duration-300">
+                            <span class="material-symbols-outlined text-2xl">local_library</span>
+                        </button>
+                        <button data-capy-href="daily_challenge.html" title="Desafio do dia"
+                                class="${activeTab === 'challenge' ? 'bg-rose-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-rose-500/40' : 'text-slate-400 p-2'} hover:text-rose-500 active:scale-90 hover:rotate-6 transition-all duration-300">
+                            <span class="material-symbols-outlined text-2xl">bolt</span>
+                        </button>
                     </div>
                 </div>
 
@@ -279,7 +287,7 @@ const Components = {
                     <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'games')}">sports_esports</span>
                     <span class="text-[10px] font-black">Jogos</span>
                 </button>
-                <button data-capy-acao="mais-abrir" class="${['ai','youtube','music','studyplan','flashcards','quadro','leaderboard','notebook','progress','settings'].includes(activeTab) ? 'text-slate-700' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl">
+                <button data-capy-acao="mais-abrir" class="${['ai','youtube','music','studyplan','flashcards','quadro','leaderboard','notebook','reading','challenge','progress','settings'].includes(activeTab) ? 'text-slate-700' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl">
                     <span class="material-symbols-outlined text-2xl" style="${ico}">grid_view</span>
                     <span class="text-[10px] font-black">Mais</span>
                 </button>
@@ -344,6 +352,14 @@ const Components = {
                     <button data-capy-href="smart_notebook.html" class="flex flex-col items-center gap-2 bg-pink-50 dark:bg-pink-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all">
                         <span class="material-symbols-outlined text-pink-500 text-2xl" style="${ico}${cheio(true)}">menu_book</span>
                         <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Smart Notebook</span>
+                    </button>
+                    <button data-capy-href="reading_room.html" class="flex flex-col items-center gap-2 bg-violet-50 dark:bg-violet-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all">
+                        <span class="material-symbols-outlined text-violet-500 text-2xl" style="${ico}${cheio(true)}">local_library</span>
+                        <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Reading Room</span>
+                    </button>
+                    <button data-capy-href="daily_challenge.html" class="flex flex-col items-center gap-2 bg-rose-50 dark:bg-rose-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all">
+                        <span class="material-symbols-outlined text-rose-500 text-2xl" style="${ico}${cheio(true)}">bolt</span>
+                        <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Desafio do dia</span>
                     </button>
                 </div>
 

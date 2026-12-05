@@ -53,7 +53,7 @@
 <script src="auth-secure.js?v=seg1"></script>
 <script src="store.js?v=xpfix"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="components.js?v=seg3"></script>
+<script src="components.js?v=seg4"></script>
 <script>
   document.addEventListener('DOMContentLoaded', () => {
     // mount (e não innerHTML) liga as setas do menu lateral e os números do topo.
@@ -550,25 +550,20 @@ async function sendChat() {
   addTypingIndicator();
 
   try {
-    const session = Auth.getSession();
-    const systemPrompt = `You are Yara, a friendly capybara English teacher. The student just watched a YouTube video.
-Video summary: "${labData?.summary || 'a YouTube video'}"
-Key vocabulary covered: ${(labData?.vocabulary||[]).map(v=>v.word).join(', ')}
-
-Rules:
-- Keep replies to 2-3 sentences.
-- Discuss the video content, help with vocabulary, correct grammar gently.
-- Always end with a question to keep the conversation going.
-- Be warm, encouraging, and use 1-2 emojis.`;
-
-    const res = await fetch('/api/chat', {
+    // O prompt mora no servidor (/api/lesson-chat): a página manda só o resumo
+    // e as palavras do vídeo, como dado. Antes ela mandava o próprio prompt, o
+    // servidor ignorava, e a Yara não sabia do que o vídeo tratava (dez/2026).
+    const res = await fetch('/api/lesson-chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(25000),
       body: JSON.stringify({
-        history: chatHistory.slice(0, -1),
+        history: chatHistory.slice(0, -1).slice(-10),
         message: msg,
-        systemOverride: systemPrompt,
-        userId: session?.id
+        lessonTopic: labData?.title || 'YouTube video',
+        vocab: (labData?.vocabulary || []).map(v => v.word).filter(Boolean).slice(0, 8),
+        lang: 'en',
+        contexto: 'The student just watched a YouTube video. Summary: ' + String(labData?.summary || '').slice(0, 520),
       })
     });
 

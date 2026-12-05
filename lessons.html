@@ -306,7 +306,7 @@
 <script src="memory.js?v=mem2"></script>
 <script src="store.js?v=trail-progress"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="components.js?v=seg3"></script>
+<script src="components.js?v=seg4"></script>
 <script src="celebration.js?v=cel3"></script>
 <script src="yara-widget.js?v=yw9"></script>
 <script>
@@ -691,6 +691,7 @@ let lastBossLessons  = '';
 let bossHistory      = [];   // [{role:'user'|'model', text}]
 let bossTurns        = 0;    // number of student turns sent
 let bossVocab        = [];
+let bossChapterTitle = '';
 const BOSS_TOTAL_TURNS = 6;
 
 async function initBossMode(chapterId, lessonIdsParam) {
@@ -735,6 +736,7 @@ async function initBossMode(chapterId, lessonIdsParam) {
   bossVocab = words;
 
   const chapterTitle = chapterLessons.length ? chapterLessons.map(l => l.title).join(', ') : 'this chapter';
+  bossChapterTitle = chapterLessons.length ? chapterTitle : '';
 
   let container = document.getElementById('boss-container');
   if (!container) {
@@ -827,49 +829,75 @@ async function sendBossMessage() {
   el.scrollTop = el.scrollHeight;
 
   const isFinalTurn = bossTurns >= BOSS_TOTAL_TURNS;
-  const systemPrompt = isFinalTurn
-    ? `You are Yara evaluating a chapter challenge. Chapter vocabulary: ${bossVocab.join(', ')}. The conversation is now over. Based on the student's participation, respond ONLY with valid JSON (no markdown fences): {"passed": true/false, "feedback": "a short warm message in English, 1-2 sentences", "wordsUsed": N}. "passed" should be generous — true if the student engaged with English replies that were minimally relevant to the topic.`
-    : `You are Yara evaluating a chapter challenge. Chapter vocabulary: ${bossVocab.join(', ')}. Have a natural 6-turn conversation in simple English about these topics. Encourage the student to use the vocabulary. Keep replies short (2-3 sentences) and friendly.`;
+
+  // A conversa vai pelo /api/lesson-chat com o capítulo e as palavras dele; a
+  // nota vem do /api/boss-chat/avaliar. O prompt mora no servidor (dez/2026):
+  // antes a página mandava o próprio prompt, o servidor ignorava, e a Yara não
+  // sabia o capítulo nem devolvia a nota.
+  if (isFinalTurn) {
+    let resultado = null;
+    try {
+      const resp = await fetch('/api/boss-chat/avaliar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(30000),
+        body: JSON.stringify({
+          capitulo: bossChapterTitle,
+          vocab: bossVocab.slice(0, 30),
+          respostas: bossHistory.filter(h => h.role === 'user').map(h => h.text).slice(-8),
+        })
+      });
+      if (resp.ok) resultado = await resp.json();
+    } catch (e) { resultado = null; }
+    typing.remove();
+    finishBossChallenge(resultado);
+    return;
+  }
 
   try {
-    const resp = await fetch('/api/chat', {
+    const resp = await fetch('/api/lesson-chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(25000),
       body: JSON.stringify({
         history: bossHistory.slice(0, -1).slice(-8),
-        message: isFinalTurn ? (msg + '\n\n[SYSTEM: conversation over — respond with the JSON evaluation now]') : msg,
-        systemOverride: systemPrompt,
-        userId: (JSON.parse(localStorage.getItem('capySession') || 'null') || {}).id || 'guest'
+        message: msg,
+        lessonTopic: 'Desafio do capítulo',
+        vocab: shuffle([...bossVocab]).slice(0, 8),
+        lang: _lessonLanguage(),
+        contexto: `Chapter challenge, turn ${bossTurns} of ${BOSS_TOTAL_TURNS}. Chapter lessons: ${bossChapterTitle || 'this chapter'}. Ask one short question at a time that makes the student use the chapter words.`,
       })
     });
+    if (!resp.ok) throw new Error('boss_chat_failed');
     const data = await resp.json();
     const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    if (!reply.trim()) throw new Error('boss_chat_empty');
     typing.remove();
-
-    if (isFinalTurn) {
-      finishBossChallenge(reply);
-    } else {
-      appendBossMsg('yara', reply);
-      bossHistory.push({ role: 'model', text: reply });
-      input.disabled = false;
-      input.focus();
-    }
+    appendBossMsg('yara', reply);
+    bossHistory.push({ role: 'model', text: reply });
+    input.disabled = false;
+    input.focus();
   } catch (e) {
     typing.remove();
+    // A fala não contou: o aluno manda de novo.
+    bossTurns--;
+    bossHistory.pop();
     appendBossMsg('yara', 'Oops, I lost my train of thought! Try again? 🐾');
     input.disabled = false;
     input.focus();
   }
 }
 
-function finishBossChallenge(rawReply) {
+function finishBossChallenge(resultado) {
   let passed, feedback;
-  try {
-    const clean = rawReply.replace(/```json\n?|\n?```/g, '').trim();
-    const parsed = JSON.parse(clean);
-    passed = !!parsed.passed;
-    feedback = parsed.feedback || '';
-  } catch (e) {
+  if (resultado && typeof resultado.passed === 'boolean') {
+    passed = resultado.passed;
+    feedback = resultado.feedback || '';
+    if (typeof resultado.palavrasUsadas === 'number') {
+      feedback = (feedback + ' (Você usou ' + resultado.palavrasUsadas
+        + (resultado.palavrasUsadas === 1 ? ' palavra' : ' palavras') + ' do capítulo.)').trim();
+    }
+  } else {
     // Fallback: generous heuristic — passed if ≥4 student replies with ≥4 words each
     const studentReplies = bossHistory.filter(h => h.role === 'user');
     passed = studentReplies.length >= 4 && studentReplies.filter(r => r.text.trim().split(/\s+/).length >= 4).length >= 4;

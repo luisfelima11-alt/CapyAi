@@ -64,6 +64,9 @@ async function preparar(page, { logada = true, words = [], local = null } = {}) 
 async function fraseTraduzivel(page) {
   await page.waitForFunction(() => window.CapyTranslate && window.CapyNotebook);
   await page.evaluate(() => {
+    // Sem o Tailwind (dublado), o painel do "Mais" fica à vista e cobre o balão.
+    const menu = document.getElementById('mobile-nav-placeholder');
+    if (menu) menu.style.display = 'none';
     const p = document.createElement('p');
     p.id = 'frase-teste';
     p.textContent = 'Yesterday we harvest the soybeans.';

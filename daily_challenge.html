@@ -361,9 +361,9 @@ async function loadChallenge() {
     // Check for API-level error (e.g. 429 quota, 401 key)
     if (json?.error) {
       const code = json.error.code;
-      const msg  = code === 429
-        ? 'Gemini API rate limit reached. Please wait a minute and try again! ⏳'
-        : `API error ${code}: ${json.error.message?.split('\n')[0]}`;
+      const msg  = (code === 429 || res.status === 429)
+        ? 'Você usou os créditos de IA de hoje. Volte amanhã ou conheça os planos! ⏳'
+        : 'O desafio não carregou agora. Tente de novo em instantes.';
       document.getElementById('error-msg').textContent = msg;
       showState('error');
       return;
@@ -435,33 +435,37 @@ async function submitAnswer() {
   document.getElementById('example-box').classList.add('hidden');
   document.getElementById('comeback-box').classList.add('hidden');
 
-  // Ask Yara to grade the answer
-  const systemPrompt = `You are Yara the capybara, a warm and encouraging English tutor for young children (age 5-8).
-The child was given this challenge: "${challenge.instruction}"
-Their answer was: "${answer}"
-In exactly 2 sentences: give warm, encouraging feedback and gently correct any mistakes.
-Then on a new line write: STARS:X where X is 1, 2, or 3 (3=excellent, 2=good, 1=needs improvement).
-Be kind and use simple words.`;
-
+  // A Yara corrige no servidor (/api/daily-challenge/corrigir): o prompt mora lá
+  // e as estrelas vêm de verdade. Até dez/2026 a página mandava o próprio prompt
+  // num campo que o servidor ignora (segurança): a nota saía sempre 2 estrelas.
   try {
-    const res = await fetch('/api/chat', {
+    const res = await fetch('/api/daily-challenge/corrigir', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: answer, history: [], systemOverride: systemPrompt })
+      body: JSON.stringify({ resposta: answer, instrucao: challenge.instruction || '' })
     });
-    const data = await res.json();
-    const raw  = data?.candidates?.[0]?.content?.parts?.[0]?.text
-              || data?.reply
-              || "Great try! Keep practising and you'll get even better! 🌟";
-
-    // Parse stars
-    const starsMatch = raw.match(/STARS:(\d)/i);
-    const stars = starsMatch ? Math.min(3, Math.max(1, parseInt(starsMatch[1]))) : 2;
-    const feedbackText = raw.replace(/STARS:\d/i, '').trim();
-
-    showFeedback(feedbackText, stars);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || ![1, 2, 3].includes(data.estrelas)) throw new Error(data.message || 'sem_nota');
+    const texto = [data.feedback, data.correcao ? '✍️ ' + data.correcao : ''].filter(Boolean).join('\n\n');
+    // A frase corrigida vai numa linha própria.
+    document.getElementById('yara-feedback-text').style.whiteSpace = 'pre-line';
+    showFeedback(texto || 'Boa! Continue praticando.', data.estrelas);
   } catch (e) {
-    showFeedback("Amazing effort! You're doing so well — keep it up! 🌟", 2);
+    // Sem nota inventada e sem XP: o aluno tenta de novo.
+    document.getElementById('typing-dots').classList.add('hidden');
+    const ftEl = document.getElementById('yara-feedback-text');
+    ftEl.textContent = 'A Yara não conseguiu corrigir agora. Toque em "Tentar de novo" ou volte daqui a pouco.';
+    ftEl.classList.remove('hidden');
+    let bt = document.getElementById('retry-grade-btn');
+    if (!bt) {
+      bt = document.createElement('button');
+      bt.id = 'retry-grade-btn';
+      bt.type = 'button';
+      bt.className = 'mt-4 bg-pink-500 text-white font-black px-6 py-2.5 rounded-full';
+      bt.textContent = 'Tentar de novo';
+      bt.addEventListener('click', () => { bt.remove(); submitAnswer(); });
+      ftEl.insertAdjacentElement('afterend', bt);
+    }
   }
 }
 
