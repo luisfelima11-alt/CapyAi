@@ -881,6 +881,8 @@ async function telaDinheiro() {
       carregar('cortesias', '/api/admin/courtesies'), carregar('saude', '/api/admin/saude'),
     ]);
   } catch (e) { return mostrarErro(S, e, telaDinheiro); }
+  // Fechamentos, conversão e perdas do mês (admin-vendas.js), quando as vendas existem.
+  const vendasMes = VENDAS && VENDAS.blocoDinheiro ? await VENDAS.blocoDinheiro().catch(() => null) : null;
   if (!aindaEm('dinheiro')) return;
 
   const mes = hojeISO().slice(0, 7);
@@ -941,7 +943,7 @@ async function telaDinheiro() {
 
   montar(S,
     el('p', { class: 'secao__sub', text: nomeMes.charAt(0).toUpperCase() + nomeMes.slice(1) }),
-    cartaoMeta, editar, cartaoPlanos, cartaoVendas, cartaoCustos);
+    cartaoMeta, editar, vendasMes, cartaoPlanos, cartaoVendas, cartaoCustos);
 }
 
 function painelMeta(metas) {

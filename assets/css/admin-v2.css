@@ -551,3 +551,19 @@ a.linha--link:hover .linha__titulo { color: var(--agua-claro); }
 @media (min-width: 900px) { .kanban__mover { display: none; } }
 @media (min-width: 1280px) { .kanban { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow-x: visible; } }
 @media (max-width: 520px) { .form-lead .linha-campos { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── "Fechou!" (05/dez/2026): o lead vira aluno ─────────────────────────── */
+.campo[hidden] { display: none; }
+.fechou { display: flex; flex-direction: column; gap: 14px; border: 1px solid rgba(46, 196, 182, .45); background: linear-gradient(180deg, rgba(46, 196, 182, .10), rgba(46, 196, 182, .02)); }
+.fechou h2 { margin: 0; }
+.fechou select, .fechou input[type="number"], .fechou input[type="email"], .fechou input[type="date"], .fechou input[type="time"] { width: 100%; min-width: 0; }
+.fechou__marcar { display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+.fechou__marcar input { width: 18px; height: 18px; accent-color: #2EC4B6; flex: none; }
+.fechou--feito { border-color: rgba(236, 72, 153, .45); background: linear-gradient(180deg, rgba(236, 72, 153, .10), rgba(236, 72, 153, .02)); }
+.fechou__feitos { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.5; }
+.fechou .modelo__texto { white-space: pre-line; }
+@media (max-width: 640px) {
+  .fechou .linha-campos { display: flex; flex-direction: column; align-items: stretch; }
+  .fechou .linha-campos .linha-campos { flex-direction: row; }
+  .fechou .linha-campos .linha-campos > * { flex: 1 1 0; }
+}

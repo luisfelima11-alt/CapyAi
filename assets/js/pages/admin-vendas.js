@@ -31,6 +31,19 @@ window.CapyAdminVendas = function (A) {
   const TIPOS_ATIVIDADE = { whatsapp: 'WhatsApp', ligacao: 'Ligação', email: 'E-mail', reuniao: 'Reunião', nota: 'Nota', etapa: 'Etapa', formulario: 'Formulário', sistema: 'Sistema' };
   const DIAS_ESQUECIDO = 3;
   const VALOR_PADRAO = 400;   // 2 aulas por semana, o plano que o Luis quer vender
+  // Tabela de preços aprovada em 02/dez (valores por pessoa, por mês). O valor
+  // continua editável no "Fechou!": desconto, empresa, combinado diferente.
+  const PLANOS_AULA = [
+    ['ind1', 'Individual · 1 aula por semana', 280],
+    ['ind2', 'Individual · 2 aulas por semana', 400],
+    ['ind3', 'Individual · 3 aulas por semana', 600],
+    ['dupla1', 'Dupla · 1 aula por semana (por pessoa)', 200],
+    ['dupla2', 'Dupla · 2 aulas por semana (por pessoa)', 300],
+    ['trio2', 'Trio · 2 aulas por semana (por pessoa)', 250],
+    ['grupo2', 'Grupo de 4 · 2 aulas por semana (por pessoa)', 220],
+    ['empresa', 'Empresa · valor combinado', 0],
+    ['outro', 'Outro · valor combinado', 0],
+  ];
 
   // ── Dados ────────────────────────────────────────────────────────────────
   let estado = null;
@@ -111,9 +124,15 @@ window.CapyAdminVendas = function (A) {
       nota ? el('span', { class: 'kpi__nota', text: nota }) : null);
   }
 
-  // Mudar de etapa, pedindo o motivo quando é perda.
+  // Mudar de etapa, pedindo o motivo quando é perda. "Ganho" não muda direto:
+  // abre o "Fechou!" na ficha, que registra o plano, a receita e o acesso.
   async function mudarEtapa(c, etapa) {
     if (c.etapa === etapa) return false;
+    if (etapa === 'ganho') {
+      ficha.fechando = c.id;
+      if (location.hash !== `#lead/${c.id}`) { location.hash = `#lead/${c.id}`; return false; }
+      return true;
+    }
     let motivo = '';
     if (etapa === 'perdido') {
       motivo = (window.prompt(`Por que ${c.nome} não fechou? (preço, horário, sumiu, escolheu outro…)`) || '').trim();
@@ -123,7 +142,7 @@ window.CapyAdminVendas = function (A) {
       const r = await postar('/api/admin/crm/etapa', { id: c.id, etapa, motivo });
       Object.assign(c, r.contato || { etapa });
       esquecer('crm');
-      toast(etapa === 'ganho' ? `Fechou com ${primeiroNome(c.nome)}! 🎉` : `Movido para ${ETAPA[etapa].nome}.`);
+      toast(`Movido para ${ETAPA[etapa].nome}.`);
       return true;
     } catch (e) { erroAoSalvar(e); return false; }
   }
@@ -241,6 +260,7 @@ window.CapyAdminVendas = function (A) {
         kpi(String(ganhosMes.length), 'Fechados no mês', reais(ganhosMes.reduce((s, c) => s + (Number(c.valor) || 0), 0)) + ' por mês')),
       el('div', { class: 'barra-acoes' },
         busca,
+        estado.tabelas ? el('a', { class: 'botao', href: '/api/admin/crm/csv', download: '' }, icone('seta', 16), 'Planilha') : null,
         el('button', { type: 'button', class: 'botao botao--principal', onclick: () => { filtro.novo = !filtro.novo; telaLeads(); } }, icone(filtro.novo ? 'fechar' : 'mais', 16), filtro.novo ? 'Fechar' : 'Novo lead')),
       novo,
       el('div', { class: 'filtros' },
@@ -282,6 +302,7 @@ window.CapyAdminVendas = function (A) {
           el('span', { class: 'linha__sub', text: [c.tipo === 'empresa' ? `Empresa${c.empresa ? `: ${c.empresa}` : ''}` : 'Aluno', ORIGENS[c.origem], c.indicado_por ? `indicado por ${c.indicado_por}` : '', c.cidade].filter(Boolean).join(' · ') })),
         el('span', { class: 'ficha__valor', text: `${reais(c.valor)}/mês` })),
       el('div', { class: 'painel__acoes' },
+        ABERTAS.includes(c.etapa) && ficha.fechando !== c.id ? el('button', { type: 'button', class: 'botao botao--principal', onclick: () => { ficha.fechando = c.id; recarregar(); } }, icone('carteira', 16), 'Fechou!') : null,
         numero ? el('a', { class: 'botao botao--whats', href: linkWhats(c, ''), target: '_blank', rel: 'noopener' }, icone('chat', 16), 'WhatsApp') : null,
         numero ? el('a', { class: 'botao', href: `tel:+${numero}` }, icone('telefone', 16), 'Ligar') : null,
         c.email ? el('a', { class: 'botao', href: `mailto:${c.email}` }, icone('enviar', 16), 'E-mail') : null,
@@ -362,12 +383,119 @@ window.CapyAdminVendas = function (A) {
             catch (e) { erroAoSalvar(e); }
           } }, 'Apagar lead')));
 
+    const fechou = ficha.resultado && ficha.resultado.id === c.id ? cartaoFechou(c, ficha.resultado) : null;
+    const fechando = ficha.fechando === c.id && ABERTAS.includes(c.etapa) ? formFechou(c, recarregar) : null;
+
     montar(S,
       cabecalho,
+      fechou,
       trilha,
+      fechando,
       el('div', { class: 'duas-colunas' },
         el('div', { class: 'coluna' }, blocoConversa, blocoReunioes, blocoTarefas),
         el('div', { class: 'coluna' }, blocoModelos, blocoTempo, blocoDados)));
+  }
+
+  // ── "Fechou!" ──────────────────────────────────────────────────────────
+  // O lead vira aluno: plano e valor, dia do pagamento, 1ª aula, receita do mês
+  // e o acesso ao site (Super/Pro) pelo e-mail dele. Quem faz tudo é o servidor
+  // (/api/admin/crm/fechou); aqui é só o formulário e o resumo depois.
+  function formFechou(c, recarregar) {
+    const campo = (rotulo, no, id) => el('label', { class: 'campo', for: id }, el('span', { class: 'campo__rotulo', text: rotulo }), no);
+    const planoInicial = c.tipo === 'empresa' ? 'empresa' : 'ind2';
+    const plano = el('select', { id: 'fechou-plano' }, PLANOS_AULA.map(([v, nome, preco]) => el('option', { value: v, text: preco ? `${nome} · ${reais(preco)}` : nome })));
+    plano.value = planoInicial;
+    const valor = el('input', { id: 'fechou-valor', type: 'number', min: '1', step: '0.01', inputmode: 'decimal' });
+    const precoDe = v => (PLANOS_AULA.find(p => p[0] === v) || [])[2] || 0;
+    valor.value = String(precoDe(planoInicial) || Number(c.valor) || VALOR_PADRAO);
+    plano.addEventListener('change', () => { const p = precoDe(plano.value); if (p) valor.value = String(p); else valor.focus(); });
+    const dia = el('input', { id: 'fechou-dia', type: 'number', min: '1', max: '28', step: '1' }); dia.value = '5';
+    const aulaDia = el('input', { id: 'fechou-aula-dia', type: 'date', 'aria-label': 'Dia da 1ª aula' });
+    const aulaHora = el('input', { id: 'fechou-aula-hora', type: 'time', step: '900', 'aria-label': 'Hora da 1ª aula' }); aulaHora.value = '19:00';
+    const receita = el('input', { id: 'fechou-receita', type: 'checkbox' }); receita.checked = true;
+    const acesso = el('select', { id: 'fechou-acesso' },
+      el('option', { value: 'super', text: 'Dar o Super (ligação com a Yara e tudo do site)' }),
+      el('option', { value: 'pro', text: 'Dar o Pro' }),
+      el('option', { value: 'nenhum', text: 'Sem acesso ao site' }));
+    const email = el('input', { id: 'fechou-email', type: 'email', maxlength: '120', autocomplete: 'off', placeholder: 'email@do-aluno.com' });
+    email.value = c.email || '';
+    const caixaEmail = campo('E-mail da conta no site', email, 'fechou-email');
+    acesso.addEventListener('change', () => { caixaEmail.hidden = acesso.value === 'nenhum'; });
+    const mes = new Date().toLocaleDateString('pt-BR', { month: 'long', timeZone: FUSO });
+    const enviar = el('button', { type: 'submit', class: 'botao botao--principal' }, icone('carteira', 16), 'Fechar negócio');
+
+    return el('form', { class: 'cartao fechou', 'aria-labelledby': 'fechou-titulo', onsubmit: async ev => {
+      ev.preventDefault();
+      const v = Number(valor.value);
+      if (!(v > 0)) { toast('Diga o valor por mês.', 'erro'); valor.focus(); return; }
+      if (acesso.value !== 'nenhum' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) { toast('Para dar acesso ao site, preciso do e-mail.', 'erro'); email.focus(); return; }
+      const nomePlano = (PLANOS_AULA.find(p => p[0] === plano.value) || [])[1] || 'Aulas particulares';
+      const corpo = {
+        id: c.id, plano: nomePlano.split(' · ').slice(0, 2).join(' · '), valor: v,
+        dia_pagamento: Number(dia.value) || 5, lancar_receita: receita.checked,
+        acesso: acesso.value, email: email.value.trim(),
+        primeira_aula: aulaDia.value ? `${aulaDia.value}T${aulaHora.value || '19:00'}:00-03:00` : '',
+      };
+      enviar.disabled = true;
+      try {
+        const r = await postar('/api/admin/crm/fechou', corpo);
+        ficha.fechando = null;
+        ficha.resultado = { id: c.id, r, corpo };
+        esquecer('crm', 'metas', 'alunos', 'visao', 'cortesias');
+        toast(`Fechou com ${primeiroNome(c.nome)}! 🎉`);
+        recarregar();
+      } catch (e) {
+        enviar.disabled = false;
+        if (e && e.message === 'ja_fechado') { toast('Este lead já está como ganho.', 'erro'); ficha.fechando = null; recarregar(); return; }
+        if (e && e.message === 'email_invalido') { toast('Confira o e-mail.', 'erro'); return; }
+        erroAoSalvar(e);
+      }
+    } },
+      el('h2', { id: 'fechou-titulo', text: `Fechou com ${primeiroNome(c.nome) || c.nome}! 🎉` }),
+      el('p', { class: 'secao__sub', text: 'O lead vira aluno: fica como ganho, as tarefas pendentes saem, a cobrança do mês que vem vira tarefa e a 1ª aula entra na agenda.' }),
+      el('div', { class: 'linha-campos' }, campo('Plano', plano, 'fechou-plano'), campo('Valor por mês (R$)', valor, 'fechou-valor')),
+      el('div', { class: 'linha-campos' },
+        campo('Pagamento todo dia', dia, 'fechou-dia'),
+        el('div', { class: 'campo' }, el('span', { class: 'campo__rotulo', text: '1ª aula (opcional)' }), el('div', { class: 'linha-campos' }, aulaDia, aulaHora))),
+      el('div', { class: 'linha-campos' }, campo('Acesso ao site', acesso, 'fechou-acesso'), caixaEmail),
+      el('label', { class: 'fechou__marcar', for: 'fechou-receita' }, receita, `Lançar a 1ª mensalidade na receita de ${mes}`),
+      el('div', { class: 'painel__acoes' },
+        enviar,
+        el('button', { type: 'button', class: 'botao', onclick: () => { ficha.fechando = null; recarregar(); } }, 'Cancelar')));
+  }
+
+  // Resumo depois do "Fechou!": o que foi feito e a mensagem de boas-vindas.
+  function cartaoFechou(c, res) {
+    const { r, corpo } = res;
+    const hash = r.acesso && (String(r.acesso.loginUrl || '').match(/token_hash=([A-Za-z0-9_-]+)/) || [])[1];
+    const link = hash ? `${location.origin}/entrar.html?t=${hash}` : '';
+    const aula = corpo.primeira_aula ? new Date(corpo.primeira_aula) : null;
+    const aulaTxt = aula ? `${aula.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: FUSO })}, às ${horaDe(corpo.primeira_aula)}` : '';
+    const boasVindas = [
+      `Oi, ${primeiroNome(c.nome)}! Que bom ter você nas aulas da Capy English! 🎉`,
+      `Ficou combinado: ${corpo.plano}, ${reais(corpo.valor)} por mês, pagamento todo dia ${corpo.dia_pagamento} por Pix.`,
+      aulaTxt ? `Nossa 1ª aula é ${aulaTxt}.` : '',
+      link ? `Seu acesso ao site e à Yara, para praticar entre as aulas: ${link}` : '',
+    ].filter(Boolean).join('\n');
+    const feitos = [
+      `Ganho com ${reais(corpo.valor)} por mês (${corpo.plano}).`,
+      `Cobrança do mês que vem: tarefa para ${dataCurta(r.proximoPagamento)}.`,
+      aulaTxt && !r.avisos.includes('primeira_aula') ? `1ª aula na agenda: ${aulaTxt}.` : '',
+      corpo.lancar_receita && !r.avisos.includes('receita') ? 'A 1ª mensalidade entrou na receita do mês (Dinheiro).' : '',
+      r.acesso ? `${r.acesso.plano === 'super' ? 'Super' : 'Pro'} liberado para ${r.acesso.email}${r.acesso.contaCriada ? ' (conta criada agora)' : ''}.` : '',
+    ].filter(Boolean);
+    const falhas = { primeira_aula: 'a 1ª aula não entrou na agenda (marque em "Aulas e reuniões")', cobranca: 'o lembrete de cobrança não foi criado', receita: 'a receita não foi lançada (lance à mão no Dinheiro)', acesso: 'o acesso ao site não foi liberado (use "Dar cortesia" no Dinheiro)' };
+    return el('div', { class: 'cartao fechou fechou--feito', role: 'status' },
+      el('h2', { text: 'Negócio fechado 🎉' }),
+      el('ul', { class: 'fechou__feitos' }, feitos.map(t => el('li', { text: t }))),
+      r.avisos && r.avisos.length ? el('p', { class: 'aviso', text: `Atenção: ${r.avisos.map(a => falhas[a] || a).join('; ')}.` }) : null,
+      el('p', { class: 'campo__rotulo', text: 'Mensagem de boas-vindas' }),
+      el('p', { class: 'modelo__texto', text: boasVindas }),
+      el('div', { class: 'painel__acoes' },
+        botaoWhats(c, boasVindas, 'Mandar no WhatsApp'),
+        el('button', { type: 'button', class: 'botao', onclick: async () => toast(await copiar(boasVindas) ? 'Copiado.' : 'Não consegui copiar.') }, 'Copiar'),
+        link ? el('button', { type: 'button', class: 'botao', onclick: async () => toast(await copiar(link) ? 'Link copiado.' : 'Não consegui copiar.') }, icone('link', 16), 'Copiar o link de acesso') : null,
+        el('button', { type: 'button', class: 'botao', onclick: () => { ficha.resultado = null; telaLead(c.id); } }, 'Fechar resumo')));
   }
 
   function linhaTarefaCrm(t, depois) {
@@ -582,9 +710,40 @@ window.CapyAdminVendas = function (A) {
         esquecidos.map((c, i) => [i ? ', ' : '', el('a', { href: `#lead/${c.id}`, text: c.nome })])) : null);
   }
 
+  // ── Bloco "Vendas do mês" (tela Dinheiro) ───────────────────────────────
+  // Fechados e perdidos no mês (pela data de fechamento), conversão, quanto
+  // entra por mês com os novos alunos e os motivos de perda.
+  async function blocoDinheiro() {
+    await dados();
+    if (!estado.tabelas) return null;
+    const mes = hojeISO().slice(0, 7);
+    const doMes = c => c.fechado_em && diaDe(c.fechado_em).slice(0, 7) === mes;
+    const ganhos = estado.contatos.filter(c => c.etapa === 'ganho' && doMes(c));
+    const perdidos = estado.contatos.filter(c => c.etapa === 'perdido' && doMes(c));
+    const novos = estado.contatos.filter(c => c.criado_em && diaDe(c.criado_em).slice(0, 7) === mes);
+    const taxa = ganhos.length + perdidos.length ? Math.round((ganhos.length / (ganhos.length + perdidos.length)) * 100) : null;
+    const motivos = {};
+    for (const c of perdidos) if (c.motivo_perda) motivos[c.motivo_perda] = (motivos[c.motivo_perda] || 0) + 1;
+    const top = Object.entries(motivos).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    return bloco('Vendas do mês', { href: '#funil', texto: 'Funil' },
+      el('div', { class: 'kpis' },
+        kpi(String(ganhos.length), 'Fechados', `${reais(ganhos.reduce((s, c) => s + (Number(c.valor) || 0), 0))} por mês`),
+        kpi(taxa == null ? '—' : `${taxa}%`, 'Conversão', `${ganhos.length} de ${ganhos.length + perdidos.length} decidido(s)`),
+        kpi(String(novos.length), 'Leads novos', `${novos.filter(c => c.origem === 'site').length} pelo site`),
+        kpi(top.length ? top[0][0] : '—', 'Motivo de perda nº 1', top.length ? `${top[0][1]} vez(es)` : 'nenhuma perda no mês')),
+      ganhos.length ? el('ul', { class: 'lista' }, ganhos.map(c => el('li', null, el('a', { href: `#lead/${c.id}`, class: 'linha linha--link' },
+        el('span', { class: 'avatar tom-ok', 'aria-hidden': 'true', text: iniciais(c.nome) }),
+        el('span', { class: 'linha__texto' },
+          el('span', { class: 'linha__titulo', text: c.nome }),
+          el('span', { class: 'linha__sub', text: `${reais(c.valor)} por mês · fechou ${dataCurta(c.fechado_em)}` })))))) : el('p', { class: 'vazio', text: 'Nenhum fechamento neste mês ainda.' }),
+      top.length > 1 ? el('p', { class: 'secao__sub', text: `Motivos de perda: ${top.map(([m, n]) => `${m} (${n})`).join(', ')}.` }) : null,
+      el('div', { class: 'painel__acoes' }, el('a', { class: 'botao botao--pequeno', href: '/api/admin/crm/csv', download: '' }, icone('seta', 16), 'Baixar a planilha dos leads')));
+  }
+
   return {
     titulos: { leads: 'Leads', lead: 'Lead', funil: 'Funil', agenda: 'Agenda' },
     telas: { leads: telaLeads, lead: telaLead, funil: telaFunil, agenda: telaAgenda },
     blocoHoje,
+    blocoDinheiro,
   };
 };
