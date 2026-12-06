@@ -1052,7 +1052,21 @@ Source of truth: the `if (req.method === … && url === …)` blocks in `api/ind
   `/api/lesson-quiz`, `/api/translate`, `/api/story`, `/api/flashcard-deck`, `/api/dialogue-scene`,
   `/api/word-of-day`, `/api/daily-challenge`, `/api/newsline`, `/api/historyline`,
   `/api/youtube`, `/api/personalize`, `/api/correct-writing`, `/api/study-plan`, `/api/music`,
-  `/api/lyrics-search`, `/api/lyrics`, `/api/transcribe`, `GET /api/tts`.
+  `/api/lyrics-search`, `/api/lyrics`, `/api/transcribe`, `GET /api/tts`,
+  `/api/reading-story`, `/api/daily-challenge/corrigir`, `/api/boss-chat/avaliar`.
+- **Pages never send their own prompt** (05/dez/2026, redo of PR #6). `/api/chat` ignores any prompt from the
+  browser, so a page that needs a special Yara calls its own route:
+  - Desafio da Yara (`lessons.html?boss=`): talk via `/api/lesson-chat` with `contexto` (the chapter);
+    grade via `POST /api/boss-chat/avaliar {capitulo, vocab, respostas}` → `{passed, feedback, palavrasUsadas}`
+    (words counted without AI).
+  - YouTube Lab: `/api/lesson-chat` with `contexto` = video summary (≤600 chars, filtered, marked as data).
+  - Reading Room: `POST /api/reading-story {tema, nivel}` (closed lists `LEITURA_TEMAS`/`LEITURA_NIVEIS`).
+  - Desafio do dia: `GET /api/daily-challenge` (same challenge for everyone that day) and
+    `POST /api/daily-challenge/corrigir {resposta}` → `{estrelas 1-3, feedback, correcao}`.
+  - Kept per day in `user_state` (`__leitura_<dia>_<tema>_<nivel>`, `__desafio_<dia>`, helpers
+    `lerGuardadoDoDia`/`guardarDoDia`); those two routes count a credit only when the AI really runs
+    (`ROTAS_CONTAM_NO_HANDLER`). Tests: `tests/paginas-ia.test.js` (fails if any page sends `systemOverride`),
+    `tests/paginas-ia.spec.js`.
 - **Browser extension (`Authorization: Bearer cx1…`, no cookie):** `GET /api/extensao/eu | palavras`,
   `POST /api/extensao/traduzir | salvar`. From the site (session + CSRF): `POST /api/extensao/conectar | desconectar`.
 - **Voice:** `POST /api/realtime-token`, `/api/conversa-uso`, `/api/conversa-feedback`, `GET /api/personas`.

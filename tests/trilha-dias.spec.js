@@ -111,11 +111,12 @@ test('Dia 2 em inglês: terminar o jogo da lição fecha o dia', async ({ page }
 test('Desafio da Yara mostra a fala do aluno e a da IA como texto', async ({ page }) => {
   await preparar(page);
   const ataque = '<img src=x onerror="window.__xss=(window.__xss||0)+1">';
-  await page.route('**/api/chat', route => {
-    const fim = String(route.request().postDataJSON().message).includes('conversation over');
-    const text = fim ? JSON.stringify({ passed: false, feedback: 'Quase! ' + ataque }) : 'Nice! ' + ataque;
-    return route.fulfill({ status: 200, json: { candidates: [{ content: { parts: [{ text }] } }] } });
-  });
+  // Desde dez/2026 a conversa vai pelo /api/lesson-chat e a nota pelo
+  // /api/boss-chat/avaliar (o prompt mora no servidor).
+  await page.route('**/api/lesson-chat', route => route.fulfill({
+    status: 200, json: { candidates: [{ content: { parts: [{ text: 'Nice! ' + ataque }] } }] } }));
+  await page.route('**/api/boss-chat/avaliar', route => route.fulfill({
+    status: 200, json: { passed: false, feedback: 'Quase! ' + ataque, palavrasUsadas: 0, totalPalavras: 10 } }));
   await page.goto('/lessons.html?boss=1&lessons=1,2');
   await expect(page.locator('#boss-input')).toBeVisible();
   await page.fill('#boss-input', ataque);
@@ -132,7 +133,7 @@ test('Desafio da Yara mostra a fala do aluno e a da IA como texto', async ({ pag
     await page.fill('#boss-input', 'I like to have a dog ' + i);
     await page.locator('#boss-input').press('Enter');
   }
-  await expect(page.locator('#boss-feedback')).toHaveText('Quase! ' + ataque);
+  await expect(page.locator('#boss-feedback')).toHaveText('Quase! ' + ataque + ' (Você usou 0 palavras do capítulo.)');
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => window.__xss)).toBeUndefined();
 });

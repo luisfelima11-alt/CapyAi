@@ -114,14 +114,14 @@ tailwind.config={
 
     <!-- Topic chips -->
     <div class="flex flex-wrap gap-3 fade-up" id="topic-chips">
-      <button class="topic-chip" onclick="selectTopic(this,'🦁 Wild Animals')">🦁 Wild Animals</button>
-      <button class="topic-chip" onclick="selectTopic(this,'🌳 The Magic Forest')">🌳 Magic Forest</button>
-      <button class="topic-chip" onclick="selectTopic(this,'🚀 Space Adventure')">🚀 Space Adventure</button>
-      <button class="topic-chip" onclick="selectTopic(this,'🏰 Fairy Tale Kingdom')">🏰 Fairy Tale</button>
-      <button class="topic-chip" onclick="selectTopic(this,'🌊 Ocean Wonders')">🌊 Ocean Wonders</button>
-      <button class="topic-chip" onclick="selectTopic(this,'🍕 Food Festival')">🍕 Food Festival</button>
-      <button class="topic-chip" onclick="selectTopic(this,'❄️ Winter Wonderland')">❄️ Winter</button>
-      <button class="topic-chip selected" onclick="selectTopic(this,'🌈 Rainbow Valley')">🌈 Rainbow Valley</button>
+      <button type="button" class="topic-chip selected" data-tema="trabalho">💼 Work</button>
+      <button type="button" class="topic-chip" data-tema="viagem">✈️ Travel</button>
+      <button type="button" class="topic-chip" data-tema="entrevista">🎤 Job interview</button>
+      <button type="button" class="topic-chip" data-tema="restaurante">🍽️ Restaurant</button>
+      <button type="button" class="topic-chip" data-tema="saude">🩺 Health</button>
+      <button type="button" class="topic-chip" data-tema="tecnologia">📱 Technology</button>
+      <button type="button" class="topic-chip" data-tema="esporte">⚽ Sports</button>
+      <button type="button" class="topic-chip" data-tema="cidade">🏙️ City life</button>
     </div>
 
     <!-- Difficulty -->
@@ -258,7 +258,7 @@ tailwind.config={
 <script src="badge-toast.js?v=c52d7db"></script>
 <script>
 // ── State ──────────────────────────────────────────────────────────────────────
-let selectedTopic = '🌈 Rainbow Valley';
+let selectedTopic = 'trabalho';   // chave da lista do servidor (LEITURA_TEMAS)
 let difficulty    = 'easy';
 let storyData     = null;   // {title, emoji, sentences[], moral, questions[]}
 let quizIdx       = 0;
@@ -271,6 +271,10 @@ function selectTopic(btn, topic) {
   document.querySelectorAll('.topic-chip').forEach(b => b.classList.remove('selected'));
   btn.classList.add('selected');
 }
+document.getElementById('topic-chips').addEventListener('click', e => {
+  const b = e.target.closest('[data-tema]');
+  if (b) selectTopic(b, b.dataset.tema);
+});
 
 function setDiff(btn, diff) {
   difficulty = diff;
@@ -291,50 +295,24 @@ function setDiff(btn, diff) {
 // ── Load story from OpenAI ─────────────────────────────────────────────────────
 async function loadStory() {
   showState('loading');
-
-  const diffDesc = difficulty === 'easy' ? 'very simple A1 English for a 5-6 year old'
-                 : difficulty === 'medium' ? 'simple A2 English for a 7-8 year old'
-                 : 'intermediate B1 English for a 9-10 year old';
-
-  const prompt = `Write a short children's story about "${selectedTopic}" using ${diffDesc}.
-Feature Yara the capybara as the main character. Include 5 sentences, each with 1-2 emojis.
-Then create 3 multiple-choice comprehension questions about the story (4 options each, only 1 correct).
-
-Respond ONLY with valid JSON, no markdown fences:
-{
-  "title": "The Brave Rainbow",
-  "emoji": "🌈",
-  "sentences": ["Yara saw a beautiful rainbow. 🌈✨", "..."],
-  "moral": "Always look for colour after rain!",
-  "questions": [
-    {
-      "q": "What did Yara see?",
-      "options": ["A rainbow","A dragon","A cake","A boat"],
-      "correct": "A rainbow",
-      "explanation": "The story says Yara saw a beautiful rainbow."
-    }
-  ]
-}`;
-
+  // A história vem do servidor (/api/reading-story): tema e nível de lista
+  // fechada, prompt para adultos e a história do dia guardada por tema e nível.
   try {
-    const res  = await fetch('/api/chat', {
+    const res = await fetch('/api/reading-story', {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({
-        history: [],
-        message: prompt,
-        systemOverride: 'You are a creative children\'s author. Return only valid JSON as instructed.'
-      })
+      body: JSON.stringify({ tema: selectedTopic, nivel: difficulty })
     });
-    const json = await res.json();
-    let raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    raw = raw.replace(/```json|```/g, '').trim();
-    storyData = JSON.parse(raw);
+    const json = await res.json().catch(() => ({}));
+    if (res.status === 429) throw new Error('limite');
+    if (!res.ok || !Array.isArray(json.sentences) || !Array.isArray(json.questions)) throw new Error('sem_historia');
+    storyData = json;
     renderStory();
   } catch(e) {
-    console.error(e);
     showState('setup');
-    alert('Could not load story. Please check the server is running and try again.');
+    alert(e.message === 'limite'
+      ? 'Você usou os créditos de IA de hoje. Volte amanhã ou conheça os planos!'
+      : 'A história não carregou agora. Tente de novo em instantes.');
   }
 }
 
@@ -344,9 +322,15 @@ function renderStory() {
   document.getElementById('story-moral').textContent = storyData.moral || '';
 
   const body = document.getElementById('story-body');
-  body.innerHTML = (storyData.sentences || []).map((s, i) =>
-    `<p class="story-sentence reveal" style="animation-delay:${i * 0.1}s">${s}</p>`
-  ).join('');
+  // Texto da IA entra como texto, nunca como HTML.
+  body.textContent = '';
+  (storyData.sentences || []).forEach((frase, i) => {
+    const p = document.createElement('p');
+    p.className = 'story-sentence reveal';
+    p.style.animationDelay = (i * 0.1) + 's';
+    p.textContent = frase;
+    body.appendChild(p);
+  });
 
   showState('story');
 }
@@ -388,11 +372,16 @@ function showQuestion() {
 
   // Shuffle options
   const opts = [...q.options].sort(() => Math.random() - 0.5);
-  document.getElementById('q-options').innerHTML = opts.map(opt =>
-    `<button class="quiz-opt" onclick="answerQ(this, '${opt.replace(/'/g,"\\'")}', '${q.correct.replace(/'/g,"\\'")}', '${(q.explanation||'').replace(/'/g,"\\'")}')">
-      ${opt}
-    </button>`
-  ).join('');
+  const caixa = document.getElementById('q-options');
+  caixa.textContent = '';
+  opts.forEach(opt => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'quiz-opt';
+    b.textContent = opt;
+    b.addEventListener('click', () => answerQ(b, opt, q.correct, q.explanation || ''));
+    caixa.appendChild(b);
+  });
 
   renderProgress();
 
@@ -423,7 +412,7 @@ function answerQ(btn, chosen, correct, explanation) {
   document.getElementById('feedback-emoji').textContent  = isCorrect ? '✅' : '💡';
   document.getElementById('feedback-text').textContent   = isCorrect
     ? 'Correct! Great reading! 🌟'
-    : `Not quite. ${explanation}`;
+    : `Not quite. The answer is "${correct}". ${explanation}`;
   document.getElementById('q-feedback').classList.remove('hidden');
   document.getElementById('next-q-btn').classList.remove('hidden');
   document.getElementById('next-q-btn').textContent = quizIdx + 1 < storyData.questions.length

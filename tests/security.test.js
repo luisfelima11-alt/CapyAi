@@ -354,12 +354,16 @@ test('site prompts are written for teens and adults, not small children', () => 
 test('routes that answer one JSON object use the API JSON mode', () => {
   const api = fs.readFileSync(path.join(ROOT, 'api', 'index.js'), 'utf8');
   assert.match(api, /if \(opts\.json\) corpo\.response_format = \{ type: 'json_object' \}/);
-  for (const rota of ['translate', 'story', 'word-of-day', 'daily-challenge', 'dialogue-scene']) {
+  for (const rota of ['translate', 'story', 'word-of-day', 'dialogue-scene']) {
     const inicio = api.indexOf(`url === '/api/${rota}'`);
     assert.ok(inicio > 0, rota);
     const chamada = api.slice(inicio, api.indexOf('callOpenAI(', inicio) + 200);
     assert.match(chamada, /\{ json: true \}\); return;/, rota);
   }
+  // The daily challenge is kept per day (5/dez/2026), so it calls chatComplete
+  // and stores the answer; still in JSON mode.
+  const desafio = api.slice(api.indexOf("url === '/api/daily-challenge')"), api.indexOf("url === '/api/daily-challenge/corrigir'"));
+  assert.match(desafio, /chatComplete\([^)]*\{[^}]*json: true/);
 });
 
 test('lesson chat is built from the Yara persona catalogue', () => {
