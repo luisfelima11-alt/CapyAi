@@ -26,7 +26,7 @@ window.CapyAdminVendas = function (A) {
   ];
   const ETAPA = Object.fromEntries(ETAPAS.map(([v, nome, tom]) => [v, { nome, tom }]));
   const ABERTAS = ['novo', 'conversa', 'marcado', 'proposta'];
-  const ORIGENS = { site: 'Site', whatsapp: 'WhatsApp', indicacao: 'Indicação', instagram: 'Instagram', manual: 'Manual' };
+  const ORIGENS = { site: 'Site', whatsapp: 'WhatsApp', indicacao: 'Indicação', instagram: 'Instagram', facebook: 'Grupo do Facebook', manual: 'Manual' };
   const TIPOS_REUNIAO = { experimental: 'Aula experimental', reuniao: 'Reunião', ligacao: 'Ligação' };
   const TIPOS_ATIVIDADE = { whatsapp: 'WhatsApp', ligacao: 'Ligação', email: 'E-mail', reuniao: 'Reunião', nota: 'Nota', etapa: 'Etapa', formulario: 'Formulário', sistema: 'Sistema' };
   const DIAS_ESQUECIDO = 3;

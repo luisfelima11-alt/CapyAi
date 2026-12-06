@@ -693,6 +693,30 @@ const PLANO_PAGINAS_PADRAO = {
         { titulo: 'Perfil pessoal (3 vídeos por semana)', itens: ['Aprendendo turco: dia a dia do progresso', 'Aprendendo francês: frases da semana', 'Bastidores: montando o curso personalizado de um aluno'] },
         { titulo: 'Perfil do Capy (stories todo dia + 4 posts por semana)', itens: ['Dicas de inglês curtas (erros de brasileiro)', 'A Yara em ação (ligação, memória)', 'Story: repost do vídeo do perfil pessoal'] },
         { titulo: 'Banco de ideias de vídeo', itens: ['"Me conta o que você faz que eu monto seu curso"', 'Inglês do agro em 30 segundos', 'Aula temática de música: aprendendo com uma canção'] },
+        // Grupos do Facebook (06/dez): postado à mão, sem automação, que o Facebook trata como spam e bloqueia a conta.
+        { titulo: 'Grupos do Facebook: como funciona', texto: 'Estar onde está quem quer aprender inglês, com conteúdo útil e não com anúncio. Poucos grupos bons (20 a 30), postando à mão a cada 2 dias, 3 grupos por vez. Nada de robô: postagem automática em massa é spam para o Facebook e pode bloquear o perfil pessoal.', itens: [
+            'Antes de postar, ler as regras do grupo: muitos proíbem divulgação',
+            'Mesmo grupo no máximo 1 vez por semana, e nunca o mesmo texto em vários grupos no mesmo dia',
+            '80% conteúdo útil (dica, pergunta, resposta a dúvida); 20% convite para a aula grátis, só onde é permitido',
+            'Responder os comentários no mesmo dia: é o que faz o post aparecer',
+            'Quem chamar no privado vira lead no admin, com o nome do grupo nas notas'] },
+        { titulo: 'Tipos de grupo para mapear', itens: [
+            'Intercâmbio, viagem e Disney/Orlando',
+            'Brasileiros que vão morar fora (EUA, Canadá, Irlanda, Portugal)',
+            'Vagas e carreira em Dourados e no MS',
+            'Concursos e vestibular',
+            'Agro: agrônomos, técnicos agrícolas, máquinas e cooperativas',
+            'Saúde: médicos, enfermagem, residência e Revalida',
+            'Mães e pais de Dourados (inglês para os filhos e para eles)',
+            'Empreendedores, comércio e marketing digital da região',
+            'TI e programação (inglês para trabalhar remoto)',
+            'Fãs de séries, músicas e games em inglês'] },
+        { titulo: 'Minha lista de grupos', texto: 'Um item por grupo: nome · tipo · aceita divulgação? · último post. Atualize o "último post" ao postar, para não repetir o grupo na mesma semana.', itens: [
+            'Exemplo: Vagas Dourados MS · carreira · só conteúdo · 08/12'] },
+        { titulo: 'Parceria com donos de grupo', itens: [
+            'Mandar mensagem ao dono do grupo (script "Proposta ao dono do grupo")',
+            'Oferecer uma aula grátis ao vivo para os membros, sobre o tema do grupo',
+            'No fim da aula, o convite para a aula grátis individual'] },
     ] },
     anuncio: { titulo: 'Plano de anúncio', blocos: [
         { titulo: 'Situação', texto: 'Sem verba por enquanto. Quando decidir, impulsionar os 2 melhores vídeos orgânicos.' },
@@ -703,6 +727,11 @@ const PLANO_PAGINAS_PADRAO = {
         { titulo: 'Primeiro contato com lead', texto: 'Oi, {nome}! Aqui é o Luis, professor de inglês. Vi que você quer aprender inglês. Me conta: para que você precisa do inglês e do que você gosta? Com isso eu monto uma aula grátis só para você.' },
         { titulo: 'Confirmar a aula grátis', texto: 'Oi, {nome}! Passando para confirmar nossa aula grátis de {dia} às {hora}. Preparei ela com os seus interesses. Até lá!' },
         { titulo: 'Follow-up depois da aula', texto: 'Oi, {nome}! Gostou da aula? Fiquei pensando no plano que montei para você. Quer começar na semana que vem?' },
+        { titulo: 'Post de grupo: dica de inglês', texto: 'Você sabia que "I am agree" está errado? O certo é "I agree". O "agree" já é um verbo, então não precisa do "am". Qual outro erro de inglês você sempre via por aí? Comenta aqui que eu explico. (Sou o Luis, professor de inglês aqui de Dourados.)' },
+        { titulo: 'Post de grupo: pergunta', texto: 'Pergunta sincera para o grupo: o que mais trava vocês no inglês? Falar, entender o que os outros falam, ou ter tempo para estudar? Sou professor e tô montando um material sobre isso. Respondo todo mundo nos comentários.' },
+        { titulo: 'Post de grupo: aula grátis (só onde pode)', texto: 'Sou o Luis, professor de inglês. Meu curso é montado do zero para cada aluno: a sua profissão, o seu objetivo e o que você gosta. Esta semana tenho horários para uma aula grátis, feita com os seus interesses. Quem quiser, comenta "eu" ou me chama no privado.' },
+        { titulo: 'Resposta a quem chamar no privado', texto: 'Oi, {nome}! Que bom que você chamou. Me conta: para que você precisa do inglês e do que você gosta? Com isso eu monto uma aula grátis só para você. Qual dia e horário ficam bons nesta semana?' },
+        { titulo: 'Proposta ao dono do grupo', texto: 'Oi, {nome}! Sou o Luis, professor de inglês aqui de Dourados, e participo do seu grupo. Queria oferecer uma aula grátis ao vivo de inglês para os membros, sobre {tema do grupo}, sem custo nenhum para ninguém. Topa? Se preferir, te mando a ideia por escrito primeiro.' },
         { titulo: 'Objeções', itens: ['"Tá caro": o curso é feito só para você; o 1º mês é sem fidelidade', '"Não tenho tempo": 2 aulas por semana + a Yara nos intervalos', '"Vou pensar": o que falta para você decidir hoje?'] },
     ] },
     pedagogico: { titulo: 'Pedagógico', blocos: [
@@ -739,6 +768,9 @@ function planoCalendarioPadrao(ano = 2026) {
             if (m === 12 && d === 2) add(data, 'vendas', 'Indicação', 'Listar os 10 amigos para pedir indicação');
             if (m === 12 && d === 3) add(data, 'vendas', 'Branding', 'Arrumar a bio dos dois perfis');
             if (m === 12 && d === 4) add(data, 'vendas', 'Indicação', 'Fixar um post no perfil pessoal para os amigos repostarem');
+            if (m === 12 && d === 7) add(data, 'vendas', 'Grupos do Facebook', 'Entrar em 20 grupos do Facebook e ler as regras de cada um', 'organico');
+            // A cada 2 dias (ter, qui e sáb) a partir de 8/dez: 3 grupos, postados à mão.
+            if ((m === 1 || d >= 8) && [2, 4, 6].includes(sem)) add(data, 'vendas', 'Grupos do Facebook', 'Postar em 3 grupos do Facebook (sem repetir grupo da semana)', 'scripts');
             // 10 dias úteis de 8 a 21/dez: um amigo por dia.
             if (m === 12 && d >= 8 && d <= 21 && sem >= 1 && sem <= 5) add(data, 'vendas', 'Indicação', 'Pedir indicação e repost a 1 amigo', 'scripts');
             if ([1, 3, 5].includes(sem)) add(data, 'pessoal', 'Reels', temasPessoal[video++ % temasPessoal.length]);
@@ -772,7 +804,7 @@ function planoLimparBlocos(blocos) {
 //  - ganho ou perdido → as tarefas pendentes somem; perdido exige o motivo;
 //  - marcar reunião com um lead em novo/conversa passa ele para "marcado".
 const CRM_ETAPAS = ['novo', 'conversa', 'marcado', 'proposta', 'ganho', 'perdido'];
-const CRM_ORIGENS = ['site', 'whatsapp', 'indicacao', 'instagram', 'manual'];
+const CRM_ORIGENS = ['site', 'whatsapp', 'indicacao', 'instagram', 'facebook', 'manual'];
 const CRM_TIPOS_ATIVIDADE = ['nota', 'whatsapp', 'ligacao', 'email', 'reuniao'];
 const CRM_TIPOS_REUNIAO = ['reuniao', 'experimental', 'ligacao'];
 const CRM_STATUS_REUNIAO = ['marcada', 'feita', 'faltou', 'cancelada'];
