@@ -1,0 +1,217 @@
+{
+ "aula": "agro_aula_21",
+ "curso": "agro",
+ "idioma": "en",
+ "idiomaNome": "inglês",
+ "num": 21,
+ "titulo": "Have You Ever…?",
+ "subtitulo": "Falar de experiências em inglês (present perfect)",
+ "emoji": "🌾",
+ "minutos": 12,
+ "dialogo": {
+  "titulo": "Have You Ever…?",
+  "contexto": "🍱 No almoço, o Jack e o Luan contam o que já fizeram no campo.",
+  "linhas": [
+   {
+    "quem": "Jack",
+    "txt": "Luan, have you ever driven a combine?",
+    "pt": "Luan, você já dirigiu uma colheitadeira?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "No, I haven't. I've only driven tractors.",
+    "pt": "Não, nunca. Eu só dirigi tratores.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Would you like to try next week?",
+    "pt": "Quer experimentar semana que vem?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Wow. Have you ever used a drone?",
+    "pt": "Nossa. Você já usou um drone?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Yes, I have. I've used one for spraying.",
+    "pt": "Sim, já. Já usei um para pulverizar.",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "I've never used a drone. Is it difficult?",
+    "pt": "Eu nunca usei um drone. É difícil?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Not really. I can teach you.",
+    "pt": "Não muito. Eu posso te ensinar.",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Great. Have you ever worked at night?",
+    "pt": "Ótimo. Você já trabalhou à noite?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Many times. In harvest we work day and night.",
+    "pt": "Muitas vezes. Na colheita trabalhamos dia e noite.",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "I've worked at night once. I was very tired!",
+    "pt": "Eu já trabalhei à noite uma vez. Fiquei muito cansado!",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Luan",
+    "txt": "And have you ever tried feijoada?",
+    "pt": "E você já experimentou feijoada?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Not yet! Can we try it on Saturday?",
+    "pt": "Ainda não! Podemos experimentar no sábado?",
+    "voz": "echo"
+   }
+  ]
+ },
+ "compreensao": [
+  {
+   "q": "O Luan já dirigiu uma colheitadeira?",
+   "opts": [
+    "Não, só tratores",
+    "Sim, muitas vezes",
+    "Sim, uma vez no Texas"
+   ],
+   "a": "Não, só tratores"
+  },
+  {
+   "q": "Para que o Jack já usou um drone?",
+   "opts": [
+    "Para pulverizar",
+    "Para tirar fotos da festa",
+    "Para levar peças"
+   ],
+   "a": "Para pulverizar"
+  },
+  {
+   "q": "Quantas vezes o Luan já trabalhou à noite?",
+   "opts": [
+    "Uma vez",
+    "Nunca",
+    "Muitas vezes"
+   ],
+   "a": "Uma vez"
+  }
+ ],
+ "palavras": [
+  {
+   "txt": "ever",
+   "pt": "alguma vez, já (em perguntas)",
+   "ex": "Have you ever used a drone?",
+   "emoji": "❓"
+  },
+  {
+   "txt": "never",
+   "pt": "nunca",
+   "ex": "I've never been there.",
+   "emoji": "🚫"
+  },
+  {
+   "txt": "once",
+   "pt": "uma vez",
+   "ex": "I've worked at night once.",
+   "emoji": "1️⃣"
+  },
+  {
+   "txt": "many times",
+   "pt": "muitas vezes",
+   "ex": "I've done it many times.",
+   "emoji": "🔁"
+  },
+  {
+   "txt": "not yet",
+   "pt": "ainda não",
+   "ex": "Have you tried it? Not yet.",
+   "emoji": "⏳"
+  },
+  {
+   "txt": "try",
+   "pt": "experimentar, provar",
+   "ex": "Have you ever tried feijoada?",
+   "emoji": "🍲"
+  },
+  {
+   "txt": "tired",
+   "pt": "cansado",
+   "ex": "I was very tired.",
+   "emoji": "😴"
+  },
+  {
+   "txt": "combine",
+   "pt": "colheitadeira",
+   "ex": "Have you ever driven a combine?",
+   "emoji": "🌾"
+  }
+ ],
+ "perceber": [
+  {
+   "linha": 0,
+   "trecho": "have you ever driven",
+   "pergunta": "O Jack quer saber se o Luan já dirigiu uma colheitadeira alguma vez na vida. Como ele pergunta?",
+   "opts": [
+    "Have you ever driven",
+    "Did you drive yesterday",
+    "Do you drive"
+   ],
+   "a": "Have you ever driven",
+   "explica": "Experiência, sem dizer quando: Have you ever + particípio (driven, used, been)."
+  },
+  {
+   "linha": 5,
+   "trecho": "I've never used",
+   "pergunta": "O Luan conta que nunca usou um drone. Qual é a frase?",
+   "opts": [
+    "I've never used",
+    "I don't use",
+    "I didn't used"
+   ],
+   "a": "I've never used",
+   "explica": "I've never + particípio: I've never used a drone (eu nunca usei um drone)."
+  }
+ ],
+ "repetir": [
+  {
+   "txt": "No, I haven't. I've only driven tractors.",
+   "pt": "Não, nunca. Eu só dirigi tratores."
+  },
+  {
+   "txt": "I've never used a drone. Is it difficult?",
+   "pt": "Eu nunca usei um drone. É difícil?"
+  },
+  {
+   "txt": "And have you ever tried feijoada?",
+   "pt": "E você já experimentou feijoada?"
+  }
+ ],
+ "pergunta": {
+  "txt": "Have you ever driven a big machine?",
+  "pt": "Você já dirigiu uma máquina grande?",
+  "exemplo": "Yes, I have. I've driven a tractor many times."
+ },
+ "aulaFeito": {
+  "chave": "capyAgro21Done",
+  "secao": "prepare"
+ }
+}

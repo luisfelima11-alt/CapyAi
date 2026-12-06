@@ -1,0 +1,217 @@
+{
+ "aula": "agro_aula_22",
+ "curso": "agro",
+ "idioma": "en",
+ "idiomaNome": "inglês",
+ "num": 22,
+ "titulo": "The Sprayer Is Broken",
+ "subtitulo": "Descrever um defeito e pedir conselho em inglês (should)",
+ "emoji": "🔧",
+ "minutos": 12,
+ "dialogo": {
+  "titulo": "The Sprayer Is Broken",
+  "contexto": "📞 O pulverizador parou e o Luan liga para o Jack.",
+  "linhas": [
+   {
+    "quem": "Luan",
+    "txt": "Jack, I have a problem. The sprayer is broken.",
+    "pt": "Jack, tenho um problema. O pulverizador quebrou.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Oh no. What's wrong with it?",
+    "pt": "Ah, não. O que ele tem?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "It's leaking. There's water under the tank.",
+    "pt": "Está vazando. Tem água embaixo do tanque.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Is the engine OK?",
+    "pt": "O motor está bom?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "No. It makes a strange noise.",
+    "pt": "Não. Ele faz um barulho estranho.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "You should turn it off now.",
+    "pt": "Você deveria desligar agora.",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "OK, it's off. What should I do?",
+    "pt": "Certo, desliguei. O que eu devo fazer?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "You should check the hoses first.",
+    "pt": "Você deveria verificar as mangueiras primeiro.",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "And one nozzle doesn't work. It's blocked.",
+    "pt": "E um bico não funciona. Está entupido.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "You shouldn't clean it with your mouth!",
+    "pt": "Você não deveria limpar com a boca!",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Of course not. Should I use water?",
+    "pt": "Claro que não. Devo usar água?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Yes, water and a soft brush. I'm coming now.",
+    "pt": "Sim, água e uma escova macia. Estou indo agora.",
+    "voz": "echo"
+   }
+  ]
+ },
+ "compreensao": [
+  {
+   "q": "Qual é o primeiro problema do pulverizador?",
+   "opts": [
+    "Está vazando embaixo do tanque",
+    "O pneu está furado",
+    "A tela não liga"
+   ],
+   "a": "Está vazando embaixo do tanque"
+  },
+  {
+   "q": "O que o Jack manda o Luan fazer primeiro?",
+   "opts": [
+    "Desligar a máquina e verificar as mangueiras",
+    "Comprar um pulverizador novo",
+    "Limpar o bico com a boca"
+   ],
+   "a": "Desligar a máquina e verificar as mangueiras"
+  },
+  {
+   "q": "Com o que o Luan deve limpar o bico entupido?",
+   "opts": [
+    "Água e uma escova macia",
+    "Defensivo",
+    "Um pano seco"
+   ],
+   "a": "Água e uma escova macia"
+  }
+ ],
+ "palavras": [
+  {
+   "txt": "broken",
+   "pt": "quebrado",
+   "ex": "The sprayer is broken.",
+   "emoji": "💥"
+  },
+  {
+   "txt": "problem",
+   "pt": "problema",
+   "ex": "I have a problem with the tractor.",
+   "emoji": "⚠️"
+  },
+  {
+   "txt": "noise",
+   "pt": "barulho",
+   "ex": "It makes a strange noise.",
+   "emoji": "🔊"
+  },
+  {
+   "txt": "strange",
+   "pt": "estranho",
+   "ex": "That noise is strange.",
+   "emoji": "🤨"
+  },
+  {
+   "txt": "brush",
+   "pt": "escova",
+   "ex": "Use a soft brush.",
+   "emoji": "🪥"
+  },
+  {
+   "txt": "leak",
+   "pt": "vazar; vazamento",
+   "ex": "It's leaking under the tank.",
+   "emoji": "💧"
+  },
+  {
+   "txt": "tank",
+   "pt": "tanque",
+   "ex": "There's water under the tank.",
+   "emoji": "🛢️"
+  },
+  {
+   "txt": "nozzle",
+   "pt": "bico (do pulverizador)",
+   "ex": "One nozzle is blocked.",
+   "emoji": "🚿"
+  }
+ ],
+ "perceber": [
+  {
+   "linha": 2,
+   "trecho": "It's leaking",
+   "pergunta": "O Luan explica que sai água do tanque. Como ele descreve o problema?",
+   "opts": [
+    "It's leaking",
+    "It's broken glass",
+    "It leaked tomorrow"
+   ],
+   "a": "It's leaking",
+   "explica": "Problema acontecendo agora: It's + verbo com -ing. It's leaking (está vazando)."
+  },
+  {
+   "linha": 5,
+   "trecho": "You should turn it off",
+   "pergunta": "O Jack dá um conselho. Que palavra ele usa?",
+   "opts": [
+    "You should turn it off",
+    "You must to turn it off",
+    "You turned it off"
+   ],
+   "a": "You should turn it off",
+   "explica": "Conselho: should + verbo. You should turn it off (você deveria desligar)."
+  }
+ ],
+ "repetir": [
+  {
+   "txt": "Jack, I have a problem. The sprayer is broken.",
+   "pt": "Jack, tenho um problema. O pulverizador quebrou."
+  },
+  {
+   "txt": "No. It makes a strange noise.",
+   "pt": "Não. Ele faz um barulho estranho."
+  },
+  {
+   "txt": "Of course not. Should I use water?",
+   "pt": "Claro que não. Devo usar água?"
+  }
+ ],
+ "pergunta": {
+  "txt": "What do you do when a machine is broken?",
+  "pt": "O que você faz quando uma máquina quebra?",
+  "exemplo": "I turn it off and I call the mechanic."
+ },
+ "aulaFeito": {
+  "chave": "capyAgro22Done",
+  "secao": "prepare"
+ }
+}

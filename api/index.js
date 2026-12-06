@@ -838,6 +838,151 @@ function leadDoSite(b) {
     return { contato, texto };
 }
 
+// "Fechou!" (05/dez/2026): o lead vira aluno. Limpa o que a ficha manda.
+// Devolve {erro} ou os campos do fechamento. A 1ª mensalidade é paga ao fechar;
+// a cobrança seguinte fica para o dia combinado do mês que vem.
+const CRM_ACESSOS = ['super', 'pro', 'nenhum'];
+const CRM_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function crmProximoPagamento(hoje, dia) {
+    const [a, m] = String(hoje).split('-').map(Number);
+    const ano = m === 12 ? a + 1 : a;
+    const mes = m === 12 ? 1 : m + 1;
+    return `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+}
+function crmFechamentoLimpo(b, hoje) {
+    const plano = planoTexto(b && b.plano, 80);
+    const valor = Math.round(Math.min(100000, Math.max(0, Number(b && b.valor) || 0)) * 100) / 100;
+    if (!plano) return { erro: 'plano_vazio' };
+    if (!(valor > 0)) return { erro: 'valor_invalido' };
+    const dia = Math.round(Number(b && b.dia_pagamento));
+    const diaPagamento = dia >= 1 && dia <= 28 ? dia : 5;
+    const acesso = CRM_ACESSOS.includes(b && b.acesso) ? b.acesso : 'nenhum';
+    const bruto = String((b && b.email) || '').toLowerCase().trim();
+    const email = bruto.length <= 120 && CRM_EMAIL.test(bruto) ? bruto : '';
+    if (acesso !== 'nenhum' && !email) return { erro: 'email_invalido' };
+    let primeiraAula = null;
+    if (b && b.primeira_aula) {
+        const t = Date.parse(String(b.primeira_aula));
+        if (!Number.isFinite(t)) return { erro: 'data_invalida' };
+        primeiraAula = new Date(t).toISOString();
+    }
+    return {
+        plano, valor, diaPagamento, acesso, email, primeiraAula,
+        lancarReceita: !(b && b.lancar_receita === false),
+        proximoPagamento: crmProximoPagamento(hoje, diaPagamento),
+    };
+}
+
+// Planilha dos leads: ; como separador e BOM, para o Excel em português abrir
+// com acento e colunas certas. Célula que começa com = + - @ ganha um ' na
+// frente, para não virar fórmula.
+const CRM_CSV_COLUNAS = [
+    ['Nome', 'nome'], ['Tipo', 'tipo'], ['Empresa', 'empresa'], ['WhatsApp', 'whatsapp'], ['E-mail', 'email'],
+    ['Cidade', 'cidade'], ['Origem', 'origem'], ['Indicado por', 'indicado_por'], ['Etapa', 'etapa'],
+    ['Valor mensal', 'valor'], ['Objetivo', 'objetivo'], ['Interesses', 'interesses'], ['Motivo da perda', 'motivo_perda'],
+    ['Criado em', 'criado_em'], ['Fechado em', 'fechado_em'], ['Último contato', 'ultimo_contato'], ['Notas', 'notas'],
+];
+function crmCsv(contatos) {
+    const celula = v => {
+        let s = v == null ? '' : String(v);
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+    };
+    const linhas = [CRM_CSV_COLUNAS.map(([t]) => celula(t)).join(';')];
+    for (const c of Array.isArray(contatos) ? contatos : []) {
+        linhas.push(CRM_CSV_COLUNAS.map(([, k]) => {
+            const v = c && c[k];
+            if (k === 'valor') return celula(String(Number(v) || 0).replace('.', ','));
+            if (/_em$|_contato$/.test(k) && v) return celula(String(v).slice(0, 10));
+            return celula(v);
+        }).join(';'));
+    }
+    return '﻿' + linhas.join('\r\n') + '\r\n';
+}
+
+// Dar plano Pro/Super a um e-mail: cria a conta se não existir e devolve o link
+// de acesso. Usado pela cortesia (grant-plan) e pelo "Fechou!" das vendas.
+async function concederPlano(req, norm, plan, expiresAt) {
+    const newPlan = plan === 'super' ? 'super' : 'pro';
+    const exp = expiresAt || '2099-12-31T23:59:59Z';
+    await writeSecurityAudit(req, 'admin.plan.grant', 'account', norm);
+
+    // Find or create account (mesmo fluxo do magic-link)
+    const found = await sb(`/accounts?email=eq.${encodeURIComponent(norm)}&select=id,name`);
+    let userId = found?.[0]?.id;
+    let created = false;
+    if (!userId) {
+        // O `id` PRECISA ser gerado aqui. Sem ele o insert dava 502
+        // database_error e conceder cortesia para e-mail novo era
+        // impossível — só funcionava para quem já tinha conta. O fluxo do
+        // magic-link (mais abaixo neste arquivo) já gerava o id assim.
+        userId = 'grant-' + crypto.randomBytes(8).toString('hex');
+        const createdRows = await sb('/accounts', {
+            method: 'POST',
+            headers: { 'Prefer': 'return=representation' },
+            body: JSON.stringify({
+                id: userId,
+                name: sanitizeStoredJson(norm.split('@')[0]), email: norm,
+                avatar: '🐾', pending_setup: true,
+                created_at: new Date().toISOString(),
+            }),
+        });
+        userId = createdRows?.[0]?.id || userId;
+        created = true;
+    }
+
+    // Upsert do plano
+    await sb('/user_profiles?on_conflict=id', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({ id: userId, plan: newPlan, plan_expires_at: exp }),
+    });
+    const check = await sb(`/user_profiles?id=eq.${encodeURIComponent(userId)}&select=plan,plan_expires_at`);
+
+    // Link de acesso direto (útil enquanto o Resend não envia pra terceiros).
+    // Antes isto gerava um token para o `verify.html`, aposentado na blindagem
+    // de segurança (410 legacy_auth_retired): todo link de cortesia ficou
+    // quebrado sem ninguém notar. Agora usa o caminho vivo (Supabase).
+    let loginUrl = null;
+    try {
+        const appOrigin2 = String(process.env.APP_ORIGIN || 'https://www.capyenglish.com.br').replace(/\/$/, '');
+        const gerado = await authRequest('/auth/v1/admin/generate_link', {
+            method: 'POST',
+            body: JSON.stringify({
+                type: 'magiclink', email: norm,
+                redirect_to: `${appOrigin2}/api/auth/callback?next=${encodeURIComponent('/learn.html')}`,
+            }),
+        }, true);
+        const hash = gerado?.hashed_token || gerado?.properties?.hashed_token;
+        if (hash) {
+            loginUrl = `${appOrigin2}/api/auth/callback?token_hash=${encodeURIComponent(hash)}`
+                + `&type=magiclink&next=${encodeURIComponent('/learn.html')}`;
+        }
+    } catch (e) {
+        console.error('[grant-plan] nao consegui gerar o link de acesso:', e.message);
+    }
+    return { userId, created, profile: check?.[0] || null, loginUrl };
+}
+
+// Lança um valor na receita do mês (a mesma lista do "Lançar receita à mão" do
+// Dinheiro, em user_state.__admin_goals.manualRevenue).
+async function lancarReceitaDoMes(month, amount, note) {
+    const rows = await sb('/user_state?user_id=eq.__admin_goals&select=data');
+    if (!Array.isArray(rows)) throw new Error('metas_indisponiveis');
+    const atual = rows[0]?.data || { monthlyRevenueTarget: 0, studentsTarget: 0, manualRevenue: [] };
+    const lista = Array.isArray(atual.manualRevenue) ? atual.manualRevenue : [];
+    const data = {
+        ...atual,
+        manualRevenue: [...lista, { month, amount, note: sanitizeStoredJson(String(note || '').slice(0, 200)) }].slice(-120),
+        updatedAt: new Date().toISOString(),
+    };
+    await sb('/user_state', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({ user_id: '__admin_goals', data, updated_at: new Date().toISOString() }),
+    });
+}
+
 // Lead do CRM antigo (user_state.__admin_leads) → linha de crm_contatos.
 function crmDoLegado(l) {
     const etapa = { lead: 'novo', conversando: 'conversa', aluno: 'ganho', pausado: 'perdido' }[l && l.status] || 'novo';
@@ -5719,74 +5864,8 @@ Rules:
         const { email, plan, expiresAt } = await readBody(req);
         const norm = (email || '').toLowerCase().trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(norm)) { res.status(400).json({ error: 'invalid_email' }); return; }
-        const newPlan = (plan === 'super') ? 'super' : 'pro';
-        const exp = expiresAt || '2099-12-31T23:59:59Z';
-        await writeSecurityAudit(req, 'admin.plan.grant', 'account', norm);
-
-        // Find or create account (mesmo fluxo do magic-link)
-        const found = await sb(`/accounts?email=eq.${encodeURIComponent(norm)}&select=id,name`);
-        let userId = found?.[0]?.id;
-        let created = false;
-        if (!userId) {
-            // O `id` PRECISA ser gerado aqui. Sem ele o insert dava 502
-            // database_error e conceder cortesia para e-mail novo era
-            // impossível — só funcionava para quem já tinha conta. O fluxo do
-            // magic-link (mais abaixo neste arquivo) já gerava o id assim; o
-            // comentário original dizia "mesmo fluxo do magic-link" mas essa
-            // parte não tinha sido copiada.
-            userId = 'grant-' + crypto.randomBytes(8).toString('hex');
-            const createdRows = await sb('/accounts', {
-                method: 'POST',
-                headers: { 'Prefer': 'return=representation' },
-                body: JSON.stringify({
-                    id: userId,
-                    name: sanitizeStoredJson(norm.split('@')[0]), email: norm,
-                    avatar: '🐾', pending_setup: true,
-                    created_at: new Date().toISOString(),
-                }),
-            });
-            userId = createdRows?.[0]?.id || userId;
-            created = true;
-        }
-
-        // Upsert do plano
-        await sb('/user_profiles?on_conflict=id', {
-            method: 'POST',
-            headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-            body: JSON.stringify({ id: userId, plan: newPlan, plan_expires_at: exp }),
-        });
-        const check = await sb(`/user_profiles?id=eq.${encodeURIComponent(userId)}&select=plan,plan_expires_at`);
-
-        // Link de acesso direto (útil enquanto o Resend não envia pra terceiros).
-        //
-        // Isto GERAVA um token na tabela `magic_link_tokens` e apontava para
-        // `verify.html`. Só que o `POST /api/auth/verify` foi aposentado na
-        // blindagem de segurança e responde `410 legacy_auth_retired` — ou
-        // seja, TODO link de cortesia entregue até aqui estava quebrado, e
-        // ninguém notou porque o endpoint devolvia 200 e o link só falhava
-        // quando o aluno clicava. Agora usa o caminho vivo (Supabase).
-        let loginUrl = null;
-        try {
-            const appOrigin2 = String(process.env.APP_ORIGIN || 'https://www.capyenglish.com.br').replace(/\/$/, '');
-            const gerado = await authRequest('/auth/v1/admin/generate_link', {
-                method: 'POST',
-                body: JSON.stringify({
-                    type: 'magiclink', email: norm,
-                    redirect_to: `${appOrigin2}/api/auth/callback?next=${encodeURIComponent('/learn.html')}`,
-                }),
-            }, true);
-            const hash = gerado?.hashed_token || gerado?.properties?.hashed_token;
-            if (hash) {
-                loginUrl = `${appOrigin2}/api/auth/callback?token_hash=${encodeURIComponent(hash)}`
-                    + `&type=magiclink&next=${encodeURIComponent('/learn.html')}`;
-            }
-        } catch (e) {
-            console.error('[grant-plan] nao consegui gerar o link de acesso:', e.message);
-        }
-
-        res.status(200).json({
-            ok: true, userId, accountCreated: created, profile: check?.[0] || null, loginUrl,
-        });
+        const { userId, created, profile, loginUrl } = await concederPlano(req, norm, plan, expiresAt);
+        res.status(200).json({ ok: true, userId, accountCreated: created, profile, loginUrl });
         return;
     }
 
@@ -6368,6 +6447,20 @@ Rules:
     }
 
     // GET /api/admin/crm/contato?id=<uuid> → o lead com linha do tempo, reuniões e tarefas.
+    // GET /api/admin/crm/csv → planilha de todos os leads (abre no Excel).
+    if (req.method === 'GET' && url === '/api/admin/crm/csv') {
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const contatos = await sb('/crm_contatos?select=*&order=criado_em.desc&limit=5000');
+        if (!Array.isArray(contatos)) { res.status(503).json({ error: 'crm_indisponivel' }); return; }
+        await writeSecurityAudit(req, 'admin.crm.exportar', 'crm_contatos', String(contatos.length));
+        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+        res.setHeader('Content-Disposition', `attachment; filename="leads-capy-${diaBrasil()}.csv"`);
+        res.setHeader('Cache-Control', 'no-store');
+        res.statusCode = 200;
+        res.end(crmCsv(contatos));
+        return;
+    }
+
     if (req.method === 'GET' && url === '/api/admin/crm/contato') {
         if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
         const id = new URL(req.url, 'http://localhost').searchParams.get('id') || '';
@@ -6508,6 +6601,59 @@ Rules:
             const contatoId = body.contato_id ? idDe(body.contato_id) : null;
             const r = await sb('/crm_tarefas', { method: 'POST', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({ contato_id: contatoId, titulo, vence, origem: 'manual' }) });
             res.status(200).json({ ok: true, tarefa: um(r) });
+            return;
+        }
+
+        // "Fechou!": o lead vira aluno. Marca ganho com o valor do plano, limpa as
+        // tarefas pendentes, marca a 1ª aula, cria o lembrete de cobrança do mês
+        // que vem, lança a 1ª mensalidade na receita do mês e, se pedido, dá o
+        // plano do site ao e-mail dele. Fechar duas vezes é recusado (409), para
+        // a receita não entrar em dobro. O que der errado depois de marcar ganho
+        // volta em `avisos`, sem desfazer o fechamento.
+        if (rota === 'fechou') {
+            const id = idDe(body.id);
+            const f = crmFechamentoLimpo(body, hoje);
+            if (f.erro) { res.status(400).json({ error: f.erro }); return; }
+            const atual = um(await sb(`/crm_contatos?id=eq.${id}&select=id,nome,etapa,email`));
+            if (!atual) { res.status(404).json({ error: 'nao_encontrado' }); return; }
+            if (atual.etapa === 'ganho') { res.status(409).json({ error: 'ja_fechado' }); return; }
+            const r = await sb(`/crm_contatos?id=eq.${id}`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({
+                etapa: 'ganho', valor: f.valor, motivo_perda: '', fechado_em: agora, atualizado_em: agora, ...(f.email ? { email: f.email } : {}),
+            }) });
+            await apagarPendentes(id, false);
+            const nome = String(atual.nome || 'aluno').slice(0, 80);
+            const valorTxt = f.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            const partes = [`Fechou! ${f.plano}, ${valorTxt}/mês, pagamento todo dia ${f.diaPagamento}.`];
+            const avisos = [];
+            if (f.primeiraAula) {
+                try {
+                    await sb('/crm_reunioes', { method: 'POST', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify({
+                        contato_id: id, titulo: '1ª aula', tipo: 'reuniao', inicio: f.primeiraAula, duracao_min: 60, local: '', notas: f.plano, status: 'marcada',
+                    }) });
+                    partes.push(`1ª aula em ${new Date(f.primeiraAula).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })}.`);
+                } catch (e) { avisos.push('primeira_aula'); }
+            }
+            try {
+                await sb('/crm_tarefas', { method: 'POST', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify({
+                    contato_id: id, titulo: `Cobrar mensalidade: ${nome} (${valorTxt})`, vence: f.proximoPagamento, origem: 'manual',
+                }) });
+            } catch (e) { avisos.push('cobranca'); }
+            if (f.lancarReceita) {
+                try {
+                    await lancarReceitaDoMes(hoje.slice(0, 7), f.valor, `Aula particular: ${nome} (${f.plano})`);
+                    partes.push('1ª mensalidade lançada na receita do mês.');
+                } catch (e) { avisos.push('receita'); }
+            }
+            let acesso = null;
+            if (f.acesso !== 'nenhum') {
+                try {
+                    const g = await concederPlano(req, f.email, f.acesso);
+                    acesso = { plano: f.acesso, email: f.email, contaCriada: g.created, loginUrl: g.loginUrl };
+                    partes.push(`Acesso ${f.acesso === 'super' ? 'Super' : 'Pro'} no site para ${f.email}.`);
+                } catch (e) { avisos.push('acesso'); }
+            }
+            await registrar(id, 'etapa', partes.join(' '));
+            res.status(200).json({ ok: true, contato: um(r), proximoPagamento: f.proximoPagamento, acesso, avisos });
             return;
         }
 

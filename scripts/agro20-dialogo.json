@@ -1,0 +1,142 @@
+{
+  "aula": 20,
+  "curso": "agro",
+  "titulo": "Safety First",
+  "cena": "Antes de começar o dia no campo, o Jack mostra ao Luan as regras de segurança da fazenda: equipamento de proteção, motor desligado antes de mexer na máquina, ninguém atrás do implemento e cuidado com o defensivo.",
+  "gramatica": "Regras com must (tem que) e mustn't (não pode), have to / don't have to (precisa / não precisa), e Always… / Never… para dar instruções de segurança.",
+  "papeis": {
+    "yara": "Luan (o aluno)",
+    "client": "Jack"
+  },
+  "imagem": {
+    "alt": "Ao lado de um trator verde, um homem de boné mostra uma prancheta a um jovem que veste óculos de proteção e luvas.",
+    "prompt": "Warm, friendly 2D vector illustration, flat modern style with soft shading. Next to a big green tractor on a farm yard in the early morning, an American man (forties, light skin, plain dark teal baseball cap, orange and green plaid flannel shirt) holds a clipboard and points to it while explaining, and a young Brazilian man (early twenties, brown skin, short curly black hair, dark green work shirt) listens carefully, wearing clear safety glasses, yellow ear protectors around his neck and work gloves. A bright soybean field behind them. Limited palette of emerald green, warm amber and deep navy. Clean shapes, soft shadows. No text, no letters, no words, no numbers, no signs, no labels anywhere in the image.",
+    "arquivo": "assets/img/agro20-dialogue.jpg"
+  },
+  "linhas": [
+    {
+      "who": "client",
+      "en": "Good morning, Luan. Before we start, safety rules.",
+      "pt": "Bom dia, Luan. Antes de começar, regras de segurança.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Good morning, Jack. OK, I'm listening.",
+      "pt": "Bom dia, Jack. Certo, estou ouvindo.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "First, you must wear gloves and safety glasses.",
+      "pt": "Primeiro, você tem que usar luvas e óculos de proteção.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Do I have to wear ear protectors too?",
+      "pt": "Eu preciso usar protetor de ouvido também?",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Yes, near the engine you have to wear them.",
+      "pt": "Sim, perto do motor você tem que usar.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "OK. What about the tractor?",
+      "pt": "Certo. E o trator?",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "You mustn't touch the machine with the engine on.",
+      "pt": "Você não pode mexer na máquina com o motor ligado.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "So I must turn off the engine first.",
+      "pt": "Então eu tenho que desligar o motor primeiro.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Exactly. And take the key with you.",
+      "pt": "Exatamente. E leve a chave com você.",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Why do I have to take the key?",
+      "pt": "Por que eu tenho que levar a chave?",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "So nobody can start it by mistake.",
+      "pt": "Para ninguém ligar sem querer.",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Good idea. Can I stand behind the sprayer?",
+      "pt": "Boa ideia. Posso ficar atrás do pulverizador?",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "No! Never stand behind a working machine.",
+      "pt": "Não! Nunca fique atrás de uma máquina trabalhando.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Got it. And the pesticide?",
+      "pt": "Entendi. E o defensivo?",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "You must wear a mask with pesticide.",
+      "pt": "Você tem que usar máscara com defensivo.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Do I have to read the label?",
+      "pt": "Eu preciso ler o rótulo?",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Always. The label has the safety rules.",
+      "pt": "Sempre. O rótulo tem as regras de segurança.",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "And I don't have to work alone, right?",
+      "pt": "E eu não preciso trabalhar sozinho, certo?",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Right. Call me if you have a problem.",
+      "pt": "Isso. Me chame se tiver um problema.",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Thanks, Jack. Safety first!",
+      "pt": "Valeu, Jack. Segurança em primeiro lugar!",
+      "extra": false
+    }
+  ],
+  "vozes": {
+    "yara": "onyx",
+    "client": "echo"
+  }
+}

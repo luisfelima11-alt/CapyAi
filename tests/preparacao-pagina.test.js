@@ -23,8 +23,8 @@ test('data/preparacao está em dia com as aulas e com fr-preparacao.mjs, e passa
     assert.equal(fs.readFileSync(path.join(RAIZ, 'data', 'preparacao', nome), 'utf8'), conteudo, `${nome} desatualizado: rode node scripts/build-preparacao.mjs`);
   }
   const cursos = JSON.parse(arquivos['cursos.json']).cursos;
-  assert.deepEqual(cursos.map(c => [c.id, c.idioma, c.aulas.length]), [['francais', 'fr', 12], ['agro', 'en', 5]]);
-  assert.deepEqual(cursos[1].aulas.map(a => a.num), [11, 12, 13, 14, 15]);
+  assert.deepEqual(cursos.map(c => [c.id, c.idioma, c.aulas.length]), [['francais', 'fr', 12], ['agro', 'en', 10]]);
+  assert.deepEqual(cursos[1].aulas.map(a => a.num), [11, 12, 13, 14, 15, 20, 21, 22, 23, 24]);
 });
 
 test('Agro: só as falas principais, cada uma com a voz do personagem, e o passo da aula para marcar', async () => {

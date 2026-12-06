@@ -1,0 +1,142 @@
+{
+  "aula": 22,
+  "curso": "agro",
+  "titulo": "The Sprayer Is Broken",
+  "cena": "No meio da manhã, o pulverizador para no campo. O Luan liga para o Jack, descreve o problema (vazamento, barulho estranho, o bico entupido) e os dois decidem o que fazer para consertar.",
+  "gramatica": "Descrever um problema com It's leaking / It doesn't start / It makes a strange noise / It's broken, e dar conselho com should (deveria) e shouldn't (não deveria).",
+  "papeis": {
+    "yara": "Luan (o aluno)",
+    "client": "Jack"
+  },
+  "imagem": {
+    "alt": "Num campo verde, um jovem agachado aponta para um vazamento num pulverizador enquanto um homem de boné observa com uma caixa de ferramentas.",
+    "prompt": "Warm, friendly 2D vector illustration, flat modern style with soft shading. In a green soybean field, a young Brazilian man (early twenties, brown skin, short curly black hair, dark green work shirt) crouches next to a parked crop sprayer and points at a small leak dripping from a hose, while an American man (forties, light skin, plain dark teal baseball cap, orange and green plaid flannel shirt) stands beside him holding a red toolbox, looking at the problem with interest. Limited palette of emerald green, warm amber and deep navy. Clean shapes, soft shadows. No text, no letters, no words, no numbers, no signs, no labels anywhere in the image.",
+    "arquivo": "assets/img/agro22-dialogue.jpg"
+  },
+  "linhas": [
+    {
+      "who": "yara",
+      "en": "Jack, I have a problem. The sprayer is broken.",
+      "pt": "Jack, tenho um problema. O pulverizador quebrou.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Oh no. What's wrong with it?",
+      "pt": "Ah, não. O que ele tem?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "It's leaking. There's water under the tank.",
+      "pt": "Está vazando. Tem água embaixo do tanque.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Is the engine OK?",
+      "pt": "O motor está bom?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "No. It makes a strange noise.",
+      "pt": "Não. Ele faz um barulho estranho.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "You should turn it off now.",
+      "pt": "Você deveria desligar agora.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "OK, it's off. What should I do?",
+      "pt": "Certo, desliguei. O que eu devo fazer?",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "You should check the hoses first.",
+      "pt": "Você deveria verificar as mangueiras primeiro.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "One hose has a hole.",
+      "pt": "Uma mangueira tem um furo.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "That's the leak. We have a new hose here.",
+      "pt": "Esse é o vazamento. Temos uma mangueira nova aqui.",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "And one nozzle doesn't work. It's blocked.",
+      "pt": "E um bico não funciona. Está entupido.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "You shouldn't clean it with your mouth!",
+      "pt": "Você não deveria limpar com a boca!",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Of course not. Should I use water?",
+      "pt": "Claro que não. Devo usar água?",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Yes, water and a soft brush. I'm coming now.",
+      "pt": "Sim, água e uma escova macia. Estou indo agora.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Should I call the mechanic?",
+      "pt": "Devo chamar o mecânico?",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "No, I think we can fix it.",
+      "pt": "Não, acho que a gente consegue consertar.",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Great. How long will it take?",
+      "pt": "Ótimo. Quanto tempo vai levar?",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "About one hour. See you soon.",
+      "pt": "Mais ou menos uma hora. Até já.",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Thanks, Jack. I'll wait here.",
+      "pt": "Valeu, Jack. Vou esperar aqui.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Good. And you shouldn't work alone near it.",
+      "pt": "Bom. E você não deveria trabalhar sozinho perto dele.",
+      "extra": true
+    }
+  ],
+  "vozes": {
+    "yara": "onyx",
+    "client": "echo"
+  }
+}

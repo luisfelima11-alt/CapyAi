@@ -1,0 +1,729 @@
+{
+  "aula": 24,
+  "sufixo": "agro24",
+  "tetoPalavras": 11,
+  "personagens": {
+    "yara": "🚜 Luan",
+    "client": "🧢 Jack"
+  },
+  "seo": {
+    "titulo": "Welcome to My Farm — apresentar a sua fazenda em inglês — Aula 24 Agro English",
+    "descricao": "Apresentar a fazenda a um visitante em inglês: there is / there are, hectares, o que vocês plantam, a última safra e os planos para a próxima. Aula 24 (revisão) do curso Agro English da Capy English."
+  },
+  "hero": {
+    "badge": "Lesson 24 · Curso exclusivo",
+    "emoji": "🏡",
+    "titulo1": "Welcome to",
+    "titulo2": "My Farm",
+    "sub": "Uma compradora americana visita a fazenda do Luan: o tamanho, o que plantam, os animais, a última safra e os planos. Apresentar a sua fazenda em inglês, revisando o curso.",
+    "tags": [
+      "Revisão",
+      "there is · we grow · we're going to",
+      "A2"
+    ],
+    "flutuantes": [
+      "🏡",
+      "🌱",
+      "🐄",
+      "🚜"
+    ]
+  },
+  "dialogo": {
+    "h2": "🏡 Welcome to My Farm",
+    "sub": "🤝 Encenação: o Jack faz a Sarah, uma compradora americana, e o Luan apresenta a fazenda. Ouça antes de ler a tradução.",
+    "achar": [
+      "Welcome to my farm.",
+      "How big is it?",
+      "There are about…",
+      "Would you like to…?"
+    ]
+  },
+  "expressoesSub": "Frases prontas para receber um visitante e apresentar a fazenda. Uma por slide.",
+  "vocab": [
+    {
+      "en": "welcome",
+      "pt": "bem-vindo(a)",
+      "ex": "Welcome to my farm!",
+      "emoji": "👋",
+      "tema": "geral"
+    },
+    {
+      "en": "visitor",
+      "pt": "visitante",
+      "ex": "We have a visitor today.",
+      "emoji": "🧳",
+      "tema": "geral"
+    },
+    {
+      "en": "beautiful",
+      "pt": "bonito, lindo",
+      "ex": "The farm is beautiful.",
+      "emoji": "🌅",
+      "tema": "geral"
+    },
+    {
+      "en": "big",
+      "pt": "grande",
+      "ex": "How big is the farm?",
+      "emoji": "📏",
+      "tema": "geral"
+    },
+    {
+      "en": "boss",
+      "pt": "chefe",
+      "ex": "My father is the boss.",
+      "emoji": "👨‍💼",
+      "tema": "geral"
+    },
+    {
+      "en": "plan",
+      "pt": "plano",
+      "ex": "What are your plans for next season?",
+      "emoji": "🗓️",
+      "tema": "geral"
+    },
+    {
+      "en": "lunch",
+      "pt": "almoço",
+      "ex": "Would you like to have lunch with us?",
+      "emoji": "🍽️",
+      "tema": "geral"
+    },
+    {
+      "en": "grow",
+      "pt": "plantar, cultivar",
+      "ex": "We grow soy and corn.",
+      "emoji": "🌱",
+      "tema": "agro",
+      "verb": true,
+      "forms": "grow · grew · grown"
+    },
+    {
+      "en": "hectare",
+      "pt": "hectare",
+      "ex": "The farm has six hundred hectares.",
+      "emoji": "🗺️",
+      "tema": "agro",
+      "revisao": true
+    },
+    {
+      "en": "cow",
+      "pt": "vaca",
+      "ex": "There are about two hundred cows.",
+      "emoji": "🐄",
+      "tema": "agro"
+    },
+    {
+      "en": "season",
+      "pt": "safra, estação",
+      "ex": "Next season we're going to plant corn.",
+      "emoji": "📆",
+      "tema": "agro"
+    },
+    {
+      "en": "shed",
+      "pt": "galpão",
+      "ex": "The tractors are in the shed.",
+      "emoji": "🏚️",
+      "tema": "agro"
+    },
+    {
+      "en": "buyer",
+      "pt": "comprador(a)",
+      "ex": "Sarah is a soy buyer from the US.",
+      "emoji": "🤝",
+      "tema": "agro"
+    },
+    {
+      "en": "workshop",
+      "pt": "oficina",
+      "ex": "Is there a workshop for the machines?",
+      "emoji": "🔧",
+      "tema": "agro",
+      "revisao": true
+    }
+  ],
+  "expressoes": [
+    {
+      "expr": "Welcome to…",
+      "pt": "Bem-vindo(a) a…",
+      "emoji": "👋",
+      "usage": "para receber alguém num lugar",
+      "example": "Hello, Sarah! Welcome to my farm."
+    },
+    {
+      "expr": "How big is it?",
+      "pt": "Qual é o tamanho?",
+      "emoji": "📏",
+      "usage": "pergunta o tamanho de uma fazenda, um talhão ou uma máquina",
+      "example": "Your farm is beautiful. How big is it?"
+    },
+    {
+      "expr": "There are about…",
+      "pt": "Tem mais ou menos…",
+      "emoji": "🔢",
+      "usage": "there are + número para várias coisas. about = mais ou menos",
+      "example": "There are about two hundred cows."
+    },
+    {
+      "expr": "We usually…",
+      "pt": "Normalmente nós…",
+      "emoji": "⏰",
+      "usage": "fala da rotina. usually vem antes do verbo",
+      "example": "We usually start at six in the morning."
+    },
+    {
+      "expr": "Would you like to…?",
+      "pt": "Você gostaria de…?",
+      "emoji": "🍽️",
+      "usage": "convite educado. Depois vem o verbo: to have lunch, to see the shed",
+      "example": "Would you like to have lunch with us?"
+    },
+    {
+      "expr": "I'd love to.",
+      "pt": "Eu adoraria.",
+      "emoji": "😊",
+      "usage": "aceita um convite com entusiasmo",
+      "example": "Would you like to see the cows? — I'd love to!"
+    }
+  ],
+  "gramatica": {
+    "titulo": "Patterns: apresentar a fazenda",
+    "personagens": {
+      "LUAN": "a young Brazilian man (early twenties, brown skin, short curly black hair, dark green work shirt)",
+      "JACK": "an American man (forties, light skin, plain dark teal baseball cap, orange and green plaid flannel shirt)",
+      "SARAH": "an American woman (thirties, light brown skin, long dark braided hair, plain light blue shirt, sunglasses on her head)"
+    },
+    "cenaAbertura": "At the entrance of a family farm, {LUAN} waves hello to {SARAH}, who arrives with a small travel bag. A red shed and a soybean field behind them. No signs.",
+    "slides": [
+      {
+        "padrao": "**There is** a shed · **There are** two hundred cows",
+        "cena": "{LUAN} points at a group of brown and white cows in a green pasture while {SARAH} looks with interest.",
+        "frases": [
+          {
+            "en": "**There is** a big shed for the tractors.",
+            "pt": "Tem um galpão grande para os tratores."
+          },
+          {
+            "en": "**There is** a workshop near the house.",
+            "pt": "Tem uma oficina perto da casa."
+          },
+          {
+            "en": "**There are** about two hundred cows.",
+            "pt": "Tem mais ou menos duzentas vacas."
+          },
+          {
+            "en": "**There are** twelve people on the team.",
+            "pt": "Tem doze pessoas na equipe."
+          },
+          {
+            "en": "**Is there** a river on the farm?",
+            "pt": "Tem um rio na fazenda?"
+          },
+          {
+            "en": "**Are there** any horses?",
+            "pt": "Tem cavalos?"
+          }
+        ]
+      },
+      {
+        "padrao": "We **grow**… · We **usually**…",
+        "cena": "{LUAN} and {SARAH} stand at the edge of a green soybean field, the young man opening his arms to show the size of the field.",
+        "frases": [
+          {
+            "en": "We **grow** soy in summer.",
+            "pt": "Plantamos soja no verão."
+          },
+          {
+            "en": "We **grow** corn in winter.",
+            "pt": "Plantamos milho no inverno."
+          },
+          {
+            "en": "The farm **has** six hundred hectares.",
+            "pt": "A fazenda tem seiscentos hectares."
+          },
+          {
+            "en": "We **usually** start at six.",
+            "pt": "Normalmente começamos às seis."
+          },
+          {
+            "en": "My father **checks** the cows every day.",
+            "pt": "Meu pai olha as vacas todo dia."
+          },
+          {
+            "en": "We **don't grow** cotton.",
+            "pt": "Não plantamos algodão."
+          }
+        ]
+      },
+      {
+        "padrao": "Last year we **harvested**… · It **was**…",
+        "cena": "{LUAN} shows {SARAH} a photo on his phone of a combine harvester working in a golden field.",
+        "frases": [
+          {
+            "en": "Last year we **harvested** a lot of soy.",
+            "pt": "No ano passado colhemos muita soja."
+          },
+          {
+            "en": "The last harvest **was** very good.",
+            "pt": "A última colheita foi muito boa."
+          },
+          {
+            "en": "We **bought** a new tractor in May.",
+            "pt": "Compramos um trator novo em maio."
+          },
+          {
+            "en": "It **rained** a lot in January.",
+            "pt": "Choveu muito em janeiro."
+          },
+          {
+            "en": "We **didn't have** problems with pests.",
+            "pt": "Não tivemos problemas com pragas."
+          },
+          {
+            "en": "**Did** you **sell** the corn?",
+            "pt": "Vocês venderam o milho?"
+          }
+        ]
+      },
+      {
+        "padrao": "We**'re going to** buy… · **Would you like to**…?",
+        "cena": "{LUAN} invites {SARAH} to a wooden table under a big tree with plates of food, both smiling.",
+        "frases": [
+          {
+            "en": "We**'re going to** buy a new sprayer.",
+            "pt": "Vamos comprar um pulverizador novo."
+          },
+          {
+            "en": "We**'re going to** plant more corn.",
+            "pt": "Vamos plantar mais milho."
+          },
+          {
+            "en": "I**'m going to** study English every day.",
+            "pt": "Vou estudar inglês todo dia."
+          },
+          {
+            "en": "**Would you like to** have lunch with us?",
+            "pt": "Você gostaria de almoçar com a gente?"
+          },
+          {
+            "en": "**Would you like to** see the shed?",
+            "pt": "Você gostaria de ver o galpão?"
+          },
+          {
+            "en": "**I'd love to.**",
+            "pt": "Eu adoraria."
+          }
+        ]
+      }
+    ],
+    "revisao": [
+      {
+        "padrao": 0,
+        "en": "**There are** three tractors in the shed.",
+        "pt": "Tem três tratores no galpão."
+      },
+      {
+        "padrao": 1,
+        "en": "We **usually** harvest in February.",
+        "pt": "Normalmente colhemos em fevereiro."
+      },
+      {
+        "padrao": 2,
+        "en": "Last year we **planted** cotton for the first time.",
+        "pt": "No ano passado plantamos algodão pela primeira vez."
+      },
+      {
+        "padrao": 3,
+        "en": "**Would you like to** see the cows?",
+        "pt": "Você gostaria de ver as vacas?"
+      }
+    ],
+    "cenaRevisao": "{LUAN}, {JACK} and {SARAH} have lunch together at a wooden table under a big tree on the farm, laughing. A green field in the background. No signs."
+  },
+  "conversation": [
+    {
+      "q": "Uma visitante chega. Dê as boas-vindas.",
+      "starters": [
+        "Welcome to my farm!",
+        "Hello! Welcome to...",
+        "Hi, nice to meet you. Welcome..."
+      ],
+      "words": [
+        "welcome",
+        "farm",
+        "hello"
+      ]
+    },
+    {
+      "q": "Ela pergunta o tamanho da fazenda. Responda (pode inventar).",
+      "starters": [
+        "It has ... hectares.",
+        "The farm has...",
+        "About ... hectares."
+      ],
+      "words": [
+        "hectares",
+        "has",
+        "about"
+      ]
+    },
+    {
+      "q": "Diga o que vocês plantam e em que época.",
+      "starters": [
+        "We grow...",
+        "We grow soy in...",
+        "In summer we grow..."
+      ],
+      "words": [
+        "grow",
+        "summer",
+        "winter"
+      ]
+    },
+    {
+      "q": "Ela pergunta se há animais. Responda com there is / there are.",
+      "starters": [
+        "Yes, there are...",
+        "There are about...",
+        "No, there aren't..."
+      ],
+      "words": [
+        "there are",
+        "cows",
+        "about"
+      ]
+    },
+    {
+      "q": "Conte como foi a última safra.",
+      "starters": [
+        "The last harvest was...",
+        "Last year we harvested...",
+        "It was very..."
+      ],
+      "words": [
+        "last",
+        "harvest",
+        "was"
+      ]
+    },
+    {
+      "q": "Diga um plano para a próxima safra.",
+      "starters": [
+        "We're going to...",
+        "Next season we're going to...",
+        "We're going to buy..."
+      ],
+      "words": [
+        "going to",
+        "next season",
+        "buy"
+      ]
+    },
+    {
+      "q": "Conte a rotina da fazenda: que horas vocês começam.",
+      "starters": [
+        "We usually start at...",
+        "We usually...",
+        "Every day we..."
+      ],
+      "words": [
+        "usually",
+        "start",
+        "morning"
+      ]
+    },
+    {
+      "q": "Agora convide a visitante para almoçar.",
+      "starters": [
+        "Would you like to have lunch...?",
+        "Would you like to...",
+        "Please, have lunch with us!"
+      ],
+      "words": [
+        "would you like",
+        "lunch",
+        "with us"
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": "\"Tem mais ou menos duzentas vacas.\"",
+      "opts": [
+        "There are about two hundred cows.",
+        "There is about two hundred cows.",
+        "Have about two hundred cows.",
+        "There are about two hundreds cows."
+      ],
+      "a": "There are about two hundred cows.",
+      "rule": "Várias coisas: there are. hundred não leva -s depois de número."
+    },
+    {
+      "q": "\"Plantamos soja no verão.\"",
+      "opts": [
+        "We grow soy in summer.",
+        "We grows soy in summer.",
+        "We growing soy in summer.",
+        "We are grow soy in summer."
+      ],
+      "a": "We grow soy in summer.",
+      "rule": "Rotina com we: verbo puro (grow)."
+    },
+    {
+      "q": "\"No ano passado colhemos muita soja.\"",
+      "opts": [
+        "Last year we harvested a lot of soy.",
+        "Last year we harvest a lot of soy.",
+        "Last year we have harvested a lot of soy.",
+        "Last year we harvesting a lot of soy."
+      ],
+      "a": "Last year we harvested a lot of soy.",
+      "rule": "Passado com tempo definido (last year): verbo com -ed."
+    },
+    {
+      "q": "\"Vamos comprar um pulverizador novo.\"",
+      "opts": [
+        "We're going to buy a new sprayer.",
+        "We going to buy a new sprayer.",
+        "We're going buy a new sprayer.",
+        "We're go to buy a new sprayer."
+      ],
+      "a": "We're going to buy a new sprayer.",
+      "rule": "Plano: are + going to + verbo."
+    },
+    {
+      "q": "\"Você gostaria de almoçar com a gente?\"",
+      "opts": [
+        "Would you like to have lunch with us?",
+        "Would you like have lunch with us?",
+        "Do you would like to have lunch with us?",
+        "Would like you to have lunch with us?"
+      ],
+      "a": "Would you like to have lunch with us?",
+      "rule": "Convite: Would you like + to + verbo."
+    },
+    {
+      "q": "\"Tem uma oficina para as máquinas?\"",
+      "opts": [
+        "Is there a workshop for the machines?",
+        "Are there a workshop for the machines?",
+        "Has there a workshop for the machines?",
+        "There is a workshop for the machines?"
+      ],
+      "a": "Is there a workshop for the machines?",
+      "rule": "Pergunta com uma coisa: Is there…?"
+    },
+    {
+      "q": "Qual é a melhor resposta para aceitar um convite?",
+      "opts": [
+        "I'd love to.",
+        "I love to.",
+        "I'd loving.",
+        "I'm love it."
+      ],
+      "a": "I'd love to.",
+      "rule": "I'd love to = eu adoraria."
+    },
+    {
+      "q": "Qual palavra significa \"galpão\"?",
+      "opts": [
+        "shed",
+        "season",
+        "boss",
+        "buyer"
+      ],
+      "a": "shed",
+      "rule": "shed é o galpão. season é a safra, boss o chefe e buyer o comprador."
+    }
+  ],
+  "verbsQuiz": [
+    {
+      "q": "We ___ soy and corn. (plantamos)",
+      "ans": "grow"
+    },
+    {
+      "q": "Last year we ___ a lot of soy. (colhemos)",
+      "ans": "harvested"
+    },
+    {
+      "q": "We're ___ to buy a new sprayer. (vamos)",
+      "ans": "going"
+    }
+  ],
+  "speak": [
+    "<b>Welcome to</b> my farm!",
+    "<b>How big</b> is it?",
+    "It has six hundred <b>hectares</b>.",
+    "We <b>grow</b> soy and corn.",
+    "<b>There are</b> about two hundred cows.",
+    "The last harvest <b>was</b> good.",
+    "We're <b>going to</b> buy a sprayer.",
+    "<b>Would you like to</b> have lunch?"
+  ],
+  "traducao": [
+    {
+      "pt": "Bem-vinda à minha fazenda!",
+      "en": "Welcome to my farm!",
+      "aceitas": [
+        "Welcome to my farm."
+      ]
+    },
+    {
+      "pt": "A fazenda tem seiscentos hectares.",
+      "en": "The farm has six hundred hectares.",
+      "aceitas": [
+        "It has six hundred hectares."
+      ]
+    },
+    {
+      "pt": "Tem mais ou menos duzentas vacas.",
+      "en": "There are about two hundred cows.",
+      "aceitas": [
+        "There are around two hundred cows."
+      ]
+    },
+    {
+      "pt": "Plantamos soja no verão.",
+      "en": "We grow soy in summer.",
+      "aceitas": [
+        "We plant soy in summer.",
+        "We grow soy in the summer."
+      ]
+    },
+    {
+      "pt": "Vamos comprar um pulverizador novo.",
+      "en": "We're going to buy a new sprayer.",
+      "aceitas": [
+        "We are going to buy a new sprayer."
+      ]
+    },
+    {
+      "pt": "Você gostaria de almoçar com a gente?",
+      "en": "Would you like to have lunch with us?",
+      "aceitas": [
+        "Would you like to eat lunch with us?"
+      ]
+    }
+  ],
+  "lacunas": {
+    "titulo": "A visitor at the farm",
+    "texto": "Sarah, a soy buyer from the United States, visited Luan's farm. \"[[Welcome]] to my farm!\" Luan said. The farm has six hundred [[hectares]]. \"We [[grow]] soy in summer and corn in winter,\" he explained. [[There are]] about two hundred cows and twelve people on the team. They usually start work at six. \"The last harvest [[was]] very good,\" Luan said. \"Next season we're [[going to]] buy a new sprayer.\" At noon, he asked, \"Would you like to have [[lunch]] with us?\" Sarah said, \"I'd [[love]] to!\"",
+    "extras": [
+      "there is",
+      "harvested"
+    ]
+  },
+  "homework": {
+    "ordem": {
+      "s": "would you like to have lunch with us",
+      "w": [
+        "would",
+        "you",
+        "like",
+        "to",
+        "have",
+        "lunch",
+        "with",
+        "us"
+      ]
+    },
+    "pares": [
+      {
+        "l": "shed",
+        "r": "galpão"
+      },
+      {
+        "l": "season",
+        "r": "safra"
+      },
+      {
+        "l": "cow",
+        "r": "vaca"
+      },
+      {
+        "l": "boss",
+        "r": "chefe"
+      },
+      {
+        "l": "visitor",
+        "r": "visitante"
+      }
+    ],
+    "erro": {
+      "enunciado": "Corrija a frase: <em>\"There is about two hundred cows.\"</em>",
+      "aceitas": [
+        "there are about two hundred cows"
+      ],
+      "dica": "Para várias coisas use there are."
+    },
+    "completar": [
+      {
+        "f": "___ are twelve people on the team.",
+        "r": [
+          "there"
+        ],
+        "dica": "tem / há"
+      },
+      {
+        "f": "We ___ soy in summer.",
+        "r": [
+          "grow",
+          "plant"
+        ],
+        "dica": "plantamos"
+      },
+      {
+        "f": "The last harvest ___ very good.",
+        "r": [
+          "was"
+        ],
+        "dica": "foi"
+      },
+      {
+        "f": "We're ___ to buy a new sprayer.",
+        "r": [
+          "going"
+        ],
+        "dica": "vamos"
+      }
+    ],
+    "compreensao": [
+      {
+        "q": "Quantos hectares tem a fazenda?",
+        "opts": [
+          "Seiscentos.",
+          "Duzentos.",
+          "Doze."
+        ],
+        "a": "Seiscentos."
+      },
+      {
+        "q": "O que eles vão comprar na próxima safra?",
+        "opts": [
+          "Um pulverizador novo.",
+          "Um trator novo.",
+          "Mais vacas."
+        ],
+        "a": "Um pulverizador novo."
+      }
+    ],
+    "voz": [
+      "Welcome to my farm! It has six hundred hectares.",
+      "Would you like to have lunch with us?"
+    ],
+    "livre": {
+      "pedido": "Escreva 2 frases sobre a sua fazenda ou o seu trabalho: uma com there is/are e uma com going to.",
+      "exemplo": "There are three tractors on our farm. Next year we're going to buy a drone."
+    },
+    "escrita": {
+      "titulo": "Apresentando a minha fazenda",
+      "dica": "Escreva 5 frases para apresentar uma fazenda (a sua ou uma inventada) a um visitante: tamanho, o que plantam, animais, a última safra e um plano. Use there is/are, we grow, was e going to.",
+      "exemplo": "Welcome to our farm!\nIt has three hundred hectares.\nWe grow soy and corn, and there are fifty cows.\nThe last harvest was very good.\nNext season we're going to buy a new sprayer."
+    }
+  },
+  "preparacao": {
+    "aquecimento": "Como você apresentaria a sua fazenda ou o seu trabalho para um visitante?",
+    "exemplo": "Our farm has two hundred hectares. We grow soy."
+  }
+}
