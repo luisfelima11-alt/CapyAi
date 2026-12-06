@@ -12,7 +12,10 @@
 // v3: troca do ícone do app. As imagens são cache-first partindo do princípio
 // de que "mudam de nome quando mudam" — o icon-192 é a exceção, tem nome fixo.
 // Sem subir a versão aqui, quem já instalou ficaria com o ícone antigo.
-const CACHE = 'capy-v3';
+// v4 (6/dez/2026): a home e o login paravam de apagar o worker a cada visita
+// (o components.js registrava de novo logo depois). Subir a versão faz todo
+// aparelho trocar de worker e o activate apagar os caches antigos.
+const CACHE = 'capy-v4';
 const PRECACHE = ['/offline.html', '/icon-192.png'];
 
 self.addEventListener('install', (event) => {
