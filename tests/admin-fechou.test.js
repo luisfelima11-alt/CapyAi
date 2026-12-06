@@ -125,7 +125,7 @@ test('tela: Ganho abre o Fechou!, Vendas do mês no Dinheiro, sem innerHTML', ()
   assert.match(V2, /VENDAS\.blocoDinheiro\(\)\.catch\(\(\) => null\)/);
   assert.match(V2, /cartaoMeta, editar, vendasMes,/);
   assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(VENDAS));
-  assert.match(HTML, /admin-vendas\.js\?v=vendas2-fechou/);
+  assert.match(HTML, /admin-vendas\.js\?v=vendas3-grupos/);
   assert.match(HTML, /admin-v2\.js\?v=adm5-fechou/);
   assert.ok(HTML.indexOf('<script src="assets/js/pages/admin-vendas.js') < HTML.indexOf('<script src="assets/js/pages/admin-v2.js'));
 });

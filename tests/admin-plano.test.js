@@ -115,3 +115,19 @@ test('admin-plano.js: sem innerHTML nem eval, e registra as telas no admin', () 
   assert.match(v2, /window\.CapyAdminPlano\(/);
   assert.match(v2, /telaInicial/);
 });
+
+test('grupos do Facebook (06/dez): no Plano orgânico, com scripts, calendário a cada 2 dias e sem automação', () => {
+  const { PLANO_PAGINAS_PADRAO: P, planoCalendarioPadrao } = blocoDoPlano();
+  const org = JSON.stringify(P.organico.blocos);
+  for (const t of ['Grupos do Facebook: como funciona', 'Tipos de grupo para mapear', 'Minha lista de grupos', 'Parceria com donos de grupo']) assert.ok(org.includes(t), t);
+  assert.match(org, /Nada de robô/, 'postado à mão: automação em massa é spam para o Facebook');
+  const scripts = P.scripts.blocos.map(b => b.titulo);
+  for (const t of ['Post de grupo: dica de inglês', 'Post de grupo: pergunta', 'Post de grupo: aula grátis (só onde pode)', 'Proposta ao dono do grupo']) assert.ok(scripts.includes(t), t);
+  const grupos = planoCalendarioPadrao(2026).filter(i => i.canal === 'Grupos do Facebook');
+  assert.equal(grupos[0].data, '2026-12-07', 'primeiro: entrar nos grupos e ler as regras');
+  const postar = grupos.filter(i => /Postar em 3 grupos/.test(i.acao));
+  assert.equal(postar[0].data, '2026-12-08');
+  assert.ok(postar.every(i => [2, 4, 6].includes(new Date(i.data + 'T12:00:00Z').getUTCDay()) && i.script_slug === 'scripts'));
+  assert.match(API, /const CRM_ORIGENS = \[[^\]]*'facebook'/);
+  assert.match(ler('supabase/migrations/202612060001_crm_origem_facebook.sql'), /'facebook'/);
+});
