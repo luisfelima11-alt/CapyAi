@@ -77,7 +77,7 @@ test('CRM antigo: o status vira a etapa nova e o id antigo impede duplicar', () 
 
 test('rotas das vendas: leitura e escrita só para admin; escrita pede CSRF', () => {
   const get = API.slice(API.indexOf("url === '/api/admin/crm')"), API.indexOf("url.startsWith('/api/admin/crm/')"));
-  assert.equal((get.match(/isAdminReq\(req, res\)/g) || []).length, 2, 'as duas leituras pedem admin');
+  assert.equal((get.match(/isAdminReq\(req, res\)/g) || []).length, 3, 'as três leituras (lista, planilha e ficha) pedem admin');
   assert.match(get, /PLANO_UUID\.test\(id\)/, 'id da ficha validado');
   const post = API.slice(API.indexOf("req.method === 'POST' && url.startsWith('/api/admin/crm/')"), API.indexOf('// POST /api/admin/notas'));
   assert.ok(post.indexOf('assertCsrf(req)') > 0 && post.indexOf('assertCsrf(req)') < post.indexOf('isAdminReq'), 'CSRF antes de tudo');
