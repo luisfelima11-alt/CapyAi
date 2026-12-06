@@ -14,7 +14,7 @@
 (function (raiz) {
     'use strict';
 
-    const VERSAO_DADOS = 'prep2';           // troque ao regenerar data/preparacao
+    const VERSAO_DADOS = 'prep3';           // troque ao regenerar data/preparacao
     const DIA = 86400000;
     // Revisão espaçada: errou → volta amanhã; acertou → 3, 7 e 14 dias; depois sai.
     const INTERVALOS = [1, 3, 7, 14];
@@ -88,7 +88,7 @@
     }
 
     // Dá para dizer qual é a próxima aula? Num curso em que a Preparação começa
-    // no meio (Agro: aulas 11 a 15), só se o aluno já chegou lá.
+    // no meio (Agro: aulas 11 a 15 e 20 a 24), só se o aluno já chegou lá.
     function sabeAProxima(curso) {
         const aulas = curso.aulas || [];
         if (!aulas.length) return false;

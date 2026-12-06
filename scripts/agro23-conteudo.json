@@ -1,0 +1,734 @@
+{
+  "aula": 23,
+  "sufixo": "agro23",
+  "tetoPalavras": 11,
+  "personagens": {
+    "yara": "🚜 Luan",
+    "client": "🧢 Jack"
+  },
+  "seo": {
+    "titulo": "Calling the Supplier — ligar para um fornecedor em inglês (Could I speak to…?) — Aula 23 Agro English",
+    "descricao": "Falar ao telefone em inglês com um fornecedor de peças: Could I speak to…?, This is…, I'm calling about…, soletrar o código, How long does it take? Aula 23 do curso Agro English da Capy English."
+  },
+  "hero": {
+    "badge": "Lesson 23 · Curso exclusivo",
+    "emoji": "📞",
+    "titulo1": "Calling the",
+    "titulo2": "Supplier",
+    "sub": "O Luan liga para um fornecedor de peças nos Estados Unidos: se apresenta, soletra o código, pede os bicos, pergunta o prazo e passa o e-mail. Falar ao telefone em inglês.",
+    "tags": [
+      "Ao telefone",
+      "could I speak to · I'm calling about",
+      "A2"
+    ],
+    "flutuantes": [
+      "📞",
+      "📦",
+      "🔤",
+      "🚚"
+    ]
+  },
+  "dialogo": {
+    "h2": "📞 Calling the Supplier",
+    "sub": "📦 Encenação: o Jack faz o atendente do fornecedor e o Luan liga para pedir peças. Ouça antes de ler a tradução.",
+    "achar": [
+      "Could I speak to…?",
+      "This is Luan…",
+      "I'm calling about…",
+      "How long does it take?"
+    ]
+  },
+  "expressoesSub": "Frases prontas para ligar para um fornecedor. Uma por slide.",
+  "vocab": [
+    {
+      "en": "call",
+      "pt": "ligar, telefonar",
+      "ex": "I'm calling about the parts.",
+      "emoji": "📞",
+      "tema": "geral",
+      "verb": true,
+      "forms": "call · called · called"
+    },
+    {
+      "en": "speak",
+      "pt": "falar",
+      "ex": "Could I speak to the manager?",
+      "emoji": "🗣️",
+      "tema": "geral",
+      "verb": true,
+      "forms": "speak · spoke · spoken"
+    },
+    {
+      "en": "spell",
+      "pt": "soletrar",
+      "ex": "Could you spell that, please?",
+      "emoji": "🔤",
+      "tema": "geral",
+      "verb": true,
+      "forms": "spell · spelled · spelled"
+    },
+    {
+      "en": "number",
+      "pt": "número, código",
+      "ex": "Do you have the part number?",
+      "emoji": "🔢",
+      "tema": "geral"
+    },
+    {
+      "en": "email",
+      "pt": "e-mail",
+      "ex": "Could I have your email?",
+      "emoji": "📧",
+      "tema": "geral"
+    },
+    {
+      "en": "help",
+      "pt": "ajuda; ajudar",
+      "ex": "Thank you for your help!",
+      "emoji": "🤝",
+      "tema": "geral"
+    },
+    {
+      "en": "again",
+      "pt": "de novo",
+      "ex": "Could you say that again?",
+      "emoji": "🔁",
+      "tema": "geral"
+    },
+    {
+      "en": "invoice",
+      "pt": "fatura, nota",
+      "ex": "Would you like the invoice today?",
+      "emoji": "🧾",
+      "tema": "geral"
+    },
+    {
+      "en": "supplier",
+      "pt": "fornecedor",
+      "ex": "I need to call the supplier.",
+      "emoji": "🏭",
+      "tema": "agro"
+    },
+    {
+      "en": "part",
+      "pt": "peça",
+      "ex": "We need parts for the sprayer.",
+      "emoji": "⚙️",
+      "tema": "agro"
+    },
+    {
+      "en": "order",
+      "pt": "pedido; pedir",
+      "ex": "I'd like to order two nozzles.",
+      "emoji": "📝",
+      "tema": "agro",
+      "verb": true,
+      "forms": "order · ordered · ordered"
+    },
+    {
+      "en": "shipping",
+      "pt": "frete, envio",
+      "ex": "How much is the shipping?",
+      "emoji": "🚚",
+      "tema": "agro"
+    },
+    {
+      "en": "department",
+      "pt": "setor, departamento",
+      "ex": "Could I speak to the parts department?",
+      "emoji": "🏢",
+      "tema": "agro"
+    },
+    {
+      "en": "nozzle",
+      "pt": "bico (do pulverizador)",
+      "ex": "Two nozzles, please.",
+      "emoji": "🚿",
+      "tema": "agro",
+      "revisao": true
+    }
+  ],
+  "expressoes": [
+    {
+      "expr": "Could I speak to…?",
+      "pt": "Posso falar com…?",
+      "emoji": "☎️",
+      "usage": "pedir para falar com uma pessoa ou um setor",
+      "example": "Could I speak to the parts department?"
+    },
+    {
+      "expr": "This is…",
+      "pt": "Aqui é o… / Quem fala é o…",
+      "emoji": "🙋",
+      "usage": "ao telefone, para se apresentar. Não se usa I am Luan",
+      "example": "This is Luan, from GPS Tronic."
+    },
+    {
+      "expr": "I'm calling about…",
+      "pt": "Estou ligando por causa de… / sobre…",
+      "emoji": "📞",
+      "usage": "diz logo o motivo da ligação",
+      "example": "I'm calling about parts for our sprayer."
+    },
+    {
+      "expr": "Could you spell that?",
+      "pt": "Você pode soletrar?",
+      "emoji": "🔤",
+      "usage": "para nomes, códigos e e-mails. Use N for November, Z for Zulu…",
+      "example": "Could you spell that again, please?"
+    },
+    {
+      "expr": "How long does it take?",
+      "pt": "Quanto tempo leva?",
+      "emoji": "⏱️",
+      "usage": "pergunta o prazo de entrega ou de um serviço",
+      "example": "How long does it take to Brazil?"
+    },
+    {
+      "expr": "Thank you for your help.",
+      "pt": "Obrigado pela ajuda.",
+      "emoji": "🙏",
+      "usage": "fim educado de uma ligação ou atendimento",
+      "example": "Yes, please. Thank you for your help!"
+    }
+  ],
+  "gramatica": {
+    "titulo": "Patterns: ao telefone com o fornecedor",
+    "cenaAbertura": "In a small farm workshop office, {LUAN} sits at a desk with a mobile phone in one hand and a parts catalog open in front of him. A green tractor outside the window. No signs.",
+    "slides": [
+      {
+        "padrao": "**Could I speak to**…? · **This is**…",
+        "cena": "{LUAN} talks on the phone with a polite smile, one hand raised in a friendly gesture.",
+        "frases": [
+          {
+            "en": "**Could I speak to** the parts department?",
+            "pt": "Posso falar com o setor de peças?"
+          },
+          {
+            "en": "**Could I speak to** Mr. Brown, please?",
+            "pt": "Posso falar com o senhor Brown, por favor?"
+          },
+          {
+            "en": "**This is** Luan, from GPS Tronic.",
+            "pt": "Aqui é o Luan, da GPS Tronic."
+          },
+          {
+            "en": "**This is** Jack. How can I help?",
+            "pt": "Aqui é o Jack. Como posso ajudar?"
+          },
+          {
+            "en": "**Who's calling**, please?",
+            "pt": "Quem fala, por favor?"
+          },
+          {
+            "en": "**Speaking.**",
+            "pt": "É ele mesmo. / Sou eu."
+          }
+        ]
+      },
+      {
+        "padrao": "**I'm calling about**… · **I'd like to order**…",
+        "cena": "{LUAN} holds a small spray nozzle in one hand and the phone in the other, showing the part.",
+        "frases": [
+          {
+            "en": "**I'm calling about** parts for our sprayer.",
+            "pt": "Estou ligando sobre peças do nosso pulverizador."
+          },
+          {
+            "en": "**I'm calling about** my order.",
+            "pt": "Estou ligando sobre o meu pedido."
+          },
+          {
+            "en": "**I'm calling about** the invoice.",
+            "pt": "Estou ligando sobre a fatura."
+          },
+          {
+            "en": "**I'd like to order** two nozzles.",
+            "pt": "Eu queria pedir dois bicos."
+          },
+          {
+            "en": "**I'd like to order** a new hose.",
+            "pt": "Eu queria pedir uma mangueira nova."
+          },
+          {
+            "en": "**I'd like to check** the price.",
+            "pt": "Eu queria conferir o preço."
+          }
+        ]
+      },
+      {
+        "padrao": "**Could you**…? · **Would you**…?",
+        "cena": "{LUAN} writes letters and numbers in a notebook while listening on the phone.",
+        "frases": [
+          {
+            "en": "**Could you** spell that, please?",
+            "pt": "Você pode soletrar, por favor?"
+          },
+          {
+            "en": "**Could you** say that again?",
+            "pt": "Você pode repetir?"
+          },
+          {
+            "en": "**Could you** speak more slowly?",
+            "pt": "Você pode falar mais devagar?"
+          },
+          {
+            "en": "**Would you** send the invoice today?",
+            "pt": "Você pode mandar a fatura hoje?"
+          },
+          {
+            "en": "**Would you** like express shipping?",
+            "pt": "Você quer frete expresso?"
+          },
+          {
+            "en": "**Could you** send it by email?",
+            "pt": "Você pode mandar por e-mail?"
+          }
+        ]
+      },
+      {
+        "padrao": "**How long** does it take? · **When** will it arrive?",
+        "cena": "{LUAN} looks at a calendar on the office wall while talking on the phone, thinking about the delivery date.",
+        "frases": [
+          {
+            "en": "**How long** does it take?",
+            "pt": "Quanto tempo leva?"
+          },
+          {
+            "en": "**How long** does shipping take to Brazil?",
+            "pt": "Quanto tempo leva o frete até o Brasil?"
+          },
+          {
+            "en": "It takes **about five days**.",
+            "pt": "Leva mais ou menos cinco dias."
+          },
+          {
+            "en": "**When** will it arrive?",
+            "pt": "Quando vai chegar?"
+          },
+          {
+            "en": "It will arrive **on Friday**.",
+            "pt": "Vai chegar na sexta."
+          },
+          {
+            "en": "**How much** is it with shipping?",
+            "pt": "Quanto fica com o frete?"
+          }
+        ]
+      }
+    ],
+    "revisao": [
+      {
+        "padrao": 0,
+        "en": "**This is** Luan. **Could I speak to** Mary?",
+        "pt": "Aqui é o Luan. Posso falar com a Mary?"
+      },
+      {
+        "padrao": 1,
+        "en": "**I'm calling about** the new seeds.",
+        "pt": "Estou ligando sobre as sementes novas."
+      },
+      {
+        "padrao": 2,
+        "en": "**Could you** repeat the number, please?",
+        "pt": "Você pode repetir o número, por favor?"
+      },
+      {
+        "padrao": 3,
+        "en": "**How long** does it take to fix?",
+        "pt": "Quanto tempo leva para consertar?"
+      }
+    ],
+    "cenaRevisao": "A delivery truck arrives at the farm workshop and {LUAN} happily receives a small cardboard box of parts from the driver while {JACK} smiles nearby. No signs, no text on the box.",
+    "personagens": {
+      "LUAN": "a young Brazilian man (early twenties, brown skin, short curly black hair, dark green work shirt)",
+      "JACK": "an American man (forties, light skin, plain dark teal baseball cap, orange and green plaid flannel shirt)"
+    }
+  },
+  "conversation": [
+    {
+      "q": "O atendente diz \"How can I help you?\". Peça para falar com o setor de peças.",
+      "starters": [
+        "Could I speak to...?",
+        "Hello. Could I speak to the parts...",
+        "Hi. I'd like to speak to..."
+      ],
+      "words": [
+        "could",
+        "speak",
+        "department"
+      ]
+    },
+    {
+      "q": "Ele pergunta quem fala. Apresente-se.",
+      "starters": [
+        "This is...",
+        "This is ..., from...",
+        "Hello, this is..."
+      ],
+      "words": [
+        "this is",
+        "from",
+        "name"
+      ]
+    },
+    {
+      "q": "Diga por que você está ligando.",
+      "starters": [
+        "I'm calling about...",
+        "I'm calling about parts for...",
+        "I'd like to order..."
+      ],
+      "words": [
+        "calling about",
+        "parts",
+        "order"
+      ]
+    },
+    {
+      "q": "Soletre o seu nome.",
+      "starters": [
+        "L-U-A-N.",
+        "It's ... for ...",
+        "My name is ... . That's..."
+      ],
+      "words": [
+        "spell",
+        "letters",
+        "name"
+      ]
+    },
+    {
+      "q": "Você não entendeu. Peça para ele repetir mais devagar.",
+      "starters": [
+        "Could you say that again?",
+        "Could you speak more slowly?",
+        "Sorry, could you..."
+      ],
+      "words": [
+        "again",
+        "slowly",
+        "could you"
+      ]
+    },
+    {
+      "q": "Pergunte quanto tempo leva a entrega.",
+      "starters": [
+        "How long does it take?",
+        "How long does shipping take...",
+        "When will it arrive?"
+      ],
+      "words": [
+        "how long",
+        "take",
+        "arrive"
+      ]
+    },
+    {
+      "q": "Ele pede o seu e-mail. Diga o seu (pode ser inventado).",
+      "starters": [
+        "It's ... at ... dot com.",
+        "My email is...",
+        "Sure. It's..."
+      ],
+      "words": [
+        "email",
+        "at",
+        "dot"
+      ]
+    },
+    {
+      "q": "Agora termine a ligação com educação.",
+      "starters": [
+        "Thank you for your help!",
+        "Thanks a lot. Bye!",
+        "Great, thank you. Have a nice day."
+      ],
+      "words": [
+        "thank you",
+        "help",
+        "bye"
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": "\"Posso falar com o setor de peças?\"",
+      "opts": [
+        "Could I speak to the parts department?",
+        "Could I to speak to the parts department?",
+        "Can I speak with to the parts department?",
+        "Could speak I to the parts department?"
+      ],
+      "a": "Could I speak to the parts department?",
+      "rule": "Could I + verbo puro (speak) + to + pessoa/setor."
+    },
+    {
+      "q": "Ao telefone: \"Aqui é o Luan.\"",
+      "opts": [
+        "This is Luan.",
+        "I am the Luan.",
+        "Here is Luan.",
+        "It is me Luan."
+      ],
+      "a": "This is Luan.",
+      "rule": "Ao telefone, você se apresenta com This is…"
+    },
+    {
+      "q": "\"Estou ligando sobre o meu pedido.\"",
+      "opts": [
+        "I'm calling about my order.",
+        "I calling about my order.",
+        "I'm call about my order.",
+        "I'm calling for about my order."
+      ],
+      "a": "I'm calling about my order.",
+      "rule": "I'm (I am) + calling + about."
+    },
+    {
+      "q": "\"Você pode soletrar, por favor?\"",
+      "opts": [
+        "Could you spell that, please?",
+        "Could you to spell that, please?",
+        "Could you spelling that, please?",
+        "Could spell you that, please?"
+      ],
+      "a": "Could you spell that, please?",
+      "rule": "Could you + verbo puro."
+    },
+    {
+      "q": "\"Quanto tempo leva?\" (a entrega)",
+      "opts": [
+        "How long does it take?",
+        "How much time it takes?",
+        "How long it take?",
+        "How long does it takes?"
+      ],
+      "a": "How long does it take?",
+      "rule": "How long + does + it + take (verbo puro depois de does)."
+    },
+    {
+      "q": "\"Leva mais ou menos cinco dias.\"",
+      "opts": [
+        "It takes about five days.",
+        "It take about five days.",
+        "Takes about five days it.",
+        "It's take about five days."
+      ],
+      "a": "It takes about five days.",
+      "rule": "Afirmação com it: takes (com -s)."
+    },
+    {
+      "q": "Como se lê o e-mail luan@farm.com em inglês?",
+      "opts": [
+        "luan at farm dot com",
+        "luan arroba farm point com",
+        "luan in farm dot com",
+        "luan at farm point com"
+      ],
+      "a": "luan at farm dot com",
+      "rule": "@ = at e o ponto = dot."
+    },
+    {
+      "q": "Qual palavra significa \"fornecedor\"?",
+      "opts": [
+        "supplier",
+        "shipping",
+        "invoice",
+        "department"
+      ],
+      "a": "supplier",
+      "rule": "supplier é o fornecedor. shipping é o frete, invoice a fatura e department o setor."
+    }
+  ],
+  "verbsQuiz": [
+    {
+      "q": "Could I ___ to the manager? (falar)",
+      "ans": "speak"
+    },
+    {
+      "q": "I'm ___ about the parts. (ligando)",
+      "ans": "calling"
+    },
+    {
+      "q": "Could you ___ that, please? (soletrar)",
+      "ans": "spell"
+    }
+  ],
+  "speak": [
+    "<b>Could I speak to</b> the manager?",
+    "<b>This is</b> Luan.",
+    "<b>I'm calling about</b> my order.",
+    "<b>Could you spell</b> that?",
+    "<b>Could you say</b> that again?",
+    "<b>How long</b> does it take?",
+    "It's luan <b>at</b> farm <b>dot</b> com.",
+    "<b>Thank you</b> for your help!"
+  ],
+  "traducao": [
+    {
+      "pt": "Posso falar com o setor de peças?",
+      "en": "Could I speak to the parts department?",
+      "aceitas": [
+        "Can I speak to the parts department?"
+      ]
+    },
+    {
+      "pt": "Aqui é o Luan, da GPS Tronic.",
+      "en": "This is Luan, from GPS Tronic.",
+      "aceitas": [
+        "This is Luan from GPS Tronic."
+      ]
+    },
+    {
+      "pt": "Estou ligando sobre o meu pedido.",
+      "en": "I'm calling about my order.",
+      "aceitas": [
+        "I am calling about my order."
+      ]
+    },
+    {
+      "pt": "Você pode soletrar, por favor?",
+      "en": "Could you spell that, please?",
+      "aceitas": [
+        "Can you spell that, please?",
+        "Could you spell it, please?"
+      ]
+    },
+    {
+      "pt": "Quanto tempo leva?",
+      "en": "How long does it take?",
+      "aceitas": [
+        "How long will it take?"
+      ]
+    },
+    {
+      "pt": "Obrigado pela ajuda!",
+      "en": "Thank you for your help!",
+      "aceitas": [
+        "Thanks for your help!",
+        "Thank you for the help!"
+      ]
+    }
+  ],
+  "lacunas": {
+    "titulo": "A call to the supplier",
+    "texto": "Luan needed parts for the sprayer, so he called the [[supplier]] in the United States. \"Good afternoon. Could I [[speak]] to the parts department?\" he asked. \"Speaking. Who's calling?\" \"[[This is]] Luan, from GPS Tronic. I'm calling [[about]] parts for our sprayer.\" He gave the part number and had to [[spell]] the letters. He ordered two nozzles and a hose. \"How [[long]] does it take?\" \"About five days.\" Then Luan gave his [[email]] for the invoice and said, \"Thank you for your [[help]]!\"",
+    "extras": [
+      "talk",
+      "how much"
+    ]
+  },
+  "homework": {
+    "ordem": {
+      "s": "could i speak to the parts department",
+      "w": [
+        "could",
+        "I",
+        "speak",
+        "to",
+        "the",
+        "parts",
+        "department"
+      ]
+    },
+    "pares": [
+      {
+        "l": "supplier",
+        "r": "fornecedor"
+      },
+      {
+        "l": "spell",
+        "r": "soletrar"
+      },
+      {
+        "l": "shipping",
+        "r": "frete"
+      },
+      {
+        "l": "invoice",
+        "r": "fatura"
+      },
+      {
+        "l": "part",
+        "r": "peça"
+      }
+    ],
+    "erro": {
+      "enunciado": "Corrija a frase (ao telefone): <em>\"Hello, I am Luan. I calling about my order.\"</em>",
+      "aceitas": [
+        "hello this is luan i'm calling about my order",
+        "hello this is luan i am calling about my order"
+      ],
+      "dica": "Ao telefone use This is…, e não esqueça o am: I'm calling."
+    },
+    "completar": [
+      {
+        "f": "Could I ___ to the manager, please?",
+        "r": [
+          "speak",
+          "talk"
+        ],
+        "dica": "falar"
+      },
+      {
+        "f": "___ is Luan, from GPS Tronic.",
+        "r": [
+          "this"
+        ],
+        "dica": "apresentação ao telefone"
+      },
+      {
+        "f": "I'm calling ___ my order.",
+        "r": [
+          "about"
+        ],
+        "dica": "sobre"
+      },
+      {
+        "f": "How ___ does it take to Brazil?",
+        "r": [
+          "long"
+        ],
+        "dica": "quanto tempo"
+      }
+    ],
+    "compreensao": [
+      {
+        "q": "O que o Luan pede ao fornecedor?",
+        "opts": [
+          "Dois bicos e uma mangueira.",
+          "Um trator novo.",
+          "Dez sacos de ração."
+        ],
+        "a": "Dois bicos e uma mangueira."
+      },
+      {
+        "q": "Quanto tempo leva a entrega até o Brasil?",
+        "opts": [
+          "Mais ou menos cinco dias.",
+          "Um mês.",
+          "Dois dias."
+        ],
+        "a": "Mais ou menos cinco dias."
+      }
+    ],
+    "voz": [
+      "Hello, could I speak to the parts department?",
+      "I'm calling about parts for our sprayer."
+    ],
+    "livre": {
+      "pedido": "Escreva 2 frases que você diria ao ligar para um fornecedor: uma para se apresentar e uma para dizer o motivo.",
+      "exemplo": "This is Ana, from Santa Rosa Farm. I'm calling about my order of seeds."
+    },
+    "escrita": {
+      "titulo": "Minha ligação para o fornecedor",
+      "dica": "Escreva o seu lado de uma ligação (4 falas) para pedir uma peça: peça para falar com alguém, apresente-se, diga o motivo e pergunte o prazo. Use Could I speak to…?, This is…, I'm calling about… e How long…?",
+      "exemplo": "Hello, could I speak to the parts department?\nThis is Luan, from GPS Tronic.\nI'm calling about a new hose for our sprayer.\nHow long does it take to Brazil?"
+    }
+  },
+  "preparacao": {
+    "aquecimento": "Para quem você liga quando precisa de uma peça?",
+    "exemplo": "I call the supplier in my city."
+  }
+}

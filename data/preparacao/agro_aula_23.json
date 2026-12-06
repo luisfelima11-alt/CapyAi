@@ -1,0 +1,217 @@
+{
+ "aula": "agro_aula_23",
+ "curso": "agro",
+ "idioma": "en",
+ "idiomaNome": "inglês",
+ "num": 23,
+ "titulo": "Calling the Supplier",
+ "subtitulo": "Ligar para um fornecedor em inglês (Could I speak to…?)",
+ "emoji": "📞",
+ "minutos": 12,
+ "dialogo": {
+  "titulo": "Calling the Supplier",
+  "contexto": "📦 Encenação: o Jack faz o atendente do fornecedor e o Luan liga para pedir peças.",
+  "linhas": [
+   {
+    "quem": "Jack",
+    "txt": "Good afternoon, Farm Parts. How can I help you?",
+    "pt": "Boa tarde, Farm Parts. Como posso ajudar?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Hello. Could I speak to the parts department?",
+    "pt": "Olá. Posso falar com o setor de peças?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Speaking. Who's calling, please?",
+    "pt": "É ele mesmo. Quem fala, por favor?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "This is Luan, from GPS Tronic in Brazil.",
+    "pt": "Aqui é o Luan, da GPS Tronic, no Brasil.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Luan",
+    "txt": "I'm calling about parts for our sprayer.",
+    "pt": "Estou ligando por causa de peças do nosso pulverizador.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Sure. Do you have the part number?",
+    "pt": "Claro. Você tem o código da peça?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Yes. It's N-Z-L, four, five, two.",
+    "pt": "Sim. É N-Z-L, quatro, cinco, dois.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Got it. That's a nozzle. How many do you need?",
+    "pt": "Anotado. É um bico. Quantos você precisa?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Two nozzles and one hose, please.",
+    "pt": "Dois bicos e uma mangueira, por favor.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Yes, please. How long does it take?",
+    "pt": "Sim, por favor. Quanto tempo leva?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "About five days to Brazil.",
+    "pt": "Mais ou menos cinco dias até o Brasil.",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Perfect. Thank you for your help!",
+    "pt": "Perfeito. Obrigado pela ajuda!",
+    "voz": "onyx"
+   }
+  ]
+ },
+ "compreensao": [
+  {
+   "q": "Com quem o Luan pede para falar?",
+   "opts": [
+    "Com o setor de peças",
+    "Com o dono da empresa",
+    "Com o motorista"
+   ],
+   "a": "Com o setor de peças"
+  },
+  {
+   "q": "O que ele pede?",
+   "opts": [
+    "Dois bicos e uma mangueira",
+    "Um trator novo",
+    "Sementes de milho"
+   ],
+   "a": "Dois bicos e uma mangueira"
+  },
+  {
+   "q": "Quanto tempo leva a entrega até o Brasil?",
+   "opts": [
+    "Mais ou menos cinco dias",
+    "Um mês",
+    "Um dia"
+   ],
+   "a": "Mais ou menos cinco dias"
+  }
+ ],
+ "palavras": [
+  {
+   "txt": "call",
+   "pt": "ligar, telefonar",
+   "ex": "I'm calling about the parts.",
+   "emoji": "📞"
+  },
+  {
+   "txt": "speak",
+   "pt": "falar",
+   "ex": "Could I speak to the manager?",
+   "emoji": "🗣️"
+  },
+  {
+   "txt": "spell",
+   "pt": "soletrar",
+   "ex": "Could you spell that, please?",
+   "emoji": "🔤"
+  },
+  {
+   "txt": "number",
+   "pt": "número, código",
+   "ex": "Do you have the part number?",
+   "emoji": "🔢"
+  },
+  {
+   "txt": "help",
+   "pt": "ajuda; ajudar",
+   "ex": "Thank you for your help!",
+   "emoji": "🤝"
+  },
+  {
+   "txt": "part",
+   "pt": "peça",
+   "ex": "We need parts for the sprayer.",
+   "emoji": "⚙️"
+  },
+  {
+   "txt": "department",
+   "pt": "setor, departamento",
+   "ex": "Could I speak to the parts department?",
+   "emoji": "🏢"
+  },
+  {
+   "txt": "nozzle",
+   "pt": "bico (do pulverizador)",
+   "ex": "Two nozzles, please.",
+   "emoji": "🚿"
+  }
+ ],
+ "perceber": [
+  {
+   "linha": 1,
+   "trecho": "Could I speak to",
+   "pergunta": "O Luan quer falar com o setor de peças. Como ele pede com educação?",
+   "opts": [
+    "Could I speak to",
+    "I want speak",
+    "Give me"
+   ],
+   "a": "Could I speak to",
+   "explica": "Pedido educado ao telefone: Could I speak to + pessoa ou setor?"
+  },
+  {
+   "linha": 4,
+   "trecho": "I'm calling about",
+   "pergunta": "Como o Luan diz o motivo da ligação?",
+   "opts": [
+    "I'm calling about",
+    "I call for about",
+    "I called tomorrow"
+   ],
+   "a": "I'm calling about",
+   "explica": "I'm calling about… = estou ligando sobre… Diga logo o motivo, como o Luan."
+  }
+ ],
+ "repetir": [
+  {
+   "txt": "Hello. Could I speak to the parts department?",
+   "pt": "Olá. Posso falar com o setor de peças?"
+  },
+  {
+   "txt": "Yes. It's N-Z-L, four, five, two.",
+   "pt": "Sim. É N-Z-L, quatro, cinco, dois."
+  },
+  {
+   "txt": "Perfect. Thank you for your help!",
+   "pt": "Perfeito. Obrigado pela ajuda!"
+  }
+ ],
+ "pergunta": {
+  "txt": "How do you start a phone call with a supplier?",
+  "pt": "Como você começa uma ligação com um fornecedor?",
+  "exemplo": "Hello, this is Ana. I'm calling about my order."
+ },
+ "aulaFeito": {
+  "chave": "capyAgro23Done",
+  "secao": "prepare"
+ }
+}

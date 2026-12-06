@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════════
-// Preparação de aula — conteúdo escrito à mão para o Agro English (aulas 11 a 15)
+// Preparação de aula — conteúdo escrito à mão para o Agro English (aulas 11 a 15 e 20 a 24)
 // ══════════════════════════════════════════════════════════════════════════════
 // O resto (diálogo, palavras, frases para repetir) sai dos dados da própria aula
 // (scripts/agroNN-dialogo.json e agroNN-conteudo.json). Aqui fica só o que a
@@ -96,5 +96,85 @@ export const AGRO_PREPARACAO = {
         explica: "I'll é I will. Serve para o que você decide na hora da conversa: I'll call the supplier, I'll send it by email." },
     ],
     pergunta: { en: 'What are you going to do next season?', pt: 'O que você vai fazer na próxima safra?', exemplo: "Next season I'm going to plant corn. I'll buy new seeds." },
+  },
+  20: {
+    compreensao: [
+      { q: 'O que o Luan tem que usar, segundo o Jack?', opts: ['Luvas e óculos de proteção', 'Um chapéu e botas novas', 'Só protetor solar'] },
+      { q: 'O que o Luan tem que fazer antes de mexer no trator?', opts: ['Desligar o motor', 'Ligar o motor', 'Chamar o mecânico'] },
+      { q: 'Onde ele nunca pode ficar?', opts: ['Atrás de uma máquina trabalhando', 'Na oficina', 'Perto do galpão'] },
+    ],
+    perceber: [
+      { trecho: 'you must wear', pergunta: 'O Jack diz que usar luvas é obrigatório. Como ele fala?',
+        opts: ['You must wear', 'You can wear', 'You wore'],
+        explica: 'Regra obrigatória: must + verbo. You must wear gloves (você tem que usar luvas).' },
+      { trecho: "You mustn't touch", pergunta: 'Mexer na máquina com o motor ligado é proibido. Como o Jack diz isso?',
+        opts: ["You mustn't touch", "You don't have to touch", 'You should touch'],
+        explica: "Proibição: mustn't (must not) + verbo. Não confunda com don't have to, que quer dizer \"não precisa\"." },
+    ],
+    pergunta: { en: 'What safety rules do you have at work?', pt: 'Que regras de segurança você tem no trabalho?', exemplo: "We must wear boots. We mustn't smoke near the fuel." },
+  },
+  21: {
+    compreensao: [
+      { q: 'O Luan já dirigiu uma colheitadeira?', opts: ['Não, só tratores', 'Sim, muitas vezes', 'Sim, uma vez no Texas'] },
+      { q: 'Para que o Jack já usou um drone?', opts: ['Para pulverizar', 'Para tirar fotos da festa', 'Para levar peças'] },
+      { q: 'Quantas vezes o Luan já trabalhou à noite?', opts: ['Uma vez', 'Nunca', 'Muitas vezes'] },
+    ],
+    perceber: [
+      { trecho: 'have you ever driven', pergunta: 'O Jack quer saber se o Luan já dirigiu uma colheitadeira alguma vez na vida. Como ele pergunta?',
+        opts: ['Have you ever driven', 'Did you drive yesterday', 'Do you drive'],
+        explica: 'Experiência, sem dizer quando: Have you ever + particípio (driven, used, been).' },
+      { trecho: "I've never used", pergunta: 'O Luan conta que nunca usou um drone. Qual é a frase?',
+        opts: ["I've never used", "I don't use", "I didn't used"],
+        explica: "I've never + particípio: I've never used a drone (eu nunca usei um drone)." },
+    ],
+    pergunta: { en: 'Have you ever driven a big machine?', pt: 'Você já dirigiu uma máquina grande?', exemplo: "Yes, I have. I've driven a tractor many times." },
+  },
+  22: {
+    compreensao: [
+      { q: 'Qual é o primeiro problema do pulverizador?', opts: ['Está vazando embaixo do tanque', 'O pneu está furado', 'A tela não liga'] },
+      { q: 'O que o Jack manda o Luan fazer primeiro?', opts: ['Desligar a máquina e verificar as mangueiras', 'Comprar um pulverizador novo', 'Limpar o bico com a boca'] },
+      { q: 'Com o que o Luan deve limpar o bico entupido?', opts: ['Água e uma escova macia', 'Defensivo', 'Um pano seco'] },
+    ],
+    perceber: [
+      { trecho: "It's leaking", pergunta: 'O Luan explica que sai água do tanque. Como ele descreve o problema?',
+        opts: ["It's leaking", "It's broken glass", 'It leaked tomorrow'],
+        explica: "Problema acontecendo agora: It's + verbo com -ing. It's leaking (está vazando)." },
+      { trecho: 'You should turn it off', pergunta: 'O Jack dá um conselho. Que palavra ele usa?',
+        opts: ['You should turn it off', 'You must to turn it off', 'You turned it off'],
+        explica: 'Conselho: should + verbo. You should turn it off (você deveria desligar).' },
+    ],
+    pergunta: { en: 'What do you do when a machine is broken?', pt: 'O que você faz quando uma máquina quebra?', exemplo: 'I turn it off and I call the mechanic.' },
+  },
+  23: {
+    compreensao: [
+      { q: 'Com quem o Luan pede para falar?', opts: ['Com o setor de peças', 'Com o dono da empresa', 'Com o motorista'] },
+      { q: 'O que ele pede?', opts: ['Dois bicos e uma mangueira', 'Um trator novo', 'Sementes de milho'] },
+      { q: 'Quanto tempo leva a entrega até o Brasil?', opts: ['Mais ou menos cinco dias', 'Um mês', 'Um dia'] },
+    ],
+    perceber: [
+      { trecho: 'Could I speak to', pergunta: 'O Luan quer falar com o setor de peças. Como ele pede com educação?',
+        opts: ['Could I speak to', 'I want speak', 'Give me'],
+        explica: 'Pedido educado ao telefone: Could I speak to + pessoa ou setor?' },
+      { trecho: "I'm calling about", pergunta: 'Como o Luan diz o motivo da ligação?',
+        opts: ["I'm calling about", 'I call for about', 'I called tomorrow'],
+        explica: "I'm calling about… = estou ligando sobre… Diga logo o motivo, como o Luan." },
+    ],
+    pergunta: { en: 'How do you start a phone call with a supplier?', pt: 'Como você começa uma ligação com um fornecedor?', exemplo: "Hello, this is Ana. I'm calling about my order." },
+  },
+  24: {
+    compreensao: [
+      { q: 'Quantos hectares tem a fazenda?', opts: ['Seiscentos', 'Duzentos', 'Doze'] },
+      { q: 'O que eles plantam no inverno?', opts: ['Milho', 'Soja', 'Algodão'] },
+      { q: 'O que eles vão comprar na próxima safra?', opts: ['Um pulverizador novo', 'Um trator novo', 'Mais vacas'] },
+    ],
+    perceber: [
+      { trecho: 'We grow soy', pergunta: 'O Luan fala do que eles plantam todo ano. Como ele diz?',
+        opts: ['We grow soy', "We're growing soy now", 'We grew soy tomorrow'],
+        explica: 'Rotina, o que vocês fazem sempre: verbo puro. We grow soy in summer.' },
+      { trecho: "We're going to buy", pergunta: 'E o plano para a próxima safra?',
+        opts: ["We're going to buy", 'We bought', 'We buy yesterday'],
+        explica: "Plano: am / is / are + going to + verbo. We're going to buy a new sprayer." },
+    ],
+    pergunta: { en: 'Can you tell me about your farm or your work?', pt: 'Você pode me contar sobre a sua fazenda ou o seu trabalho?', exemplo: 'Our farm has two hundred hectares. We grow soy and corn.' },
   },
 };

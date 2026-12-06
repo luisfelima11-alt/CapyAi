@@ -1,0 +1,217 @@
+{
+ "aula": "agro_aula_20",
+ "curso": "agro",
+ "idioma": "en",
+ "idiomaNome": "inglês",
+ "num": 20,
+ "titulo": "Safety First",
+ "subtitulo": "Regras de segurança na fazenda em inglês (must, mustn't)",
+ "emoji": "🦺",
+ "minutos": 12,
+ "dialogo": {
+  "titulo": "Safety First",
+  "contexto": "🚜 O Jack explica as regras de segurança antes do trabalho no campo.",
+  "linhas": [
+   {
+    "quem": "Jack",
+    "txt": "Good morning, Luan. Before we start, safety rules.",
+    "pt": "Bom dia, Luan. Antes de começar, regras de segurança.",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Good morning, Jack. OK, I'm listening.",
+    "pt": "Bom dia, Jack. Certo, estou ouvindo.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "First, you must wear gloves and safety glasses.",
+    "pt": "Primeiro, você tem que usar luvas e óculos de proteção.",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Do I have to wear ear protectors too?",
+    "pt": "Eu preciso usar protetor de ouvido também?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Yes, near the engine you have to wear them.",
+    "pt": "Sim, perto do motor você tem que usar.",
+    "voz": "echo"
+   },
+   {
+    "quem": "Jack",
+    "txt": "You mustn't touch the machine with the engine on.",
+    "pt": "Você não pode mexer na máquina com o motor ligado.",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "So I must turn off the engine first.",
+    "pt": "Então eu tenho que desligar o motor primeiro.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Good idea. Can I stand behind the sprayer?",
+    "pt": "Boa ideia. Posso ficar atrás do pulverizador?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "No! Never stand behind a working machine.",
+    "pt": "Não! Nunca fique atrás de uma máquina trabalhando.",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Got it. And the pesticide?",
+    "pt": "Entendi. E o defensivo?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "You must wear a mask with pesticide.",
+    "pt": "Você tem que usar máscara com defensivo.",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Thanks, Jack. Safety first!",
+    "pt": "Valeu, Jack. Segurança em primeiro lugar!",
+    "voz": "onyx"
+   }
+  ]
+ },
+ "compreensao": [
+  {
+   "q": "O que o Luan tem que usar, segundo o Jack?",
+   "opts": [
+    "Luvas e óculos de proteção",
+    "Um chapéu e botas novas",
+    "Só protetor solar"
+   ],
+   "a": "Luvas e óculos de proteção"
+  },
+  {
+   "q": "O que o Luan tem que fazer antes de mexer no trator?",
+   "opts": [
+    "Desligar o motor",
+    "Ligar o motor",
+    "Chamar o mecânico"
+   ],
+   "a": "Desligar o motor"
+  },
+  {
+   "q": "Onde ele nunca pode ficar?",
+   "opts": [
+    "Atrás de uma máquina trabalhando",
+    "Na oficina",
+    "Perto do galpão"
+   ],
+   "a": "Atrás de uma máquina trabalhando"
+  }
+ ],
+ "palavras": [
+  {
+   "txt": "safety",
+   "pt": "segurança",
+   "ex": "Safety first!",
+   "emoji": "🦺"
+  },
+  {
+   "txt": "rule",
+   "pt": "regra",
+   "ex": "These are the safety rules.",
+   "emoji": "📋"
+  },
+  {
+   "txt": "wear",
+   "pt": "usar (roupa, equipamento)",
+   "ex": "You must wear gloves.",
+   "emoji": "🧤"
+  },
+  {
+   "txt": "glasses",
+   "pt": "óculos",
+   "ex": "Wear your safety glasses.",
+   "emoji": "🥽"
+  },
+  {
+   "txt": "mask",
+   "pt": "máscara",
+   "ex": "You must wear a mask.",
+   "emoji": "😷"
+  },
+  {
+   "txt": "engine",
+   "pt": "motor",
+   "ex": "Turn off the engine first.",
+   "emoji": "⚙️"
+  },
+  {
+   "txt": "ear protectors",
+   "pt": "protetor de ouvido",
+   "ex": "Wear ear protectors near the engine.",
+   "emoji": "🎧"
+  },
+  {
+   "txt": "sprayer",
+   "pt": "pulverizador",
+   "ex": "Never stand behind the sprayer.",
+   "emoji": "💦"
+  }
+ ],
+ "perceber": [
+  {
+   "linha": 2,
+   "trecho": "you must wear",
+   "pergunta": "O Jack diz que usar luvas é obrigatório. Como ele fala?",
+   "opts": [
+    "You must wear",
+    "You can wear",
+    "You wore"
+   ],
+   "a": "You must wear",
+   "explica": "Regra obrigatória: must + verbo. You must wear gloves (você tem que usar luvas)."
+  },
+  {
+   "linha": 5,
+   "trecho": "You mustn't touch",
+   "pergunta": "Mexer na máquina com o motor ligado é proibido. Como o Jack diz isso?",
+   "opts": [
+    "You mustn't touch",
+    "You don't have to touch",
+    "You should touch"
+   ],
+   "a": "You mustn't touch",
+   "explica": "Proibição: mustn't (must not) + verbo. Não confunda com don't have to, que quer dizer \"não precisa\"."
+  }
+ ],
+ "repetir": [
+  {
+   "txt": "Good morning, Jack. OK, I'm listening.",
+   "pt": "Bom dia, Jack. Certo, estou ouvindo."
+  },
+  {
+   "txt": "So I must turn off the engine first.",
+   "pt": "Então eu tenho que desligar o motor primeiro."
+  },
+  {
+   "txt": "Thanks, Jack. Safety first!",
+   "pt": "Valeu, Jack. Segurança em primeiro lugar!"
+  }
+ ],
+ "pergunta": {
+  "txt": "What safety rules do you have at work?",
+  "pt": "Que regras de segurança você tem no trabalho?",
+  "exemplo": "We must wear boots. We mustn't smoke near the fuel."
+ },
+ "aulaFeito": {
+  "chave": "capyAgro20Done",
+  "secao": "prepare"
+ }
+}
