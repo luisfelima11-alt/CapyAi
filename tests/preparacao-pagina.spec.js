@@ -213,7 +213,7 @@ test('Agro: a lista do curso, o seletor de curso e a volta ao último curso aber
   await abrir(page, '/preparacao.html?curso=agro', { extra: { capyAgroCompleted: [9, 10, 11] } });
   await expect(page.locator('#proxima')).toContainText('Aula 12 · Yesterday We Harvested');
   await expect(page.locator('#comecar')).toHaveAttribute('href', 'preparacao.html?aula=agro_aula_12');
-  await expect(page.locator('ul > li')).toHaveCount(5);
+  await expect(page.locator('ul > li')).toHaveCount(10);   // aulas 11 a 15 e 20 a 24
   await expect(page.locator('#cursos [aria-current="true"]')).toContainText('Agro English');
   // Sem curso na URL, volta para o último aberto (Agro); o seletor leva ao francês.
   await page.goto('/preparacao.html');
@@ -319,7 +319,7 @@ test('Agro: o cartão na aula leva à página; a aula 10 segue com o Prepare ant
 test('Agro: o card do curso leva à lista de quem ainda não chegou na aula 11, e à próxima aula de quem chegou', async ({ page }) => {
   await abrir(page, '/classes_agro.html');
   await expect(page.locator('#prep-atalho')).toBeVisible();
-  await expect(page.locator('#prep-atalho')).toContainText('Preparação das aulas 11 a 15');
+  await expect(page.locator('#prep-atalho')).toContainText('Preparação das aulas 11 a 15 e 20 a 24');
   await expect(page.locator('#prep-atalho')).toHaveAttribute('href', 'preparacao.html?curso=agro');
   await page.evaluate(() => localStorage.setItem('capyAgroCompleted', '[10,11,12]'));
   await page.reload();

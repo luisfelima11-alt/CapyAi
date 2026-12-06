@@ -1,0 +1,727 @@
+{
+  "aula": 22,
+  "sufixo": "agro22",
+  "tetoPalavras": 11,
+  "personagens": {
+    "yara": "🚜 Luan",
+    "client": "🧢 Jack"
+  },
+  "seo": {
+    "titulo": "The Sprayer Is Broken — descrever um defeito e pedir conselho em inglês (should) — Aula 22 Agro English",
+    "descricao": "Descrever um problema na máquina em inglês: It's broken, it's leaking, it doesn't start, it makes a strange noise, e dar conselho com should e shouldn't. Aula 22 do curso Agro English da Capy English."
+  },
+  "hero": {
+    "badge": "Lesson 22 · Curso exclusivo",
+    "emoji": "🔧",
+    "titulo1": "The Sprayer",
+    "titulo2": "Is Broken",
+    "sub": "O pulverizador parou no campo: vazamento, barulho estranho e um bico entupido. Explicar o defeito ao Jack e entender o que fazer, em inglês.",
+    "tags": [
+      "Defeitos e conselhos",
+      "it's leaking · should",
+      "A2"
+    ],
+    "flutuantes": [
+      "🔧",
+      "💧",
+      "🛠️",
+      "🚜"
+    ]
+  },
+  "dialogo": {
+    "h2": "🔧 The Sprayer Is Broken",
+    "sub": "📞 O pulverizador parou e o Luan liga para o Jack. Ouça antes de ler a tradução.",
+    "achar": [
+      "What's wrong with it?",
+      "It's leaking.",
+      "You should…",
+      "What should I do?"
+    ]
+  },
+  "expressoesSub": "Frases prontas para explicar um defeito e pedir ajuda. Uma por slide.",
+  "vocab": [
+    {
+      "en": "broken",
+      "pt": "quebrado",
+      "ex": "The sprayer is broken.",
+      "emoji": "💥",
+      "tema": "geral"
+    },
+    {
+      "en": "problem",
+      "pt": "problema",
+      "ex": "I have a problem with the tractor.",
+      "emoji": "⚠️",
+      "tema": "geral"
+    },
+    {
+      "en": "noise",
+      "pt": "barulho",
+      "ex": "It makes a strange noise.",
+      "emoji": "🔊",
+      "tema": "geral"
+    },
+    {
+      "en": "strange",
+      "pt": "estranho",
+      "ex": "That noise is strange.",
+      "emoji": "🤨",
+      "tema": "geral"
+    },
+    {
+      "en": "hole",
+      "pt": "furo, buraco",
+      "ex": "The hose has a hole.",
+      "emoji": "🕳️",
+      "tema": "geral"
+    },
+    {
+      "en": "brush",
+      "pt": "escova",
+      "ex": "Use a soft brush.",
+      "emoji": "🪥",
+      "tema": "geral"
+    },
+    {
+      "en": "fix",
+      "pt": "consertar",
+      "ex": "We can fix it.",
+      "emoji": "🛠️",
+      "tema": "geral",
+      "verb": true,
+      "forms": "fix · fixed · fixed"
+    },
+    {
+      "en": "leak",
+      "pt": "vazar; vazamento",
+      "ex": "It's leaking under the tank.",
+      "emoji": "💧",
+      "tema": "geral",
+      "verb": true,
+      "forms": "leak · leaked · leaked"
+    },
+    {
+      "en": "tank",
+      "pt": "tanque",
+      "ex": "There's water under the tank.",
+      "emoji": "🛢️",
+      "tema": "agro"
+    },
+    {
+      "en": "nozzle",
+      "pt": "bico (do pulverizador)",
+      "ex": "One nozzle is blocked.",
+      "emoji": "🚿",
+      "tema": "agro"
+    },
+    {
+      "en": "blocked",
+      "pt": "entupido, bloqueado",
+      "ex": "The nozzle is blocked.",
+      "emoji": "🚫",
+      "tema": "agro"
+    },
+    {
+      "en": "mechanic",
+      "pt": "mecânico",
+      "ex": "Should I call the mechanic?",
+      "emoji": "👨‍🔧",
+      "tema": "agro"
+    },
+    {
+      "en": "hose",
+      "pt": "mangueira",
+      "ex": "We have a new hose here.",
+      "emoji": "🪢",
+      "tema": "agro",
+      "revisao": true
+    },
+    {
+      "en": "sprayer",
+      "pt": "pulverizador",
+      "ex": "The sprayer stopped in the field.",
+      "emoji": "💦",
+      "tema": "agro",
+      "revisao": true
+    }
+  ],
+  "expressoes": [
+    {
+      "expr": "What's wrong with it?",
+      "pt": "O que ele tem? / Qual é o problema?",
+      "emoji": "🤔",
+      "usage": "pergunta sobre o defeito de uma máquina ou objeto",
+      "example": "The tractor stopped. — What's wrong with it?"
+    },
+    {
+      "expr": "It's broken.",
+      "pt": "Está quebrado.",
+      "emoji": "💥",
+      "usage": "o jeito mais simples de dizer que não funciona",
+      "example": "I can't spray today. The sprayer is broken."
+    },
+    {
+      "expr": "It doesn't work.",
+      "pt": "Não funciona.",
+      "emoji": "❌",
+      "usage": "quando uma peça ou máquina não faz o que deveria",
+      "example": "One nozzle doesn't work."
+    },
+    {
+      "expr": "You should…",
+      "pt": "Você deveria…",
+      "emoji": "💡",
+      "usage": "conselho. Depois de should vem o verbo puro",
+      "example": "You should check the hoses first."
+    },
+    {
+      "expr": "What should I do?",
+      "pt": "O que eu devo fazer?",
+      "emoji": "🙋",
+      "usage": "pedido de orientação quando você não sabe o próximo passo",
+      "example": "It's leaking. What should I do?"
+    },
+    {
+      "expr": "I'm coming now.",
+      "pt": "Estou indo agora.",
+      "emoji": "🏃",
+      "usage": "resposta de quem vai ajudar. Em inglês, coming = vindo/indo até você",
+      "example": "Wait there. I'm coming now."
+    }
+  ],
+  "gramatica": {
+    "titulo": "Patterns: defeitos e conselhos",
+    "cenaAbertura": "In a green field, a crop sprayer is stopped with a small puddle of water under its tank. {LUAN} stands next to it, holding his phone to his ear. No signs.",
+    "slides": [
+      {
+        "padrao": "It's **broken** · It's **leaking** · It's **blocked**",
+        "cena": "{LUAN} points at water dripping from a hose under the tank of a crop sprayer.",
+        "frases": [
+          {
+            "en": "The sprayer **is broken**.",
+            "pt": "O pulverizador está quebrado."
+          },
+          {
+            "en": "It's **leaking** under the tank.",
+            "pt": "Está vazando embaixo do tanque."
+          },
+          {
+            "en": "The nozzle **is blocked**.",
+            "pt": "O bico está entupido."
+          },
+          {
+            "en": "The tire **is flat**.",
+            "pt": "O pneu está furado."
+          },
+          {
+            "en": "The battery **is dead**.",
+            "pt": "A bateria descarregou."
+          },
+          {
+            "en": "The light **is broken**.",
+            "pt": "A luz está quebrada."
+          }
+        ]
+      },
+      {
+        "padrao": "It **doesn't** start · It **makes** a noise",
+        "cena": "{LUAN} sits in a tractor cab turning the key with a worried face; small curved lines near the engine show a strange noise.",
+        "frases": [
+          {
+            "en": "The tractor **doesn't start**.",
+            "pt": "O trator não pega."
+          },
+          {
+            "en": "One nozzle **doesn't work**.",
+            "pt": "Um bico não funciona."
+          },
+          {
+            "en": "The engine **makes** a strange noise.",
+            "pt": "O motor faz um barulho estranho."
+          },
+          {
+            "en": "The pump **doesn't stop**.",
+            "pt": "A bomba não para."
+          },
+          {
+            "en": "The screen **doesn't turn on**.",
+            "pt": "A tela não liga."
+          },
+          {
+            "en": "It **smells** like smoke.",
+            "pt": "Está com cheiro de fumaça."
+          }
+        ]
+      },
+      {
+        "padrao": "You **should**… · You **shouldn't**…",
+        "cena": "{JACK} explains with one finger raised while {LUAN} listens, next to an open toolbox on the ground.",
+        "frases": [
+          {
+            "en": "You **should** turn it off now.",
+            "pt": "Você deveria desligar agora."
+          },
+          {
+            "en": "You **should** check the hoses first.",
+            "pt": "Você deveria verificar as mangueiras primeiro."
+          },
+          {
+            "en": "We **should** call the mechanic.",
+            "pt": "Nós deveríamos chamar o mecânico."
+          },
+          {
+            "en": "You **shouldn't** work alone.",
+            "pt": "Você não deveria trabalhar sozinho."
+          },
+          {
+            "en": "You **shouldn't** use it today.",
+            "pt": "Você não deveria usar hoje."
+          },
+          {
+            "en": "He **shouldn't** drive with a flat tire.",
+            "pt": "Ele não deveria dirigir com o pneu furado."
+          }
+        ]
+      },
+      {
+        "padrao": "**Should I**…? · **What should I** do?",
+        "cena": "{LUAN} holds a small soft brush and a bottle of water and looks at {JACK} with a questioning face.",
+        "frases": [
+          {
+            "en": "**What should I** do?",
+            "pt": "O que eu devo fazer?"
+          },
+          {
+            "en": "**Should I** call the mechanic?",
+            "pt": "Devo chamar o mecânico?"
+          },
+          {
+            "en": "**Should I** use water?",
+            "pt": "Devo usar água?"
+          },
+          {
+            "en": "**Should I** change the hose?",
+            "pt": "Devo trocar a mangueira?"
+          },
+          {
+            "en": "**Should we** stop the work?",
+            "pt": "Devemos parar o trabalho?"
+          },
+          {
+            "en": "**Where should I** put the old hose?",
+            "pt": "Onde devo colocar a mangueira velha?"
+          }
+        ]
+      }
+    ],
+    "revisao": [
+      {
+        "padrao": 0,
+        "en": "The pump **is broken** again.",
+        "pt": "A bomba está quebrada de novo."
+      },
+      {
+        "padrao": 1,
+        "en": "The truck **doesn't start** in the morning.",
+        "pt": "A caminhonete não pega de manhã."
+      },
+      {
+        "padrao": 2,
+        "en": "You **should** clean the nozzles every day.",
+        "pt": "Você deveria limpar os bicos todo dia."
+      },
+      {
+        "padrao": 3,
+        "en": "**Should I** buy a new battery?",
+        "pt": "Devo comprar uma bateria nova?"
+      }
+    ],
+    "cenaRevisao": "{JACK} and {LUAN} shake hands next to the repaired crop sprayer with a new hose, both happy, a red toolbox open on the grass. No signs.",
+    "personagens": {
+      "LUAN": "a young Brazilian man (early twenties, brown skin, short curly black hair, dark green work shirt)",
+      "JACK": "an American man (forties, light skin, plain dark teal baseball cap, orange and green plaid flannel shirt)"
+    }
+  },
+  "conversation": [
+    {
+      "q": "Ligue para o Jack e diga que o pulverizador quebrou.",
+      "starters": [
+        "Jack, the sprayer is broken.",
+        "I have a problem...",
+        "Hi Jack. The sprayer..."
+      ],
+      "words": [
+        "problem",
+        "broken",
+        "sprayer"
+      ]
+    },
+    {
+      "q": "Ele pergunta o que a máquina tem. Diga que está vazando.",
+      "starters": [
+        "It's leaking.",
+        "There's water under...",
+        "It's leaking under the..."
+      ],
+      "words": [
+        "leaking",
+        "water",
+        "tank"
+      ]
+    },
+    {
+      "q": "Diga que o motor faz um barulho estranho.",
+      "starters": [
+        "The engine makes...",
+        "It makes a strange...",
+        "There's a strange noise..."
+      ],
+      "words": [
+        "engine",
+        "strange",
+        "noise"
+      ]
+    },
+    {
+      "q": "Pergunte o que você deve fazer agora.",
+      "starters": [
+        "What should I do?",
+        "Should I...?",
+        "What should I do now?"
+      ],
+      "words": [
+        "should",
+        "do",
+        "now"
+      ]
+    },
+    {
+      "q": "Diga que um bico não funciona porque está entupido.",
+      "starters": [
+        "One nozzle doesn't work.",
+        "The nozzle is blocked.",
+        "It doesn't work because..."
+      ],
+      "words": [
+        "nozzle",
+        "doesn't work",
+        "blocked"
+      ]
+    },
+    {
+      "q": "Pergunte se deve chamar o mecânico.",
+      "starters": [
+        "Should I call...?",
+        "Should I call the mechanic?",
+        "Do we need the mechanic?"
+      ],
+      "words": [
+        "should",
+        "call",
+        "mechanic"
+      ]
+    },
+    {
+      "q": "Um colega quer limpar o bico com a boca. Dê um conselho.",
+      "starters": [
+        "You shouldn't...",
+        "You should use...",
+        "No! You should..."
+      ],
+      "words": [
+        "shouldn't",
+        "should",
+        "brush"
+      ]
+    },
+    {
+      "q": "Agora descreva um problema de uma máquina do seu trabalho e diga o que fazer.",
+      "starters": [
+        "The ... is broken.",
+        "It doesn't...",
+        "We should..."
+      ],
+      "words": [
+        "broken",
+        "doesn't",
+        "should"
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": "\"O pulverizador está quebrado.\"",
+      "opts": [
+        "The sprayer is broken.",
+        "The sprayer is break.",
+        "The sprayer broken.",
+        "The sprayer is breaking it."
+      ],
+      "a": "The sprayer is broken.",
+      "rule": "is + broken (quebrado)."
+    },
+    {
+      "q": "\"Está vazando embaixo do tanque.\"",
+      "opts": [
+        "It's leaking under the tank.",
+        "It leaking under the tank.",
+        "It's leak under the tank.",
+        "Is leaking under the tank."
+      ],
+      "a": "It's leaking under the tank.",
+      "rule": "Agora: It's (it is) + verbo com -ing."
+    },
+    {
+      "q": "\"O trator não pega.\"",
+      "opts": [
+        "The tractor doesn't start.",
+        "The tractor don't start.",
+        "The tractor isn't start.",
+        "The tractor not starts."
+      ],
+      "a": "The tractor doesn't start.",
+      "rule": "Com it / the tractor: doesn't + verbo puro."
+    },
+    {
+      "q": "\"Você deveria verificar as mangueiras.\"",
+      "opts": [
+        "You should check the hoses.",
+        "You should to check the hoses.",
+        "You should checking the hoses.",
+        "You shoulds check the hoses."
+      ],
+      "a": "You should check the hoses.",
+      "rule": "should + verbo puro, sem to."
+    },
+    {
+      "q": "\"Você não deveria trabalhar sozinho.\"",
+      "opts": [
+        "You shouldn't work alone.",
+        "You don't should work alone.",
+        "You shouldn't to work alone.",
+        "You should not working alone."
+      ],
+      "a": "You shouldn't work alone.",
+      "rule": "Conselho negativo: shouldn't + verbo puro."
+    },
+    {
+      "q": "\"O que eu devo fazer?\"",
+      "opts": [
+        "What should I do?",
+        "What I should do?",
+        "What should do I?",
+        "What do I should?"
+      ],
+      "a": "What should I do?",
+      "rule": "Pergunta: What + should + I + verbo."
+    },
+    {
+      "q": "Qual palavra significa \"bico\" do pulverizador?",
+      "opts": [
+        "nozzle",
+        "hose",
+        "tank",
+        "brush"
+      ],
+      "a": "nozzle",
+      "rule": "nozzle é o bico. hose é a mangueira, tank o tanque, brush a escova."
+    },
+    {
+      "q": "\"O motor faz um barulho estranho.\"",
+      "opts": [
+        "The engine makes a strange noise.",
+        "The engine does a strange noise.",
+        "The engine make a strange noise.",
+        "The engine makes a noise strange."
+      ],
+      "a": "The engine makes a strange noise.",
+      "rule": "make a noise (fazer barulho). O adjetivo vem antes: strange noise."
+    }
+  ],
+  "verbsQuiz": [
+    {
+      "q": "It's ___ under the tank. (vazando)",
+      "ans": "leaking"
+    },
+    {
+      "q": "You ___ turn it off now. (deveria)",
+      "ans": "should"
+    },
+    {
+      "q": "We can ___ it. (consertar)",
+      "ans": "fix"
+    }
+  ],
+  "speak": [
+    "The sprayer <b>is broken</b>.",
+    "<b>What's wrong</b> with it?",
+    "It's <b>leaking</b>.",
+    "It <b>makes a strange noise</b>.",
+    "<b>What should I</b> do?",
+    "You <b>should turn</b> it off.",
+    "You <b>shouldn't</b> work alone.",
+    "I'm <b>coming</b> now."
+  ],
+  "traducao": [
+    {
+      "pt": "O pulverizador está quebrado.",
+      "en": "The sprayer is broken.",
+      "aceitas": [
+        "The sprayer's broken."
+      ]
+    },
+    {
+      "pt": "Está vazando embaixo do tanque.",
+      "en": "It's leaking under the tank.",
+      "aceitas": [
+        "It is leaking under the tank."
+      ]
+    },
+    {
+      "pt": "O motor faz um barulho estranho.",
+      "en": "The engine makes a strange noise.",
+      "aceitas": [
+        "The engine is making a strange noise."
+      ]
+    },
+    {
+      "pt": "O que eu devo fazer?",
+      "en": "What should I do?",
+      "aceitas": [
+        "What do I do?"
+      ]
+    },
+    {
+      "pt": "Você deveria verificar as mangueiras.",
+      "en": "You should check the hoses.",
+      "aceitas": [
+        "You should check the hoses first."
+      ]
+    },
+    {
+      "pt": "Devo chamar o mecânico?",
+      "en": "Should I call the mechanic?",
+      "aceitas": [
+        "Do I call the mechanic?"
+      ]
+    }
+  ],
+  "lacunas": {
+    "titulo": "A problem in the field",
+    "texto": "In the middle of the morning, the sprayer stopped. Luan called Jack. \"The sprayer is [[broken]]. It's [[leaking]] under the tank, and the engine makes a strange [[noise]].\" Jack said, \"You [[should]] turn it off now and check the hoses.\" Luan found a [[hole]] in one hose. One nozzle was [[blocked]] too. \"Should I clean it with my mouth?\" \"No! You [[shouldn't]] do that. Use water and a soft brush.\" Jack came with a new hose, and they [[fixed]] the sprayer in one hour.",
+    "extras": [
+      "broke",
+      "mechanic"
+    ]
+  },
+  "homework": {
+    "ordem": {
+      "s": "what should i do now",
+      "w": [
+        "what",
+        "should",
+        "I",
+        "do",
+        "now"
+      ]
+    },
+    "pares": [
+      {
+        "l": "broken",
+        "r": "quebrado"
+      },
+      {
+        "l": "noise",
+        "r": "barulho"
+      },
+      {
+        "l": "nozzle",
+        "r": "bico"
+      },
+      {
+        "l": "hole",
+        "r": "furo"
+      },
+      {
+        "l": "fix",
+        "r": "consertar"
+      }
+    ],
+    "erro": {
+      "enunciado": "Corrija a frase: <em>\"You should to check the hoses.\"</em>",
+      "aceitas": [
+        "you should check the hoses"
+      ],
+      "dica": "Depois de should vem o verbo puro, sem to."
+    },
+    "completar": [
+      {
+        "f": "The sprayer is ___. It doesn't work.",
+        "r": [
+          "broken"
+        ],
+        "dica": "quebrado"
+      },
+      {
+        "f": "It's ___ under the tank.",
+        "r": [
+          "leaking"
+        ],
+        "dica": "vazando"
+      },
+      {
+        "f": "The tractor ___ start in the morning.",
+        "r": [
+          "doesn't",
+          "does not"
+        ],
+        "dica": "não"
+      },
+      {
+        "f": "You ___ work alone near the machine.",
+        "r": [
+          "shouldn't",
+          "should not"
+        ],
+        "dica": "não deveria"
+      }
+    ],
+    "compreensao": [
+      {
+        "q": "Qual é o primeiro problema do pulverizador?",
+        "opts": [
+          "Está vazando.",
+          "Está sem combustível.",
+          "A tela não liga."
+        ],
+        "a": "Está vazando."
+      },
+      {
+        "q": "Com o que o Luan deve limpar o bico?",
+        "opts": [
+          "Água e uma escova macia.",
+          "A boca.",
+          "Defensivo."
+        ],
+        "a": "Água e uma escova macia."
+      }
+    ],
+    "voz": [
+      "The sprayer is broken. It's leaking under the tank.",
+      "What should I do now?"
+    ],
+    "livre": {
+      "pedido": "Escreva 2 frases: um defeito numa máquina e um conselho com should.",
+      "exemplo": "The truck doesn't start. You should check the battery."
+    },
+    "escrita": {
+      "titulo": "Mensagem para o mecânico",
+      "dica": "Escreva uma mensagem curta (4 frases) para o mecânico explicando um problema numa máquina e perguntando o que fazer. Use It's broken / It doesn't…, It makes… e Should I…?",
+      "exemplo": "Hi! The tractor is broken.\nIt doesn't start in the morning.\nThe engine makes a strange noise.\nShould I bring it to the workshop?"
+    }
+  },
+  "preparacao": {
+    "aquecimento": "Que máquina já quebrou no seu trabalho?",
+    "exemplo": "The truck broke last month. The battery was dead."
+  }
+}

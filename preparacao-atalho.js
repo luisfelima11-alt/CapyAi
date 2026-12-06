@@ -26,7 +26,14 @@
       // A Preparação começa no meio do curso e o aluno ainda não chegou lá: leva à lista.
       const aulas = curso.aulas;
       href = `preparacao.html?curso=${encodeURIComponent(curso.id)}`;
-      titulo = `Preparação das aulas ${aulas[0].num} a ${aulas[aulas.length - 1].num}`;
+      // Faixas seguidas: o Agro tem Preparação nas aulas 11 a 15 e 20 a 24 (não 11 a 24).
+      const faixas = [];
+      for (const a of aulas) {
+        const f = faixas[faixas.length - 1];
+        if (f && a.num === f[1] + 1) f[1] = a.num; else faixas.push([a.num, a.num]);
+      }
+      const textoFaixas = faixas.map(([de, ate]) => (de === ate ? `${de}` : `${de} a ${ate}`)).join(', ').replace(/, ([^,]*)$/, ' e $1');
+      titulo = `Preparação das aulas ${textoFaixas}`;
       sub = `${esc(curso.bandeira)} ${esc(curso.nome)} · ${aulas[0].minutos} min por aula`;
     } else {
       const prox = P.proxima(curso, P.concluidas(curso), P.feitas());

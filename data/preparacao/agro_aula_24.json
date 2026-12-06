@@ -1,0 +1,217 @@
+{
+ "aula": "agro_aula_24",
+ "curso": "agro",
+ "idioma": "en",
+ "idiomaNome": "inglês",
+ "num": 24,
+ "titulo": "Welcome to My Farm",
+ "subtitulo": "Apresentar a sua fazenda",
+ "emoji": "🏡",
+ "minutos": 12,
+ "dialogo": {
+  "titulo": "Welcome to My Farm",
+  "contexto": "🤝 Encenação: o Jack faz a Sarah, uma compradora americana, e o Luan apresenta a fazenda.",
+  "linhas": [
+   {
+    "quem": "Luan",
+    "txt": "Hello, Sarah! Welcome to my farm.",
+    "pt": "Olá, Sarah! Bem-vinda à minha fazenda.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Thank you, Luan. It's beautiful! How big is it?",
+    "pt": "Obrigada, Luan. É linda! Qual é o tamanho dela?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "It has six hundred hectares.",
+    "pt": "Ela tem seiscentos hectares.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Wow. What do you grow here?",
+    "pt": "Nossa. O que vocês plantam aqui?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "We grow soy in summer and corn in winter.",
+    "pt": "Plantamos soja no verão e milho no inverno.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "How was the last harvest?",
+    "pt": "Como foi a última colheita?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "It was very good. We harvested a lot of soy.",
+    "pt": "Foi muito boa. Colhemos muita soja.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Great! And what are your plans for next season?",
+    "pt": "Ótimo! E quais são os planos para a próxima safra?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "We're going to buy a new sprayer.",
+    "pt": "Vamos comprar um pulverizador novo.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "You speak very good English, Luan!",
+    "pt": "Você fala inglês muito bem, Luan!",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Thank you! Would you like to have lunch with us?",
+    "pt": "Obrigado! Você gostaria de almoçar com a gente?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "I'd love to. Thank you!",
+    "pt": "Eu adoraria. Obrigada!",
+    "voz": "echo"
+   }
+  ]
+ },
+ "compreensao": [
+  {
+   "q": "Quantos hectares tem a fazenda?",
+   "opts": [
+    "Seiscentos",
+    "Duzentos",
+    "Doze"
+   ],
+   "a": "Seiscentos"
+  },
+  {
+   "q": "O que eles plantam no inverno?",
+   "opts": [
+    "Milho",
+    "Soja",
+    "Algodão"
+   ],
+   "a": "Milho"
+  },
+  {
+   "q": "O que eles vão comprar na próxima safra?",
+   "opts": [
+    "Um pulverizador novo",
+    "Um trator novo",
+    "Mais vacas"
+   ],
+   "a": "Um pulverizador novo"
+  }
+ ],
+ "palavras": [
+  {
+   "txt": "welcome",
+   "pt": "bem-vindo(a)",
+   "ex": "Welcome to my farm!",
+   "emoji": "👋"
+  },
+  {
+   "txt": "beautiful",
+   "pt": "bonito, lindo",
+   "ex": "The farm is beautiful.",
+   "emoji": "🌅"
+  },
+  {
+   "txt": "big",
+   "pt": "grande",
+   "ex": "How big is the farm?",
+   "emoji": "📏"
+  },
+  {
+   "txt": "plan",
+   "pt": "plano",
+   "ex": "What are your plans for next season?",
+   "emoji": "🗓️"
+  },
+  {
+   "txt": "lunch",
+   "pt": "almoço",
+   "ex": "Would you like to have lunch with us?",
+   "emoji": "🍽️"
+  },
+  {
+   "txt": "grow",
+   "pt": "plantar, cultivar",
+   "ex": "We grow soy and corn.",
+   "emoji": "🌱"
+  },
+  {
+   "txt": "hectare",
+   "pt": "hectare",
+   "ex": "The farm has six hundred hectares.",
+   "emoji": "🗺️"
+  },
+  {
+   "txt": "season",
+   "pt": "safra, estação",
+   "ex": "Next season we're going to plant corn.",
+   "emoji": "📆"
+  }
+ ],
+ "perceber": [
+  {
+   "linha": 4,
+   "trecho": "We grow soy",
+   "pergunta": "O Luan fala do que eles plantam todo ano. Como ele diz?",
+   "opts": [
+    "We grow soy",
+    "We're growing soy now",
+    "We grew soy tomorrow"
+   ],
+   "a": "We grow soy",
+   "explica": "Rotina, o que vocês fazem sempre: verbo puro. We grow soy in summer."
+  },
+  {
+   "linha": 8,
+   "trecho": "We're going to buy",
+   "pergunta": "E o plano para a próxima safra?",
+   "opts": [
+    "We're going to buy",
+    "We bought",
+    "We buy yesterday"
+   ],
+   "a": "We're going to buy",
+   "explica": "Plano: am / is / are + going to + verbo. We're going to buy a new sprayer."
+  }
+ ],
+ "repetir": [
+  {
+   "txt": "Hello, Sarah! Welcome to my farm.",
+   "pt": "Olá, Sarah! Bem-vinda à minha fazenda."
+  },
+  {
+   "txt": "We grow soy in summer and corn in winter.",
+   "pt": "Plantamos soja no verão e milho no inverno."
+  },
+  {
+   "txt": "Thank you! Would you like to have lunch with us?",
+   "pt": "Obrigado! Você gostaria de almoçar com a gente?"
+  }
+ ],
+ "pergunta": {
+  "txt": "Can you tell me about your farm or your work?",
+  "pt": "Você pode me contar sobre a sua fazenda ou o seu trabalho?",
+  "exemplo": "Our farm has two hundred hectares. We grow soy and corn."
+ },
+ "aulaFeito": {
+  "chave": "capyAgro24Done",
+  "secao": "prepare"
+ }
+}

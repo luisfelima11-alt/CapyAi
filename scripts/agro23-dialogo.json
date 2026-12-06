@@ -1,0 +1,142 @@
+{
+  "aula": 23,
+  "curso": "agro",
+  "titulo": "Calling the Supplier",
+  "cena": "O Luan liga para o fornecedor de peças nos Estados Unidos para pedir dois bicos e uma mangueira para o pulverizador. Ele se apresenta, diz por que está ligando, soletra o código da peça, pergunta o prazo e o preço, e confirma o e-mail.",
+  "gramatica": "Falar ao telefone com educação: Could I speak to…?, I'm calling about…, Could you…? / Would you…?, soletrar com o alfabeto, e perguntar prazo com How long…? e When…?",
+  "papeis": {
+    "yara": "Luan (o aluno)",
+    "client": "Jack (faz o atendente do fornecedor)"
+  },
+  "imagem": {
+    "alt": "Num pequeno escritório da oficina, um jovem fala ao telefone olhando um catálogo de peças; na mesa, um bico de pulverizador e um caderno.",
+    "prompt": "Warm, friendly 2D vector illustration, flat modern style with soft shading. In a small farm workshop office, a young Brazilian man (early twenties, brown skin, short curly black hair, dark green work shirt) sits at a wooden desk talking on a mobile phone with a friendly face, looking at an open catalog of machine parts. On the desk, a small spray nozzle, a notebook and a pen. Through the window, a green tractor in the yard. Limited palette of emerald green, warm amber and deep navy. Clean shapes, soft shadows. No text, no letters, no words, no numbers, no signs, no labels anywhere in the image.",
+    "arquivo": "assets/img/agro23-dialogue.jpg"
+  },
+  "linhas": [
+    {
+      "who": "client",
+      "en": "Good afternoon, Farm Parts. How can I help you?",
+      "pt": "Boa tarde, Farm Parts. Como posso ajudar?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Hello. Could I speak to the parts department?",
+      "pt": "Olá. Posso falar com o setor de peças?",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Speaking. Who's calling, please?",
+      "pt": "É ele mesmo. Quem fala, por favor?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "This is Luan, from GPS Tronic in Brazil.",
+      "pt": "Aqui é o Luan, da GPS Tronic, no Brasil.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Hi, Luan. What can I do for you?",
+      "pt": "Oi, Luan. Em que posso ajudar?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "I'm calling about parts for our sprayer.",
+      "pt": "Estou ligando por causa de peças do nosso pulverizador.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Sure. Do you have the part number?",
+      "pt": "Claro. Você tem o código da peça?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Yes. It's N-Z-L, four, five, two.",
+      "pt": "Sim. É N-Z-L, quatro, cinco, dois.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Could you spell that again, please?",
+      "pt": "Você pode soletrar de novo, por favor?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "N for November, Z for Zulu, L for Lima.",
+      "pt": "N de November, Z de Zulu, L de Lima.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Got it. That's a nozzle. How many do you need?",
+      "pt": "Anotado. É um bico. Quantos você precisa?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Two nozzles and one hose, please.",
+      "pt": "Dois bicos e uma mangueira, por favor.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "No problem. Would you like express shipping?",
+      "pt": "Sem problema. Quer frete expresso?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Yes, please. How long does it take?",
+      "pt": "Sim, por favor. Quanto tempo leva?",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "About five days to Brazil.",
+      "pt": "Mais ou menos cinco dias até o Brasil.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "OK. How much is it with shipping?",
+      "pt": "Certo. Quanto fica com o frete?",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Two hundred dollars. Could I have your email?",
+      "pt": "Duzentos dólares. Pode me passar o seu e-mail?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "It's luan silva at gmail dot com.",
+      "pt": "É luan silva arroba gmail ponto com.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Thanks. I'll send the invoice today.",
+      "pt": "Obrigado. Vou mandar a fatura hoje.",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Perfect. Thank you for your help!",
+      "pt": "Perfeito. Obrigado pela ajuda!",
+      "extra": false
+    }
+  ],
+  "vozes": {
+    "yara": "onyx",
+    "client": "echo"
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "aula": 24,
+  "curso": "agro",
+  "titulo": "Welcome to My Farm",
+  "cena": "Uma compradora americana, a Sarah, visita a fazenda da família do Luan. Ele recebe a visitante, mostra o tamanho da fazenda, as máquinas e os animais, conta o que fizeram na última safra e o que vão plantar na próxima, e a convida para o almoço.",
+  "gramatica": "Revisão do curso: there is / there are, números e hectares, rotina (we usually…), passado (last year we…), futuro (next season we're going to…) e convites com Would you like…?",
+  "papeis": {
+    "yara": "Luan (o aluno)",
+    "client": "Jack (faz a Sarah, a visitante)"
+  },
+  "imagem": {
+    "alt": "Na entrada de uma fazenda, um jovem cumprimenta com um aperto de mão uma visitante de óculos de sol na cabeça; atrás, um galpão, um trator e um campo de soja.",
+    "prompt": "Warm, friendly 2D vector illustration, flat modern style with soft shading. At the entrance of a family farm in Brazil, a young Brazilian man (early twenties, brown skin, short curly black hair, dark green work shirt) smiles and shakes hands with an American woman (thirties, light brown skin, long dark braided hair, plain light blue shirt, sunglasses on her head). Behind them, a red farm shed, a green tractor and a large soybean field under a bright blue sky. Limited palette of emerald green, warm amber and deep navy. Clean shapes, soft shadows. No text, no letters, no words, no numbers, no signs, no labels anywhere in the image.",
+    "arquivo": "assets/img/agro24-dialogue.jpg"
+  },
+  "linhas": [
+    {
+      "who": "yara",
+      "en": "Hello, Sarah! Welcome to my farm.",
+      "pt": "Olá, Sarah! Bem-vinda à minha fazenda.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Thank you, Luan. It's beautiful! How big is it?",
+      "pt": "Obrigada, Luan. É linda! Qual é o tamanho dela?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "It has six hundred hectares.",
+      "pt": "Ela tem seiscentos hectares.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Wow. What do you grow here?",
+      "pt": "Nossa. O que vocês plantam aqui?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "We grow soy in summer and corn in winter.",
+      "pt": "Plantamos soja no verão e milho no inverno.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Are there any animals on the farm?",
+      "pt": "Tem animais na fazenda?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Yes, there are about two hundred cows.",
+      "pt": "Sim, tem mais ou menos duzentas vacas.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "And how many people work here?",
+      "pt": "E quantas pessoas trabalham aqui?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "There are twelve people. My father is the boss.",
+      "pt": "São doze pessoas. Meu pai é o chefe.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "What time do you start work?",
+      "pt": "Que horas vocês começam a trabalhar?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "We usually start at six in the morning.",
+      "pt": "Normalmente começamos às seis da manhã.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "How was the last harvest?",
+      "pt": "Como foi a última colheita?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "It was very good. We harvested a lot of soy.",
+      "pt": "Foi muito boa. Colhemos muita soja.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Great! And what are your plans for next season?",
+      "pt": "Ótimo! E quais são os planos para a próxima safra?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "We're going to buy a new sprayer.",
+      "pt": "Vamos comprar um pulverizador novo.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Is there a workshop for the machines?",
+      "pt": "Tem uma oficina para as máquinas?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Yes, there is. I fix the GPS there.",
+      "pt": "Sim, tem. Eu conserto o GPS lá.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "You speak very good English, Luan!",
+      "pt": "Você fala inglês muito bem, Luan!",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Thank you! Would you like to have lunch with us?",
+      "pt": "Obrigado! Você gostaria de almoçar com a gente?",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "I'd love to. Thank you!",
+      "pt": "Eu adoraria. Obrigada!",
+      "extra": false
+    }
+  ],
+  "vozes": {
+    "yara": "onyx",
+    "client": "echo"
+  }
+}
