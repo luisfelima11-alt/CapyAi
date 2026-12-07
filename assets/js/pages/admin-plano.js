@@ -21,6 +21,7 @@ window.CapyAdminPlano = function (A) {
   const TEMAS = [
     ['indicacao', 'Indicação', '#plano-indicacao'],
     ['organico', 'Orgânico', '#plano-pagina/organico'],
+    ['grupos', 'Grupos do Facebook', '#plano-pagina/grupos'],
     ['anuncio', 'Anúncio', '#plano-pagina/anuncio'],
     ['scripts', 'Scripts', '#plano-pagina/scripts'],
     ['branding', 'Branding', '#plano-pagina/branding'],
@@ -257,7 +258,7 @@ window.CapyAdminPlano = function (A) {
       });
       const g = svg('a', { href });
       g.appendChild(svg('rect', { x: bx - 78, y: by - 26, width: 156, height: 52, rx: 14, class: 'mapa__ramo' }));
-      g.appendChild(textoSvg(bx, by, [nome], 'mapa__ramo-texto', 16));
+      g.appendChild(textoSvg(bx, by, quebrar(nome, 14).slice(0, 2), 'mapa__ramo-texto', 16));
       nos.appendChild(g);
     });
     const pos = secaoDe('branding', 'Posicionamento');
@@ -266,11 +267,52 @@ window.CapyAdminPlano = function (A) {
     centro.appendChild(textoSvg(cx, cy, quebrar((pos && pos.texto) || 'Posicionamento', 24), 'mapa__centro-texto', 21));
     nos.appendChild(centro);
 
+    const grupos = mapaDosGrupos();
     montar(S,
       avisoMigracao(),
       el('p', { class: 'secao__sub', text: 'Toque num tema para abrir a página. As folhas são as seções de cada página: edite a página e o mapa muda junto.' }),
       el('div', { class: 'mapa-caixa' }, raiz),
-      el('div', { class: 'mapa-lista' }, TEMAS.map(([slug, nome, href]) => el('a', { class: 'filtro', href, text: nome }))));
+      el('div', { class: 'mapa-lista' }, TEMAS.map(([slug, nome, href]) => el('a', { class: 'filtro', href, text: nome }))),
+      grupos ? el('h2', { class: 'secao__titulo', text: 'Ramos dos grupos do Facebook' }) : null,
+      grupos ? el('p', { class: 'secao__sub', text: 'Cada tipo de grupo com as 2 primeiras ideias de post. As outras ideias e onde procurar cada grupo estão na página.' }) : null,
+      grupos ? el('div', { class: 'mapa-caixa' }, grupos) : null);
+  }
+
+  // Árvore dos grupos do Facebook (06/dez): o nó à esquerda, os tipos numa coluna e
+  // as 2 primeiras ideias de cada tipo como folhas. Vem da página "grupos": os blocos
+  // com ideias (itens) e um "Procure por" no texto são os tipos.
+  function mapaDosGrupos() {
+    const tipos = (pagina('grupos').blocos || []).filter(b => b && b.titulo && /^Procure por/.test(b.texto || '') && (b.itens || []).length).slice(0, 12);
+    if (!tipos.length) return null;
+    const href = '#plano-pagina/grupos';
+    const LINHA = 78, W = 1200, H = tipos.length * LINHA + 40;
+    const raiz = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'mapa', role: 'img', 'aria-label': 'Mapa dos tipos de grupo do Facebook e das ideias de post' });
+    const linhas = svg('g', { class: 'mapa__linhas' });
+    const nos = svg('g');
+    raiz.appendChild(linhas);
+    raiz.appendChild(nos);
+    const cx = 110, cy = H / 2, tx = 390, f1 = 720, f2 = 1020;
+    tipos.forEach((b, i) => {
+      const y = 20 + LINHA / 2 + i * LINHA;
+      linhas.appendChild(svg('path', { d: `M${cx + 90},${cy} C${(cx + tx) / 2},${cy} ${(cx + tx) / 2},${y} ${tx - 105},${y}` }));
+      (b.itens || []).slice(0, 2).forEach((ideia, j) => {
+        const fx = j ? f2 : f1;
+        linhas.appendChild(svg('path', { d: `M${j ? f1 + 140 : tx + 105},${y} L${fx - 140},${y}`, class: 'mapa__folha-linha' }));
+        const g = svg('a', { href });
+        g.appendChild(svg('rect', { x: fx - 140, y: y - 30, width: 280, height: 60, rx: 10, class: 'mapa__folha' }));
+        g.appendChild(textoSvg(fx, y, quebrar(ideia, 38).slice(0, 2), 'mapa__folha-texto', 15));
+        nos.appendChild(g);
+      });
+      const g = svg('a', { href });
+      g.appendChild(svg('rect', { x: tx - 105, y: y - 26, width: 210, height: 52, rx: 14, class: 'mapa__ramo' }));
+      g.appendChild(textoSvg(tx, y, quebrar(b.titulo, 22).slice(0, 2), 'mapa__ramo-texto', 16));
+      nos.appendChild(g);
+    });
+    const centro = svg('a', { href });
+    centro.appendChild(svg('rect', { x: cx - 90, y: cy - 50, width: 180, height: 100, rx: 22, class: 'mapa__centro' }));
+    centro.appendChild(textoSvg(cx, cy, ['Grupos do', 'Facebook'], 'mapa__centro-texto', 21));
+    nos.appendChild(centro);
+    return raiz;
   }
 
   // ══ CALENDÁRIO ═════════════════════════════════════════════════════════
