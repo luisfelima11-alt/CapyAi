@@ -12,6 +12,30 @@
 
 **Cuidado junto (OAuth):** quem cancela na tela do Google volta com `?error=` no callback. Sem tratar, o aluno veria um erro em JSON. O callback agora devolve à tela de login com `?reason=oauth_cancelado`, nunca com o texto do provedor.
 
+## 2026-12-07 — Teste "como aluno no iPhone": visitante com 401 em toda página, "Mais" desalinhado e Agro rolando para o lado
+
+**Como achei:** roteiro automático (`scripts/teste-aluno/rodar.sh`) num iPhone 13 emulado, com Supabase falso: visitante, cadastro, onboarding, login com e-mail, barra de baixo, Dia 1 da trilha até o fim, voltar e atualizar.
+
+**Sintomas e causas:**
+1. **Visitante:** `GET /api/me` e `GET /api/memory` davam 401 a cada página.
+   - `Store.syncPlanFromServer` só pulava `session.id === 'guest'`, mas o visitante assinado tem id `guest_<...>` (role `guest`).
+   - O Plano de hoje (`plano-hoje.js`) pedia as duas rotas de conta sem olhar a sessão.
+2. **"Mais" do celular:** "🃏 Flashcards" quebrava em duas linhas (o emoji repetia o ícone) e o quadrado ficava mais alto que os vizinhos. "🖊️ Quadro" também repetia o ícone.
+3. **`classes_agro.html`:** rolava 1 px para o lado em 390 px, porque o título longo e os selos "Disponível/Concluída" estavam numa linha sem quebra.
+
+**Correção:**
+1. O Store pula `role === 'guest'`; o Plano de hoje só pede `/api/memory` e `/api/me` com conta (`capySession` com id e sem role de visitante).
+2. Os rótulos ficaram só com texto.
+3. A linha do título ganhou `flex-wrap gap-3`.
+- Etiquetas: `store.js?v=st6`, `components.js?v=seg5`, `plano-hoje.js?v=ph3`.
+
+**Como pegar isso de novo:**
+- `tests/plano-hoje.test.js` › visitante não pede as rotas de conta; Store com visitante assinado;
+- `tests/celular.spec.js` › classes_agro sem rolagem lateral; rótulos do "Mais";
+- rodar `bash scripts/teste-aluno/rodar.sh` depois de mudanças grandes.
+
+**Por que aconteceu:** o visitante assinado (`guest_<...>`) chegou depois do código do Store, e nenhum teste olhava o menu "Mais" nem as páginas de curso inteiras a 390 px.
+
 ---
 
 ## 2026-11-30 — Hangman de 8 trilhas: Enter duas vezes no fim pagava o XP em dobro

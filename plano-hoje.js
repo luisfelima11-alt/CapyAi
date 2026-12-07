@@ -62,8 +62,17 @@
     async function hoje() {
         const s = estado();
         const dia = diaBR();
+        // /api/memory e /api/me são só de conta: o visitante ganhava dois 401
+        // a cada visita à home (teste "como aluno no iPhone", 7/dez).
+        let comConta = false;
+        try {
+            const sessao = JSON.parse(ler('capySession') || 'null');
+            comConta = Boolean(sessao && sessao.id && sessao.role !== 'guest');
+        } catch (e) { comConta = false; }
         const [indice, memoria, me] = await Promise.all([
-            json('data/lessons-index.json?v=gps24'), json('/api/memory'), json('/api/me'),
+            json('data/lessons-index.json?v=gps24'),
+            comConta ? json('/api/memory') : null,
+            comConta ? json('/api/me') : null,
         ]);
         let ultima = null;
         try { ultima = JSON.parse(ler('capyLastMini_en') || 'null'); } catch (e) {}
