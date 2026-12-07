@@ -16,7 +16,7 @@ const API = ler('api/index.js').replace(/\r\n/g, '\n');   // checkout do Windows
 
 // Tira do api/index.js o bloco do plano (constantes e funções) e roda num vm.
 function blocoDoPlano() {
-  const ini = API.indexOf('const PLANO_PAGINAS_PADRAO');
+  const ini = API.indexOf('const GRUPOS_FACEBOOK');
   assert.ok(ini > 0, 'bloco do plano não encontrado');
   const fimBloco = API.indexOf('\n}\n', API.indexOf('function planoLimparBlocos')) + 3;
   const san = API.slice(API.indexOf('function sanitizeStoredJson'), API.indexOf('\n}\n', API.indexOf('function sanitizeStoredJson')) + 3);
@@ -29,7 +29,7 @@ function blocoDoPlano() {
 
 test('rascunho do plano: as páginas combinadas com o Luis', () => {
   const { PLANO_PAGINAS_PADRAO: P, PLANO_SLUGS } = blocoDoPlano();
-  assert.deepEqual([...PLANO_SLUGS].sort(), ['anuncio', 'branding', 'contratos', 'indicacao', 'organico', 'pedagogico', 'precos', 'scripts']);
+  assert.deepEqual([...PLANO_SLUGS].sort(), ['anuncio', 'branding', 'contratos', 'grupos', 'indicacao', 'organico', 'pedagogico', 'precos', 'scripts']);
   const pos = P.branding.blocos.find(b => b.titulo === 'Posicionamento');
   assert.match(pos.texto, /feito do zero para a sua vida/);
   const precos = JSON.stringify(P.precos.blocos);
@@ -119,15 +119,28 @@ test('admin-plano.js: sem innerHTML nem eval, e registra as telas no admin', () 
 test('grupos do Facebook (06/dez): no Plano orgânico, com scripts, calendário a cada 2 dias e sem automação', () => {
   const { PLANO_PAGINAS_PADRAO: P, planoCalendarioPadrao } = blocoDoPlano();
   const org = JSON.stringify(P.organico.blocos);
-  for (const t of ['Grupos do Facebook: como funciona', 'Tipos de grupo para mapear', 'Minha lista de grupos', 'Parceria com donos de grupo']) assert.ok(org.includes(t), t);
+  for (const t of ['Grupos do Facebook: como funciona', 'Tipos de grupo e ideias de post', 'Parceria com donos de grupo']) assert.ok(org.includes(t), t);
   assert.match(org, /Nada de robô/, 'postado à mão: automação em massa é spam para o Facebook');
+  assert.match(org, /página \\"Grupos do Facebook\\"/,'o Orgânico aponta para a página dos grupos');
   const scripts = P.scripts.blocos.map(b => b.titulo);
   for (const t of ['Post de grupo: dica de inglês', 'Post de grupo: pergunta', 'Post de grupo: aula grátis (só onde pode)', 'Proposta ao dono do grupo']) assert.ok(scripts.includes(t), t);
+  // A página dos grupos: 10 tipos, cada um com onde procurar e 4 ideias de post.
+  const tipos = P.grupos.blocos.filter(b => /^Procure por/.test(b.texto || ''));
+  assert.equal(tipos.length, 10);
+  assert.ok(tipos.every(b => b.itens.length === 4), '4 ideias por tipo');
+  assert.ok(P.grupos.blocos.some(b => b.titulo === 'Minha lista de grupos'));
   const grupos = planoCalendarioPadrao(2026).filter(i => i.canal === 'Grupos do Facebook');
   assert.equal(grupos[0].data, '2026-12-07', 'primeiro: entrar nos grupos e ler as regras');
-  const postar = grupos.filter(i => /Postar em 3 grupos/.test(i.acao));
+  const postar = grupos.filter(i => /^Postar num grupo de /.test(i.acao));
   assert.equal(postar[0].data, '2026-12-08');
-  assert.ok(postar.every(i => [2, 4, 6].includes(new Date(i.data + 'T12:00:00Z').getUTCDay()) && i.script_slug === 'scripts'));
+  assert.ok(postar.every(i => [2, 4, 6].includes(new Date(i.data + 'T12:00:00Z').getUTCDay()) && i.script_slug === 'grupos'));
+  const porDia = {};
+  for (const i of postar) porDia[i.data] = (porDia[i.data] || 0) + 1;
+  assert.ok(Object.values(porDia).every(n => n === 3), '3 grupos por dia de postagem');
+  const dias = Object.keys(porDia).sort().slice(0, 4);
+  const vistos = new Set(postar.filter(i => dias.includes(i.data)).map(i => i.acao.split(':')[0]));
+  assert.equal(vistos.size, 10, 'os 10 tipos aparecem nos 4 primeiros dias de postagem');
+  assert.ok(postar.every(i => i.acao.length <= 300), 'cabe no limite do calendário');
   assert.match(API, /const CRM_ORIGENS = \[[^\]]*'facebook'/);
   assert.match(ler('supabase/migrations/202612060001_crm_origem_facebook.sql'), /'facebook'/);
 });
