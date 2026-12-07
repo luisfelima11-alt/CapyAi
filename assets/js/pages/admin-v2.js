@@ -657,7 +657,8 @@ async function telaAluno(id) {
     el('a', { class: 'botao botao--principal', href: linkWhatsApp(mensagemPara(a)), target: '_blank', rel: 'noopener' }, icone('chat'), 'WhatsApp'),
     el('button', { type: 'button', class: 'botao', onclick: () => abrirPainel(painelLink(a)) }, icone('link'), 'Link de acesso'),
     el('button', { type: 'button', class: 'botao', onclick: () => abrirPainel(painelSenha(a)) }, icone('chave'), 'Definir senha'),
-    el('button', { type: 'button', class: 'botao', onclick: () => abrirPainel(painelPlano(a, p)) }, icone('carteira'), 'Mudar plano'));
+    el('button', { type: 'button', class: 'botao', onclick: () => abrirPainel(painelPlano(a, p)) }, icone('carteira'), 'Mudar plano'),
+    AULAS ? el('button', { type: 'button', class: 'botao', onclick: () => abrirPainel(AULAS.painelLancar(a, () => telaAluno(a.id))) }, icone('calendario'), 'Lançar aula') : null);
 
   const pr = f.progresso || {};
   const voz = f.voz || {};
@@ -706,7 +707,7 @@ async function telaAluno(id) {
           el('span', { class: 'nota-meta', text: [ROTULOS.tipoFato[m.tipo] || m.tipo, dataCurta(m.em), m.canal === 'texto' ? 'chat' : 'ligação'].filter(Boolean).join(' · ') })))))
         : el('p', { class: 'vazio', text: 'A Yara ainda não anotou nada das conversas.' })));
 
-  montar(S, voltarParaAlunos(), cabecalho, acoes, painel, progresso, sabe, cartaoNotas(a.id, f.notas || []));
+  montar(S, voltarParaAlunos(), cabecalho, acoes, painel, AULAS ? AULAS.cartaoAulas(a) : null, progresso, sabe, cartaoNotas(a.id, f.notas || []));
 }
 
 const voltarParaAlunos = () => el('a', { class: 'voltar', href: '#alunos' }, icone('voltar', 20), 'Alunos');
@@ -1086,6 +1087,12 @@ const VENDAS = typeof window.CapyAdminVendas === 'function'
     reais, dataCurta, quandoFoi, iniciais, primeiroNome, semAcento })
   : null;
 if (VENDAS) { Object.assign(TITULOS, VENDAS.titulos); Object.assign(TELAS, VENDAS.telas); }
+
+// ── Aulas ao vivo: lançar a aula dada (admin-aulas.js, também carregado ANTES) ──
+const AULAS = typeof window.CapyAdminAulas === 'function'
+  ? window.CapyAdminAulas({ el, icone, api, postar, toast, montar, carregando, mostrarErro, aindaEm, carregar, esquecer, hojeISO, dataCurta, primeiroNome })
+  : null;
+if (AULAS) { Object.assign(TITULOS, AULAS.titulos); Object.assign(TELAS, AULAS.telas); }
 
 // ── Boot ───────────────────────────────────────────────────────────────────
 Auth.ready().then(user => {

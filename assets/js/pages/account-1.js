@@ -364,6 +364,65 @@ async function apagarLembranca(corpo) {
   }
 }
 
+// ── Minhas aulas com o professor (07/dez/2026) ─────────────────────────────
+// As aulas ao vivo que o professor lançou no admin (GET /api/aulas): o dia, a
+// lição, as notas de 1 a 5 e o que melhorar. Só aparece se houver aula. Tudo com
+// textContent e só com classes que esta página já usa (CSS pré-compilado).
+const AULA_NOTAS = [['speaking', 'Speaking'], ['listening', 'Listening'], ['vocabulario', 'Vocabulário'], ['pronuncia', 'Pronúncia'], ['estrutura', 'Estrutura das frases']];
+
+function montarAulas(aulas) {
+  if (!Array.isArray(aulas) || !aulas.length) return;
+  const ancora = document.getElementById('sobre-mim-card');
+  if (!ancora || !ancora.parentNode) return;
+  let card = document.getElementById('aulas-professor');
+  if (!card) {
+    card = document.createElement('div');
+    card.id = 'aulas-professor';
+    card.className = 'bg-white rounded-3xl border-2 border-slate-100 p-6 md:p-7 mb-5';
+    ancora.parentNode.insertBefore(card, ancora);
+  }
+  card.textContent = '';
+  const add = (pai, tag, classe, texto) => {
+    const n = document.createElement(tag);
+    if (classe) n.className = classe;
+    if (texto != null) n.textContent = texto;
+    pai.appendChild(n);
+    return n;
+  };
+  add(card, 'p', 'text-slate-500 text-xs font-black uppercase tracking-widest', 'Minhas aulas com o professor');
+  add(card, 'p', 'text-xs text-slate-400 leading-relaxed mb-2', 'Cada aula ao vivo com o professor Luis, com como você foi e o que treinar até a próxima.');
+  for (const a of aulas.slice(0, 30)) {
+    const item = add(card, 'div', 'mt-4 border-t border-slate-100');
+    const dia = new Date(String(a.data) + 'T12:00:00Z');
+    const quando = isNaN(dia) ? '' : dia.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+    add(item, 'p', 'mt-4 text-sm font-black text-slate-600', `Lição ${a.licao}${a.titulo ? ' · ' + a.titulo : ''}`);
+    add(item, 'p', 'text-xs text-slate-400 leading-relaxed mb-2', `${quando}${a.hora ? ' às ' + a.hora : ''}`);
+    const notas = AULA_NOTAS.filter(([k]) => a.notas && Number(a.notas[k]) >= 1 && Number(a.notas[k]) <= 5);
+    if (notas.length) {
+      const lista = add(item, 'ul', 'space-y-2');
+      for (const [k, rotulo] of notas) {
+        const n = Number(a.notas[k]);
+        const li = add(lista, 'li', 'flex items-center justify-between text-sm text-slate-600');
+        add(li, 'span', null, rotulo);
+        const estrelas = add(li, 'span', 'font-black text-violet-500', '★'.repeat(n) + '☆'.repeat(5 - n));
+        estrelas.setAttribute('aria-label', `${n} de 5`);
+      }
+    }
+    if (a.dificuldades) add(item, 'p', 'mt-4 text-sm text-slate-600 leading-relaxed', 'Você teve dificuldade em: ' + a.dificuldades);
+    if (a.melhorar) add(item, 'p', 'mt-4 text-sm text-slate-600 leading-relaxed', 'Para melhorar: ' + a.melhorar);
+  }
+}
+
+(function carregarAulas() {
+  let session = null;
+  try { session = JSON.parse(localStorage.getItem('capySession') || 'null'); } catch (e) {}
+  if (!session || !session.id || session.id === 'guest') return;
+  fetch('/api/aulas', { credentials: 'same-origin' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => { if (d && Array.isArray(d.aulas)) montarAulas(d.aulas); })
+    .catch(() => { /* sem as aulas na tela: o resto da conta segue */ });
+})();
+
 (function carregarLembrancas() {
   let session = null;
   try { session = JSON.parse(localStorage.getItem('capySession') || 'null'); } catch (e) {}
