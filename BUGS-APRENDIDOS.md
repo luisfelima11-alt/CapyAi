@@ -1857,3 +1857,10 @@ páginas carregavam o cliente que a satisfaz.
 node -e "console.log(require('./vercel.json').builds.map(b=>b.src).join('\n'))"
 ```
 **Por que aconteceu:** falha silenciosa. Nada no build avisa que um arquivo foi ignorado.
+
+## 2026-12-06 — O fim da atividade tirava o aluno da trilha (refaz o PR #32)
+
+- **Sintoma:** no modo trilha, a tela final do quiz/listening/jogos mostrava "Build →", "Typing →"… e levava para outra aba, fora do passo a passo. Quem saía da página antes do "Continue" ficava com o dia sem marca.
+- **Causa raiz:** as telas finais (`renderQuizFinish`, `renderListenFinish`, `renderTypingFinish`, `renderSpeedFinish`, `renderScrambleFinish` e o fim do Build) tinham `switchTool(...)` fixo; `Store.completeMini` só rodava em `guidedLessonComplete`.
+- **Correção:** `botaoSeguir(atual, proxima, rotulo)` mostra "Continuar na trilha →" quando a atividade é o passo atual da trilha (fora dela, o botão de antes); `markToolDone` marca o dia ao terminar o último passo (o XP do dia continua no Continue; `completeMini` é idempotente).
+- **Denuncia:** `tests/trilha-dias.spec.js` ("último passo do dia…" e "fora da trilha…").

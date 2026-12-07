@@ -69,6 +69,30 @@ test('fazer só o Dia 1 não fecha a lição: os Dias 2 a 4 continuam pendentes'
   await expect(page.locator('#trail-progress-label')).toHaveText(/^0 \/ /);
 });
 
+test('último passo do dia: o dia já fica marcado e o fim da atividade segue a trilha', async ({ page }) => {
+  // Dia 1 no último passo (o quiz). Terminar o quiz marca o dia na hora, mesmo
+  // sem tocar em "Continue", e o botão do fim leva adiante na trilha.
+  await preparar(page, { local: { capyGuidedStep_1_en_m1: '1', capyGuidedVer_1_en_m1: 'v2' } });
+  await page.goto('/lessons.html?lesson=1&mini=1&guided=1');
+  await responderQuizCerto(page);
+  await expect.poll(async () => (await estado(page)).completedMinis).toEqual(['1_1']);
+  const seguir = page.getByRole('button', { name: 'Continuar na trilha →' });
+  await expect(seguir).toBeVisible();
+  await expect(page.getByRole('button', { name: '🏗️ Build →' })).toHaveCount(0);
+  await seguir.click();
+  await expect(page.locator('#guided-complete-overlay h2')).toHaveText(/Day 1 Complete/);
+  expect((await estado(page)).completedMinis).toEqual(['1_1']);
+});
+
+test('fora da trilha, o fim do quiz continua levando para a próxima aba', async ({ page }) => {
+  await preparar(page);
+  await page.goto('/lessons.html?lesson=1');
+  await page.evaluate(() => switchTool('quiz'));
+  await responderQuizCerto(page);
+  await expect(page.getByRole('button', { name: '🏗️ Build →' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continuar na trilha →' })).toHaveCount(0);
+});
+
 // Trilhas de curso (Agro, GPS Tronic, Intermediário, Entrevista, Medicina): a
 // regra dos 4 dias é a mesma. Até 12/nov o Dia 4 sozinho gravava a lição como
 // concluída; esse registro antigo não pode fazer os 4 dias aparecerem feitos.
