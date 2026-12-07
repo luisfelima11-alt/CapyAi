@@ -67,3 +67,17 @@
   /* active pill tab sits on top of the colored indicator -> needs white text */
   .tab-btn.text-pink-brand { color: #ffffff; }
   .tab-btn.text-slate-400  { color: #64748b; }
+
+  /* ── tela nova (7/dez): login social em primeiro ── */
+  /* Selo "Último acesso com …": só exibição (localStorage capyUltimoLogin). */
+  .selo-ultimo {
+    position: absolute; top: -10px; right: 14px;
+    background: #10b981; color: #fff;
+    font-size: 10px; font-weight: 800; line-height: 1;
+    padding: 5px 9px; border-radius: 9999px;
+    box-shadow: 0 4px 10px rgba(16,185,129,.35);
+    white-space: nowrap; pointer-events: none;
+  }
+  .selo-ultimo.selo-inline { position: static; margin-left: 6px; box-shadow: none; }
+  .selo-ultimo.hidden { display: none; }
+  .btn-social:focus-visible, #btn-email:focus-visible { outline: 3px solid #ec4899; outline-offset: 3px; }

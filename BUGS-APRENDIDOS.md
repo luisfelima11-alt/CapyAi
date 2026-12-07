@@ -1,5 +1,19 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-07 — Login: "Entrar com link no e-mail" era, na verdade, a recuperação de senha
+
+**Sintoma:** na tela de login, o link ao lado de "Senha" dizia "Entrar com link no e-mail", mas chamava `forgotPassword()`. Quem só queria entrar não entendia que era o mesmo envio de link usado para quem esqueceu a senha, e o aviso mandava "usar a aba Criar conta" (a aba deixou de existir na tela nova).
+
+**Causa raiz:** o texto foi trocado em set/2026, quando o link mágico virou o caminho de recuperação, e ninguém conferiu o rótulo contra a função.
+
+**Correção:** o rótulo virou "Esqueci a senha · receber link de acesso por e-mail" e o aviso diz "toque em Criar conta grátis". Na tela nova (sem abas, Google em primeiro), o formulário de e-mail fica atrás de "Continuar com e-mail".
+
+**Como pegar isso de novo:** `tests/login-tela.spec.js` › link de acesso por e-mail; `tests/login-oauth.test.js` › tela de login.
+
+**Cuidado junto (OAuth):** quem cancela na tela do Google volta com `?error=` no callback. Sem tratar, o aluno veria um erro em JSON. O callback agora devolve à tela de login com `?reason=oauth_cancelado`, nunca com o texto do provedor.
+
+---
+
 ## 2026-11-30 — Hangman de 8 trilhas: Enter duas vezes no fim pagava o XP em dobro
 
 **Sintoma:** no Hangman novo (8 trilhas, 21/nov), quem apertava Enter duas vezes ao terminar uma palavra pulava a palavra seguinte; na última, o fim do jogo abria de novo e pagava o XP duas vezes.

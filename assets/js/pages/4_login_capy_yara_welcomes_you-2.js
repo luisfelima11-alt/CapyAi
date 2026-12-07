@@ -20,39 +20,113 @@ function pickAvatar(emoji, btn) {
 }
 renderAvatars();
 
-/* ── tab switcher ───────────────────────────────── */
+/* ── painéis: entrar com e-mail / criar conta (sem abas desde 7/dez) ── */
+// O e-mail fica atrás do link "Continuar com e-mail"; "Criar conta grátis"
+// abre o cadastro no mesmo lugar. O nome switchTab ficou porque o convite do
+// limite de IA (auth-secure.js) chega com #signup.
 let currentTab = 'login';
 
+function abrirEmail() {
+  const painel = document.getElementById('painel-email');
+  painel.classList.remove('hidden');
+  document.getElementById('btn-email').setAttribute('aria-expanded', 'true');
+}
+
 function switchTab(tab) {
-  currentTab = tab;
+  currentTab = tab === 'signup' ? 'signup' : 'login';
+  abrirEmail();
   const loginForm  = document.getElementById('form-login');
   const signupForm = document.getElementById('form-signup');
-  const tabLogin   = document.getElementById('tab-login');
-  const tabSignup  = document.getElementById('tab-signup');
-  const bar        = document.getElementById('tab-bar');
-  const headerSub  = document.getElementById('header-sub');
   const hint       = document.getElementById('bottom-hint');
-
-  if (tab === 'login') {
+  if (currentTab === 'login') {
     loginForm.classList.remove('hidden-panel');
     signupForm.classList.add('hidden-panel');
-    tabLogin.classList.replace('text-slate-400', 'text-pink-brand');
-    tabSignup.classList.replace('text-pink-brand', 'text-slate-400');
-    bar.style.setProperty('--tab-left',  '0%');
-    bar.style.setProperty('--tab-width', '50%');
-    headerSub.textContent = 'Sign in to continue your adventure.';
-    hint.innerHTML = `Don't have an account? <button data-capy-onclick="switchTab('signup')" class="text-pink-brand font-bold hover:underline ml-1">Sign up free →</button>`;
+    hint.innerHTML = 'Ainda não tem conta? <button type="button" data-capy-onclick="switchTab(\'signup\')" class="text-pink-brand font-bold hover:underline ml-1">Criar conta grátis</button>';
   } else {
     signupForm.classList.remove('hidden-panel');
     loginForm.classList.add('hidden-panel');
-    tabSignup.classList.replace('text-slate-400', 'text-pink-brand');
-    tabLogin.classList.replace('text-pink-brand', 'text-slate-400');
-    bar.style.setProperty('--tab-left',  '50%');
-    bar.style.setProperty('--tab-width', '50%');
-    headerSub.textContent = 'Create your free explorer account.';
-    hint.innerHTML = `Already have an account? <button data-capy-onclick="switchTab('login')" class="text-pink-brand font-bold hover:underline ml-1">Log in →</button>`;
+    hint.innerHTML = 'Já tem conta? <button type="button" data-capy-onclick="switchTab(\'login\')" class="text-pink-brand font-bold hover:underline ml-1">Entrar</button>';
   }
   clearErrors();
+}
+
+/* ── selo "Último acesso com …" (só exibição) ─────── */
+const ULTIMO_LOGIN = 'capyUltimoLogin';
+const LOGIN_PENDENTE = 'capyLoginPendente';
+const METODOS_LOGIN = ['google', 'apple', 'email', 'link'];
+
+function lerUltimoLogin() {
+  try {
+    const v = localStorage.getItem(ULTIMO_LOGIN);
+    return METODOS_LOGIN.includes(v) ? v : null;
+  } catch (e) { return null; }
+}
+function gravarUltimoLogin(metodo) {
+  try { localStorage.setItem(ULTIMO_LOGIN, metodo); localStorage.removeItem(LOGIN_PENDENTE); } catch (e) { /* segue */ }
+}
+// Google, Apple e link por e-mail saem desta página: fica pendente, e o
+// auth-secure.js confirma quando uma sessão de verdade chegar.
+function marcarLoginPendente(metodo) {
+  try { localStorage.setItem(LOGIN_PENDENTE, metodo); } catch (e) { /* segue */ }
+}
+function mostrarSeloUltimoLogin() {
+  const ultimo = lerUltimoLogin();
+  if (!ultimo) return;
+  const alvo = ultimo === 'link' ? 'email' : ultimo;
+  const selo = document.querySelector('[data-selo="' + alvo + '"]');
+  if (!selo) return;
+  const dono = selo.closest('a,button');
+  if (dono && dono.classList.contains('hidden')) return;
+  selo.classList.remove('hidden');
+}
+
+/* ── provedores ligados no Supabase ─────────────── */
+async function carregarProvedores() {
+  let provedores = { google: false, apple: false };
+  try {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+    const r = await fetch('/api/auth/providers', { signal: ctrl ? ctrl.signal : undefined });
+    if (timer) clearTimeout(timer);
+    if (r.ok) {
+      const data = await r.json();
+      provedores = { google: data.google === true, apple: data.apple === true };
+    }
+  } catch (e) { /* sem resposta: segue só com e-mail */ }
+
+  const destino = destinoDepoisDoLogin();
+  let algum = false;
+  ['google', 'apple'].forEach(nome => {
+    const btn = document.getElementById('btn-' + nome);
+    if (!btn) return;
+    if (!provedores[nome]) { btn.classList.add('hidden'); return; }
+    algum = true;
+    btn.href = '/api/auth/oauth/' + nome + (destino ? '?next=' + encodeURIComponent('/' + destino) : '');
+    btn.classList.remove('hidden');
+    btn.addEventListener('click', () => marcarLoginPendente(nome));
+  });
+  // Sem login social ligado, o e-mail volta a ser a entrada principal.
+  if (!algum) abrirEmail();
+  mostrarSeloUltimoLogin();
+}
+
+/* ── aviso na volta do Google (?reason=) ─────────── */
+const AVISOS_LOGIN = {
+  oauth_cancelado: 'O login com Google foi cancelado. Tente de novo ou use outra opção.',
+  oauth_falhou: 'Não conseguimos concluir o login. Tente de novo.',
+  oauth_indisponivel: 'Essa forma de entrar ainda não está disponível. Use o e-mail.',
+  conta_em_revisao: 'Sua conta precisa de uma revisão rápida. Fale com o suporte ou com seu professor.',
+  muitas_tentativas: 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.',
+  session: 'Sua sessão expirou. Entre de novo.',
+};
+function mostrarAvisoDaUrl() {
+  let motivo = '';
+  try { motivo = new URLSearchParams(window.location.search).get('reason') || ''; } catch (e) { motivo = ''; }
+  const texto = AVISOS_LOGIN[motivo];
+  if (!texto) return;
+  const el = document.getElementById('aviso-login');
+  el.textContent = texto;
+  el.classList.remove('hidden');
 }
 
 /* ── error helpers ──────────────────────────────── */
@@ -97,8 +171,8 @@ function updateStrength() {
   if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
   if (/\d/.test(pw) || /[^A-Za-z0-9]/.test(pw)) score++;
 
-  const colors = ['bg-red-400','bg-orange-400','bg-yellow-400','bg-green-brand'];
-  const labels = ['Too short','Weak','Fair','Strong'];
+  const colors = ['bg-red-400','bg-orange-400','bg-emerald-300','bg-green-brand'];
+  const labels = ['Muito curta','Fraca','Razoável','Forte'];
   for (let i = 1; i <= 4; i++) {
     const seg = document.getElementById('s' + i);
     seg.className = 'strength-seg flex-1 ' + (i <= score ? colors[score - 1] : 'bg-slate-200');
@@ -134,8 +208,8 @@ function irParaDestino(destino) {
 function showSuccess(name, isNew = false) {
   const overlay = document.getElementById('success-overlay');
   document.getElementById('success-title').textContent = isNew
-    ? `Welcome, ${name}! 🎉`
-    : `Welcome back, ${name}! 🌿`;
+    ? `Boas-vindas, ${name}! 🎉`
+    : `Que bom te ver, ${name}! 🌿`;
   overlay.classList.remove('hidden');
 
   // For new accounts always go to onboarding; for existing check profile
@@ -143,7 +217,7 @@ function showSuccess(name, isNew = false) {
     document.getElementById('success-sub').textContent = 'Vamos personalizar seu inglês…';
     setTimeout(() => { window.location.href = 'onboarding.html'; }, 1800);
   } else {
-    document.getElementById('success-sub').textContent = 'Taking you to the forest…';
+    document.getElementById('success-sub').textContent = 'Levando você para a floresta…';
     setTimeout(async () => {
       const session = Auth.getSession();
       if (session && session.role !== 'guest' && session.id !== 'guest') {
@@ -166,14 +240,15 @@ async function handleLogin() {
   const email    = document.getElementById('login-email').value.trim();
   const password = document.getElementById('login-password').value;
 
-  if (!email)    { showError('login-email',    'Email is required.');    return; }
-  if (!password) { showError('login-password', 'Password is required.'); return; }
+  if (!email)    { showError('login-email',    'Digite seu e-mail.');    return; }
+  if (!password) { showError('login-password', 'Digite sua senha.'); return; }
 
   const result = await Auth.login(email, password);
   if (!result.ok) {
     showError('login-' + result.field, result.error);
     return;
   }
+  gravarUltimoLogin('email');
 
   // Attempt to sync Store with the remote DB or fallback to local
   const storeKey = 'capyYaraState_' + result.user.id;
@@ -204,12 +279,12 @@ async function handleSignup() {
   const password = document.getElementById('signup-password').value;
   const confirm  = document.getElementById('signup-confirm').value;
 
-  if (!name)    { showError('signup-name',    'Name is required.');    return; }
-  if (!email)   { showError('signup-email',   'Email is required.');   return; }
-  if (!password){ showError('signup-password','Password is required.'); return; }
+  if (!name)    { showError('signup-name',    'Digite como quer ser chamado.');    return; }
+  if (!email)   { showError('signup-email',   'Digite seu e-mail.');   return; }
+  if (!password){ showError('signup-password','Crie uma senha.'); return; }
   if (password.length < 12) { showError('signup-password', 'Use pelo menos 12 caracteres.'); return; }
   if (password !== confirm) {
-    showError('signup-confirm', 'Passwords do not match.');
+    showError('signup-confirm', 'As senhas não são iguais.');
     return;
   }
 
@@ -224,6 +299,7 @@ async function handleSignup() {
     return;
   }
 
+  gravarUltimoLogin('email');
   // Also set playerName in the shared store
   const storeData = JSON.parse(localStorage.getItem('capyYaraState_' + result.user.id) || '{}');
   storeData.playerName = name;
@@ -244,7 +320,9 @@ async function handleSignup() {
 async function handleGuest() {
   const result = await Auth.continueAsGuest();
   if (!result.ok) {
-    showError('login-email', result.error || 'Não foi possível iniciar a visita.');
+    const aviso = document.getElementById('aviso-login');
+    aviso.textContent = result.error || 'Não foi possível iniciar a visita.';
+    aviso.classList.remove('hidden');
     return;
   }
   showSuccess('Explorer', false);
@@ -260,7 +338,7 @@ function escapeHtml(value) {
 async function forgotPassword() {
   const email = document.getElementById('login-email').value.trim();
   if (!email) {
-    showError('login-email', 'Digite seu e-mail acima primeiro.');
+    showError('login-email', 'Digite seu e-mail acima e toque de novo para receber o link.');
     return;
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -279,7 +357,7 @@ async function forgotPassword() {
   modal.innerHTML = `
     <div style="background:#fff;border-radius:24px;max-width:420px;width:100%;padding:32px;text-align:center;box-shadow:0 16px 60px rgba(0,0,0,.25);position:relative">
       <div style="font-size:48px;margin-bottom:12px">🐾</div>
-      <h2 style="font-weight:900;font-size:20px;color:#001f3f;margin:0 0 8px">Enviando link de acesso...</h2>
+      <h2 style="font-weight:900;font-size:20px;color:#001f3f;margin:0 0 8px">Enviando o link de acesso…</h2>
       <p style="color:#64748b;font-size:14px;line-height:1.5;margin:0 0 20px">Para <strong>${escapeHtml(email)}</strong></p>
       <div style="width:40px;height:40px;border:4px solid #fde68a;border-top-color:#FF9F1C;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto"></div>
       <link rel="stylesheet" href="assets/css/pages/4_login_capy_yara_welcomes_you-2.css">
@@ -323,7 +401,8 @@ async function forgotPassword() {
     // Normal: success
     // O servidor responde igual com ou sem conta (26/set): o texto é que diz a
     // verdade para todo mundo, inclusive o que fazer quando o link não chega.
-    modal.innerHTML = renderMagicModal('✉️', 'Confira seu e-mail', `Se ${email} tiver cadastro, o link de acesso chega em até 1 minuto. Use o link uma única vez, no mesmo navegador.\n\nNão chegou? Veja o spam. Ainda nada? Fale com seu professor: ele libera seu acesso na hora.\n\nAinda não tem conta? Use a aba Criar conta.`);
+    marcarLoginPendente('link');
+    modal.innerHTML = renderMagicModal('✉️', 'Confira seu e-mail', `Se ${email} tiver cadastro, o link de acesso chega em até 1 minuto. Use o link uma única vez, no mesmo navegador.\n\nNão chegou? Veja o spam. Ainda nada? Fale com seu professor: ele libera seu acesso na hora.\n\nAinda não tem conta? Toque em Criar conta grátis.`);
   } catch (e) {
     modal.innerHTML = renderMagicModal('⚠️', 'Falha de rede', 'Verifique sua conexão e tente novamente.');
   }
@@ -360,15 +439,18 @@ function spawnParticles() {
 }
 spawnParticles();
 
-/* ── init tab bar position ──────────────────────── */
-document.getElementById('tab-bar').style.setProperty('--tab-left',  '0%');
-document.getElementById('tab-bar').style.setProperty('--tab-width', '50%');
+/* ── início ─────────────────────────────────────── */
+mostrarAvisoDaUrl();
+carregarProvedores();
 // "Criar conta grátis" links (the AI-limit invitation in auth-secure.js) open signup.
 if (location.hash === '#signup') switchTab('signup');
+else if (location.hash === '#email') abrirEmail();
 
 /* ── keyboard enter support ─────────────────────── */
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
+  if (document.getElementById('painel-email').classList.contains('hidden')) return;
+  if (e.target && e.target.closest && e.target.closest('a,button')) return;
   if (currentTab === 'login')  handleLogin();
   else                         handleSignup();
 });

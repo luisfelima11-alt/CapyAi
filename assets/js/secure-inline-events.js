@@ -2,7 +2,7 @@
   'use strict';
 
   const ALLOWED = new Set([
-    'switchTab', 'forgotPassword', 'togglePw', 'handleLogin',
+    'switchTab', 'abrirEmail', 'forgotPassword', 'togglePw', 'handleLogin',
     'updateStrength', 'handleSignup', 'handleGuest', 'pickAvatar',
     'sortBy', 'doLogin', 'logout', 'applyFilters', 'loadSubmissions',
     'forceSyncPlan', 'openCancellation',
