@@ -569,3 +569,21 @@ a.linha--link:hover .linha__titulo { color: var(--acento-claro); }
   .fechou .linha-campos .linha-campos { flex-direction: row; }
   .fechou .linha-campos .linha-campos > * { flex: 1 1 0; }
 }
+
+/* ── Aulas ao vivo (07/dez/2026): estrelas e lista de aulas ── */
+.estrelas-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 4px 0; }
+.estrelas-linha__rotulo { font-size: 14px; font-weight: 600; }
+.estrelas { display: flex; gap: 2px; }
+.estrela {
+  width: 40px; height: 40px; border: 0; border-radius: 10px; background: none; cursor: pointer;
+  font-size: 24px; line-height: 1; color: var(--texto-3); opacity: .45;
+}
+.estrela:hover { background: var(--cartao-2); }
+.estrela--ligada { color: var(--acento); opacity: 1; }
+.estrela:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.aula { list-style: none; padding-top: 10px; }
+.aula__corpo { display: flex; flex-direction: column; gap: 8px; }
+.aula__topo { display: flex; flex-direction: column; gap: 2px; }
+.aula__detalhes { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--texto-2); }
+.aula__detalhes p { flex-basis: 100%; margin: 0; }
+.aula__nota { white-space: nowrap; }
