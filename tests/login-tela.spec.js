@@ -96,8 +96,8 @@ test('criar conta grátis abre o cadastro (Capy, nome, senha de 12+) e funciona'
   await page.fill('#signup-confirm', 'curta');
   await page.locator('#form-signup').getByRole('button', { name: 'Criar conta' }).click();
   await expect(page.locator('#err-signup-password')).toHaveText('Use pelo menos 12 caracteres.');
-  await page.fill('#signup-password', 'senha-bem-comprida-1');
-  await page.fill('#signup-confirm', 'senha-bem-comprida-1');
+  await page.fill('#signup-password', 'capivara feliz na trilha');
+  await page.fill('#signup-confirm', 'capivara feliz na trilha');
   await page.locator('#form-signup').getByRole('button', { name: 'Criar conta' }).click();
   await expect(page).toHaveURL(/onboarding\.html$/);
   const envio = calls.find(c => c.path === '/api/auth/signup');
