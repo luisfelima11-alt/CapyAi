@@ -673,6 +673,62 @@ const diaBrasil = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: 
 // (supabase/migrations/202612020001_plano_de_vendas.sql); até lá, e para toda
 // página que o Luis ainda não editou, vale o rascunho abaixo, combinado com ele.
 // Cada página é uma lista de seções { titulo, texto, itens[] }.
+//
+// Tipos de grupo do Facebook (06/dez): onde procurar, o que querem e 4 ideias de
+// post cada. A ordem das ideias é a ordem em que o calendário as usa.
+const GRUPOS_FACEBOOK = [
+    { tipo: 'Intercâmbio e viagem', busca: '"intercâmbio", "Disney Orlando", "viagem para os EUA"', querem: 'se virar sozinhos na viagem', ideias: [
+        '5 frases para o aeroporto e a imigração',
+        'Como pedir comida nos EUA sem travar',
+        'Pergunta: que situação de viagem mais dá medo em inglês?',
+        'Erro clássico: "I want a coke" → "Can I get a coke, please?"'] },
+    { tipo: 'Morar fora', busca: '"brasileiros em Orlando/Toronto/Dublin/Lisboa", "morar no Canadá"', querem: 'trabalho e vida lá fora', ideias: [
+        '3 perguntas que sempre caem na entrevista de emprego',
+        'Inglês para alugar casa e abrir conta no banco',
+        'Pergunta: quanto tempo antes de ir vocês começaram o inglês?',
+        'O que mais faz falta no inglês de quem acabou de chegar'] },
+    { tipo: 'Vagas e carreira no MS', busca: '"vagas Dourados", "empregos MS", "estágio Dourados"', querem: 'um emprego melhor', ideias: [
+        'Como colocar o nível de inglês no currículo sem mentir',
+        '3 frases para a entrevista numa multinacional',
+        'Pergunta: a sua área pede inglês nas vagas?',
+        'Vaga da região que pede inglês (sem o nome da empresa) e o que falar nela'] },
+    { tipo: 'Concursos e vestibular', busca: '"concurso MS", "ENEM", "vestibular UFGD/UEMS"', querem: 'passar na prova', ideias: [
+        'Falsos cognatos que derrubam na prova: pretend, actually, library',
+        'Como ler um texto em inglês sem saber todas as palavras',
+        'Uma questão de prova antiga comentada',
+        'Pergunta: inglês ou espanhol na prova, qual vocês escolhem?'] },
+    { tipo: 'Agro', busca: '"agronomia", "técnico agrícola", "máquinas agrícolas", "cooperativa"', querem: 'o inglês do trabalho: máquina, manual, feira', ideias: [
+        'As palavras do painel da máquina em inglês',
+        '5 palavras que sempre aparecem no manual',
+        'Inglês para feira agro e visita técnica',
+        'A história do Luan: do zero ao inglês da agronomia (com a autorização dele)'] },
+    { tipo: 'Saúde', busca: '"medicina", "enfermagem", "residência médica", "Revalida"', querem: 'congresso, artigo e paciente estrangeiro', ideias: [
+        'O médico sabe o termo técnico; falta a fala do paciente: "I feel dizzy"',
+        'Como o paciente descreve dor em inglês',
+        'Pergunta: já atenderam um paciente estrangeiro?',
+        'Como ler artigo científico em inglês mais rápido'] },
+    { tipo: 'Mães e pais', busca: '"mães de Dourados", "pais Dourados", "maternidade MS"', querem: 'inglês para os filhos e para eles mesmos', ideias: [
+        '5 brincadeiras em inglês para fazer com os filhos',
+        'Desenhos e músicas para começar o inglês em casa',
+        'Pergunta: com que idade vocês acham que deve começar?',
+        'Inglês para os pais acompanharem a lição da escola'] },
+    { tipo: 'Empreendedores', busca: '"empreendedores Dourados", "marketing digital", "comércio MS"', querem: 'clientes, fornecedores e ferramentas em inglês', ideias: [
+        'Palavras do marketing que todo mundo usa: lead, feedback, deadline',
+        'Como responder um cliente estrangeiro no WhatsApp',
+        'Pergunta: já perderam um negócio por causa do inglês?',
+        'Inglês para usar ferramentas e IA que só existem em inglês'] },
+    { tipo: 'TI e programação', busca: '"programação", "dev", "TI MS", "trabalho remoto"', querem: 'vaga remota e reunião em inglês', ideias: [
+        'Frases prontas para a daily em inglês',
+        'Como falar do seu projeto numa entrevista',
+        'Pergunta: o que trava mais, ler documentação ou falar na call?',
+        'Vocabulário de reunião: "Can you share your screen?"'] },
+    { tipo: 'Séries, música e games', busca: 'grupos de fãs de séries, bandas e jogos online', querem: 'entender sem legenda e jogar online', ideias: [
+        'Uma frase curta de série explicada (só a frase, sem a cena)',
+        'Gírias dos games em inglês: GG, nerf, carry',
+        'Pergunta: qual série vocês queriam ver sem legenda?',
+        'Indicar uma música para treinar o ouvido e explicar uma expressão dela'] },
+];
+
 const PLANO_PAGINAS_PADRAO = {
     branding: { titulo: 'Branding', blocos: [
         { titulo: 'Posicionamento', texto: 'O único curso de inglês feito do zero para a sua vida.', itens: [
@@ -700,23 +756,24 @@ const PLANO_PAGINAS_PADRAO = {
             '80% conteúdo útil (dica, pergunta, resposta a dúvida); 20% convite para a aula grátis, só onde é permitido',
             'Responder os comentários no mesmo dia: é o que faz o post aparecer',
             'Quem chamar no privado vira lead no admin, com o nome do grupo nas notas'] },
-        { titulo: 'Tipos de grupo para mapear', itens: [
-            'Intercâmbio, viagem e Disney/Orlando',
-            'Brasileiros que vão morar fora (EUA, Canadá, Irlanda, Portugal)',
-            'Vagas e carreira em Dourados e no MS',
-            'Concursos e vestibular',
-            'Agro: agrônomos, técnicos agrícolas, máquinas e cooperativas',
-            'Saúde: médicos, enfermagem, residência e Revalida',
-            'Mães e pais de Dourados (inglês para os filhos e para eles)',
-            'Empreendedores, comércio e marketing digital da região',
-            'TI e programação (inglês para trabalhar remoto)',
-            'Fãs de séries, músicas e games em inglês'] },
-        { titulo: 'Minha lista de grupos', texto: 'Um item por grupo: nome · tipo · aceita divulgação? · último post. Atualize o "último post" ao postar, para não repetir o grupo na mesma semana.', itens: [
-            'Exemplo: Vagas Dourados MS · carreira · só conteúdo · 08/12'] },
+        { titulo: 'Tipos de grupo e ideias de post', texto: 'Os 10 tipos de grupo, onde procurar cada um, as ideias de post de cada tipo e a sua lista de grupos ficam na página "Grupos do Facebook". O calendário diz em quais tipos postar a cada dia e qual ideia usar.' },
         { titulo: 'Parceria com donos de grupo', itens: [
             'Mandar mensagem ao dono do grupo (script "Proposta ao dono do grupo")',
             'Oferecer uma aula grátis ao vivo para os membros, sobre o tema do grupo',
             'No fim da aula, o convite para a aula grátis individual'] },
+    ] },
+    // Grupos do Facebook (06/dez): um bloco por tipo de grupo, com onde procurar e
+    // as ideias de post. GRUPOS_FACEBOOK alimenta também o calendário (os 3 grupos
+    // de cada dia de postagem e a ideia de cada um). Sem letra de música: só indicar.
+    grupos: { titulo: 'Grupos do Facebook', blocos: [
+        ...GRUPOS_FACEBOOK.map(g => ({ titulo: g.tipo, texto: `Procure por: ${g.busca}. O que eles querem: ${g.querem}.`, itens: g.ideias })),
+        { titulo: 'Minha lista de grupos', texto: 'Um item por grupo: nome · tipo · aceita divulgação? · último post. Atualize o "último post" ao postar, para não repetir o grupo na mesma semana. Meta: 2 grupos bons de cada tipo.', itens: [
+            'Exemplo: Vagas Dourados MS · Vagas e carreira · só conteúdo · 08/12'] },
+        { titulo: 'Regras de cada post', itens: [
+            'Ideia com "Pergunta" rende comentário: responda todo mundo no mesmo dia',
+            'Convite para a aula grátis só em grupo que permite, e no máximo 1 a cada 5 posts',
+            'Assine como "Luis, professor de inglês aqui de Dourados", sem link no primeiro post',
+            'Quem chamar no privado: script "Resposta a quem chamar no privado" e vira lead com origem Grupo do Facebook'] },
     ] },
     anuncio: { titulo: 'Plano de anúncio', blocos: [
         { titulo: 'Situação', texto: 'Sem verba por enquanto. Quando decidir, impulsionar os 2 melhores vídeos orgânicos.' },
@@ -756,7 +813,7 @@ const PLANO_SLUGS = Object.keys(PLANO_PAGINAS_PADRAO);
 function planoCalendarioPadrao(ano = 2026) {
     const itens = [];
     const temasPessoal = ['Aprendendo turco: o progresso da semana', 'Aprendendo francês: frases da semana', 'Bastidores: montando o curso de um aluno'];
-    let video = 0;
+    let video = 0, postGrupo = 0;
     const add = (data, perfil, canal, acao, script) => itens.push({ id: `padrao-${itens.length + 1}`, data, perfil, canal, acao, script_slug: script || null, feito: false });
     const pad = n => String(n).padStart(2, '0');
     for (const [anoReal, m] of [[ano, 12], [ano + 1, 1]]) {
@@ -768,9 +825,18 @@ function planoCalendarioPadrao(ano = 2026) {
             if (m === 12 && d === 2) add(data, 'vendas', 'Indicação', 'Listar os 10 amigos para pedir indicação');
             if (m === 12 && d === 3) add(data, 'vendas', 'Branding', 'Arrumar a bio dos dois perfis');
             if (m === 12 && d === 4) add(data, 'vendas', 'Indicação', 'Fixar um post no perfil pessoal para os amigos repostarem');
-            if (m === 12 && d === 7) add(data, 'vendas', 'Grupos do Facebook', 'Entrar em 20 grupos do Facebook e ler as regras de cada um', 'organico');
+            if (m === 12 && d === 7) add(data, 'vendas', 'Grupos do Facebook', 'Entrar em 20 grupos do Facebook (2 de cada tipo) e ler as regras de cada um', 'grupos');
             // A cada 2 dias (ter, qui e sáb) a partir de 8/dez: 3 grupos, postados à mão.
-            if ((m === 1 || d >= 8) && [2, 4, 6].includes(sem)) add(data, 'vendas', 'Grupos do Facebook', 'Postar em 3 grupos do Facebook (sem repetir grupo da semana)', 'scripts');
+            // Os tipos giram em ordem (todos os 10 em pouco mais de 3 dias de postagem) e
+            // cada volta usa a ideia seguinte de cada tipo.
+            if ((m === 1 || d >= 8) && [2, 4, 6].includes(sem)) {
+                for (let j = 0; j < 3; j++) {
+                    const g = GRUPOS_FACEBOOK[postGrupo % GRUPOS_FACEBOOK.length];
+                    const ideia = g.ideias[Math.floor(postGrupo / GRUPOS_FACEBOOK.length) % g.ideias.length];
+                    add(data, 'vendas', 'Grupos do Facebook', `Postar num grupo de ${g.tipo}: ${ideia}`, 'grupos');
+                    postGrupo++;
+                }
+            }
             // 10 dias úteis de 8 a 21/dez: um amigo por dia.
             if (m === 12 && d >= 8 && d <= 21 && sem >= 1 && sem <= 5) add(data, 'vendas', 'Indicação', 'Pedir indicação e repost a 1 amigo', 'scripts');
             if ([1, 3, 5].includes(sem)) add(data, 'pessoal', 'Reels', temasPessoal[video++ % temasPessoal.length]);

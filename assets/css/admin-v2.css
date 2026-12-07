@@ -146,6 +146,7 @@ code { font: 600 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; overfl
 
 .secao { padding: 4px 20px 0; display: flex; flex-direction: column; gap: 16px; }
 .secao__sub { margin: -4px 0 0; font-size: 13px; color: var(--texto-3); }
+.secao__titulo { margin: 12px 0 0; font-size: 17px; font-weight: 800; }
 .bloco { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .bloco__topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .bloco h2 { margin: 0; font-size: 15px; font-weight: 800; }
