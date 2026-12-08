@@ -1576,3 +1576,49 @@ test('conversa-core desliga quando acabam os minutos liberados, com o motivo do 
   assert.match(core, /s\.limite = minutos == null \? 900000 : Math\.min\(900000, Math\.max\(0, minutos \* 60000\)\)/);
   assert.match(core, /now-s\.started>=\(s\.limite\|\|900000\)\) end\(s,s\.limite&&s\.limite<900000\?\(s\.ehTeste\?'teste':'cota'\):'tempo'\)/);
 });
+
+// "Ligar para a Yara" no iPhone (8/dez): a conversa parava sozinha. Todo evento
+// `error` da OpenAI derrubava a chamada, inclusive os avisos de rotina de uma
+// conversa com interrupção (o eco do viva-voz dispara isso o tempo todo).
+test('aviso de rotina da OpenAI (error não fatal) não derruba a chamada e fica no uso', async () => {
+  const h = voiceHarness();
+  assert.equal(await h.start(), true);
+  for (const code of ['response_cancel_not_active', 'conversation_already_has_active_response']) {
+    h.peers[0].channel.message({ type: 'error', error: { type: 'invalid_request_error', code, message: 'mock' } });
+  }
+  await flush();
+  assert.equal(h.call.ligado(), true);
+  assert.equal(h.errors.length, 0);
+  h.call.desligar();
+  await flush();
+  assert.equal(h.ended.length, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.ended[0].data.uso.erros)), { response_cancel_not_active: 1, conversation_already_has_active_response: 1 });
+});
+
+test('erro fatal da OpenAI continua encerrando, e o código vai junto no uso', async () => {
+  const h = voiceHarness();
+  assert.equal(await h.start(), true);
+  h.peers[0].channel.message({ type: 'error', error: { type: 'invalid_request_error', code: 'session_expired', message: 'mock' } });
+  await flush();
+  assert.equal(h.call.ligado(), false);
+  assert.equal(h.ended[0].data.uso.erros.session_expired, 1);
+});
+
+test('o elemento de áudio nasce no toque em Ligar (antes do microfone), como o Safari exige', async () => {
+  const mic = deferred();
+  const h = voiceHarness({ micDeferred: mic });
+  h.call.ligar({});
+  assert.equal(h.audio.length, 1, 'o <audio> existe antes de qualquer await');
+  mic.resolve(h.stream);
+  await flush();
+  assert.equal(h.audio.length, 1, 'e é o mesmo depois');
+  h.call.desligar();
+});
+
+test('o token da voz pede semantic_vad sem pressa e redução de ruído (viva-voz do iPhone)', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'api', 'index.js'), 'utf8');
+  const bloco = src.slice(src.indexOf("url === '/api/realtime-token'"), src.indexOf("path: '/v1/realtime/client_secrets'"));
+  assert.match(bloco, /turn_detection:\s*\{\s*type:\s*'semantic_vad',\s*eagerness:\s*'low'\s*\}/);
+  assert.match(bloco, /noise_reduction:\s*\{\s*type:\s*'far_field'\s*\}/);
+  assert.doesNotMatch(bloco, /server_vad/);
+});

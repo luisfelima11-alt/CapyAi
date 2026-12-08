@@ -15,6 +15,8 @@ function CapyChamada(opcoes) {
   const active = s => current === s && !s.closed;
   const stop = stream => { try { if (stream) stream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} }); } catch (_) {} };
   const number = n => Number.isFinite(n) && n > 0 ? n : 0;
+  // Avisos da OpenAI que nao quebram a sessao (ver o tratamento de `error`).
+  const ERROS_DE_ROTINA = new Set(['response_cancel_not_active','conversation_already_has_active_response','input_audio_buffer_commit_empty','item_truncate_invalid_item_id']);
   // ?debug=1 na URL liga o log dos eventos que este arquivo ignora. Foi o
   // silencio do if/else que escondeu os deltas de transcricao ate 19/set.
   const debug = op.debug === true || (typeof location === 'object' && /[?&]debug=1/.test(location.search || ''));
@@ -90,7 +92,18 @@ function CapyChamada(opcoes) {
     // o modelo: o GA usa `output_audio_transcript`, o antigo usa `audio_transcript`.
     else if(m.type==='response.output_audio_transcript.delta'||m.type==='response.audio_transcript.delta') parcial('ia',m.item_id,m.delta);
     else if(m.type==='conversation.item.input_audio_transcription.delta') parcial('eu',m.item_id,m.delta);
-    else if(m.type==='error') fail(s,'A chamada encontrou um erro. Tente novamente em instantes.');
+    else if(m.type==='error') {
+      // Nem todo `error` encerra a chamada (8/dez, iPhone). Numa conversa com
+      // interrupcao (e o eco do viva-voz interrompe muito), a OpenAI avisa que
+      // nao havia resposta para cancelar ou que ja existe uma em andamento:
+      // sao avisos de rotina. Antes, qualquer um deles derrubava a ligacao.
+      const e=m.error||{};
+      const codigo=String(e.code||e.type||'desconhecido').replace(/[^A-Za-z0-9_.-]/g,'').slice(0,60)||'desconhecido';
+      usage.erros=usage.erros||{};
+      if(usage.erros[codigo]||Object.keys(usage.erros).length<10) usage.erros[codigo]=(usage.erros[codigo]||0)+1;
+      if(ERROS_DE_ROTINA.has(codigo)) { if(debug) { try { console.debug('[capy-voz] aviso ignorado:',codigo); } catch(_) {} } }
+      else fail(s,'A chamada encontrou um erro. Tente novamente em instantes.');
+    }
     else if(debug) { try { console.debug('[capy-voz] evento ignorado:',m.type); } catch(_) {} }
   }
   function ready(s) {
@@ -142,9 +155,6 @@ function CapyChamada(opcoes) {
       s.ehTeste = cred.teste === true;
       emit('aoCota', minutos, { teste: s.ehTeste });
       s.pc=new RTCPeerConnection();
-      s.audio=document.createElement('audio'); s.audio.autoplay=true; s.audio.hidden=true;
-      s.audio.setAttribute('playsinline',''); s.audio.setAttribute('aria-hidden','true');
-      document.body.appendChild(s.audio);
       s.pc.ontrack=e=>{
         if(!active(s)) return;
         try {
@@ -189,6 +199,14 @@ function CapyChamada(opcoes) {
     usage=fresh();transcript=[];vivas.clear();duration=silence=0;
     const s={abort:new AbortController(),connected:false,closed:false,silence:0,quiet:0,student:false,ai:false,muted:false,responses:new Set()};
     current=s;
+    // O <audio> da voz nasce aqui, ainda dentro do toque em Ligar: o Safari do
+    // iPhone so deixa tocar som de elemento ligado a um gesto do aluno, e antes
+    // ele era criado depois do microfone e do token (fora do gesto).
+    try {
+      s.audio=document.createElement('audio'); s.audio.autoplay=true; s.audio.hidden=true;
+      s.audio.setAttribute('playsinline',''); s.audio.setAttribute('aria-hidden','true');
+      document.body.appendChild(s.audio);
+    } catch(_) { s.audio=null; }
     const promise=new Promise(resolve=>{s.resolve=resolve;});
     s.timeout=setTimeout(()=>fail(s,'A chamada demorou para conectar. O microfone foi desligado; tente novamente.'),30000);
     emit('aoEstado','conectando');prepare(s,body);return promise;

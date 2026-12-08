@@ -50,7 +50,7 @@ ${sections.map(([key,label],i)=>`<div id="tab-${key}" class="rc-panel" role="tab
 <section class="rc-sheet" id="folha-da-aula"><h2>Folha da aula</h2><p>Uma página para imprimir, acompanhar a aula e escrever seus próprios exemplos.</p><a class="rc-secondary" href="assets/pdf/${d.id}-folha.pdf" download>Baixar folha da aula (PDF)</a></section>
 </div></main>
 <script>const VOCAB_DATA=${json(d.vocab)};const EXPR_DATA=${json(d.expressions)};const DIALOGUE_DATA=${json(d.dialogue)};const SPEAK_DATA=${json(d.speak)};window.ROMANCE_LESSON=${json(d)};window.SELF_STUDY=true;window.YARA_WIDGET={lang:'${d.lang}',lessonTitle:${json(d.title)},lessonNum:${d.number}};</script>
-${scripts}<script src="romance-course.js?v=rc1"></script><script src="yara-widget.js?v=yw9"></script><script src="folha-da-aula.js?v=fa1" data-pdf="assets/pdf/${d.id}-folha.pdf"></script></body></html>\n`;
+${scripts}<script src="romance-course.js?v=rc1"></script><script src="yara-widget.js?v=yw10"></script><script src="folha-da-aula.js?v=fa1" data-pdf="assets/pdf/${d.id}-folha.pdf"></script></body></html>\n`;
 }
 function hubPage(lang,config,lessons){
  const desc='Curso inicial de '+config.name+' com 8 aulas completas: conversas do dia a dia, áudio, exercícios, entrevista de emprego e folhas de apoio em PDF.';
