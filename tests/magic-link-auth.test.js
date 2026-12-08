@@ -319,3 +319,37 @@ test('refreshing a stale session returns the newly issued CSRF cookie rather tha
   assert.deepEqual(refresh.body, { refresh_token: 'mock-old-refresh' });
   assert.doesNotMatch(res.body, /mock-refreshed-access|mock-refreshed-refresh|mock-secret-key/);
 });
+
+// 08/dez: em produção o botão Entrar dava {"error":"invalid_origin"}. O site
+// manda Referrer-Policy: no-referrer, e com ela o navegador envia `Origin: null`
+// no POST de um formulário. O teste acima simulava a origem certa e não pegou.
+test('POST do botao Entrar com Origin null (como o navegador manda) e Sec-Fetch-Site same-origin entra', { timeout: 5_000 }, async () => {
+  const h = harness();
+  const res = await h.call({ method: 'POST', url: '/api/auth/callback', headers: { ...FORM, origin: 'null', 'sec-fetch-site': 'same-origin' }, body: CORPO_LINK });
+  assert.equal(res.statusCode, 303);
+  assert.equal(res.headers.location, '/learn.html');
+  assert.equal(cookieValue(res, h.names.access), SESSION.access_token);
+});
+
+test('Origin null vindo de outro site (iframe sandbox, Sec-Fetch-Site cross-site ou ausente) continua recusado', { timeout: 5_000 }, async () => {
+  for (const site of ['cross-site', 'same-site', '']) {
+    const h = harness();
+    const headers = { ...FORM, origin: 'null' };
+    if (site) headers['sec-fetch-site'] = site;
+    const res = await h.call({ method: 'POST', url: '/api/auth/callback', headers, body: CORPO_LINK });
+    assert.equal(res.statusCode, 403, site || 'sem sec-fetch-site');
+    assert.equal(h.calls.some(call => call.url.pathname === '/auth/v1/verify'), false);
+  }
+});
+
+test('Origin null só vale para o botão do link: outras escritas continuam recusadas', { timeout: 5_000 }, async () => {
+  const h = harness();
+  const res = await h.call({ url: '/api/auth/magic-link', headers: { origin: 'null', 'sec-fetch-site': 'same-origin' } });
+  assert.equal(res.statusCode, 403);
+});
+
+test('a página do botão pede ao navegador para mandar a origem (meta referrer same-origin)', { timeout: 5_000 }, async () => {
+  const h = harness();
+  const pagina = await h.call({ method: 'GET', url: '/api/auth/callback?token_hash=t&type=magiclink', body: null });
+  assert.match(pagina.body, /<meta name="referrer" content="same-origin">/);
+});
