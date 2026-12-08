@@ -156,3 +156,22 @@ test('Pavilhão de Jogos: o "Mais" do menu de baixo abre no toque', async ({ pag
     return r.top < innerHeight - 100;
   })).toBe(true);
 });
+
+// Teste "como aluno no iPhone" (7/dez): a página do curso Agro rolava 1 px
+// para o lado (o título longo e os selos "Disponível/Concluída" numa linha só).
+test('classes_agro: sem rolagem para o lado no celular', async ({ page }) => {
+  await entrar(page, '/classes_agro.html');
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+// No "Mais", "🃏 Flashcards" quebrava em duas linhas (emoji repetindo o ícone)
+// e o quadrado ficava mais alto que os outros; "🖊️ Quadro" repetia o ícone.
+test('menu "Mais": os rótulos não repetem o ícone e cabem numa linha', async ({ page }) => {
+  await entrar(page, '/6_Home_Forest_Expedition.html');
+  const rotulos = page.locator('#more-sheet .grid button > span:last-child');
+  await expect(rotulos.first()).toBeAttached();
+  const textos = await rotulos.allTextContents();
+  for (const t of textos) expect(t.trim(), t).not.toMatch(/^\p{Extended_Pictographic}/u);
+  expect(textos.map(t => t.trim())).toEqual(expect.arrayContaining(['Flashcards', 'Quadro']));
+});

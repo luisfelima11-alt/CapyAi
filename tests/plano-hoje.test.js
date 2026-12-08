@@ -88,3 +88,48 @@ test('the plan card builds the list without HTML from data', () => {
   const fonte = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'plano-hoje-cartao.js'), 'utf8');
   assert.doesNotMatch(fonte, /innerHTML|outerHTML|insertAdjacentHTML/);
 });
+
+// Teste "como aluno no iPhone" (7/dez): na home do visitante, o Plano de hoje
+// pedia /api/memory e /api/me, que são só de conta — dois 401 a cada visita.
+test('plano de hoje: visitante não pede as rotas de conta (/api/memory, /api/me)', async () => {
+  const pedidos = [];
+  const valores = new Map([['capySession', JSON.stringify({ id: 'guest_x', role: 'guest' })]]);
+  const ctx = {
+    localStorage: { getItem: k => valores.get(k) ?? null, setItem: (k, v) => valores.set(k, String(v)), removeItem: k => valores.delete(k) },
+    fetch: async url => { pedidos.push(String(url)); return String(url).startsWith('data/') ? { ok: true, json: async () => [] } : { ok: false, json: async () => null }; },
+    URLSearchParams, Date, Set, Map, JSON, Number, String, Math, Promise, Object, Array, console,
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'plano-hoje.js'), 'utf8'), ctx);
+  await ctx.CapyPlano.hoje();
+  assert.deepEqual(pedidos.filter(u => u.startsWith('/api/')), []);
+
+  // Aluno com conta continua pedindo as duas.
+  pedidos.length = 0;
+  valores.set('capySession', JSON.stringify({ id: 'u1', role: 'student' }));
+  await ctx.CapyPlano.hoje();
+  assert.deepEqual(pedidos.filter(u => u.startsWith('/api/')).sort(), ['/api/me', '/api/memory']);
+});
+
+// O visitante assinado tem id "guest_<...>" (role "guest"), não "guest": o
+// Store pedia o plano em /api/me e ganhava 401 a cada página.
+test('Store.syncPlanFromServer: visitante assinado não pede /api/me', async () => {
+  const pedidos = [];
+  const valores = new Map([['capySession', JSON.stringify({ id: 'guest_a1b2c3', role: 'guest' })]]);
+  const ctx = {
+    localStorage: { getItem: k => valores.get(k) ?? null, setItem: (k, v) => valores.set(k, String(v)), removeItem: k => valores.delete(k) },
+    document: { dispatchEvent() {}, addEventListener() {} },
+    Event: function Event(type) { this.type = type; },
+    CustomEvent: function CustomEvent(type, o) { this.type = type; this.detail = o && o.detail; },
+    fetch: async url => { pedidos.push(String(url)); return { ok: false, json: async () => null }; },
+    URLSearchParams, Date, Set, Map, JSON, Number, String, Math, Promise, Object, Array, console,
+  };
+  ctx.window = ctx;
+  ctx.location = { search: '' };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'store.js'), 'utf8'), ctx);
+  pedidos.length = 0;
+  await ctx.Store.syncPlanFromServer({ force: true });
+  assert.deepEqual(pedidos.filter(u => u.startsWith('/api/me')), []);
+});
