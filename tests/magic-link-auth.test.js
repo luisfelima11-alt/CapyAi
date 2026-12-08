@@ -47,7 +47,10 @@ function harness(options = {}) {
         : { hashed_token: 'mock-hashed-token', user: USER });
     }
     if (url.pathname === '/auth/v1/otp') return response(options.otpFailure ? 503 : 200, options.otpFailure ? { error_code: 'mock_otp_unavailable' } : {});
-    if (url.pathname === '/auth/v1/verify') return response(200, SESSION);
+    if (url.pathname === '/auth/v1/verify') {
+      if (options.verifyExpired) return response(403, { error_code: 'otp_expired', msg: 'Email link is invalid or has expired' });
+      return response(200, SESSION);
+    }
     if (url.pathname === '/auth/v1/token' && url.searchParams.get('grant_type') === 'pkce') return response(200, SESSION);
     if (url.pathname === '/auth/v1/token' && url.searchParams.get('grant_type') === 'refresh_token') return response(200, { ...SESSION, access_token: 'mock-refreshed-access', refresh_token: 'mock-refreshed-refresh' });
     if (url.pathname === '/auth/v1/user') {
@@ -103,7 +106,7 @@ function harness(options = {}) {
     res.end = value => { if (value) res.body += String(value); res.headersSent = res.writableEnded = true; res.emit('finish'); return res; };
     res.json = value => { res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify(value)); };
     const pending = handler(req, res);
-    process.nextTick(() => { if (method !== 'GET' && body !== null) req.emit('data', Buffer.from(JSON.stringify(body))); req.emit('end'); });
+    process.nextTick(() => { if (method !== 'GET' && body !== null) req.emit('data', Buffer.from(typeof body === 'string' ? body : JSON.stringify(body))); req.emit('end'); });
     await pending;
     assert.deepEqual(unexpected, [], 'all email, auth and database operations must be explicitly mocked');
     return res;
@@ -232,18 +235,72 @@ test('PKCE callback exchanges the exact fallback verifier and returns HttpOnly s
   assert.match(cookies(callback).find(value => value.startsWith(h.names.pkce + '=')), /Max-Age=0/);
 });
 
-test('hashed-token callback verifies the server hash and establishes a session without a PKCE verifier', { timeout: 5_000 }, async () => {
+// 07/dez/2026 (caso do Jadson): o GET do link gastava o token na hora, sem toque
+// (robô de prévia do WhatsApp incluído), e o link vencido mostrava um JSON técnico.
+const FORM = { 'content-type': 'application/x-www-form-urlencoded' };
+const CORPO_LINK = 'token_hash=mock-hashed-token&type=magiclink&next=%2Flearn.html';
+
+test('GET do link de acesso NAO gasta o token: so mostra o botao Entrar', { timeout: 5_000 }, async () => {
   const h = harness();
-  const callback = await h.call({ method: 'GET', url: '/api/auth/callback?token_hash=mock-hashed-token&type=magiclink&next=%2Flearn.html', body: null });
+  const pagina = await h.call({ method: 'GET', url: '/api/auth/callback?token_hash=mock-hashed-token&type=magiclink&next=%2Flearn.html', body: null });
+  assert.equal(h.calls.some(call => call.url.pathname === '/auth/v1/verify'), false, 'abrir o link não pode consumir o token');
+  assert.equal(pagina.statusCode, 200);
+  assert.match(pagina.headers['content-type'], /text\/html/);
+  assert.match(pagina.headers['cache-control'], /no-store/);
+  assert.equal(cookieValue(pagina, h.names.access), '');
+  assert.match(pagina.body, /<form method="post" action="\/api\/auth\/callback">/);
+  assert.match(pagina.body, /name="token_hash" value="mock-hashed-token"/);
+  assert.match(pagina.body, />Entrar</);
+  assert.doesNotMatch(pagina.body, /<script/i);
+});
+
+test('GET do link escapa o que vem na URL e nunca leva o next para fora do site', { timeout: 5_000 }, async () => {
+  const h = harness();
+  const pagina = await h.call({ method: 'GET', url: '/api/auth/callback?token_hash=%22%3E%3Cimg%20src%3Dx%3E&type=magiclink&next=https%3A%2F%2Fevil.example', body: null });
+  assert.doesNotMatch(pagina.body, /<img/);
+  assert.match(pagina.body, /value="&quot;&gt;&lt;img src=x&gt;"/);
+  assert.match(pagina.body, /name="next" value="\/account.html"/);
+});
+
+test('POST do botao Entrar verifica o token, cria a sessao e leva ao destino', { timeout: 5_000 }, async () => {
+  const h = harness();
+  const callback = await h.call({ method: 'POST', url: '/api/auth/callback', headers: FORM, body: CORPO_LINK });
   const verify = h.calls.find(call => call.url.pathname === '/auth/v1/verify');
   assert.deepEqual(verify.body, { token_hash: 'mock-hashed-token', type: 'magiclink' });
-  assert.equal(callback.statusCode, 302); assert.equal(callback.headers.location, '/learn.html');
+  assert.equal(callback.statusCode, 303); assert.equal(callback.headers.location, '/learn.html');
   assert.equal(callback.body, ''); assert.equal(cookieValue(callback, h.names.access), SESSION.access_token);
+});
+
+test('POST do botao vindo de outro site e recusado antes de tocar no token', { timeout: 5_000 }, async () => {
+  const h = harness();
+  const res = await h.call({ method: 'POST', url: '/api/auth/callback', headers: { ...FORM, origin: 'https://evil.example' }, body: CORPO_LINK });
+  assert.equal(res.statusCode, 403);
+  assert.equal(cookieValue(res, h.names.access), '');
+  assert.equal(h.calls.some(call => call.url.pathname === '/auth/v1/verify'), false);
+});
+
+test('link vencido mostra pagina em portugues com o que fazer, nao um JSON', { timeout: 5_000 }, async () => {
+  const h = harness({ verifyExpired: true });
+  const callback = await h.call({ method: 'POST', url: '/api/auth/callback', headers: FORM, body: CORPO_LINK });
+  assert.equal(callback.statusCode, 400);
+  assert.match(callback.headers['content-type'], /text\/html/);
+  assert.match(callback.body, /Este link venceu/);
+  assert.match(callback.body, /Peça um link novo ao seu professor/);
+  assert.match(callback.body, /href="\/4_Login_Capy_Yara_Welcomes_You.html"/);
+  assert.doesNotMatch(callback.body, /otp_expired|mock-hashed-token/);
+  assert.equal(cookieValue(callback, h.names.access), '');
+});
+
+test('link sem token mostra a mesma pagina amigavel', { timeout: 5_000 }, async () => {
+  const h = harness();
+  const pagina = await h.call({ method: 'GET', url: '/api/auth/callback?type=magiclink', body: null });
+  assert.equal(pagina.statusCode, 400);
+  assert.match(pagina.body, /Este link venceu/);
 });
 
 test('PKCE callback without its verifier fails before token exchange and does not issue a session', { timeout: 5_000 }, async () => {
   const h = harness(); const callback = await h.call({ method: 'GET', url: '/api/auth/callback?code=mock-auth-code&next=%2Flearn.html', body: null });
-  assert.equal(callback.statusCode, 400); assert.equal(JSON.parse(callback.body).error, 'missing_pkce_verifier');
+  assert.equal(callback.statusCode, 400); assert.match(callback.body, /Este link venceu/);
   assert.equal(h.calls.some(call => call.url.pathname === '/auth/v1/token'), false);
   assert.equal(cookieValue(callback, h.names.access), '');
 });

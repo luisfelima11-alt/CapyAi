@@ -1,5 +1,36 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-07 — Link de acesso: abrir o endereço gastava o token, e o link vencido mostrava um JSON
+
+**Sintoma:** o aluno Jadson não conseguia entrar. O professor gerou o link de acesso no admin e mandou
+pelo WhatsApp na hora (21h43), mas o aluno só tocou no link no dia seguinte (16h29). O Supabase
+recusou (`/auth/v1/verify` → 403 `otp_expired`), e o aluno viu um JSON técnico, sem saber que bastava
+pedir outro link.
+
+**Causa raiz (duas):**
+1. O `GET /api/auth/callback?token_hash=…` chamava o `verifyEmailToken` na hora. Qualquer GET gastava o
+   token de uso único: um robô de prévia de link (WhatsApp, Gmail, antivírus) podia gastá-lo antes do
+   aluno. Neste caso não foi isso, porque o token ainda estava em `auth.one_time_tokens`, mas o risco era real.
+2. O erro do callback subia como `HttpError` e virava JSON. Para quem abre um link, isso é uma tela
+   quebrada.
+
+**Correção:** o GET com `token_hash` só mostra a página "Quase lá!" com o botão **Entrar** (um `<form>`
+POST, sem script, `Cache-Control: no-store`). O POST verifica o token e redireciona com 303. Link
+vencido, já usado, cortado ou sem token mostra a página "Este link venceu", com o que fazer. O fluxo PKCE
+(`?code=`) continua no GET, porque sem o cookie do verificador nenhum robô troca o code. Para aluno que
+demora a abrir a mensagem, o caminho é a senha (`/api/admin/set-password`): ela não vence.
+
+**Como pegar isso de novo:** `node --test tests/magic-link-auth.test.js` (agora no `test:security`):
+o GET do link não pode chamar `/auth/v1/verify`, e o link vencido tem que responder HTML com
+"Este link venceu".
+
+**Como diagnosticar um aluno que não entra (só leitura, só a conta dele):** em `auth.users`, veja o
+`last_sign_in_at` e o `updated_at`, e em `auth.one_time_tokens`, se o token ainda existe (se existe, ninguém o
+gastou). Nos logs do Supabase (`auth_logs`), procure `/verify` com `otp_expired`. A Vercel do plano
+Hobby guarda só 1 hora de log.
+
+---
+
 ## 2026-12-08 — "Ligar para a Yara" no iPhone: a conversa parava sozinha e não fluía
 
 **Sintoma:** na ligação de voz pelo iPhone (Safari), a Yara era cortada no meio da fala, a conversa parava e a transcrição sumia.
