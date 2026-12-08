@@ -1,5 +1,27 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-08 — "Ligar para a Yara" no iPhone: a conversa parava sozinha e não fluía
+
+**Sintoma:** na ligação de voz pelo iPhone (Safari), a Yara era cortada no meio da fala, a conversa parava e a transcrição sumia.
+
+**Causa raiz:**
+1. `conversa-core.js` encerrava a chamada em **qualquer** evento `error` da OpenAI. Numa conversa com interrupção, a OpenAI manda avisos de rotina (`response_cancel_not_active`, `conversation_already_has_active_response`), e cada um derrubava a ligação.
+2. O corte de vez por silêncio de 700 ms (`server_vad`) cortava a Yara quando o microfone do viva-voz ouvia a própria voz dela, e isso gerava os avisos do item 1.
+3. O `<audio>` da voz era criado depois do microfone e do token, fora do toque em Ligar, que é o que o Safari exige para tocar som.
+
+**Correção:**
+- Só erro fatal encerra a chamada. Os avisos de rotina são ignorados.
+- Os códigos de erro vão no uso da chamada, e o servidor registra `[voz] erros da OpenAI na chamada: ...` no log de erros da Vercel, só com os códigos.
+- A sessão usa `semantic_vad` com `eagerness: 'low'` e `noise_reduction: far_field`.
+- O `<audio>` nasce no toque.
+- Etiquetas: `conversa-core.js?v=vt2`, `yara-widget.js?v=yw10`.
+
+**Não foi a OpenRouter:** a variável `OPENROUTER_API_KEY` não existe na Vercel, e a voz sempre foi OpenAI Realtime direto.
+
+**Como pegar isso de novo:** `tests/realtime-voice.test.js` › aviso de rotina não derruba; erro fatal encerra; áudio nasce no toque; token com `semantic_vad` e `noise_reduction`. Na Vercel, `get_runtime_errors` mostra os códigos de cada chamada que teve erro.
+
+---
+
 ## 2026-11-30 — Hangman de 8 trilhas: Enter duas vezes no fim pagava o XP em dobro
 
 **Sintoma:** no Hangman novo (8 trilhas, 21/nov), quem apertava Enter duas vezes ao terminar uma palavra pulava a palavra seguinte; na última, o fim do jogo abria de novo e pagava o XP duas vezes.

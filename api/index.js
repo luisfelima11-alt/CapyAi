@@ -4096,7 +4096,14 @@ module.exports = async (req, res) => {
                         transcription: idiomaDoAluno
                             ? { model: 'gpt-4o-mini-transcribe', language: idiomaDoAluno }
                             : { model: 'gpt-4o-mini-transcribe' },
-                        turn_detection: { type: 'server_vad', silence_duration_ms: 700 },
+                        // 8/dez (iPhone): o corte por silencio de 700 ms cortava a Yara no meio
+                        // quando o microfone do viva-voz ouvia a propria voz dela. O
+                        // semantic_vad decide o fim da vez pelo sentido da frase, e o
+                        // `low` deixa o aluno pensar (ate 8 s) sem ser interrompido.
+                        turn_detection: { type: 'semantic_vad', eagerness: 'low' },
+                        // far_field: microfone longe da boca (viva-voz do celular,
+                        // notebook), o caso de quase toda ligacao com a Yara.
+                        noise_reduction: { type: 'far_field' },
                     },
                 },
             },
@@ -4419,6 +4426,16 @@ module.exports = async (req, res) => {
         if (!_rl.ok) { rateLimitedResponse(res, _rl); return; }
         const corpo = await readBody(req);
         const custo = calcularCustoVoz(corpo);
+        // Diagnostico (8/dez): os codigos de `error` que a OpenAI mandou durante
+        // a chamada. Vai para o log de erros da Vercel (guardado 7 dias), so com
+        // os codigos — nada do aluno nem da conversa.
+        const errosVoz = corpo && corpo.uso && corpo.uso.erros;
+        if (errosVoz && typeof errosVoz === 'object') {
+            const lista = Object.entries(errosVoz).slice(0, 10)
+                .map(([k, v]) => `${String(k).replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 60)}=${Math.max(0, Math.min(999, Math.round(Number(v) || 0)))}`)
+                .filter(x => !x.startsWith('='));
+            if (lista.length) console.error('[voz] erros da OpenAI na chamada: ' + lista.join(' '));
+        }
         // With a reservation from /api/realtime-token, settle it (the server's
         // clock is the floor, the booked time the ceiling). Every student's
         // token books one, so a report with nothing open to settle is a repeat
