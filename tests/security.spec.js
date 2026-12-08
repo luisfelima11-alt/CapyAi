@@ -175,3 +175,15 @@ test('oversized JSON returns 413', async ({ request }) => {
   });
   expect(response.status()).toBe(413);
 });
+
+// 08/dez: o botão Entrar do link de acesso dava {"error":"invalid_origin"} no
+// navegador de verdade (Referrer-Policy no-referrer → Origin null no POST do form).
+test('link de acesso: tocar em Entrar no navegador não cai na trava de origem', async ({ page }) => {
+  let origem = null;
+  page.on('request', r => { if (r.method() === 'POST' && r.url().includes('/api/auth/callback')) origem = r.headers()['origin']; });
+  await page.goto('/api/auth/callback?token_hash=hash-de-teste&type=magiclink&next=%2Flearn.html');
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.waitForLoadState('load');
+  expect(origem).not.toBe('null');
+  await expect(page.locator('body')).not.toContainText('invalid_origin');
+});

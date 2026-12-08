@@ -1,5 +1,24 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-08 — Botão "Entrar" do link de acesso dava {"error":"invalid_origin"}
+
+**Sintoma:** depois do #84, ao tocar em Entrar na página "Quase lá!", o aluno via `{"error":"invalid_origin","message":"Request origin is not allowed."}`.
+
+**Causa raiz:** o site manda `Referrer-Policy: no-referrer`. Com essa política, o navegador envia `Origin: null` no POST de um `<form>`, e a trava global de origem (`assertOrigin`) recusa. Os testes de unidade simulavam a origem certa, e nenhum teste clicava no botão num navegador de verdade.
+
+**Correção:**
+- a página do botão tem `<meta name="referrer" content="same-origin">`, então o navegador manda a origem verdadeira;
+- só nessa rota (POST `/api/auth/callback`), `Origin: null` é aceito quando o próprio navegador garante que o pedido saiu de uma página nossa (`Sec-Fetch-Site: same-origin`);
+- um iframe sandbox de outro site (também `null`, mas `cross-site`) continua recusado.
+
+**Como pegar isso de novo:**
+- `tests/security.spec.js` › link de acesso: tocar em Entrar no navegador (Chromium de verdade);
+- `tests/magic-link-auth.test.js` › Origin null same-origin entra; cross-site e sem header recusados; a meta referrer existe.
+
+**Lição:** formulário HTML num site com `no-referrer` precisa de teste clicando no navegador, não só de unidade com cabeçalho inventado.
+
+---
+
 ## 2026-12-07 — Link de acesso: abrir o endereço gastava o token, e o link vencido mostrava um JSON
 
 **Sintoma:** o aluno Jadson não conseguia entrar. O professor gerou o link de acesso no admin e mandou
