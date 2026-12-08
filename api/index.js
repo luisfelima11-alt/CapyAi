@@ -814,6 +814,37 @@ const PLANO_PAGINAS_PADRAO = {
 };
 const PLANO_SLUGS = Object.keys(PLANO_PAGINAS_PADRAO);
 
+// ── Página /apresentacao (08/dez/2026) ──────────────────────────────────────
+// A apresentação das aulas particulares (preços, como funciona, condições) lê
+// as mesmas páginas que o Luis edita no Plano do admin. Pública e só leitura:
+// devolve APENAS estas duas páginas — nunca scripts, indicações ou calendário.
+const APRESENTACAO_SLUGS = ['precos', 'contratos'];
+let _apresentacaoCache = { em: 0, valor: null };
+function blocosPublicos(blocos) {
+    // Só os campos que a página mostra, com tamanho limitado.
+    return (Array.isArray(blocos) ? blocos : []).slice(0, 20).map(b => ({
+        titulo: String((b && b.titulo) || '').slice(0, 120),
+        ...(b && typeof b.texto === 'string' ? { texto: b.texto.slice(0, 600) } : {}),
+        ...(b && Array.isArray(b.itens) ? { itens: b.itens.slice(0, 20).map(i => String(i).slice(0, 200)) } : {}),
+    }));
+}
+async function paginasDaApresentacao() {
+    const agora = Date.now();
+    if (_apresentacaoCache.valor && agora - _apresentacaoCache.em < 60 * 1000) return _apresentacaoCache.valor;
+    const paginas = {};
+    for (const slug of APRESENTACAO_SLUGS) {
+        paginas[slug] = { titulo: PLANO_PAGINAS_PADRAO[slug].titulo, blocos: blocosPublicos(PLANO_PAGINAS_PADRAO[slug].blocos) };
+    }
+    const rows = await sb(`/plano_paginas?slug=in.(${APRESENTACAO_SLUGS.join(',')})&select=slug,titulo,blocos`);
+    for (const r of Array.isArray(rows) ? rows : []) {
+        if (APRESENTACAO_SLUGS.includes(r.slug) && Array.isArray(r.blocos) && r.blocos.length) {
+            paginas[r.slug] = { titulo: String(r.titulo || paginas[r.slug].titulo).slice(0, 120), blocos: blocosPublicos(r.blocos) };
+        }
+    }
+    _apresentacaoCache = { em: agora, valor: paginas };
+    return paginas;
+}
+
 // O calendário de dezembro e janeiro que o admin mostra até o Luis salvar o dele.
 function planoCalendarioPadrao(ano = 2026) {
     const itens = [];
@@ -4782,6 +4813,15 @@ module.exports = async (req, res) => {
             console.error('[lembrancas] extracao falhou:', e.message);
         }
         res.status(204).end();
+        return;
+    }
+
+    // GET /api/apresentacao → { paginas: { precos, contratos } }
+    // Público (a página /apresentacao), só leitura, guardado 60 s na memória.
+    if (req.method === 'GET' && url === '/api/apresentacao') {
+        const paginas = await paginasDaApresentacao();
+        res.setHeader('Cache-Control', 'public, max-age=60');
+        res.status(200).json({ ok: true, paginas });
         return;
     }
 
