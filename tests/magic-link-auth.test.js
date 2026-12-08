@@ -58,6 +58,9 @@ function harness(options = {}) {
       return response(200, USER);
     }
     if (url.pathname === '/rest/v1/rpc/consume_rate_limit') return response(200, [{ allowed: true, used: 1, retry_after: 60 }]);
+    if (options.contaDuplicada && url.pathname === '/rest/v1/accounts' && String(init.method || 'GET').toUpperCase() === 'GET') {
+      return response(200, url.searchParams.has('auth_user_id') ? [] : [{ ...ACCOUNT, auth_user_id: null }, { ...ACCOUNT, id: 'outra-conta', auth_user_id: null }]);
+    }
     if (url.pathname === '/rest/v1/accounts' && String(init.method || 'GET').toUpperCase() === 'GET') return response(200, options.semConta ? [] : [ACCOUNT]);
     if (options.skinWrite && url.pathname === '/rest/v1/accounts' && init.method === 'PATCH') {
       return response(200, options.emptySkinWrite ? [] : [{ id: ACCOUNT.id, avatar: body.avatar }]);
@@ -352,4 +355,17 @@ test('a página do botão pede ao navegador para mandar a origem (meta referrer 
   const h = harness();
   const pagina = await h.call({ method: 'GET', url: '/api/auth/callback?token_hash=t&type=magiclink', body: null });
   assert.match(pagina.body, /<meta name="referrer" content="same-origin">/);
+});
+
+// 08/dez: a conta era ligada DEPOIS de gravar os cookies; se a ligação falhava
+// (e-mail repetido em duas contas), o aluno via um JSON e ficava com meia sessão.
+test('POST do botao com conta que não liga: página em português, sem JSON e sem cookies de sessão', { timeout: 5_000 }, async () => {
+  const h = harness({ contaDuplicada: true });
+  const res = await h.call({ method: 'POST', url: '/api/auth/callback', headers: FORM, body: CORPO_LINK });
+  assert.equal(res.statusCode, 409);
+  assert.match(res.headers['content-type'], /text\/html/);
+  assert.match(res.body, /Sua conta precisa de um ajuste/);
+  assert.doesNotMatch(res.body, /account_reconciliation_required/);
+  assert.equal(cookieValue(res, h.names.access), '');
+  assert.equal(cookieValue(res, h.names.refresh), '');
 });
