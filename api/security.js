@@ -23,6 +23,7 @@ const COOKIE_NAMES = IS_PRODUCTION
       csrf: '__Host-capy-csrf',
       guest: '__Host-capy-guest',
       pkce: '__Host-capy-pkce',
+      oauthState: '__Host-capy-oauth-state',
     }
   : {
       access: 'capy-access',
@@ -30,6 +31,7 @@ const COOKIE_NAMES = IS_PRODUCTION
       csrf: 'capy-csrf',
       guest: 'capy-guest',
       pkce: 'capy-pkce',
+      oauthState: 'capy-oauth-state',
     };
 
 class HttpError extends Error {
@@ -120,6 +122,44 @@ function createPkceChallenge(res) {
 
 function clearPkceCookie(res) {
   clearCookie(res, COOKIE_NAMES.pkce);
+}
+
+// ── Login com Google/Apple (OAuth via Supabase, 7/dez) ──────────────────────
+// O `state` é nosso: vai num cookie HttpOnly e volta na URL do callback (`st`).
+// O PKCE já impede trocar o code de outra pessoa; o state garante, além disso,
+// que o retorno começou neste navegador, por um clique nesta página.
+const OAUTH_PROVIDERS = ['google', 'apple'];
+
+function createOAuthState(res) {
+  const state = crypto.randomBytes(32).toString('base64url');
+  appendSetCookie(res, cookie(COOKIE_NAMES.oauthState, state, { maxAge: 10 * 60, sameSite: 'Lax' }));
+  return state;
+}
+
+function clearOAuthStateCookie(res) {
+  clearCookie(res, COOKIE_NAMES.oauthState);
+}
+
+// Origem para onde o Supabase devolve o navegador. Em produção é sempre
+// APP_ORIGIN; no Preview, a URL do próprio deploy (senão os cookies de state e
+// PKCE, gravados no Preview, não voltariam). Nunca o Host do pedido sem conferir.
+function oauthReturnOrigin(req) {
+  const host = String(req?.headers?.host || '').toLowerCase();
+  const doPreview = PREVIEW_ORIGINS.find(o => o === `https://${host}`);
+  if (doPreview) return doPreview;
+  if (!IS_PRODUCTION && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)) return `http://${host}`;
+  return APP_ORIGIN;
+}
+
+function oauthAuthorizeUrl(provider, redirectTo, codeChallenge) {
+  if (!SUPABASE_URL) throw new HttpError(503, 'auth_not_configured', 'SUPABASE_URL is not configured.');
+  const qs = new URLSearchParams({
+    provider,
+    redirect_to: redirectTo,
+    code_challenge: codeChallenge,
+    code_challenge_method: 's256',
+  });
+  return `${SUPABASE_URL}/auth/v1/authorize?${qs.toString()}`;
 }
 
 function safeEqual(a, b) {
@@ -469,8 +509,13 @@ module.exports = {
   assertCsrf,
   assertOrigin,
   authRequest,
+  OAUTH_PROVIDERS,
+  clearOAuthStateCookie,
   clearPkceCookie,
   clearSessionCookies,
+  createOAuthState,
+  oauthAuthorizeUrl,
+  oauthReturnOrigin,
   createPkceChallenge,
   createGuestSession,
   getAuthenticatedSession,

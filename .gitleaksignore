@@ -8,3 +8,6 @@ fab925a9e74ca19db4f747cb57fb5e56b8372aa8:tests/security.test.js:generic-api-key:
 # Not a credential (checked 2026-12-01): lessons.html builds a localStorage cache key
 # ('capyAIQuiz_v2_' + lesson.id + '_' + today) for the daily AI quiz.
 81e1d3d14a83cd4565ba86b5dfa490fa676c4169:lessons.html:generic-api-key:985
+# Not a credential (checked 2026-12-07): a made-up sign-up password typed by the
+# login e2e test (tests/login-tela.spec.js); replaced by a plain phrase in the next commit.
+e051ee3ce88c864177cdaefd120f5fcd91d5a018:tests/login-tela.spec.js:generic-api-key:99

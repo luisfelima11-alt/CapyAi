@@ -66,6 +66,7 @@
         const data = await this._request('/api/auth/session');
         this._saveDisplayCache(data.user);
         this._setCsrf(data.csrfToken);
+        this._confirmarLoginPendente(data.user);
         return data.user;
       } catch (error) {
         if (error.status === 401) {
@@ -74,6 +75,16 @@
         }
         return null;
       }
+    },
+    // Selo "Último acesso com …" da tela de login (só exibição): Google e link
+    // por e-mail saem da página; quando a sessão de verdade chega, confirma.
+    _confirmarLoginPendente(user) {
+      if (!user || user.role === 'guest') return;
+      try {
+        const pendente = localStorage.getItem('capyLoginPendente');
+        if (['google', 'apple', 'link'].includes(pendente)) localStorage.setItem('capyUltimoLogin', pendente);
+        if (pendente) localStorage.removeItem('capyLoginPendente');
+      } catch { /* armazenamento bloqueado: só perde o selo */ }
     },
     ready() {
       if (!this._readyPromise) this._readyPromise = this.refreshSession();

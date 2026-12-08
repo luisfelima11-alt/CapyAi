@@ -160,10 +160,12 @@ test('login page uses the server-backed auth facade', async ({ page }) => {
   expect(await page.locator('[onclick],[onchange],[oninput],[onsubmit]').count()).toBe(0);
   expect(await page.locator('script[src*="cdn.tailwindcss.com"]').count()).toBe(0);
 
-  await page.locator('#tab-signup').click();
+  // Sem abas desde 7/dez: "Criar conta grátis" e "Entrar" são links no rodapé do painel.
+  await expect(page.locator('#tab-signup, #tab-login')).toHaveCount(0);
+  await page.locator('#bottom-hint').getByRole('button', { name: 'Criar conta grátis' }).click();
   await expect(page.locator('#form-signup')).not.toHaveClass(/hidden-panel/);
   await expect(page.locator('#form-login')).toHaveClass(/hidden-panel/);
-  await page.locator('#tab-login').click();
+  await page.locator('#bottom-hint').getByRole('button', { name: 'Entrar' }).click();
   await expect(page.locator('#form-login')).not.toHaveClass(/hidden-panel/);
   await expect(page.locator('#form-signup')).toHaveClass(/hidden-panel/);
 });

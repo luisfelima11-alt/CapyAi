@@ -470,6 +470,17 @@ Supabase Auth behind the API: tokens live only in HttpOnly `__Host-` cookies set
 - `Auth.login / signUp / logout / refreshSession / ready / continueAsGuest` → `/api/auth/*`. Magic link,
   e-mail confirmation and password recovery come back through `/api/auth/callback`. Passwords are
   Supabase's (bcrypt), 12+ characters, checked against HaveIBeenPwned.
+- **Google / Apple (OAuth via Supabase):** `GET /api/auth/providers` → `{google, apple}` (read from the
+  Supabase dashboard settings, cached 5 min); the login page only shows a provider's button when it is on.
+  `GET /api/auth/oauth/:provider?next=` sets the `oauthState` + PKCE cookies and 302s to
+  `/auth/v1/authorize`; the callback checks `st` against the cookie, exchanges the `code` and sets the same
+  cookies as every login. `next` is a closed list (`/learn.html`, `/admin.html`, `/extensao.html`).
+  Failures come back to the login page as `?reason=` (`oauth_cancelado`, `oauth_falhou`,
+  `oauth_indisponivel`, `conta_em_revisao`, `muitas_tentativas`), never with provider text.
+- Login page (no tabs since 7/dez): social first, e-mail form behind "Continuar com e-mail" (opened
+  automatically when no provider is on), "Criar conta grátis" as a secondary link, `#signup` opens it.
+  Badge "Último acesso com …" = `localStorage.capyUltimoLogin` (display only); Google/link set
+  `capyLoginPendente` and `auth-secure.js` confirms it when a real session arrives.
 - Guests get a signed session cookie (`/api/auth/guest`). Plans are `free | pro | super`, written only
   by the Kiwify webhook and admin routes.
 - Roles come from `app_metadata.role` (set with the Supabase admin API). Admin routes accept only an

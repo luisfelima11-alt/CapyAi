@@ -20,9 +20,14 @@ const {
     assertCsrf,
     assertOrigin,
     authRequest,
+    OAUTH_PROVIDERS,
+    clearOAuthStateCookie,
     clearPkceCookie,
     clearSessionCookies,
+    createOAuthState,
     createPkceChallenge,
+    oauthAuthorizeUrl,
+    oauthReturnOrigin,
     createGuestSession,
     exchangePkceCode,
     getRequestIdentity,
@@ -577,7 +582,7 @@ async function accountForAuthUser(authUser, { podeReivindicarPorEmail = false } 
 async function ensureAppAccount(authUser, requested = {}, opcoes = {}) {
     let account = await accountForAuthUser(authUser, opcoes);
     if (account) return account;
-    const name = sanitizeStoredJson(String(requested.name || authUser?.user_metadata?.name || authUser?.email?.split('@')[0] || 'Student').trim().slice(0, 80));
+    const name = sanitizeStoredJson(String(requested.name || authUser?.user_metadata?.name || authUser?.user_metadata?.full_name || authUser?.email?.split('@')[0] || 'Student').trim().slice(0, 80));
     const avatar = sanitizeStoredJson(String(requested.avatar || authUser?.user_metadata?.avatar || '🐾').slice(0, 32));
     const row = {
         id: authUser.id,
@@ -1769,6 +1774,41 @@ function caminhoInterno(valor) {
         if (alvo.origin !== base) return null;
         return alvo.pathname + alvo.search + alvo.hash;
     } catch (e) { return null; }
+}
+
+// ── Login com Google/Apple (7/dez) ──────────────────────────────────────────
+// Quais provedores estão ligados no painel do Supabase. A página de login só
+// mostra o botão do provedor ligado: antes de o Google ser configurado, nenhum
+// botão quebrado; a Apple aparece sozinha quando for ligada (fase 2).
+let _provedoresCache = { em: 0, valor: null };
+const PROVEDORES_TTL_MS = 5 * 60 * 1000;
+async function provedoresLigados() {
+    const agora = Date.now();
+    if (_provedoresCache.valor && agora - _provedoresCache.em < PROVEDORES_TTL_MS) return _provedoresCache.valor;
+    let valor = { google: false, apple: false };
+    try {
+        const cfg = await authRequest('/auth/v1/settings', { method: 'GET' });
+        const ext = cfg?.external || {};
+        valor = { google: ext.google === true, apple: ext.apple === true };
+        _provedoresCache = { em: agora, valor };
+    } catch (e) { /* sem cache: tenta de novo no próximo pedido */ }
+    return valor;
+}
+
+// Para onde o aluno vai depois de entrar pelo Google. Lista FECHADA, igual à
+// DESTINOS_DEPOIS_DO_LOGIN da página de login: aceitar qualquer `next` seria
+// redirecionamento aberto.
+const DESTINOS_OAUTH = ['/learn.html', '/admin.html', '/extensao.html'];
+function destinoOAuth(valor) {
+    const bruto = String(valor || '').trim();
+    const caminho = caminhoInterno(bruto.startsWith('/') ? bruto : '/' + bruto);
+    return caminho && DESTINOS_OAUTH.includes(caminho) ? caminho : '/learn.html';
+}
+
+function voltarAoLogin(res, motivo) {
+    res.statusCode = 302;
+    res.setHeader('Location', `/4_Login_Capy_Yara_Welcomes_You.html?reason=${encodeURIComponent(motivo)}`);
+    res.end();
 }
 
 // ── Link de acesso: a página "Entrar" e a página de link vencido (07/dez/2026) ──
@@ -3785,6 +3825,36 @@ module.exports = async (req, res) => {
         return;
     }
 
+    // GET /api/auth/providers → { google, apple }: botões da tela de login.
+    if (req.method === 'GET' && url === '/api/auth/providers') {
+        const valor = await provedoresLigados();
+        res.setHeader('Cache-Control', 'no-store');
+        res.status(200).json({ ok: true, ...valor });
+        return;
+    }
+
+    // GET /api/auth/oauth/:provider[?next=/learn.html] → 302 para o Supabase,
+    // que leva ao Google e devolve em /api/auth/callback?code=…&st=…
+    const oauthMatch = url.match(/^\/api\/auth\/oauth\/([a-z]+)$/);
+    if (req.method === 'GET' && oauthMatch) {
+        const provider = oauthMatch[1];
+        if (!OAUTH_PROVIDERS.includes(provider)) throw new HttpError(404, 'unknown_provider', 'Unknown provider.');
+        const ligados = await provedoresLigados();
+        if (!ligados[provider]) { voltarAoLogin(res, 'oauth_indisponivel'); return; }
+        const limited = await checkRateLimit(req, 'auth-login', null);
+        if (!limited.ok) { voltarAoLogin(res, 'muitas_tentativas'); return; }
+        const qs = new URL(req.url, 'http://localhost').searchParams;
+        const next = destinoOAuth(qs.get('next'));
+        const state = createOAuthState(res);
+        const codeChallenge = createPkceChallenge(res);
+        const volta = `${oauthReturnOrigin(req)}/api/auth/callback?next=${encodeURIComponent(next)}&st=${encodeURIComponent(state)}`;
+        res.statusCode = 302;
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('Location', oauthAuthorizeUrl(provider, volta, codeChallenge));
+        res.end();
+        return;
+    }
+
     // GET com token_hash: só mostra o botão "Entrar" (nada é gasto aqui; um robô
     // de prévia que abre o link não consome o token). O POST do botão verifica.
     // GET com code (PKCE): continua direto, porque sem o cookie do verificador,
@@ -3794,6 +3864,46 @@ module.exports = async (req, res) => {
             ? await readFormBody(req)
             : new URL(req.url, 'http://localhost').searchParams;
         const code = req.method === 'GET' ? (qs.get('code') || '') : '';
+        // Volta do Google/Apple (só GET): o state tem que ser o deste navegador.
+        const st = req.method === 'GET' ? qs.get('st') : null;
+        if (st !== null) {
+            const esperado = parseCookies(req)[COOKIE_NAMES.oauthState] || '';
+            clearOAuthStateCookie(res);
+            if (!safeEqual(st, esperado)) {
+                clearPkceCookie(res);
+                throw new HttpError(400, 'invalid_oauth_state', 'Authentication flow expired. Try again.');
+            }
+        }
+        // Quem cancela na tela do Google (ou o provedor recusa) volta ao login
+        // com um aviso curto — nunca o texto do provedor na tela.
+        if (req.method === 'GET' && (qs.get('error') || qs.get('error_code'))) {
+            clearPkceCookie(res);
+            voltarAoLogin(res, 'oauth_cancelado');
+            return;
+        }
+        let session;
+        if (st !== null) {
+            // Login social: qualquer falha volta à tela de login com um aviso,
+            // sem deixar meia sessão para trás.
+            const verifier = parseCookies(req)[COOKIE_NAMES.pkce] || '';
+            clearPkceCookie(res);
+            if (!code || !verifier) { voltarAoLogin(res, 'oauth_falhou'); return; }
+            try {
+                session = await exchangePkceCode(code, verifier);
+                // O Google confirma o e-mail: liga a conta antiga do mesmo
+                // endereço pela mesma regra do link por e-mail.
+                if (session.user) await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
+            } catch (e) {
+                if (!(e instanceof HttpError)) throw e;
+                voltarAoLogin(res, e.status === 409 ? 'conta_em_revisao' : 'oauth_falhou');
+                return;
+            }
+            setSessionCookies(res, session);
+            res.statusCode = 302;
+            res.setHeader('Location', destinoOAuth(qs.get('next')));
+            res.end();
+            return;
+        }
         const tokenHash = qs.get('token_hash') || '';
         const type = qs.get('type') || 'recovery';
         const requestedNext = qs.get('next') || '/account.html?reset=1';
@@ -3807,7 +3917,6 @@ module.exports = async (req, res) => {
             });
             return;
         }
-        let session;
         try {
             if (code) {
                 const verifier = parseCookies(req)[COOKIE_NAMES.pkce] || '';

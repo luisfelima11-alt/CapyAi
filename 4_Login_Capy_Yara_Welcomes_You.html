@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;700&family=Lexend:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <link rel="manifest" href="manifest.json">
 
-<link rel="stylesheet" href="assets/css/pages/4_login_capy_yara_welcomes_you-1.css">
+<link rel="stylesheet" href="assets/css/pages/4_login_capy_yara_welcomes_you-1.css?v=login2">
 <link rel="icon" href="/favicon.ico" sizes="any"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
@@ -37,235 +37,214 @@
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row items-stretch">
 
-<!-- ═══ HERO ART (mobile header / desktop left panel) ═══════════════════════ -->
-<div class="relative w-full h-[38vh] lg:h-auto lg:w-[55%] overflow-hidden select-none flex-shrink-0 bg-navy">
+<!-- ═══ ARTE DA YARA (topo no celular / metade esquerda no computador) ═══════ -->
+<div class="relative w-full h-[46vh] lg:h-auto lg:min-h-screen lg:w-[58%] overflow-hidden select-none flex-shrink-0 bg-navy">
   <img src="yara-welcome.jpg" alt="Capy Yara acenando na floresta mágica" loading="eager"
        class="hero-art absolute inset-0 w-full h-full"/>
-  <!-- overlay gradient for legibility -->
-  <div class="absolute inset-0 bg-gradient-to-t from-navy via-navy/10 to-navy/40 lg:from-navy/90 lg:via-transparent lg:to-navy/30"></div>
-  <div class="absolute inset-0 bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-navy/10"></div>
+  <div class="absolute inset-0 bg-gradient-to-t from-navy via-transparent to-navy/30 lg:from-navy/80 lg:via-transparent lg:to-navy/20"></div>
 
-  <!-- logo + tagline -->
-  <div class="absolute inset-x-0 top-0 p-6 lg:p-10 flex items-center gap-3">
+  <div class="absolute inset-x-0 top-0 p-5 lg:p-10 flex items-center gap-3">
     <div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-white/15 backdrop-blur flex items-center justify-center shadow-lg">
-      <span class="text-xl lg:text-2xl">🐾</span>
+      <span class="text-xl lg:text-2xl" aria-hidden="true">🐾</span>
     </div>
     <p class="font-headline text-white text-lg lg:text-xl font-extrabold drop-shadow-md">Capy English</p>
   </div>
 
-  <div class="absolute inset-x-0 bottom-0 p-6 lg:p-10">
-    <p class="font-headline text-white text-2xl lg:text-4xl font-extrabold leading-tight drop-shadow-lg max-w-sm">
+  <div class="absolute inset-x-0 bottom-0 p-5 pb-10 lg:p-10">
+    <h1 class="font-headline text-white text-2xl lg:text-4xl font-extrabold leading-tight drop-shadow-lg max-w-sm">
       A floresta da Yara<br/>te espera.
-    </p>
-    <p class="font-body text-white/85 text-sm lg:text-base mt-2 drop-shadow-md max-w-xs lg:max-w-sm">
-      Aprenda inglês do seu jeito, no seu ritmo.
-    </p>
+    </h1>
   </div>
 </div>
 
-<!-- ═══ RIGHT PANEL ═════════════════════════════════════════════════════════ -->
-<div class="flex-1 flex flex-col items-center justify-center px-6 py-8 lg:py-12 overflow-y-auto bg-white dark:bg-slate-900 relative -mt-6 lg:mt-0 rounded-t-3xl lg:rounded-none z-10">
+<!-- ═══ PAINEL DE ENTRADA ═══════════════════════════════════════════════════ -->
+<main class="flex-1 flex flex-col items-center justify-center px-5 py-8 lg:py-12 overflow-y-auto bg-white dark:bg-slate-900 relative -mt-6 lg:mt-0 rounded-t-3xl lg:rounded-none z-10">
+  <div class="w-full max-w-sm animate-fade-in flex flex-col gap-3">
 
-  <!-- auth card -->
-  <div class="w-full max-w-sm animate-fade-in">
+    <p id="aviso-login" role="alert" class="hidden rounded-2xl bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-200 font-label text-sm px-4 py-3"></p>
 
-    <!-- card header -->
-    <div class="pb-6">
-      <h1 class="font-headline text-navy dark:text-white text-2xl lg:text-3xl font-extrabold">Bem-vindo de volta 👋</h1>
-      <p class="font-body text-slate-500 dark:text-white/60 text-sm mt-1" id="header-sub">Entre para continuar sua jornada.</p>
-    </div>
+    <!-- Entrada principal: login social (só aparece o provedor ligado no Supabase) -->
+    <a id="btn-google" href="/api/auth/oauth/google" data-provedor="google"
+       class="btn-social hidden relative w-full h-14 rounded-full bg-white dark:bg-white text-slate-800 font-label font-bold text-base
+              shadow-md ring-1 ring-slate-200 hover:shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-3">
+      <svg class="w-5 h-5" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      Continuar com Google
+      <span class="selo-ultimo hidden" data-selo="google">Último acesso com Google</span>
+    </a>
 
-    <!-- pill tab switcher -->
-    <div class="pill-tabs relative flex mb-6" id="tab-bar">
-      <div class="pill-indicator"></div>
-      <button id="tab-login" data-capy-onclick="switchTab('login')"
-              class="tab-btn relative z-10 flex-1 h-11 rounded-full font-label font-bold text-sm transition-colors text-pink-brand">
-        Entrar
-      </button>
-      <button id="tab-signup" data-capy-onclick="switchTab('signup')"
-              class="tab-btn relative z-10 flex-1 h-11 rounded-full font-label font-bold text-sm transition-colors text-slate-400">
-        Criar conta
-      </button>
-    </div>
+    <a id="btn-apple" href="/api/auth/oauth/apple" data-provedor="apple"
+       class="btn-social hidden relative w-full h-14 rounded-full bg-black text-white font-label font-bold text-base
+              shadow-md hover:shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-3">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-3-.79-1.54.02-2.96.9-3.75 2.27-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.76-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.42-3.66zM14.1 5.86c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.66 1.37-.58.67-1.09 1.75-.96 2.79 1.02.08 2.05-.52 2.68-1.27z"/></svg>
+      Continuar com Apple
+      <span class="selo-ultimo hidden" data-selo="apple">Último acesso com Apple</span>
+    </a>
 
-    <!-- forms container -->
-    <div class="relative" style="min-height:340px;">
+    <!-- E-mail: rebaixado. O link abre o formulário de e-mail e senha. -->
+    <button id="btn-email" type="button" data-capy-onclick="abrirEmail()" aria-expanded="false" aria-controls="painel-email"
+            class="relative mx-auto mt-1 font-label text-sm font-bold text-slate-500 dark:text-white/70 hover:text-pink-brand transition-colors flex items-center gap-1.5 py-2">
+      <span class="material-symbols-outlined text-lg" aria-hidden="true">mail</span>
+      Continuar com e-mail
+      <span class="selo-ultimo selo-inline hidden" data-selo="email">Último acesso com e-mail</span>
+    </button>
 
-      <!-- ── LOGIN FORM ── -->
-      <div id="form-login" class="form-panel flex flex-col gap-5">
+    <div id="painel-email" class="hidden">
+      <div class="relative">
 
-        <div class="flex flex-col gap-4">
-          <!-- email -->
+        <!-- ── ENTRAR COM E-MAIL E SENHA ── -->
+        <div id="form-login" class="form-panel flex flex-col gap-5">
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="login-email" class="font-label text-xs font-bold uppercase tracking-widest text-slate-500">E-mail</label>
+              <div class="input-wrap">
+                <span class="material-symbols-outlined icon text-slate-400 text-xl" aria-hidden="true">mail</span>
+                <input id="login-email" type="email" placeholder="seu@email.com" autocomplete="email"
+                     class="w-full h-12 rounded-2xl border-2 border-slate-200 bg-slate-50 dark:bg-white/5 dark:border-white/10 dark:text-white
+                            font-body text-sm text-slate-800 placeholder:text-slate-400
+                            focus:outline-none focus:border-pink-brand transition-all"/>
+              </div>
+              <p id="err-login-email" class="text-red-500 text-xs font-label hidden"></p>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="login-password" class="font-label text-xs font-bold uppercase tracking-widest text-slate-500">Senha</label>
+              <div class="input-wrap">
+                <span class="material-symbols-outlined icon text-slate-400 text-xl" aria-hidden="true">lock</span>
+                <input id="login-password" type="password" placeholder="••••••••" autocomplete="current-password"
+                     class="w-full h-12 rounded-2xl border-2 border-slate-200 bg-slate-50 dark:bg-white/5 dark:border-white/10 dark:text-white
+                            font-body text-sm text-slate-800 placeholder:text-slate-400
+                            focus:outline-none focus:border-pink-brand transition-all pr-12"/>
+                <button type="button" data-capy-onclick="togglePw('login-password', this)" class="eye-btn text-slate-400 hover:text-slate-600 transition-colors" aria-label="Mostrar ou esconder a senha">
+                <span class="material-symbols-outlined text-xl">visibility</span>
+              </button>
+              </div>
+              <p id="err-login-password" class="text-red-500 text-xs font-label hidden"></p>
+              <!-- Não entra com senha: manda um link de acesso para o e-mail (também serve para quem esqueceu a senha). -->
+              <button id="btn-link-acesso" type="button" data-capy-onclick="forgotPassword()" class="self-start font-label text-xs text-pink-brand hover:underline mt-0.5">
+                Esqueci a senha · receber link de acesso por e-mail
+              </button>
+            </div>
+          </div>
+
+          <button type="button" data-capy-onclick="handleLogin()"
+                  class="btn-gradient w-full h-12 rounded-full font-label font-bold text-white text-sm
+                         shadow-lg shadow-pink-brand/30 flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-xl" style="font-variation-settings:'FILL' 1;" aria-hidden="true">login</span>
+            Entrar
+          </button>
+
+          <p id="err-login-general" class="text-red-500 text-xs font-label text-center hidden"></p>
+        </div>
+
+        <!-- ── CRIAR CONTA ── -->
+        <div id="form-signup" class="form-panel hidden-panel flex flex-col gap-4">
+          <p class="font-headline text-navy dark:text-white text-lg font-extrabold">Criar conta grátis</p>
+
+          <div class="flex flex-col gap-2">
+            <span class="font-label text-xs font-bold uppercase tracking-widest text-slate-500">Escolha sua Capy</span>
+            <div id="avatar-row" class="flex gap-2 flex-wrap"></div>
+          </div>
+
           <div class="flex flex-col gap-1.5">
-            <label class="font-label text-xs font-bold uppercase tracking-widest text-slate-500">Email</label>
+            <label for="signup-name" class="font-label text-xs font-bold uppercase tracking-widest text-slate-500">Como quer ser chamado</label>
             <div class="input-wrap">
-              <span class="material-symbols-outlined icon text-slate-400 text-xl">mail</span>
-              <input id="login-email" type="email" placeholder="your@email.com" autocomplete="email"
+              <span class="material-symbols-outlined icon text-slate-400 text-xl" aria-hidden="true">badge</span>
+              <input id="signup-name" type="text" placeholder="ex.: Luna, Mateus…" autocomplete="name" maxlength="24"
                      class="w-full h-12 rounded-2xl border-2 border-slate-200 bg-slate-50 dark:bg-white/5 dark:border-white/10 dark:text-white
                             font-body text-sm text-slate-800 placeholder:text-slate-400
                             focus:outline-none focus:border-pink-brand transition-all"/>
             </div>
-            <p id="err-login-email" class="text-red-500 text-xs font-label hidden"></p>
+            <p id="err-signup-name" class="text-red-500 text-xs font-label hidden"></p>
           </div>
 
-          <!-- password -->
           <div class="flex flex-col gap-1.5">
-            <div class="flex justify-between items-center">
-              <label class="font-label text-xs font-bold uppercase tracking-widest text-slate-500">Senha</label>
-              <button data-capy-onclick="forgotPassword()" class="font-label text-xs text-pink-brand hover:underline">Entrar com link no e-mail</button>
-            </div>
+            <label for="signup-email" class="font-label text-xs font-bold uppercase tracking-widest text-slate-500">E-mail</label>
             <div class="input-wrap">
-              <span class="material-symbols-outlined icon text-slate-400 text-xl">lock</span>
-              <input id="login-password" type="password" placeholder="••••••••" autocomplete="current-password"
+              <span class="material-symbols-outlined icon text-slate-400 text-xl" aria-hidden="true">mail</span>
+              <input id="signup-email" type="email" placeholder="seu@email.com" autocomplete="email"
+                     class="w-full h-12 rounded-2xl border-2 border-slate-200 bg-slate-50 dark:bg-white/5 dark:border-white/10 dark:text-white
+                            font-body text-sm text-slate-800 placeholder:text-slate-400
+                            focus:outline-none focus:border-pink-brand transition-all"/>
+            </div>
+            <p id="err-signup-email" class="text-red-500 text-xs font-label hidden"></p>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="signup-password" class="font-label text-xs font-bold uppercase tracking-widest text-slate-500">Senha</label>
+            <div class="input-wrap">
+              <span class="material-symbols-outlined icon text-slate-400 text-xl" aria-hidden="true">lock</span>
+              <input id="signup-password" type="password" placeholder="Mínimo de 12 caracteres" autocomplete="new-password" minlength="12" data-capy-oninput="updateStrength()"
                      class="w-full h-12 rounded-2xl border-2 border-slate-200 bg-slate-50 dark:bg-white/5 dark:border-white/10 dark:text-white
                             font-body text-sm text-slate-800 placeholder:text-slate-400
                             focus:outline-none focus:border-pink-brand transition-all pr-12"/>
-              <button data-capy-onclick="togglePw('login-password', this)" class="eye-btn text-slate-400 hover:text-slate-600 transition-colors">
+              <button type="button" data-capy-onclick="togglePw('signup-password', this)" class="eye-btn text-slate-400 hover:text-slate-600 transition-colors" aria-label="Mostrar ou esconder a senha">
                 <span class="material-symbols-outlined text-xl">visibility</span>
               </button>
             </div>
-            <p id="err-login-password" class="text-red-500 text-xs font-label hidden"></p>
+            <div class="flex gap-1 mt-0.5" id="strength-bar">
+              <div class="strength-seg flex-1 bg-slate-200" id="s1"></div>
+              <div class="strength-seg flex-1 bg-slate-200" id="s2"></div>
+              <div class="strength-seg flex-1 bg-slate-200" id="s3"></div>
+              <div class="strength-seg flex-1 bg-slate-200" id="s4"></div>
+            </div>
+            <p id="strength-label" class="text-[11px] font-label text-slate-400"></p>
+            <p id="err-signup-password" class="text-red-500 text-xs font-label hidden"></p>
           </div>
 
-          <!-- remember me -->
-          <label class="flex items-center gap-2.5 cursor-pointer select-none">
-            <input id="remember-me" type="checkbox" class="w-4 h-4 rounded accent-pink-500"/>
-            <span class="font-label text-sm text-slate-600">Lembrar de mim</span>
-          </label>
+          <div class="flex flex-col gap-1.5">
+            <label for="signup-confirm" class="font-label text-xs font-bold uppercase tracking-widest text-slate-500">Confirmar senha</label>
+            <div class="input-wrap">
+              <span class="material-symbols-outlined icon text-slate-400 text-xl" aria-hidden="true">lock_reset</span>
+              <input id="signup-confirm" type="password" placeholder="Repita a senha" autocomplete="new-password"
+                     class="w-full h-12 rounded-2xl border-2 border-slate-200 bg-slate-50 dark:bg-white/5 dark:border-white/10 dark:text-white
+                            font-body text-sm text-slate-800 placeholder:text-slate-400
+                            focus:outline-none focus:border-pink-brand transition-all pr-12"/>
+              <button type="button" data-capy-onclick="togglePw('signup-confirm', this)" class="eye-btn text-slate-400 hover:text-slate-600 transition-colors" aria-label="Mostrar ou esconder a senha">
+                <span class="material-symbols-outlined text-xl">visibility</span>
+              </button>
+            </div>
+            <p id="err-signup-confirm" class="text-red-500 text-xs font-label hidden"></p>
+          </div>
+
+          <button type="button" data-capy-onclick="handleSignup()"
+                  class="btn-gradient w-full h-12 rounded-full font-label font-bold text-white text-sm
+                         shadow-lg shadow-pink-brand/30 flex items-center justify-center gap-2 mt-1">
+            <span class="material-symbols-outlined text-xl" style="font-variation-settings:'FILL' 1;" aria-hidden="true">person_add</span>
+            Criar conta
+          </button>
+
+          <p id="err-signup-general" class="text-red-500 text-xs font-label text-center hidden"></p>
         </div>
-
-        <!-- submit -->
-        <button data-capy-onclick="handleLogin()"
-                class="btn-gradient w-full h-12 rounded-2xl font-label font-bold text-white text-sm
-                       active:scale-95
-                       shadow-lg shadow-pink-brand/30 flex items-center justify-center gap-2">
-          <span class="material-symbols-outlined text-xl" style="font-variation-settings:'FILL' 1;">login</span>
-          Entrar
-        </button>
-
-        <p id="err-login-general" class="text-red-500 text-xs font-label text-center hidden"></p>
-      </div>
-
-      <!-- ── SIGN UP FORM ── -->
-      <div id="form-signup" class="form-panel hidden-panel flex flex-col gap-4">
-
-        <!-- avatar picker -->
-        <div class="flex flex-col gap-2">
-          <label class="font-label text-xs font-bold uppercase tracking-widest text-slate-500">Escolha seu avatar</label>
-          <div id="avatar-row" class="flex gap-2 flex-wrap">
-            <!-- rendered by JS -->
-          </div>
-        </div>
-
-        <!-- name -->
-        <div class="flex flex-col gap-1.5">
-          <label class="font-label text-xs font-bold uppercase tracking-widest text-slate-500">Como quer ser chamado</label>
-          <div class="input-wrap">
-            <span class="material-symbols-outlined icon text-slate-400 text-xl">badge</span>
-            <input id="signup-name" type="text" placeholder="e.g. Luna, Mateo…" maxlength="24" autocomplete="name"
-                   class="w-full h-12 rounded-2xl border-2 border-slate-200 bg-slate-50 dark:bg-white/5 dark:border-white/10 dark:text-white
-                          font-body text-sm text-slate-800 placeholder:text-slate-400
-                          focus:outline-none focus:border-pink-brand transition-all"/>
-          </div>
-          <p id="err-signup-name" class="text-red-500 text-xs font-label hidden"></p>
-        </div>
-
-        <!-- email -->
-        <div class="flex flex-col gap-1.5">
-          <label class="font-label text-xs font-bold uppercase tracking-widest text-slate-500">Email</label>
-          <div class="input-wrap">
-            <span class="material-symbols-outlined icon text-slate-400 text-xl">mail</span>
-            <input id="signup-email" type="email" placeholder="your@email.com" autocomplete="email"
-                   class="w-full h-12 rounded-2xl border-2 border-slate-200 bg-slate-50 dark:bg-white/5 dark:border-white/10 dark:text-white
-                          font-body text-sm text-slate-800 placeholder:text-slate-400
-                          focus:outline-none focus:border-pink-brand transition-all"/>
-          </div>
-          <p id="err-signup-email" class="text-red-500 text-xs font-label hidden"></p>
-        </div>
-
-        <!-- password -->
-        <div class="flex flex-col gap-1.5">
-          <label class="font-label text-xs font-bold uppercase tracking-widest text-slate-500">Senha</label>
-          <div class="input-wrap">
-            <span class="material-symbols-outlined icon text-slate-400 text-xl">lock</span>
-            <input id="signup-password" type="password" placeholder="Min. 12 characters" minlength="12" autocomplete="new-password"
-                   data-capy-oninput="updateStrength()"
-                   class="w-full h-12 rounded-2xl border-2 border-slate-200 bg-slate-50 dark:bg-white/5 dark:border-white/10 dark:text-white
-                          font-body text-sm text-slate-800 placeholder:text-slate-400
-                          focus:outline-none focus:border-pink-brand transition-all pr-12"/>
-            <button data-capy-onclick="togglePw('signup-password', this)" class="eye-btn text-slate-400 hover:text-slate-600 transition-colors">
-              <span class="material-symbols-outlined text-xl">visibility</span>
-            </button>
-          </div>
-          <!-- strength meter -->
-          <div class="flex gap-1 mt-0.5" id="strength-bar">
-            <div class="strength-seg flex-1 bg-slate-200" id="s1"></div>
-            <div class="strength-seg flex-1 bg-slate-200" id="s2"></div>
-            <div class="strength-seg flex-1 bg-slate-200" id="s3"></div>
-            <div class="strength-seg flex-1 bg-slate-200" id="s4"></div>
-          </div>
-          <p id="strength-label" class="text-[11px] font-label text-slate-400"></p>
-          <p id="err-signup-password" class="text-red-500 text-xs font-label hidden"></p>
-        </div>
-
-        <!-- confirm -->
-        <div class="flex flex-col gap-1.5">
-          <label class="font-label text-xs font-bold uppercase tracking-widest text-slate-500">Confirmar senha</label>
-          <div class="input-wrap">
-            <span class="material-symbols-outlined icon text-slate-400 text-xl">lock_reset</span>
-            <input id="signup-confirm" type="password" placeholder="Repeat password" autocomplete="new-password"
-                   class="w-full h-12 rounded-2xl border-2 border-slate-200 bg-slate-50 dark:bg-white/5 dark:border-white/10 dark:text-white
-                          font-body text-sm text-slate-800 placeholder:text-slate-400
-                          focus:outline-none focus:border-pink-brand transition-all pr-12"/>
-            <button data-capy-onclick="togglePw('signup-confirm', this)" class="eye-btn text-slate-400 hover:text-slate-600 transition-colors">
-              <span class="material-symbols-outlined text-xl">visibility</span>
-            </button>
-          </div>
-          <p id="err-signup-confirm" class="text-red-500 text-xs font-label hidden"></p>
-        </div>
-
-        <!-- submit -->
-        <button data-capy-onclick="handleSignup()"
-                class="btn-gradient w-full h-12 rounded-2xl font-label font-bold text-white text-sm
-                       active:scale-95
-                       shadow-lg shadow-pink-brand/30 flex items-center justify-center gap-2 mt-1">
-          <span class="material-symbols-outlined text-xl" style="font-variation-settings:'FILL' 1;">person_add</span>
-          Criar conta
-        </button>
-
-        <p id="err-signup-general" class="text-red-500 text-xs font-label text-center hidden"></p>
       </div>
     </div>
 
-    <!-- divider -->
-    <div class="flex items-center gap-3 mt-2">
-      <div class="flex-1 h-px bg-slate-200 dark:bg-white/10"></div>
-      <span class="font-label text-xs text-slate-400">ou</span>
-      <div class="flex-1 h-px bg-slate-200 dark:bg-white/10"></div>
-    </div>
+    <!-- Visitante -->
+    <button type="button" data-capy-onclick="handleGuest()"
+            class="mt-2 w-full h-12 rounded-full font-label font-bold text-slate-600 dark:text-white text-sm
+                   bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 active:scale-[0.98] transition-all
+                   flex items-center justify-center gap-2">
+      <span class="text-lg" aria-hidden="true">🌿</span>
+      Entrar como visitante
+    </button>
+    <p class="text-center font-body text-[11px] text-slate-400 -mt-1">
+      O progresso de visitante fica salvo só neste aparelho.
+    </p>
 
-    <!-- guest button -->
-    <div class="pt-5">
-      <button data-capy-onclick="handleGuest()"
-              class="w-full h-12 rounded-2xl font-label font-bold text-slate-600 dark:text-white text-sm
-                     bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 active:scale-95 transition-all
-                     flex items-center justify-center gap-2">
-        <span class="text-lg">🌿</span>
-        Entrar como visitante
-      </button>
-      <p class="text-center font-body text-[11px] text-slate-400 mt-3">
-        O progresso de visitante fica salvo só neste aparelho e não acompanha você em outro.
-      </p>
-    </div>
+    <!-- Criar conta: link secundário -->
+    <p id="bottom-hint" class="mt-2 font-body text-sm text-slate-500 dark:text-white/60 text-center">
+      Ainda não tem conta?
+      <button type="button" data-capy-onclick="switchTab('signup')" class="text-pink-brand font-bold hover:underline ml-1">Criar conta grátis</button>
+    </p>
   </div>
 
-  <!-- bottom hint -->
-  <p id="bottom-hint" class="mt-6 font-body text-sm text-slate-500 text-center animate-fade-in">
-    Ainda não tem conta?
-    <button data-capy-onclick="switchTab('signup')" class="text-pink-brand font-bold hover:underline ml-1">Criar conta grátis →</button>
-  </p>
-
-</div>
+  <!-- Rodapé legal -->
+  <footer class="mt-8 w-full max-w-sm text-center font-body text-[11px] leading-relaxed text-slate-400 dark:text-white/40">
+    Ao continuar, você concorda com os
+    <a href="termos.html" class="underline hover:text-pink-brand">Termos de uso</a>
+    e a
+    <a href="privacidade.html" class="underline hover:text-pink-brand">Política de privacidade</a>.
+  </footer>
+</main>
 
 <!-- ═══ SUCCESS OVERLAY ══════════════════════════════════════════════════════ -->
 <div id="success-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-navy/95 backdrop-blur hidden">
@@ -275,7 +254,7 @@
     </div>
     <div>
       <p id="success-title" class="font-headline text-white text-3xl font-extrabold">Bem-vindo de volta!</p>
-      <p id="success-sub"   class="font-body text-white/60 text-base mt-1">Taking you to the forest…</p>
+      <p id="success-sub"   class="font-body text-white/60 text-base mt-1">Levando você para a floresta…</p>
     </div>
     <div class="flex gap-1">
       <div class="w-2 h-2 rounded-full bg-white/40 animate-bounce" style="animation-delay:0s"></div>
@@ -286,8 +265,8 @@
 </div>
 
 <script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=seg2"></script>
-<script src="assets/js/pages/4_login_capy_yara_welcomes_you-2.js?v=ext1"></script>
-  <script src="assets/js/secure-inline-events.js"></script>
+<script src="auth-secure.js?v=seg3"></script>
+<script src="assets/js/pages/4_login_capy_yara_welcomes_you-2.js?v=login2"></script>
+  <script src="assets/js/secure-inline-events.js?v=sie2"></script>
 </body>
 </html>
