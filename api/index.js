@@ -1762,6 +1762,9 @@ function paginaDoLink(res, status, { titulo, texto, campos = null, botao = '' })
     const html = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'
         + '<meta name="viewport" content="width=device-width, initial-scale=1">'
         + '<meta name="robots" content="noindex, nofollow">'
+        // Faz o navegador mandar a origem verdadeira no POST do botão (o resto
+        // do site usa no-referrer, que vira `Origin: null` num formulário).
+        + '<meta name="referrer" content="same-origin">'
         + `<title>${htmlEscapado(titulo)} · Capy Yara English</title>`
         + '<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;'
         + 'background:#001f3f;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#001f3f;padding:16px;box-sizing:border-box}'
@@ -1786,6 +1789,19 @@ function paginaLinkVencido(res) {
 }
 
 // Corpo de um <form> HTML (application/x-www-form-urlencoded), pequeno.
+// O botão "Entrar" da página do link é um <form> comum. Com o Referrer-Policy
+// no-referrer do site, o navegador manda `Origin: null` nesse POST (08/dez: o
+// aluno via {"error":"invalid_origin"}). Só para ESTA rota, `null` vale quando o
+// próprio navegador garante que o pedido saiu de uma página nossa
+// (Sec-Fetch-Site: same-origin). Um iframe sandbox de outro site também manda
+// `null`, mas com Sec-Fetch-Site cross-site — e continua recusado.
+function botaoDoLinkDoProprioSite(req, url) {
+    if (req.method !== 'POST' || url !== '/api/auth/callback') return false;
+    const origem = String(req.headers.origin || '');
+    const site = String(req.headers['sec-fetch-site'] || '').toLowerCase();
+    return origem === 'null' && site === 'same-origin';
+}
+
 function readFormBody(req, maxBytes = 4096) {
     return new Promise((resolve, reject) => {
         let body = '';
@@ -3657,7 +3673,7 @@ module.exports = async (req, res) => {
     // POST/PUT/PATCH/DELETE (sendBeacon included); the only server-to-server
     // writer, the Kiwify webhook, is handled above this point. (Outside
     // production assertOrigin lets a missing Origin through, for local tools.)
-    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method)) assertOrigin(req);
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !botaoDoLinkDoProprioSite(req, url)) assertOrigin(req);
 
     // Same-origin CORS. Credentials are never exposed to arbitrary origins.
     const origin = req.headers.origin || '';
