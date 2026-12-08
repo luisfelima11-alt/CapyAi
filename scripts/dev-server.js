@@ -1201,7 +1201,10 @@ Rules: keep every reply under 2 sentences; use beginner ${targetLanguage}; alway
         return;
     }
     // Espelha a rota "^/$" do vercel.json — a raiz serve a página de vendas.
-    const relativePath = urlPathname === '/' ? 'landing.html' : urlPathname.replace(/^\/+/, '');
+    // Espelha as rotas curtas do vercel.json (/ → landing, /apresentacao).
+    const relativePath = urlPathname === '/' ? 'landing.html'
+        : /^\/apresentacao\/?$/.test(urlPathname) ? 'apresentacao.html'
+        : urlPathname.replace(/^\/+/, '');
     const segments = relativePath.split('/').filter(Boolean);
     const blockedTopLevel = new Set(['api', 'scripts', 'supabase', 'node_modules', 'security-audit-private']);
     const blockedFiles = new Set(['database.json', 'auth.js', 'package.json', 'package-lock.json', 'vercel.json']);
