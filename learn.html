@@ -2564,9 +2564,15 @@ const NIVEL_DA_TRILHA = { beginner: 'starter', elementary: 'elementary', interme
     return;
   }
   const testeFeito = localStorage.getItem('capyPlacementDone');
-  const cache = typeof Auth !== 'undefined' ? Auth.getSession() : null;
   const ehVisitante = s => !s || s.id === 'guest' || s.role === 'guest';
-  if (!testeFeito && ehVisitante(cache)) { window.location.href = 'placement_test.html'; return; }
+  // A sessao CONFERIDA no servidor, nao o cache do aparelho (08/dez): quem entra
+  // pelo link de acesso chega aqui com o cookie valido e o cache ainda vazio
+  // (navegador do WhatsApp, aparelho novo). Olhando so o cache, o aluno com
+  // conta era tratado como visitante e mandado para o teste de nivel.
+  const sessao = typeof Auth !== 'undefined'
+    ? await Auth.ready().then(u => u || Auth.getSession(), () => Auth.getSession())
+    : null;
+  if (!testeFeito && ehVisitante(sessao)) { window.location.href = 'placement_test.html'; return; }
   if (typeof Auth === 'undefined') return;
   const onboardingOk = await Auth.checkOnboarding();   // sem onboarding: já foi para onboarding.html
   if (!onboardingOk || testeFeito) return;

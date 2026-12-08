@@ -6,11 +6,11 @@ const { test, expect } = require('playwright/test');
 
 const ALUNA = { id: 'aluna-teste', name: 'Ana Souza', email: 'ana@example.test', role: 'student' };
 
-async function abrir(page, { sessao, perfil, local = {} }) {
-  await page.addInitScript(({ sessao, local }) => {
-    if (sessao) localStorage.setItem('capySession', JSON.stringify(sessao));
+async function abrir(page, { sessao, perfil, local = {}, semCache = false }) {
+  await page.addInitScript(({ sessao, local, semCache }) => {
+    if (sessao && !semCache) localStorage.setItem('capySession', JSON.stringify(sessao));
     for (const [k, v] of Object.entries(local)) localStorage.setItem(k, v);
-  }, { sessao, local });
+  }, { sessao, local, semCache });
   await page.route('**/api/**', route => {
     const caminho = new URL(route.request().url()).pathname;
     if (caminho === '/api/auth/session') {
@@ -58,5 +58,21 @@ test('visitante (sessão antiga de convidado) sem o teste também vai para o tes
 
 test('aluna com conta e sem onboarding vai para o onboarding', async ({ page }) => {
   await abrir(page, { sessao: ALUNA, perfil: { onboarding_complete: false } });
+  await expect(page).toHaveURL(/\/onboarding\.html/);
+});
+
+// 08/dez: quem entra pelo link de acesso chega à trilha num navegador "novo"
+// (o do WhatsApp, por exemplo): a sessão está só no cookie, e o cache do
+// aparelho (capySession) ainda está vazio. A trilha olhava só o cache e mandava
+// o aluno com conta para o teste de nível, como se fosse visitante.
+test('aluno que acabou de entrar pelo link (sem cache no aparelho) não vai para o teste de nível', async ({ page }) => {
+  await abrir(page, { sessao: ALUNA, semCache: true, perfil: { onboarding_complete: true, english_level: 'elementary' } });
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('capyPlacementDone'))).toBe('1');
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/\/learn\.html(\?.*)?$/);
+});
+
+test('aluno que acabou de entrar pelo link e ainda não fez o onboarding vai para o onboarding, não para o teste', async ({ page }) => {
+  await abrir(page, { sessao: ALUNA, semCache: true, perfil: { onboarding_complete: false } });
   await expect(page).toHaveURL(/\/onboarding\.html/);
 });
