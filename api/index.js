@@ -1780,6 +1780,69 @@ function voltarAoLogin(res, motivo) {
     res.end();
 }
 
+// ── Link de acesso: a página "Entrar" e a página de link vencido (07/dez/2026) ──
+// O link de acesso (token_hash) é de uso único. Até 07/dez o GET do callback
+// gastava o token assim que alguém abria o endereço, inclusive um robô de
+// prévia (WhatsApp, Gmail, antivírus) e sem o aluno tocar em nada. Quando o link
+// falhava, o aluno via um JSON técnico e não sabia que bastava pedir outro.
+// Agora o GET só mostra um botão, e quem gasta o token é o POST desse botão.
+const LINK_TIPOS_PERMITIDOS = new Set(['recovery', 'email', 'signup', 'invite', 'magiclink']);
+
+function htmlEscapado(valor) {
+    return String(valor == null ? '' : valor).replace(/[&<>"']/g, c => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function paginaDoLink(res, status, { titulo, texto, campos = null, botao = '' }) {
+    const form = campos
+        ? `<form method="post" action="/api/auth/callback">`
+          + Object.entries(campos).map(([k, v]) => `<input type="hidden" name="${htmlEscapado(k)}" value="${htmlEscapado(v)}">`).join('')
+          + `<button type="submit">${htmlEscapado(botao)}</button></form>`
+        : `<a class="btn" href="/4_Login_Capy_Yara_Welcomes_You.html">Ir para a tela de entrada</a>`;
+    const html = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'
+        + '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        + '<meta name="robots" content="noindex, nofollow">'
+        + `<title>${htmlEscapado(titulo)} · Capy Yara English</title>`
+        + '<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;'
+        + 'background:#001f3f;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#001f3f;padding:16px;box-sizing:border-box}'
+        + 'main{background:#fff;border-radius:3rem;padding:40px 28px;max-width:420px;width:100%;text-align:center}'
+        + 'h1{font-size:1.5rem;font-weight:900;margin:12px 0}p{color:#475569;line-height:1.5}'
+        + 'button,.btn{display:inline-block;margin-top:16px;background:#ec4899;color:#fff;font-weight:800;font-size:1.05rem;'
+        + 'border:0;border-radius:9999px;padding:14px 40px;cursor:pointer;text-decoration:none}'
+        + 'button:active,.btn:active{transform:scale(.98)}</style></head><body><main>'
+        + `<div style="font-size:3rem" aria-hidden="true">🐾</div><h1>${htmlEscapado(titulo)}</h1>`
+        + `<p>${htmlEscapado(texto)}</p>${form}</main></body></html>`;
+    res.statusCode = status;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(html);
+}
+
+function paginaLinkVencido(res) {
+    paginaDoLink(res, 400, {
+        titulo: 'Este link venceu',
+        texto: 'O link de acesso vale por pouco tempo e só pode ser usado uma vez. Peça um link novo ao seu professor, ou entre com o seu e-mail e a sua senha.',
+    });
+}
+
+// Corpo de um <form> HTML (application/x-www-form-urlencoded), pequeno.
+function readFormBody(req, maxBytes = 4096) {
+    return new Promise((resolve, reject) => {
+        let body = '';
+        let exceeded = false;
+        req.on('data', c => {
+            if (exceeded) return;
+            body += c;
+            if (body.length > maxBytes) {
+                exceeded = true;
+                reject(new HttpError(413, 'payload_too_large', 'Request body is too large.'));
+            }
+        });
+        req.on('end', () => { if (!exceeded) resolve(new URLSearchParams(body)); });
+        req.on('error', reject);
+    });
+}
+
 // Free text from the student that ends up inside a prompt (a name, a topic,
 // a sentence). Unlike textoParaPrompt (slugs and titles) it keeps ordinary
 // punctuation, but drops markup, backticks, braces and control characters,
@@ -3745,10 +3808,17 @@ module.exports = async (req, res) => {
         return;
     }
 
-    if (req.method === 'GET' && url === '/api/auth/callback') {
-        const qs = new URL(req.url, 'http://localhost').searchParams;
-        // Volta do Google/Apple: o state tem que ser o deste navegador.
-        const st = qs.get('st');
+    // GET com token_hash: só mostra o botão "Entrar" (nada é gasto aqui; um robô
+    // de prévia que abre o link não consome o token). O POST do botão verifica.
+    // GET com code (PKCE): continua direto, porque sem o cookie do verificador,
+    // que só existe no navegador de quem pediu, nenhum robô consegue trocar o code.
+    if ((req.method === 'GET' || req.method === 'POST') && url === '/api/auth/callback') {
+        const qs = req.method === 'POST'
+            ? await readFormBody(req)
+            : new URL(req.url, 'http://localhost').searchParams;
+        const code = req.method === 'GET' ? (qs.get('code') || '') : '';
+        // Volta do Google/Apple (só GET): o state tem que ser o deste navegador.
+        const st = req.method === 'GET' ? qs.get('st') : null;
         if (st !== null) {
             const esperado = parseCookies(req)[COOKIE_NAMES.oauthState] || '';
             clearOAuthStateCookie(res);
@@ -3759,15 +3829,11 @@ module.exports = async (req, res) => {
         }
         // Quem cancela na tela do Google (ou o provedor recusa) volta ao login
         // com um aviso curto — nunca o texto do provedor na tela.
-        if (qs.get('error') || qs.get('error_code')) {
+        if (req.method === 'GET' && (qs.get('error') || qs.get('error_code'))) {
             clearPkceCookie(res);
             voltarAoLogin(res, 'oauth_cancelado');
             return;
         }
-        const code = qs.get('code') || '';
-        const tokenHash = qs.get('token_hash') || '';
-        const type = qs.get('type') || 'recovery';
-        const allowedTypes = new Set(['recovery', 'email', 'signup', 'invite', 'magiclink']);
         let session;
         if (st !== null) {
             // Login social: qualquer falha volta à tela de login com um aviso,
@@ -3791,22 +3857,43 @@ module.exports = async (req, res) => {
             res.end();
             return;
         }
-        if (code) {
-            const verifier = parseCookies(req)[COOKIE_NAMES.pkce] || '';
-            if (!verifier) throw new HttpError(400, 'missing_pkce_verifier', 'Authentication flow expired.');
-            session = await exchangePkceCode(code, verifier);
-            clearPkceCookie(res);
-        } else {
-            if (!tokenHash || !allowedTypes.has(type)) throw new HttpError(400, 'invalid_auth_callback', 'Invalid authentication callback.');
-            session = await verifyEmailToken(tokenHash, type);
+        const tokenHash = qs.get('token_hash') || '';
+        const type = qs.get('type') || 'recovery';
+        const requestedNext = qs.get('next') || '/account.html?reset=1';
+        if (!code && (!tokenHash || !LINK_TIPOS_PERMITIDOS.has(type))) { paginaLinkVencido(res); return; }
+        if (!code && req.method === 'GET') {
+            paginaDoLink(res, 200, {
+                titulo: 'Quase lá!',
+                texto: 'Toque no botão para entrar na Capy Yara English.',
+                campos: { token_hash: tokenHash, type, next: caminhoInterno(requestedNext) || '/account.html' },
+                botao: 'Entrar',
+            });
+            return;
+        }
+        try {
+            if (code) {
+                const verifier = parseCookies(req)[COOKIE_NAMES.pkce] || '';
+                if (!verifier) throw new HttpError(400, 'missing_pkce_verifier', 'Authentication flow expired.');
+                session = await exchangePkceCode(code, verifier);
+                clearPkceCookie(res);
+            } else {
+                session = await verifyEmailToken(tokenHash, type);
+            }
+        } catch (error) {
+            // Link vencido, já usado ou cortado: o aluno precisa ler o que fazer,
+            // não um JSON. Falha do provedor (5xx) continua indo para o log.
+            if (error.status >= 500) throw error;
+            console.warn('[auth/callback] link recusado:', error.code || error.status);
+            paginaLinkVencido(res);
+            return;
         }
         setSessionCookies(res, session);
         // The e-mailed link proves inbox ownership: the only place allowed to
         // claim an existing account row by e-mail.
         if (session.user) await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
-        const requestedNext = qs.get('next') || '/account.html?reset=1';
         const next = caminhoInterno(requestedNext) || '/account.html';
-        res.statusCode = 302;
+        // 303 depois do POST: o navegador abre o destino com GET.
+        res.statusCode = req.method === 'POST' ? 303 : 302;
         res.setHeader('Location', next);
         res.end();
         return;

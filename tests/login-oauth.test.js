@@ -210,12 +210,13 @@ test('callback: cancelado no Google, code vencido e conta duplicada voltam ao lo
   }
 });
 
-test('link mágico (token_hash) continua igual', async () => {
+test('link mágico (token_hash): o GET só mostra o botão; o POST do botão entra', async () => {
   const h = harness();
-  const res = await h.call({ url: '/api/auth/callback?token_hash=hash&type=magiclink&next=%2Flearn.html' });
-  assert.equal(res.statusCode, 302);
-  assert.equal(res.headers.location, '/learn.html');
-  assert.equal(cookieValue(res, h.names.access), 'mock-google-access');
+  const pagina = await h.call({ url: '/api/auth/callback?token_hash=hash&type=magiclink&next=%2Flearn.html' });
+  assert.equal(pagina.statusCode, 200);
+  assert.match(pagina.body, /Quase lá!/);
+  assert.equal(cookieValue(pagina, h.names.access), '', 'abrir o link não gasta o token');
+  assert.equal(h.calls.some(c => c.url.pathname === '/auth/v1/verify'), false);
 });
 
 test('tela de login: sem abas, Google em primeiro, e-mail atrás de link, termos no rodapé', () => {
@@ -229,4 +230,12 @@ test('tela de login: sem abas, Google em primeiro, e-mail atrás de link, termos
   assert.match(html, /receber link de acesso por e-mail/);
   assert.doesNotMatch(html, /Entrar com link no e-mail/);
   assert.doesNotMatch(html.replace(/<[^>]+>/g, ' '), /gram[aá]tica|grammar/i);
+});
+
+test('volta do Google sem code (com state certo) vai para o login, não para a página de link vencido', async () => {
+  const st = 'estado-certo-1234567890123456789012345678901';
+  const h = harness({ google: true });
+  const res = await h.call({ url: `/api/auth/callback?st=${st}`, headers: { cookie: `${h.names.oauthState}=${st}; ${h.names.pkce}=v` } });
+  assert.equal(res.statusCode, 302);
+  assert.equal(location(res).searchParams.get('reason'), 'oauth_falhou');
 });
