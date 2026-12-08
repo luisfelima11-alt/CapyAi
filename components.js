@@ -323,11 +323,11 @@ const Components = {
                     </button>
                     <button data-capy-href="2_Flashcard_Journey_Expedition_Edition.html" class="flex flex-col items-center gap-2 bg-cyan-50 dark:bg-cyan-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'flashcards' ? 'ring-2 ring-cyan-400' : ''}">
                         <span class="material-symbols-outlined text-cyan-500 text-2xl" style="${ico}${cheio(true)}">style</span>
-                        <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">🃏 Flashcards</span>
+                        <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Flashcards</span>
                     </button>
                     <button data-capy-href="quadro.html" class="flex flex-col items-center gap-2 bg-lime-50 dark:bg-lime-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'quadro' ? 'ring-2 ring-lime-400' : ''}">
                         <span class="material-symbols-outlined text-lime-500 text-2xl" style="${ico}${cheio(true)}">stylus</span>
-                        <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">🖊️ Quadro</span>
+                        <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Quadro</span>
                     </button>
                     <button data-capy-href="entrevista.html" class="flex flex-col items-center gap-2 bg-violet-50 dark:bg-violet-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all">
                         <span class="material-symbols-outlined text-violet-500 text-2xl" style="${ico}${cheio(true)}">work</span>

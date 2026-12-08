@@ -253,7 +253,7 @@ const Store = {
     async syncPlanFromServer({ force = false } = {}) {
         try {
             const session = JSON.parse(localStorage.getItem('capySession') || 'null');
-            if (!session || !session.id || session.id === 'guest') return;
+            if (!session || !session.id || session.id === 'guest' || session.role === 'guest') return;
             const lastSync = parseInt(localStorage.getItem('capyPlanSyncedAt') || '0', 10);
             const oneHour = 60 * 60 * 1000;
             if (!force && (Date.now() - lastSync) < oneHour) return;
