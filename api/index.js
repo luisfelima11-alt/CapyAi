@@ -3794,10 +3794,26 @@ module.exports = async (req, res) => {
             paginaLinkVencido(res);
             return;
         }
-        setSessionCookies(res, session);
         // The e-mailed link proves inbox ownership: the only place allowed to
-        // claim an existing account row by e-mail.
-        if (session.user) await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
+        // claim an existing account row by e-mail. Liga a conta ANTES de gravar
+        // os cookies (08/dez), como o /api/auth/login: se a ligacao falhar
+        // (e-mail repetido em duas contas, conta ligada a outro login), o aluno
+        // ve uma pagina em portugues com o que fazer, em vez de um JSON, e nao
+        // fica com meia sessao que o devolve ao login em toda pagina.
+        if (session.user) {
+            try {
+                await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
+            } catch (error) {
+                if (!(error instanceof HttpError) || error.status >= 500) throw error;
+                console.warn('[auth/callback] conta nao ligada:', error.code || error.status);
+                paginaDoLink(res, 409, {
+                    titulo: 'Sua conta precisa de um ajuste',
+                    texto: 'Encontramos sua conta, mas ela precisa de um ajuste rápido antes de você entrar. Avise o seu professor: ele resolve e te manda um link novo.',
+                });
+                return;
+            }
+        }
+        setSessionCookies(res, session);
         const next = caminhoInterno(requestedNext) || '/account.html';
         // 303 depois do POST: o navegador abre o destino com GET.
         res.statusCode = req.method === 'POST' ? 303 : 302;

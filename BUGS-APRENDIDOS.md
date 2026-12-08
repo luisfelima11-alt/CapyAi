@@ -1,5 +1,27 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-08 — Quem entrava pelo link de acesso caía no teste de nível (e conta não ligada virava JSON)
+
+**Sintoma (achado na revisão antes de mandar o link ao Jadson):**
+1. O aluno com conta que entra pelo link chega à trilha num navegador "novo" (o do WhatsApp, por exemplo) e é mandado para o teste de nível, como se fosse visitante.
+2. Se a ligação da conta falhasse (o mesmo e-mail em duas contas, ou conta ligada a outro login), ele via um JSON técnico e ficava com meia sessão.
+
+**Causa raiz:**
+1. `learn.html` (`conferirOnboardingETeste`) decidia "visitante?" pelo cache do aparelho (`Auth.getSession()`), lido antes de o `Auth.ready()` conferir o cookie. O callback do link é no servidor e não grava o cache.
+2. `/api/auth/callback` gravava os cookies e só depois chamava o `ensureAppAccount`.
+
+**Correção:**
+1. A trilha espera o `Auth.ready()`, e o cache só vale se a rede falhar.
+2. O callback liga a conta antes dos cookies. Se a ligação falhar, mostra a página "Sua conta precisa de um ajuste".
+
+**Como pegar isso de novo:**
+- `tests/trilha-teste-de-nivel.spec.js` › aluno que acabou de entrar pelo link (sem cache), nos casos com e sem onboarding;
+- `tests/magic-link-auth.test.js` › conta que não liga: página em português, sem cookies.
+
+**Por que aconteceu:** os testes da trilha sempre gravavam o cache `capySession` antes de abrir a página, e nunca simularam um aparelho novo.
+
+---
+
 ## 2026-12-08 — Botão "Entrar" do link de acesso dava {"error":"invalid_origin"}
 
 **Sintoma:** depois do #84, ao tocar em Entrar na página "Quase lá!", o aluno via `{"error":"invalid_origin","message":"Request origin is not allowed."}`.
