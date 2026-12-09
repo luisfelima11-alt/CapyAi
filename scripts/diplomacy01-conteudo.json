@@ -1,0 +1,227 @@
+{
+  "aula": 1,
+  "sufixo": "diplomacy1",
+  "tetoPalavras": 12,
+  "personagens": {
+    "yara": "💼 Clara",
+    "client": "🎻 Andrei"
+  },
+  "seo": {
+    "titulo": "Nice to Meet You — apresentar-se no trabalho em inglês — Aula 1 English for Diplomacy",
+    "descricao": "Apresente-se num evento internacional em inglês: de onde você é, o que estudou, onde trabalha e em que está trabalhando. Aula 1 do curso English for Diplomacy da Capy English, para quem trabalha com relações internacionais."
+  },
+  "hero": {
+    "badge": "Lesson 01 · English for Diplomacy",
+    "emoji": "🌍",
+    "titulo1": "Nice to",
+    "titulo2": "Meet You",
+    "sub": "Num evento internacional em Bucareste, a Clara conhece o Andrei, do Ministério das Relações Exteriores. Aprenda a se apresentar no trabalho: quem você é, o que estudou, o que faz e em que está trabalhando.",
+    "tags": [
+      "Apresentação profissional",
+      "I work as · I studied · I've lived",
+      "A1+ → A2"
+    ],
+    "flutuantes": [
+      "🌍",
+      "🤝",
+      "🎻",
+      "💼"
+    ]
+  },
+  "dialogo": {
+    "h2": "🤝 Nice to Meet You",
+    "sub": "🌍 Num evento de boas-vindas em Bucareste, a Clara conhece o Andrei. Ouça primeiro, depois leia a tradução.",
+    "achar": [
+      "I'm from… but I live in…",
+      "I work as…",
+      "I studied…",
+      "What are you working on?"
+    ]
+  },
+  "expressoesSub": "Frases prontas para se apresentar e puxar conversa num evento de trabalho. Uma por slide.",
+  "vocab": [
+    { "en": "background", "pt": "formação, experiência", "ex": "My background is in political science.", "emoji": "🎓", "tema": "area" },
+    { "en": "international relations", "pt": "relações internacionais", "ex": "I studied international relations.", "emoji": "🌐", "tema": "area" },
+    { "en": "foreign affairs", "pt": "relações exteriores", "ex": "He works at the Ministry of Foreign Affairs.", "emoji": "🏛️", "tema": "area" },
+    { "en": "policy", "pt": "política (pública), diretriz", "ex": "She is a policy analyst.", "emoji": "📑", "tema": "area" },
+    { "en": "agreement", "pt": "acordo", "ex": "They signed a trade agreement.", "emoji": "✍️", "tema": "area" },
+    { "en": "negotiation", "pt": "negociação", "ex": "The negotiations took two years.", "emoji": "🤝", "tema": "area" },
+    { "en": "embassy", "pt": "embaixada", "ex": "The Brazilian embassy is in Bucharest.", "emoji": "🏢", "tema": "area" },
+    { "en": "colleague", "pt": "colega de trabalho", "ex": "Andrei is a new colleague.", "emoji": "👥", "tema": "geral" },
+    { "en": "organization", "pt": "organização", "ex": "I work for an international organization.", "emoji": "🏷️", "tema": "geral" },
+    { "en": "be based in", "pt": "ficar / trabalhar em (cidade)", "ex": "Our team is based in Bucharest.", "emoji": "📍", "tema": "geral" },
+    { "en": "work on", "pt": "trabalhar em (um projeto)", "ex": "I'm working on a new report.", "emoji": "🧩", "tema": "geral", "verb": true, "forms": "work on · worked on · worked on" },
+    { "en": "coincidence", "pt": "coincidência", "ex": "What a coincidence!", "emoji": "✨", "tema": "geral" },
+    { "en": "card", "pt": "cartão (de visita)", "ex": "Here's my card.", "emoji": "📇", "tema": "geral" },
+    { "en": "free", "pt": "livre, disponível", "ex": "Are you free next week?", "emoji": "📅", "tema": "geral" }
+  ],
+  "expressoes": [
+    { "expr": "I don't think we've met.", "pt": "Acho que a gente ainda não se conhece.", "emoji": "👋", "usage": "para puxar conversa com alguém novo num evento", "example": "Hi! I don't think we've met. I'm Andrei." },
+    { "expr": "Nice to meet you.", "pt": "Prazer em te conhecer.", "emoji": "🤝", "usage": "logo depois de dizer o seu nome", "example": "Nice to meet you, Andrei. I'm Clara." },
+    { "expr": "What do you do?", "pt": "O que você faz (no trabalho)?", "emoji": "💼", "usage": "para perguntar a profissão, sem ser formal demais", "example": "So, what do you do, Clara?" },
+    { "expr": "What are you working on?", "pt": "Em que você está trabalhando?", "emoji": "🧩", "usage": "para perguntar o projeto do momento", "example": "What are you working on at the moment?" },
+    { "expr": "What a coincidence!", "pt": "Que coincidência!", "emoji": "✨", "usage": "quando vocês descobrem algo em comum", "example": "What a coincidence! I followed the negotiations last year." },
+    { "expr": "It was nice meeting you.", "pt": "Foi um prazer te conhecer.", "emoji": "📇", "usage": "para se despedir no fim da conversa", "example": "Here's my card. It was nice meeting you!" }
+  ],
+  "gramatica": {
+    "titulo": "Patterns: apresentar-se no trabalho",
+    "personagens": {
+      "CLARA": "a Brazilian woman (early thirties, light brown skin, shoulder-length wavy dark hair, navy blazer over a white blouse, small badge on a lanyard)",
+      "ANDREI": "a Romanian man (late thirties, light skin, short brown hair, neat beard, grey suit, light blue shirt)"
+    },
+    "cenaAbertura": "In an elegant reception hall with tall windows, {CLARA} and {ANDREI} shake hands and smile. Other guests talk in small groups in the background. No signs.",
+    "slides": [
+      {
+        "padrao": "I'm **from**… but I **live in**…",
+        "cena": "{CLARA} stands by a tall window with a view of a classic European city with old buildings and a wide boulevard, smiling. No signs.",
+        "frases": [
+          { "en": "I'm **from** Brazil, **but I live in** Bucharest.", "pt": "Sou do Brasil, mas moro em Bucareste." },
+          { "en": "He's **from** Romania. He **lives in** Bucharest.", "pt": "Ele é da Romênia. Ele mora em Bucareste." },
+          { "en": "**I've lived here for** two years.", "pt": "Moro aqui há dois anos." },
+          { "en": "**I moved here in** 2024.", "pt": "Me mudei para cá em 2024." },
+          { "en": "**Where are you from?**", "pt": "De onde você é?" },
+          { "en": "**How long have you been** here?", "pt": "Há quanto tempo você está aqui?" }
+        ]
+      },
+      {
+        "padrao": "I **work as**… · I **work for**… · I **work at**…",
+        "cena": "{CLARA} works at a desk with a laptop and documents in a bright modern office, a small plant beside her. No text on the screen.",
+        "frases": [
+          { "en": "I **work as** a policy analyst.", "pt": "Trabalho como analista de políticas." },
+          { "en": "I **work for** an international organization.", "pt": "Trabalho para uma organização internacional." },
+          { "en": "He **works at** the Ministry of Foreign Affairs.", "pt": "Ele trabalha no Ministério das Relações Exteriores." },
+          { "en": "She **works at** the Brazilian embassy.", "pt": "Ela trabalha na embaixada do Brasil." },
+          { "en": "Our team **is based in** Bucharest.", "pt": "Nossa equipe fica em Bucareste." },
+          { "en": "**What do you do?**", "pt": "O que você faz?" }
+        ]
+      },
+      {
+        "padrao": "I **studied**… · My **background is in**…",
+        "cena": "{CLARA} remembers her graduation: she wears a graduation gown and cap and holds a diploma, smiling, on a university lawn. No text.",
+        "frases": [
+          { "en": "I **studied** International Relations.", "pt": "Estudei Relações Internacionais." },
+          { "en": "I **studied** Political Science in Brazil.", "pt": "Estudei Ciência Política no Brasil." },
+          { "en": "**My background is in** political science.", "pt": "Minha formação é em ciência política." },
+          { "en": "I **have a degree in** international relations.", "pt": "Tenho diploma em relações internacionais." },
+          { "en": "I **graduated in** 2018.", "pt": "Me formei em 2018." },
+          { "en": "**What's your background?**", "pt": "Qual é a sua formação?" }
+        ]
+      },
+      {
+        "padrao": "**What are you working on?** · I'm **working on**…",
+        "cena": "{ANDREI} and {CLARA} sit at a meeting table with folders and coffee cups, the man explaining something with his hands. No text on papers.",
+        "frases": [
+          { "en": "**What are you working on** at the moment?", "pt": "Em que você está trabalhando no momento?" },
+          { "en": "I'm **working on** a trade agreement.", "pt": "Estou trabalhando num acordo comercial." },
+          { "en": "She's **working on** a report about migration.", "pt": "Ela está trabalhando num relatório sobre migração." },
+          { "en": "We're **preparing** a conference.", "pt": "Estamos preparando uma conferência." },
+          { "en": "I'm **following** the negotiations.", "pt": "Estou acompanhando as negociações." },
+          { "en": "**Are you working on** anything new?", "pt": "Você está trabalhando em algo novo?" }
+        ]
+      }
+    ],
+    "revisao": [
+      { "padrao": 0, "en": "I'm **from** São Paulo, **but I live in** Bucharest now.", "pt": "Sou de São Paulo, mas agora moro em Bucareste." },
+      { "padrao": 1, "en": "I **work for** a European organization.", "pt": "Trabalho para uma organização europeia." },
+      { "padrao": 2, "en": "**My background is in** international relations.", "pt": "Minha formação é em relações internacionais." },
+      { "padrao": 3, "en": "I'm **working on** a new project about energy.", "pt": "Estou trabalhando num projeto novo sobre energia." }
+    ],
+    "cenaRevisao": "{CLARA} and {ANDREI} sit at a small café table near an old concert hall with columns and a round dome, holding coffee cups and laughing. No signs."
+  },
+  "conversation": [
+    { "q": "Alguém novo chega perto de você num evento. Puxe conversa e diga o seu nome.", "starters": ["Hi! I don't think we've met. I'm...", "Hello! I'm...", "Nice to meet you. I'm..."], "words": ["hi", "met", "nice"] },
+    { "q": "A pessoa pergunta de onde você é. Responda e diga onde mora.", "starters": ["I'm from..., but I live in...", "I'm from...", "I live in..."], "words": ["from", "live", "but"] },
+    { "q": "Ela pergunta há quanto tempo você mora aí.", "starters": ["I've lived here for...", "I moved here in...", "For about... years."], "words": ["lived", "for", "years"] },
+    { "q": "Agora ela quer saber o que você faz.", "starters": ["I work as...", "I work for...", "I work at..."], "words": ["work", "as", "for"] },
+    { "q": "Ela pergunta a sua formação.", "starters": ["I studied...", "My background is in...", "I have a degree in..."], "words": ["studied", "background", "degree"] },
+    { "q": "Pergunte em que ela está trabalhando no momento.", "starters": ["What are you working on?", "Are you working on anything new?", "What are you working on at the moment?"], "words": ["working", "on", "what"] },
+    { "q": "Conte em que você está trabalhando agora (pode inventar).", "starters": ["I'm working on...", "We're preparing...", "I'm following..."], "words": ["working", "on", "project"] },
+    { "q": "A conversa está boa. Convide para um café e se despeça.", "starters": ["Are you free for coffee next week?", "Here's my card.", "It was nice meeting you!"], "words": ["free", "coffee", "card"] }
+  ],
+  "quiz": [
+    { "q": "\"Sou do Brasil, mas moro em Bucareste.\"", "opts": ["I'm from Brazil, but I live in Bucharest.", "I from Brazil, but I live in Bucharest.", "I'm of Brazil, but I live in Bucharest.", "I'm from Brazil, but I living in Bucharest."], "a": "I'm from Brazil, but I live in Bucharest.", "rule": "De onde você é: I'm from… Onde mora: I live in…" },
+    { "q": "\"Trabalho como analista de políticas.\"", "opts": ["I work as a policy analyst.", "I work like a policy analyst.", "I work as policy analyst.", "I am work as a policy analyst."], "a": "I work as a policy analyst.", "rule": "Profissão: work as + a/an + cargo." },
+    { "q": "\"Ele trabalha no Ministério das Relações Exteriores.\"", "opts": ["He works at the Ministry of Foreign Affairs.", "He work at the Ministry of Foreign Affairs.", "He works in the Ministry of Foreign Affair.", "He working at the Ministry of Foreign Affairs."], "a": "He works at the Ministry of Foreign Affairs.", "rule": "He/she: works (com -s). Lugar de trabalho: at." },
+    { "q": "\"Moro aqui há dois anos.\"", "opts": ["I've lived here for two years.", "I live here since two years.", "I'm living here for two years ago.", "I lived here two years ago."], "a": "I've lived here for two years.", "rule": "Tempo até agora: I've lived… for + tempo." },
+    { "q": "\"Estudei Ciência Política.\"", "opts": ["I studied Political Science.", "I study Political Science yesterday.", "I studyed Political Science.", "I was study Political Science."], "a": "I studied Political Science.", "rule": "Passado de study: studied." },
+    { "q": "Pergunte o projeto atual da pessoa:", "opts": ["What are you working on?", "What you are working on?", "What are you work on?", "What do you working on?"], "a": "What are you working on?", "rule": "Agora / no momento: are you + verbo-ing + on." },
+    { "q": "Qual é a pergunta mais natural para saber a profissão?", "opts": ["What do you do?", "What are you doing?", "What is your job do?", "What do you make?"], "a": "What do you do?", "rule": "What do you do? = O que você faz (profissão)." },
+    { "q": "Para se despedir no fim da conversa:", "opts": ["It was nice meeting you!", "It is nice meet you!", "Nice meeting to you!", "It was nice to meeting you!"], "a": "It was nice meeting you!", "rule": "Despedida: It was nice meeting you." }
+  ],
+  "verbsQuiz": [
+    { "q": "I ___ International Relations in Brazil. (estudei)", "ans": "studied" },
+    { "q": "I ___ as a policy analyst. (trabalho)", "ans": "work" },
+    { "q": "I've ___ here for two years. (morado)", "ans": "lived" }
+  ],
+  "speak": [
+    "<b>I'm from</b> Brazil, <b>but I live in</b> Bucharest.",
+    "<b>I've lived here for</b> two years.",
+    "<b>I work as</b> a policy analyst.",
+    "<b>I work for</b> an international organization.",
+    "<b>I studied</b> International Relations.",
+    "<b>What are you working on</b> at the moment?",
+    "<b>What a coincidence!</b>",
+    "<b>It was nice meeting you!</b>"
+  ],
+  "traducao": [
+    { "pt": "Prazer em te conhecer. Eu sou a Clara.", "en": "Nice to meet you. I'm Clara.", "aceitas": ["Nice to meet you, I'm Clara.", "Nice to meet you. I am Clara."] },
+    { "pt": "Sou do Brasil, mas moro em Bucareste.", "en": "I'm from Brazil, but I live in Bucharest.", "aceitas": ["I am from Brazil, but I live in Bucharest.", "I'm from Brazil but I live in Bucharest."] },
+    { "pt": "Trabalho para uma organização internacional.", "en": "I work for an international organization.", "aceitas": ["I work for an international organisation."] },
+    { "pt": "Estudei Relações Internacionais.", "en": "I studied International Relations.", "aceitas": ["I studied international relations."] },
+    { "pt": "Em que você está trabalhando?", "en": "What are you working on?", "aceitas": ["What are you working on at the moment?"] },
+    { "pt": "Foi um prazer te conhecer!", "en": "It was nice meeting you!", "aceitas": ["It was nice to meet you!", "Nice meeting you!"] }
+  ],
+  "lacunas": {
+    "titulo": "A new colleague in Bucharest",
+    "texto": "At a welcome event in Bucharest, Clara met Andrei. \"I'm [[from]] Brazil, but I live in Bucharest now,\" she said. \"I've [[lived]] here for two years.\" Andrei asked, \"What do you [[do]]?\" Clara works [[as]] a policy analyst for an international organization. She [[studied]] International Relations and Political Science. Andrei works [[at]] the Ministry of Foreign Affairs. He is working on a trade [[agreement]] with Brazil. They both love music, so they talked about concerts at the Athenaeum. At the end, Clara gave him her [[card]].",
+    "extras": [
+      "for",
+      "background"
+    ]
+  },
+  "homework": {
+    "ordem": {
+      "s": "I work for an international organization in Bucharest",
+      "w": ["I", "work", "for", "an", "international", "organization", "in", "Bucharest"]
+    },
+    "pares": [
+      { "l": "embassy", "r": "embaixada" },
+      { "l": "agreement", "r": "acordo" },
+      { "l": "background", "r": "formação" },
+      { "l": "colleague", "r": "colega de trabalho" },
+      { "l": "foreign affairs", "r": "relações exteriores" }
+    ],
+    "erro": {
+      "enunciado": "Corrija a frase: <em>\"I work like a policy analyst.\"</em>",
+      "aceitas": ["i work as a policy analyst"],
+      "dica": "Para dizer a profissão, use work as."
+    },
+    "completar": [
+      { "f": "I'm from Brazil, ___ I live in Bucharest.", "r": ["but"], "dica": "mas" },
+      { "f": "I've lived here ___ two years.", "r": ["for"], "dica": "há (tempo)" },
+      { "f": "I ___ Political Science in Brazil.", "r": ["studied"], "dica": "estudei" },
+      { "f": "What are you working ___?", "r": ["on"], "dica": "em (projeto)" }
+    ],
+    "compreensao": [
+      { "q": "Onde o Andrei trabalha?", "opts": ["No Ministério das Relações Exteriores.", "Numa organização internacional.", "Na embaixada do Brasil."], "a": "No Ministério das Relações Exteriores." },
+      { "q": "Em que o Andrei está trabalhando?", "opts": ["Num acordo comercial entre a Romênia e o Brasil.", "Num festival de música.", "Num relatório sobre migração."], "a": "Num acordo comercial entre a Romênia e o Brasil." }
+    ],
+    "voz": [
+      "I'm from Brazil, but I live in Bucharest.",
+      "I work as a policy analyst. What do you do?"
+    ],
+    "livre": {
+      "pedido": "Escreva 2 frases sobre você: uma com I work as/for/at… e uma com I studied…",
+      "exemplo": "I work for an international organization. I studied Political Science."
+    },
+    "escrita": {
+      "titulo": "A minha apresentação profissional",
+      "dica": "Escreva 5 frases para se apresentar num evento de trabalho: seu nome, de onde você é e onde mora, sua formação, o que você faz e em que está trabalhando agora. Use I'm from… but I live in…, I studied…, I work as/for… e I'm working on…",
+      "exemplo": "Hi, I'm Clara. Nice to meet you!\nI'm from Brazil, but I live in Bucharest.\nI studied International Relations and Political Science.\nI work as a policy analyst for an international organization.\nAt the moment, I'm working on a report about energy."
+    }
+  },
+  "preparacao": {
+    "aquecimento": "Como você se apresentaria, em inglês, para um colega novo num evento de trabalho?",
+    "exemplo": "Hi, I'm Clara. I work for an international organization."
+  }
+}

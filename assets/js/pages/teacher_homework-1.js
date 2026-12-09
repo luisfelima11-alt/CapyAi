@@ -146,7 +146,7 @@ function renderSubmissions(data) {
 
 // Since 18/out the lessons send their file name ("agro_aula_09"); aula_32
 // used to send just the number.
-const CURSOS = { agro: 'Agro', gpstronic: 'GPS Tronic', med: 'Saude', interview: 'Entrevista',
+const CURSOS = { agro: 'Agro', diplomacy: 'Diplomacy', gpstronic: 'GPS Tronic', med: 'Saude', interview: 'Entrevista',
   intermediate: 'Intermediate', advanced: 'Advanced', business: 'Business', travel: 'Travel', fr: 'Frances' };
 function rotuloDaLicao(id) {
   const s = String(id || '');

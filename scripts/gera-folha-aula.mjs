@@ -21,6 +21,7 @@ const SAIDA = path.join(RAIZ, 'assets', 'pdf');
 const CURSOS = {
     gpstronic_aula: { nome: 'GPS Tronic', cor: '#047857' },
     agro_aula: { nome: 'Agro English', cor: '#3f6212' },
+    diplomacy_aula: { nome: 'English for Diplomacy', cor: '#1e40af' },
     med_aula: { nome: 'Medical English', cor: '#0e7490' },
     business_aula: { nome: 'Business English', cor: '#1d4ed8' },
     travel_aula: { nome: 'Travel English', cor: '#0369a1' },

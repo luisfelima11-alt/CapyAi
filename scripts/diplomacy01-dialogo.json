@@ -1,0 +1,42 @@
+{
+  "aula": 1,
+  "curso": "diplomacy",
+  "titulo": "Nice to Meet You",
+  "cena": "Num evento de boas-vindas de uma organização internacional em Bucareste, a Clara, brasileira formada em Relações Internacionais e Ciência Política, conhece o Andrei, que trabalha no Ministério das Relações Exteriores da Romênia. Os dois se apresentam, falam do trabalho, de Bucareste e de música, e marcam um café.",
+  "gramatica": "Apresentar-se no trabalho: I'm from… but I live in…, I work as/for/at…, I studied…, I've lived here for…, e as perguntas What do you do? / What are you working on?",
+  "papeis": {
+    "yara": "Clara (brasileira, analista de políticas)",
+    "client": "Andrei (romeno, Ministério das Relações Exteriores)"
+  },
+  "vozes": {
+    "yara": "nova",
+    "client": "onyx"
+  },
+  "imagem": {
+    "alt": "Num salão elegante com janelas altas, uma mulher brasileira com crachá e um homem romeno de terno conversam sorrindo, cada um com uma taça; ao fundo, outras pessoas em pequenos grupos.",
+    "prompt": "Warm, friendly 2D vector illustration, flat modern style with soft shading. A welcome reception at an international organization in an elegant hall with tall windows and a classic European building visible outside. A Brazilian woman (early thirties, light brown skin, shoulder-length wavy dark hair, navy blazer over a white blouse, small badge on a lanyard) smiles and talks with a Romanian man (late thirties, light skin, short brown hair, neat beard, grey suit, light blue shirt). Each holds a glass of sparkling water. Other guests talk in small groups in the background. Limited palette of deep navy, soft pink and warm gold. Clean shapes, soft shadows. No text, no letters, no words, no numbers, no flags, no signs, no labels anywhere in the image.",
+    "arquivo": "assets/img/diplomacy01-dialogue.jpg"
+  },
+  "linhas": [
+    { "who": "client", "en": "Hi! I don't think we've met. I'm Andrei.", "pt": "Oi! Acho que a gente ainda não se conhece. Eu sou o Andrei.", "extra": false },
+    { "who": "yara", "en": "Nice to meet you, Andrei. I'm Clara.", "pt": "Prazer, Andrei. Eu sou a Clara.", "extra": false },
+    { "who": "client", "en": "Nice to meet you too. Where are you from?", "pt": "O prazer é meu. De onde você é?", "extra": false },
+    { "who": "yara", "en": "I'm from Brazil, but I live in Bucharest now.", "pt": "Eu sou do Brasil, mas agora moro em Bucareste.", "extra": false },
+    { "who": "client", "en": "Brazil! How long have you been here?", "pt": "Brasil! Há quanto tempo você está aqui?", "extra": true },
+    { "who": "yara", "en": "I've lived here for two years. I really like it.", "pt": "Moro aqui há dois anos. Gosto muito.", "extra": true },
+    { "who": "client", "en": "So, what do you do, Clara?", "pt": "E então, o que você faz, Clara?", "extra": false },
+    { "who": "yara", "en": "I work as a policy analyst for an international organization.", "pt": "Trabalho como analista de políticas para uma organização internacional.", "extra": false },
+    { "who": "client", "en": "Interesting! What's your background?", "pt": "Interessante! Qual é a sua formação?", "extra": true },
+    { "who": "yara", "en": "I studied International Relations and Political Science in Brazil.", "pt": "Estudei Relações Internacionais e Ciência Política no Brasil.", "extra": true },
+    { "who": "client", "en": "Nice! I work at the Ministry of Foreign Affairs.", "pt": "Legal! Eu trabalho no Ministério das Relações Exteriores.", "extra": false },
+    { "who": "yara", "en": "Really? What are you working on at the moment?", "pt": "Sério? Em que você está trabalhando no momento?", "extra": false },
+    { "who": "client", "en": "A trade agreement between Romania and Brazil, actually!", "pt": "Num acordo comercial entre a Romênia e o Brasil, na verdade!", "extra": false },
+    { "who": "yara", "en": "What a coincidence! I followed the negotiations last year.", "pt": "Que coincidência! Eu acompanhei as negociações no ano passado.", "extra": false },
+    { "who": "client", "en": "Do you like living in Bucharest?", "pt": "Você gosta de morar em Bucareste?", "extra": true },
+    { "who": "yara", "en": "Yes, I love it! And I love the music here.", "pt": "Sim, adoro! E adoro a música daqui.", "extra": true },
+    { "who": "client", "en": "Then you know the George Enescu Festival, right?", "pt": "Então você conhece o Festival George Enescu, né?", "extra": true },
+    { "who": "yara", "en": "Of course! I went to a concert at the Athenaeum.", "pt": "Claro! Fui a um concerto no Ateneu.", "extra": true },
+    { "who": "client", "en": "We should talk more. Are you free for coffee next week?", "pt": "A gente devia conversar mais. Você está livre para um café semana que vem?", "extra": false },
+    { "who": "yara", "en": "I'd love to. Here's my card. It was nice meeting you!", "pt": "Adoraria. Aqui está o meu cartão. Foi um prazer te conhecer!", "extra": false }
+  ]
+}
