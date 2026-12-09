@@ -17,6 +17,80 @@ globalThis.capyDiasEntre = globalThis.capyDiasEntre || function (a, b) {
     return Number.isNaN(ms) ? null : Math.round(ms / 86400000);
 };
 
+// Liquid Glass "Meia-noite" (09/dez/2026): o estilo do vidro dos menus mora num
+// arquivo próprio. Link same-origin para valer também nas páginas com CSP rígida.
+(function garantirVidro() {
+    try {
+        if (typeof document === 'undefined' || document.querySelector('link[data-lg]')) return;
+        const l = document.createElement('link');
+        l.rel = 'stylesheet';
+        l.href = '/assets/css/liquid-glass.css?v=lg1';
+        l.setAttribute('data-lg', '');
+        document.head.appendChild(l);
+    } catch (e) {}
+})();
+
+// Animações do Liquid Glass (09/dez/2026), em todas as páginas com o menu:
+// - "vidro vivo": o brilho do vidro segue o dedo/mouse (variáveis --lg-mx/--lg-my);
+// - "menu líquido": a bolha da aba ativa desliza até a aba tocada, e a barra
+//   encolhe ao rolar para baixo (volta ao subir).
+// Sem efeito com "reduzir movimento" (o CSS não anima) e sem quebrar nada se o
+// menu não existir na página.
+(function animarVidro() {
+    // Os testes rodam este arquivo num documento falso, sem eventos.
+    if (typeof document === 'undefined' || typeof document.addEventListener !== 'function' || typeof window === 'undefined' || typeof setTimeout !== 'function' || typeof requestAnimationFrame !== 'function') return;
+    const quieto = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+    document.addEventListener('pointermove', e => {
+        const alvo = e.target && e.target.closest && e.target.closest('.lg-cartao, .lg-barra');
+        if (!alvo || quieto()) return;
+        const r = alvo.getBoundingClientRect();
+        alvo.style.setProperty('--lg-mx', `${e.clientX - r.left}px`);
+        alvo.style.setProperty('--lg-my', `${e.clientY - r.top}px`);
+    }, { passive: true });
+
+    function moverGota(barra, botao) {
+        const gota = barra.querySelector('.lg-gota');
+        if (!gota || !botao) return;
+        const rb = barra.getBoundingClientRect(), r = botao.getBoundingClientRect();
+        gota.style.left = `${r.left - rb.left}px`;
+        gota.style.width = `${r.width}px`;
+    }
+    function prepararBarra() {
+        const barra = document.querySelector('nav.lg-barra');
+        if (!barra || barra.dataset.lgPronta) return;
+        barra.dataset.lgPronta = '1';
+        const gota = document.createElement('span');
+        gota.className = 'lg-gota';
+        gota.setAttribute('aria-hidden', 'true');
+        barra.prepend(gota);
+        barra.classList.add('lg-com-gota');
+        const ativo = barra.querySelector('button.lg-ativo');
+        if (ativo) {
+            const t = gota.style.transition; gota.style.transition = 'none';
+            moverGota(barra, ativo);
+            requestAnimationFrame(() => { gota.style.transition = t; });
+        } else gota.style.opacity = '0';
+        barra.addEventListener('pointerdown', e => {
+            const b = e.target.closest('button');
+            if (!b || b.dataset.capyAcao) return;
+            gota.style.opacity = '1';
+            moverGota(barra, b);
+        });
+        window.addEventListener('resize', () => moverGota(barra, barra.querySelector('button.lg-ativo')));
+        let ultimo = scrollY;
+        window.addEventListener('scroll', () => {
+            const y = scrollY;
+            if (y > ultimo + 8 && y > 80) barra.classList.add('lg-encolhe');
+            else if (y < ultimo - 8) barra.classList.remove('lg-encolhe');
+            ultimo = y;
+            requestAnimationFrame(() => moverGota(barra, barra.querySelector('button.lg-ativo')));
+        }, { passive: true });
+    }
+    // O menu é montado pela página (Components.mount) depois deste arquivo carregar.
+    const olhar = () => { prepararBarra(); if (!document.querySelector('nav.lg-barra[data-lg-pronta]')) setTimeout(olhar, 300); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', olhar); else setTimeout(olhar, 0);
+})();
+
 const Components = {
     applyDarkMode() {
         try {
@@ -39,7 +113,7 @@ const Components = {
         } catch(e) {}
 
         return `
-            <nav id="top-nav-bar" class="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shadow-sm border-b border-slate-100 dark:border-slate-800" style="transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);">
+            <nav id="top-nav-bar" class="lg-topo fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shadow-sm border-b border-slate-100 dark:border-slate-800" style="transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);">
                 <div class="flex justify-between items-center w-full px-3 sm:px-5 py-3 max-w-screen-2xl mx-auto font-['Plus_Jakarta_Sans'] antialiased">
 
                 <!-- Logo. Abaixo de 640px encolhe e, no aperto, corta com "…" (min-w-0 +
@@ -50,7 +124,7 @@ const Components = {
                         <img src="logo-capy.png?v=lg2" alt="Yara" class="w-full h-full object-cover"
                              data-capy-falha="capy"/>
                     </div>
-                    <span class="text-base sm:text-xl font-black tracking-tight text-navy dark:text-blue-100 truncate sm:overflow-visible">Capy Yara English</span>
+                    <span class="lg-marca text-base sm:text-xl font-black tracking-tight text-navy dark:text-blue-100 truncate sm:overflow-visible">Capy Yara English</span>
                 </div>
 
                 <!-- Right: streak + XP + avatar.
@@ -146,7 +220,7 @@ const Components = {
 
     renderSideNav(activeTab) {
         return `
-            <aside id="side-nav-aside" class="fixed left-4 top-24 bottom-8 w-20 rounded-[3rem] flex flex-col items-center py-4 gap-1 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-lg shadow-[0_32px_64px_-15px_rgba(0,0,0,0.1)] hidden md:flex overflow-hidden">
+            <aside id="side-nav-aside" class="lg-lateral fixed left-4 top-24 bottom-8 w-20 rounded-[3rem] flex flex-col items-center py-4 gap-1 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-lg shadow-[0_32px_64px_-15px_rgba(0,0,0,0.1)] hidden md:flex overflow-hidden">
 
                 <!-- Up arrow -->
                 <button id="sidenav-up" data-capy-acao="subir"
@@ -270,20 +344,20 @@ const Components = {
         return `
             <!-- Bottom Nav (5 tabs): Início · Trilha · Cursos · Jogos · Mais (home nova, 29/out/2026).
                  A Yara tem o cartão de ligação na home, o widget em toda página e o Mais. -->
-            <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-2 py-3 flex justify-around items-center z-50 border-t border-slate-100 dark:border-slate-800">
-                <button data-capy-href="6_Home_Forest_Expedition.html" class="${activeTab === 'home' ? 'text-pink-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'home' ? 'bg-pink-50' : ''}">
+            <nav class="lg-barra md:hidden fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-2 py-3 flex justify-around items-center z-50 border-t border-slate-100 dark:border-slate-800">
+                <button data-capy-href="6_Home_Forest_Expedition.html" class="${activeTab === 'home' ? 'text-pink-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'home' ? 'bg-pink-50' : ''} ${activeTab === 'home' ? 'lg-ativo' : ''}">
                     <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'home')}">home</span>
                     <span class="text-[10px] font-black">Início</span>
                 </button>
-                <button data-capy-href="learn.html" class="${activeTab === 'lessons' ? 'text-amber-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'lessons' ? 'bg-amber-50' : ''}">
+                <button data-capy-href="learn.html" class="${activeTab === 'lessons' ? 'text-amber-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'lessons' ? 'bg-amber-50' : ''} ${activeTab === 'lessons' ? 'lg-ativo' : ''}">
                     <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'lessons')}">route</span>
                     <span class="text-[10px] font-black">Trilha</span>
                 </button>
-                <button data-capy-href="classes.html" class="${activeTab === 'classes' ? 'text-violet-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'classes' ? 'bg-violet-50' : ''}">
+                <button data-capy-href="classes.html" class="${activeTab === 'classes' ? 'text-violet-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'classes' ? 'bg-violet-50' : ''} ${activeTab === 'classes' ? 'lg-ativo' : ''}">
                     <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'classes')}">menu_book</span>
                     <span class="text-[10px] font-black">Cursos</span>
                 </button>
-                <button data-capy-href="5_Game_Pavilion_Forest_Edition.html" class="${activeTab === 'games' ? 'text-emerald-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'games' ? 'bg-emerald-50' : ''}">
+                <button data-capy-href="5_Game_Pavilion_Forest_Edition.html" class="${activeTab === 'games' ? 'text-emerald-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'games' ? 'bg-emerald-50' : ''} ${activeTab === 'games' ? 'lg-ativo' : ''}">
                     <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'games')}">sports_esports</span>
                     <span class="text-[10px] font-black">Jogos</span>
                 </button>
@@ -297,7 +371,7 @@ const Components = {
             <div id="more-sheet-overlay" class="md:hidden fixed inset-0 bg-black/40 z-[60] hidden" data-capy-acao="mais-fechar"></div>
 
             <!-- More Sheet Panel -->
-            <div id="more-sheet" class="md:hidden fixed bottom-0 left-0 right-0 z-[70] bg-white dark:bg-slate-900 rounded-t-3xl pb-10 pt-4 px-5 shadow-2xl"
+            <div id="more-sheet" class="lg-folha md:hidden fixed bottom-0 left-0 right-0 z-[70] bg-white dark:bg-slate-900 rounded-t-3xl pb-10 pt-4 px-5 shadow-2xl"
                  style="transform:translateY(100%);transition:transform .3s cubic-bezier(.32,0,.67,0)">
                 <!-- Handle -->
                 <div class="w-10 h-1 bg-slate-200 dark:bg-slate-700 rounded-full mx-auto mb-5"></div>
