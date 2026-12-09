@@ -258,6 +258,7 @@
     <li><a href="classes_fr.html" class="text-slate-500 hover:text-navy underline decoration-dotted">Francês com a Yara</a></li>
     <li><a href="classes_gpstronic.html" class="text-slate-500 hover:text-navy underline decoration-dotted">GPS Tronic (turma fechada)</a></li>
     <li><a href="classes_agro.html" class="text-slate-500 hover:text-navy underline decoration-dotted">Agro English — do zero (turma fechada)</a></li>
+    <li><a href="classes_diplomacy.html" class="text-slate-500 hover:text-navy underline decoration-dotted">English for Diplomacy — relações internacionais</a></li>
     <li><a href="classes_med.html" class="text-slate-500 hover:text-navy underline decoration-dotted">Medical English — inglês para médicos</a></li>
           <li><a href="classes_interview.html" class="text-slate-500 hover:text-navy underline decoration-dotted">Entrevista de Emprego em Inglês</a></li>
     <li><a href="learn.html?lang=en" class="text-slate-500 hover:text-navy underline decoration-dotted">Trilha Diária de Inglês</a></li>
@@ -310,6 +311,7 @@ const CURSOS = {
   agro:         'classes_agro.html',
   med:          'classes_med.html',
   interview:    'classes_interview.html',
+  diplomacy:    'classes_diplomacy.html',
 };
 // O `starter` e o unico que NAO navega: as aulas dele ficam aqui mesmo
 // (#lessons-panel). Por isso fica fora do mapa, mas entra na lista de cursos.
@@ -325,6 +327,7 @@ const GRUPOS = [
   { nome: 'Inglês para o trabalho', cor: '#2563eb', cursos: [
     { id: 'business',     em: '💼', nome: 'Business',              nivel: 'B1 → B2', aulas: 15 },
     { id: 'interview',    em: '🎤', nome: 'Entrevista de Emprego', nivel: 'B1 → B2', aulas: 8 },
+    { id: 'diplomacy',    em: '🌍', nome: 'English for Diplomacy', nivel: 'A1+ → B1', aulas: 1 },
     { id: 'travel',       em: '✈️', nome: 'Travel',                nivel: 'A2 → B1', aulas: 15 } ] },
   { nome: 'Inglês profissional', cor: '#0f766e', cursos: [
     { id: 'gpstronic',    em: '📡', nome: 'GPS Tronic',            nivel: 'A2 → B1', aulas: 27, turma: true },
@@ -349,6 +352,7 @@ const VISUAL = {
   intermediate: { cor: '#059669', claro: '#d1fae5', busca: 'ingles geral intermediario', chave: 'capyIntermediateCompleted', prefixo: 'intermediate' },
   advanced:     { cor: '#db2777', claro: '#fce7f3', busca: 'ingles geral avancado fluencia', chave: 'capyAdvancedCompleted', prefixo: 'advanced' },
   business:     { cor: '#2563eb', claro: '#dbeafe', busca: 'negocios trabalho empresa reuniao email corporativo', chave: 'capyBizCompleted', prefixo: 'business' },
+  diplomacy:    { cor: '#1e40af', claro: '#dbeafe', busca: 'diplomacia diplomacy relacoes internacionais ciencia politica embaixada governo ong organizacao internacional trabalho', chave: 'capyDiplomacyCompleted', prefixo: 'diplomacy' },
   interview:    { cor: '#a21caf', claro: '#fae8ff', busca: 'entrevista emprego vaga curriculo trabalho', chave: 'capyInterviewCompleted', prefixo: 'interview' },
   travel:       { cor: '#ea580c', claro: '#ffedd5', busca: 'viagem viajar turismo aeroporto hotel ferias', chave: 'capyTravelCompleted', prefixo: 'travel' },
   gpstronic:    { cor: '#0f766e', claro: '#ccfbf1', busca: 'gps tronic agricultura de precisao trator piloto automatico tecnico', chave: 'capyGpstronicCompleted', prefixo: 'gpstronic' },

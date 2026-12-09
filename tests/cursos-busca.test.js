@@ -103,7 +103,7 @@ test('Meus cursos, Continuar, busca sem acento e filtros', { timeout: 90_000 }, 
     {
       const { page, ctx, erros } = await abrir(browser, base, {});
       const visiveis = () => page.$$eval('#grupos .cartao', bs => bs.filter(b => b.offsetParent !== null).map(b => b.dataset.curso));
-      assert.equal((await visiveis()).length, 13);   // 11 + espanhol e italiano (30/nov)
+      assert.equal((await visiveis()).length, 14);   // 11 + espanhol e italiano (30/nov) + English for Diplomacy (09/dez)
       await page.fill('#busca', 'frances');
       assert.deepEqual(await visiveis(), ['francais'], '"frances" sem acento acha Français');
       assert.ok(await page.isHidden('#meus-sec'), 'Meus cursos sai da frente durante a busca');
@@ -125,7 +125,7 @@ test('Meus cursos, Continuar, busca sem acento e filtros', { timeout: 90_000 }, 
       assert.deepEqual((await visiveis()).sort(), ['francais', 'italian', 'spanish', 'turkish']);
       assert.equal(await page.getAttribute('#chips [data-chip="3"]', 'aria-pressed'), 'true');
       await page.click('#chips [data-chip="-1"]');
-      assert.equal((await visiveis()).length, 13);   // 11 + espanhol e italiano (30/nov)
+      assert.equal((await visiveis()).length, 14);   // 11 + espanhol e italiano (30/nov) + English for Diplomacy (09/dez)
       // Nada passa da largura do celular.
       const largura = await page.evaluate(() => document.documentElement.scrollWidth);
       assert.ok(largura <= 390, `rolagem lateral no celular (${largura}px)`);
