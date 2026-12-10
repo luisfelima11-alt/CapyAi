@@ -43,9 +43,9 @@ body.capy-arcade, body.capy-play {
 .capy-arcade .filter-btn.active { background:var(--arc-lilac); color:#241633; border-color:transparent; }
 .capy-arcade #game-search { border:1px solid #59486f; border-radius:13px; min-height:46px; background:#211a35; }
 .capy-arcade #game-search::placeholder { color:#c2b4d5; }
-.capy-arcade #games-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+.capy-arcade #games-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
 .capy-arcade #games-grid > button {
-  min-width:0; align-items:stretch; gap:.42rem; text-align:left;
+  display:flex; flex-direction:column; min-width:0; align-items:stretch; gap:.42rem; text-align:left;
   padding:.72rem; border:1px solid var(--arc-border); border-radius:16px;
   background:var(--arc-panel); transform:none; color:var(--arc-text);
   transition:border-color .18s,background-color .18s;
@@ -55,7 +55,7 @@ body.capy-arcade, body.capy-play {
 .capy-arcade #games-grid > button > .font-label.font-bold { text-align:left; font-size:clamp(.77rem,2.1vw,.96rem); font-weight:800; padding:0; }
 .capy-arcade .arc-card-desc { color:var(--arc-muted); font-size:.73rem; line-height:1.42; }
 .capy-arcade #games-grid > button > span:not(.font-label):not(.arc-card-desc) { align-self:flex-start; margin-top:auto; font-size:.63rem; border-radius:6px; line-height:1.25; }
-.capy-arcade #badge-vault { grid-template-columns:repeat(auto-fill,minmax(9rem,1fr)); gap:.65rem; }
+.capy-arcade #badge-vault { display:grid; grid-template-columns:repeat(auto-fill,minmax(9rem,1fr)); gap:.65rem; }
 .capy-arcade #badge-vault > div { aspect-ratio:auto; min-height:9rem; background:#201a33; border-radius:14px; padding:.75rem; transform:none; }
 .capy-arcade #badge-vault > div > div { width:2.9rem; height:2.9rem; margin-bottom:.45rem; }
 .capy-arcade #badge-vault .material-symbols-outlined { font-size:1.55rem; }
