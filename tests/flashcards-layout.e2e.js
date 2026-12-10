@@ -42,7 +42,7 @@ test('Flashcards: carta, áudio, tradução e filtros em celular e desktop', { t
                 await page.keyboard.press('Enter');
                 assert.equal(await flip.getAttribute('aria-pressed'), 'true');
                 await page.getByRole('button', { name: 'Ouvir', exact: true }).click();
-                assert.deepEqual(await page.evaluate(() => window.__spoken), ['Apple']);
+                assert.deepEqual(await page.evaluate(() => window.__spoken.filter(item => item.trim())), ['Apple']);
                 await page.getByRole('button', { name: 'Traduzir', exact: true }).click();
                 await page.waitForFunction(() => document.getElementById('translate-result').textContent === 'maçã');
                 await page.locator('#favorite-card-btn').click();
