@@ -259,15 +259,19 @@ function tokenHarness(options = {}) {
     resolveSecurityIdentity: async () => {
       checks.push('identity');
       if (options.identityError) throw new Security.HttpError(401, 'unauthorized');
-      if (options.aluno) req._securityIdentity = { appUserId: options.aluno };
+      if (options.aluno) req._securityIdentity = { kind: 'user', appUserId: options.aluno };
     },
     // A rota ganhou porteiro (admin, plano, teto, cota), nivel do aluno e as
     // palavras que ele erra. Sem estes stubs o sandbox morre em ReferenceError
     // e 13 testes que nao tem nada a ver com isso caem junto.
     isAdminReq: async () => options.admin !== false,
     // A ligacao de teste (28/out): por padrao ja usada, para os testes antigos de plano sem voz.
-    liberarTesteDeVoz: async () => options.teste || { ok: false, motivo: 'usado' },
-    getUserPlan: async () => options.plano || 'super',
+    liberarTesteDeVoz: async () => { checks.push('teste'); return options.teste || { ok: false, motivo: 'usado' }; },
+    planoDaPropriaConta: async identity => {
+      assert.equal(identity.appUserId, options.aluno);
+      if (options.planoFalhou) throw new Error('bank offline');
+      return { plan: options.plano || 'super' };
+    },
     VOZ_MINUTOS_MES: { free: 0, pro: 0, super: 60 },
     VOZ_TETO_USD_MES: 50,
     // Reserva no servidor: o token emitido ja conta minutos, o relato do
@@ -499,6 +503,28 @@ test('plano sem voz responde 403 e nao fala com a OpenAI', async () => {
   assert.equal(h.res.body.error, 'plano_sem_voz');
   assert.equal(h.res.body.plano, 'pro');
   assert.equal(h.requests.length, 0);
+});
+
+test('Super ativo não usa a ligação de teste; falha lendo plano não vira oferta de upgrade', async () => {
+  const nomes = require('../api/security').COOKIE_NAMES;
+  const headers = { cookie: nomes.access + '=mock-session; ' + nomes.csrf + '=mock-csrf', 'x-csrf-token': 'mock-csrf' };
+  const base = { admin: false, aluno: 'aluno-super', plano: 'super', headers };
+  const h = tokenHarness(base);
+  await h.run();
+  assert.equal(h.res.statusCode, 200);
+  assert.equal(h.requests.length, 1);
+  assert.equal(h.checks.includes('teste'), false);
+  const offline = tokenHarness({ ...base, planoFalhou: true });
+  await offline.run();
+  assert.equal(offline.res.statusCode, 503);
+  assert.equal(offline.res.body.error, 'plano_indisponivel');
+  assert.equal(offline.checks.includes('teste'), false);
+  assert.equal(offline.requests.length, 0);
+  const trialOffline = tokenHarness({ ...base, plano: 'free', teste: { ok: false, motivo: 'indisponivel' } });
+  await trialOffline.run();
+  assert.equal(trialOffline.res.statusCode, 503);
+  assert.equal(trialOffline.res.body.error, 'teste_de_voz_indisponivel');
+  assert.equal(trialOffline.requests.length, 0);
 });
 
 test('teto global de gasto barra antes da cota individual', async () => {

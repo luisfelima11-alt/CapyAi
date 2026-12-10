@@ -342,8 +342,7 @@ const Components = {
         const ico = 'display:inline-block;width:1em;overflow:hidden;white-space:nowrap;flex-shrink:0;';
         const cheio = on => on ? "font-variation-settings:'FILL' 1;" : '';
         return `
-            <!-- Bottom Nav (5 tabs): Início · Trilha · Cursos · Jogos · Mais (home nova, 29/out/2026).
-                 A Yara tem o cartão de ligação na home, o widget em toda página e o Mais. -->
+            <!-- Bottom Nav: Início · Trilha · Cursos · Yara AI · Mais. Jogos ficam no Mais. -->
             <nav class="lg-barra md:hidden fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-2 py-3 flex justify-around items-center z-50 border-t border-slate-100 dark:border-slate-800">
                 <button data-capy-href="6_Home_Forest_Expedition.html" class="${activeTab === 'home' ? 'text-pink-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'home' ? 'bg-pink-50' : ''} ${activeTab === 'home' ? 'lg-ativo' : ''}">
                     <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'home')}">home</span>
@@ -357,12 +356,12 @@ const Components = {
                     <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'classes')}">menu_book</span>
                     <span class="text-[10px] font-black">Cursos</span>
                 </button>
-                <button data-capy-href="5_Game_Pavilion_Forest_Edition.html" class="${activeTab === 'games' ? 'text-emerald-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'games' ? 'bg-emerald-50' : ''} ${activeTab === 'games' ? 'lg-ativo' : ''}">
-                    <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'games')}">sports_esports</span>
-                    <span class="text-[10px] font-black">Jogos</span>
+                <button data-capy-href="ai_chat.html" ${activeTab === 'ai' ? 'aria-current="page"' : ''} class="${activeTab === 'ai' ? 'text-pink-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'ai' ? 'bg-pink-50' : ''} ${activeTab === 'ai' ? 'lg-ativo' : ''}">
+                    <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'ai')}" aria-hidden="true">chat_bubble</span>
+                    <span class="text-[10px] font-black">Yara AI</span>
                 </button>
-                <button data-capy-acao="mais-abrir" class="${['ai','youtube','music','studyplan','flashcards','quadro','leaderboard','notebook','reading','challenge','progress','settings'].includes(activeTab) ? 'text-slate-700' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl">
-                    <span class="material-symbols-outlined text-2xl" style="${ico}">grid_view</span>
+                <button data-capy-acao="mais-abrir" class="${['games','youtube','music','studyplan','flashcards','quadro','leaderboard','notebook','reading','challenge','progress','settings'].includes(activeTab) ? 'text-slate-700' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'games' ? 'lg-ativo' : ''}">
+                    <span class="material-symbols-outlined text-2xl" style="${ico}" aria-hidden="true">grid_view</span>
                     <span class="text-[10px] font-black">Mais</span>
                 </button>
             </nav>
@@ -379,9 +378,9 @@ const Components = {
 
                 <!-- Feature grid -->
                 <div class="grid grid-cols-4 gap-3 mb-5">
-                    <button data-capy-href="ai_chat.html" class="flex flex-col items-center gap-2 bg-pink-50 dark:bg-pink-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'ai' ? 'ring-2 ring-pink-400' : ''}">
-                        <span class="material-symbols-outlined text-pink-500 text-2xl" style="${ico}${cheio(true)}">auto_awesome</span>
-                        <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Yara AI</span>
+                    <button data-capy-href="5_Game_Pavilion_Forest_Edition.html" class="flex flex-col items-center gap-2 bg-emerald-50 dark:bg-emerald-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'games' ? 'ring-2 ring-emerald-400' : ''}">
+                        <span class="material-symbols-outlined text-emerald-500 text-2xl" style="${ico}${cheio(true)}" aria-hidden="true">sports_esports</span>
+                        <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Jogos</span>
                     </button>
                     <button data-capy-href="youtube_lab.html" class="flex flex-col items-center gap-2 bg-red-50 dark:bg-red-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'youtube' ? 'ring-2 ring-red-400' : ''}">
                         <span class="material-symbols-outlined text-red-500 text-2xl" style="${ico}${cheio(true)}">smart_display</span>

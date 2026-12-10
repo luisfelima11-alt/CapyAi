@@ -88,13 +88,13 @@ function renderPlan() {
   ] : isPro ? [
     '✓ 44 aulas de inglês + 7 de francês',
     '✓ Voz Nova TTS em todas as lições',
-    '✓ Yara AI Chat em todas as lições',
+    '✓ Mais mensagens no chat de texto da Yara',
     '✓ Plano de estudos personalizado',
     '✓ Music Lab + Homework tracker',
   ] : [
     '✓ 5 primeiras aulas de inglês',
     '✓ Voz do browser (TTS)',
-    '— Yara AI Chat',
+    '✓ Chat de texto com a Yara (limite diário)',
     '— Music Lab',
     '— Voz Nova TTS',
   ];

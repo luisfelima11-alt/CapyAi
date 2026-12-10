@@ -54,17 +54,20 @@ test.describe('celular', () => {
     await page.waitForURL(/\/learn\.html$/);
   });
 
-  test('Minha conta: o "Mais" abre e fecha, e leva à Yara', async ({ page }) => {
-    await abrir(page, 'account.html');
-    await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Mais/ }).tap();
-    await expect(page.locator('#more-sheet-overlay')).toBeVisible();
-    await page.locator('#more-sheet').getByRole('button', { name: /Yara/ }).first().tap();
+  test('Minha conta: Yara AI abre direto pelo menu de baixo', async ({ page }) => {
+    const violacoes = await abrir(page, 'account.html');
+    const nav = page.locator('#mobile-nav-placeholder .lg-barra');
+    await expect(nav.getByRole('button', { name: 'Jogos', exact: true })).toHaveCount(0);
+    await nav.getByRole('button', { name: 'Yara AI', exact: true }).tap();
     await page.waitForURL(/\/ai_chat\.html$/);
+    expect(violacoes).toEqual([]);
   });
 
-  test('página comum (Cursos): o menu continua navegando', async ({ page }) => {
+  test('Cursos: Jogos fica acessível no Mais do menu de baixo', async ({ page }) => {
     await abrir(page, 'classes.html');
-    await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Jogos/ }).tap();
+    await page.locator('#mobile-nav-placeholder .lg-barra').getByRole('button', { name: 'Mais', exact: true }).tap();
+    await expect(page.locator('#more-sheet-overlay')).not.toHaveAttribute('hidden', '');
+    await page.locator('#more-sheet').getByRole('button', { name: 'Jogos', exact: true }).tap();
     await page.waitForURL(/\/5_Game_Pavilion_Forest_Edition\.html$/);
   });
 });

@@ -1,0 +1,184 @@
+/* Liquid Glass "Meia-noite" — somente as superfícies da Yara. */
+.lg-yara-chamada, .yw-liquid {
+  --yc-tinta: #f7f8ff;
+  --yc-suave: #c6cee5;
+  --yc-rosa: var(--lg-rosa, #f9a8d4);
+  --yc-verde: #a3f7d7;
+  --yc-solido: var(--lg-solido, #0b1736);
+  --yc-vidro: var(--lg-vidro, linear-gradient(135deg, rgba(30,41,82,.78), rgba(8,15,40,.60)));
+  --yc-menu: var(--lg-vidro-menu, linear-gradient(135deg, rgba(16,24,58,.94), rgba(6,12,34,.84)));
+  --yc-blur: var(--lg-blur, blur(24px) saturate(160%));
+  --yc-brilho: var(--lg-brilho, inset 0 1px 0 #ffffff38, inset 0 -1px 0 #ffffff12, inset 1px 0 0 #ffffff14);
+  --yc-sombra: var(--lg-sombra, 0 14px 40px -12px #0009);
+  --yc-acao: linear-gradient(145deg, #a3f7d7, #43cea8);
+  --yc-rosa-botao: linear-gradient(145deg, #f9a8d4, #ec73ad);
+  --yc-desligar: linear-gradient(145deg, #e33f65, #aa163d);
+  --yc-press: inset 0 1px 0 #ffffff70, 0 5px 13px #02071655;
+}
+
+/* Palco, transcrição e controles da página de chamada. */
+.lg-yara-chamada {
+  --fundo:#030817;
+  --rosa-claro:var(--yc-rosa);
+  --tinta:var(--yc-tinta);
+  --tinta-2:var(--yc-suave);
+  --tinta-3:#aeb9d5;
+  --raio-caixa:28px;
+}
+.lg-yara-chamada #palco {
+  background:radial-gradient(ellipse at 30% 12%, #12386c, #081631 48%, #030718 85%);
+}
+.lg-yara-chamada #palco .fundo { opacity:.48; }
+.lg-yara-chamada #palco::after {
+  background:linear-gradient(180deg, #0307187a, transparent 22%, #08142b0d 48%, #04091cc7 78%, #030718);
+}
+.lg-yara-chamada :is(.redondo,#btn-capivara,#voltar-palco,.caixa,.painel,.medidor,.pontinhos,.ondas) {
+  border:0;
+  color:var(--yc-tinta);
+  background:var(--yc-solido);
+  background:var(--yc-menu);
+  -webkit-backdrop-filter:var(--yc-blur);
+  backdrop-filter:var(--yc-blur);
+  box-shadow:var(--yc-brilho), var(--yc-sombra);
+}
+.lg-yara-chamada :is(.redondo,#btn-capivara):not(:disabled):hover {
+  background:linear-gradient(145deg, #354477e8, #121b3be8);
+}
+.lg-yara-chamada #btn-capivara .avatar img { border-color:#f9d7efb0; }
+.lg-yara-chamada #btn-capivara .avatar::after { background:#68e1b8; }
+.lg-yara-chamada #btn-capivara[data-estado="ia_falando"] .avatar::after { background:var(--yc-rosa); }
+.lg-yara-chamada #cron { color:var(--yc-verde); }
+.lg-yara-chamada .caixa:has(#ligar.desligar) #entrada { display:none; }
+.lg-yara-chamada .caixa:has(#ligar.desligar) .acoes { margin-top:0; }
+.lg-yara-chamada .caixa:has(#ligar.desligar)::before {
+  content:"Ligação com a Yara"; display:block; margin:3px 0 7px; color:var(--yc-suave);
+  font-size:.77rem; font-weight:700;
+}
+.lg-yara-chamada .caixa:focus-within { box-shadow:var(--yc-brilho), inset 0 0 0 2px #f9a8d480, var(--yc-sombra); }
+.lg-yara-chamada :is(#btn-modo,#silenciar) {
+  border:0;
+  background:#ffffff13;
+  box-shadow:inset 0 1px 0 #ffffff22;
+}
+.lg-yara-chamada :is(#ligar:not(.desligar), #ligar.chamar) {
+  border:0;
+  background:var(--yc-acao);
+  color:#092723;
+  box-shadow:var(--yc-press);
+}
+.lg-yara-chamada :is(#ligar.desligar,#gravar.gravando) {
+  border:0;
+  background:var(--yc-desligar);
+  color:#fff;
+  box-shadow:var(--yc-press);
+}
+.lg-yara-chamada #silenciar.desligar { background:#f6d5a2; color:#422900; box-shadow:var(--yc-press); }
+.lg-yara-chamada :is(#btn-enviar,#gravar:not(.gravando),#modo-pronto,#fio p[data-quem="sistema"] button) {
+  border:0; background:var(--yc-rosa-botao); color:#25112d; box-shadow:var(--yc-press);
+}
+.lg-yara-chamada #fio p[data-quem="sistema"] button .ic { color:#25112d; }
+.lg-yara-chamada #fio p[data-quem="ia"], .lg-yara-chamada #fio p[data-quem="sistema"] {
+  border:0; background:var(--yc-menu); box-shadow:var(--yc-brilho), var(--yc-sombra);
+}
+.lg-yara-chamada #fio p[data-quem="eu"] {
+  background:linear-gradient(145deg,#7d326a,#53234e); box-shadow:var(--yc-brilho), var(--yc-sombra);
+}
+.lg-yara-chamada #menu-modo .rodape { background:linear-gradient(0deg,var(--yc-solido) 55%,transparent); }
+.lg-yara-chamada #aviso {
+  border:0; background:#49321be6; color:#ffdfb2; box-shadow:var(--yc-brilho);
+}
+.lg-yara-chamada #aviso.erro { background:#4d1731eb; color:#ffdbe4; }
+
+@media (orientation:landscape) and (min-width:900px) {
+  .lg-yara-chamada #palco .quadro {
+    border-radius:36px;
+    overflow:hidden;
+    -webkit-mask-image:none; mask-image:none;
+    box-shadow:0 28px 100px #01040f9e, 0 0 0 1px #ffffff28;
+  }
+  .lg-yara-chamada #palco::after {
+    background:radial-gradient(ellipse at 34% 45%,transparent 29%,#03071770 72%,#030717f0 100%);
+  }
+  .lg-yara-chamada #chamada {
+    inset:12px 12px 12px auto;
+    width:calc(var(--painel) - 12px);
+    border-radius:30px;
+    border:0;
+    background:var(--yc-menu);
+    -webkit-backdrop-filter:var(--yc-blur);
+    backdrop-filter:var(--yc-blur);
+    box-shadow:var(--yc-brilho), var(--yc-sombra);
+  }
+}
+
+/* O mesmo vidro no painel flutuante dentro da aula. */
+.yw-liquid :is(#yw-panel,#yw-fab) {
+  color:var(--yc-tinta); border:0; background:var(--yc-menu);
+  -webkit-backdrop-filter:var(--yc-blur); backdrop-filter:var(--yc-blur);
+  box-shadow:var(--yc-brilho), var(--yc-sombra);
+}
+.yw-liquid #yw-fab:hover { box-shadow:var(--yc-brilho),0 8px 30px -5px #d55c9e99; }
+.yw-liquid #yw-fab.yw-emchamada { box-shadow:0 0 0 3px #ef476f, var(--yc-sombra); }
+.yw-liquid #yw-fab .yw-pulse { background:#68e1b8; border-color:#122047; }
+.yw-liquid #yw-header {
+  background:radial-gradient(ellipse at 22% 0%, #64447355, transparent 72%), #ffffff09;
+  box-shadow:var(--yc-brilho);
+}
+.yw-liquid #yw-header .yw-sub { color:var(--yc-suave); }
+.yw-liquid #yw-call:not(:disabled) { background:var(--yc-acao) !important; color:#092723; box-shadow:var(--yc-press); }
+.yw-liquid #yw-call:not(:disabled):hover { background:#a9f6d9 !important; }
+.yw-liquid #yw-aula-bar {
+  background:#ffffff08;color:var(--yc-suave);border:0;box-shadow:inset 0 -1px 0 #ffffff12;
+}
+.yw-liquid #yw-aula-bar[hidden] { display:none; }
+.yw-liquid #yw-aula-bar a { color:var(--yc-rosa); }
+.yw-liquid #yw-callbar {
+  color:#e0fff3;background:linear-gradient(145deg,#17483c,#123044);
+  border:0;box-shadow:var(--yc-brilho);
+}
+.yw-liquid :is(#yw-call-tempo,#yw-callbar .yw-dica) { color:var(--yc-verde); }
+.yw-liquid #yw-callbar button { min-height:38px; box-shadow:var(--yc-press); }
+.yw-liquid #yw-mute { background:#d0f1e8; color:#16352d; }
+.yw-liquid #yw-mute[aria-pressed="true"] { background:#f6d5a2; color:#422900; }
+.yw-liquid #yw-hangup { background:var(--yc-desligar); color:#fff; }
+.yw-liquid .yw-msg.yara { background:#ffffff12; color:var(--yc-tinta); box-shadow:var(--yc-brilho); }
+.yw-liquid .yw-msg.user { background:linear-gradient(145deg,#7d326a,#53234e); color:#fff; box-shadow:var(--yc-brilho); }
+.yw-liquid .yw-msg.typing { color:var(--yc-suave); }
+.yw-liquid .yw-msg.yw-aviso { background:#49321be6; color:#ffdfb2; border:0; box-shadow:var(--yc-brilho); }
+.yw-liquid .yw-msg.yw-aviso a { color:#ffe5c3; text-decoration:underline; }
+.yw-liquid #yw-input-row { border:0; box-shadow:inset 0 1px 0 #ffffff19; }
+.yw-liquid #yw-input {
+  border:0; color:var(--yc-tinta); background:#080f25c9;
+  box-shadow:var(--yc-brilho);
+}
+.yw-liquid #yw-input::placeholder { color:var(--yc-suave); }
+.yw-liquid #yw-input:disabled { color:var(--yc-suave); background:#ffffff09; }
+.yw-liquid #yw-input:focus-visible, .lg-yara-chamada :is(button,a):focus-visible {
+  outline:2px solid var(--yc-rosa); outline-offset:2px;
+}
+.yw-liquid #yw-send { background:var(--yc-rosa-botao); color:#25112d; box-shadow:var(--yc-press); }
+.yw-liquid #yw-send:hover { background:#f8b9d8; }
+.yw-liquid #yw-messages::-webkit-scrollbar-thumb { background:#a1b3e854; }
+
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))) {
+  .lg-yara-chamada :is(.redondo,#btn-capivara,#voltar-palco,.caixa,.painel,.medidor,.pontinhos,.ondas),
+  .yw-liquid :is(#yw-panel,#yw-fab) { background:var(--yc-solido); }
+}
+@media (prefers-reduced-transparency:reduce) {
+  .lg-yara-chamada :is(.redondo,#btn-capivara,#voltar-palco,.caixa,.painel,.medidor,.pontinhos,.ondas),
+  .yw-liquid :is(#yw-panel,#yw-fab) {
+    background:var(--yc-solido); -webkit-backdrop-filter:none; backdrop-filter:none;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .yw-liquid :is(#yw-fab,#yw-panel,#yw-call-dot,.yw-pulse) { animation:none; transition:none; }
+  .yw-liquid #yw-messages { scroll-behavior:auto; }
+}
+@media (orientation:landscape) and (min-width:900px) {
+  @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))) {
+    .lg-yara-chamada #chamada { background:var(--yc-solido); }
+  }
+}
+@media (orientation:landscape) and (min-width:900px) and (prefers-reduced-transparency:reduce) {
+  .lg-yara-chamada #chamada { background:var(--yc-solido); -webkit-backdrop-filter:none; backdrop-filter:none; }
+}

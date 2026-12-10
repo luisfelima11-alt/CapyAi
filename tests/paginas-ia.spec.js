@@ -128,3 +128,79 @@ test('Desafio da Yara: conversa pelo lesson-chat com o capítulo e mostra a nota
   expect(nota.vocab.length).toBeGreaterThan(0);
   expect(pedidos.some(p => p.url === '/api/chat')).toBe(false);
 });
+
+test('Conta grátis consegue abrir o widget e usar chat de texto na aula', async ({ page }) => {
+  const pedidos = await preparar(page, {
+    '/api/me': () => ({ plan: 'free', vozTeste: 'usado' }),
+    '/api/chat': () => envelope('Você pode dizer: I need help.'),
+  });
+  await page.goto('/aula_01.html');
+  await page.waitForFunction(() => window.Store && Store.state.planType === 'free');
+  await page.locator('#yw-fab').click();
+  await expect(page.locator('#yw-panel')).toHaveClass(/open/);
+  await expect(page.locator('#yw-paywall')).toHaveCount(0);
+  await page.locator('#yw-input').fill('Como peço ajuda?');
+  await page.locator('#yw-send').click();
+  await expect(page.locator('#yw-panel')).toContainText('I need help.');
+  expect(pedidos.find(p => p.url === '/api/chat').body.message).toBe('Como peço ajuda?');
+  expect(pedidos.some(p => p.url === '/api/realtime-token')).toBe(false);
+});
+
+test('Chat de texto avisa o limite sem inventar uma resposta ou marcar prática', async ({ page }) => {
+  await preparar(page, {});
+  let requests = [];
+  await page.route('**/api/chat', route => {
+    requests.push(route.request().postDataJSON());
+    if (requests.length === 1) return route.fulfill({ status: 429, json: { error: 'rate_limited', message: 'Limite diário atingido.' } });
+    return route.fulfill({ json: envelope('Vamos praticar juntos!') });
+  });
+  await page.goto('/ai_chat.html');
+  const campo = page.locator('#entrada');
+  await campo.fill('Quero praticar.');
+  await campo.press('Enter');
+  await expect(page.locator('#aviso')).toHaveText('Limite diário atingido.');
+  await expect(campo).toHaveValue('Quero praticar.');
+  expect(await page.evaluate(() => localStorage.getItem('capyConversaDia'))).toBeNull();
+  await campo.press('Enter');
+  await expect(page.locator('#fio-coluna')).toContainText('Vamos praticar juntos!');
+  expect(requests).toHaveLength(2);
+  expect(requests.every(p => p.message === 'Quero praticar.' && p.history.length === 0)).toBe(true);
+});
+
+test('Liquid Glass na tela da voz: ligar, silenciar e desligar com transporte simulado', async ({ page }) => {
+  const { installBrowserVoiceMocks } = require('./helpers/voz-mock');
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.addInitScript(installBrowserVoiceMocks);
+  await preparar(page, { '/api/realtime-token': () => ({ value: 'mock-token', minutosRestantes: 60 }) });
+  await page.route('https://api.openai.com/v1/realtime/calls', route =>
+    route.fulfill({ status: 201, contentType: 'application/sdp', body: 'mock-browser-answer' }));
+  await page.goto('/ai_chat.html');
+  await expect(page.locator('body')).toHaveClass(/lg-yara-chamada/);
+  await expect(page.locator('.caixa')).toHaveCSS('border-top-width', '0px');
+  const call = page.locator('#ligar');
+  await expect(call).toHaveCSS('background-image', /linear-gradient/);
+  await call.click();
+  const mute = page.locator('#silenciar');
+  await expect(mute).toBeVisible();
+  await mute.click();
+  await expect(mute).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await call.click();
+  await expect(mute).toBeHidden();
+});
+
+test('Painel de voz dentro da aula carrega Liquid Glass e diz quando a chamada está ativa', async ({ page }) => {
+  const { installBrowserVoiceMocks } = require('./helpers/voz-mock');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(installBrowserVoiceMocks);
+  await preparar(page, { '/api/realtime-token': () => ({ value: 'mock-token', minutosRestantes: 60 }) });
+  await page.route('https://api.openai.com/v1/realtime/calls', route =>
+    route.fulfill({ status: 201, contentType: 'application/sdp', body: 'mock-browser-answer' }));
+  await page.goto('/aula_01.html');
+  await page.locator('#yw-fab').click();
+  await expect(page.locator('.yw-liquid #yw-panel')).toHaveCSS('background-image', /linear-gradient/);
+  await page.locator('#yw-call').click();
+  await expect(page.locator('#yw-call-estado')).toHaveText('Pode falar');
+  await page.locator('#yw-hangup').click();
+  await expect(page.locator('#yw-callbar')).toBeHidden();
+});

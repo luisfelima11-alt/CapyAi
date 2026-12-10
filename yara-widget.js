@@ -66,35 +66,8 @@
     return doH1 || String(cfg.lessonTitle || '');
   }
 
-  // ── Plano ────────────────────────────────────────────────────────────────
-  // O chat da Yara e Pro/Super. Reavaliado a cada clique porque o plano pode
-  // sincronizar (/api/me) depois do widget carregar. A LIGACAO e do Super, mas
-  // isso o servidor decide: aqui ninguem trava nada, so traduz o 403.
-  function isPro() {
-    try { return typeof Store !== 'undefined' && (Store.state?.planType === 'pro' || Store.state?.planType === 'super'); }
-    catch (e) { return false; }
-  }
-
-  function showYaraPaywall() {
-    if (document.getElementById('yw-paywall')) return;
-    const modal = document.createElement('div');
-    modal.id = 'yw-paywall';
-    modal.style.cssText = 'position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);font-family:system-ui,sans-serif;';
-    modal.innerHTML = `
-      <div style="background:#fff;border-radius:24px;max-width:400px;width:100%;padding:28px;box-shadow:0 12px 60px rgba(0,0,0,.3);position:relative;">
-        <button type="button" data-fechar style="position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:#f1f5f9;border:none;color:#64748b;font-weight:900;font-size:18px;cursor:pointer;" aria-label="Fechar">×</button>
-        <div style="text-align:center;font-size:56px;margin-bottom:8px;">🔒</div>
-        <h2 style="text-align:center;font-weight:900;font-size:22px;color:#0f172a;margin:0 0 6px;">Yara AI Chat é Pro!</h2>
-        <p style="text-align:center;color:#64748b;font-size:14px;margin:0 0 22px;line-height:1.5;">
-          Converse com a Yara sobre qualquer aula, peça correções, exemplos e explicações em português. Disponível no plano <strong style="color:#f59e0b;">Pro</strong>.
-        </p>
-        <a href="https://pay.kiwify.com.br/7HYhJgk" target="_blank" rel="noopener" style="display:block;text-align:center;background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;font-weight:900;padding:14px;border-radius:16px;text-decoration:none;margin-bottom:8px;box-shadow:0 6px 24px rgba(249,115,22,.35);">⚡ Assinar Pro · R$47/mês</a>
-        <a href="https://pay.kiwify.com.br/lIBOlgZ" target="_blank" rel="noopener" style="display:block;text-align:center;background:linear-gradient(135deg,#14b8a6,#2dd4bf);color:#fff;font-weight:900;padding:12px;border-radius:16px;text-decoration:none;font-size:14px;">🚀 Ou Super · R$97/mês — com ligação por voz</a>
-        <p style="text-align:center;color:#94a3b8;font-size:11px;margin:12px 0 0;">Pagamento via Kiwify · Cartão ou Pix · Cancele quando quiser</p>
-      </div>`;
-    modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-fechar]')) modal.remove(); });
-    document.body.appendChild(modal);
-  }
+  // O chat escrito fica disponível para todos; a API aplica a cota do plano.
+  // A autorização para ligar (inclusive o teste) também vem só do servidor.
 
   // ── Estilos ──────────────────────────────────────────────────────────────
   const style = document.createElement('style');
@@ -201,6 +174,13 @@
     #yw-send svg{width:16px;height:16px;}
   `;
   document.head.appendChild(style);
+  if (!document.querySelector('link[data-yara-liquid-glass]')) {
+    const tema = document.createElement('link');
+    tema.rel = 'stylesheet';
+    tema.href = 'assets/css/yara-liquid-glass.css?v=1';
+    tema.setAttribute('data-yara-liquid-glass', '');
+    document.head.appendChild(tema);
+  }
 
   // ── HTML ─────────────────────────────────────────────────────────────────
   const avatarSrc = 'yara-avatar.png?v=3';
@@ -208,6 +188,7 @@
   const ICONE_TELEFONE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>';
 
   const container = document.createElement('div');
+  container.classList.add('yw-liquid');
   if (location.pathname.endsWith('/lessons.html') && new URLSearchParams(location.search).get('guided') === '1') {
     container.classList.add('yw-guided-actions');
   }
@@ -360,7 +341,7 @@
   // Pelo seletor sozinho ele "estava aberto" o tempo todo, e o botao da Yara
   // ficava invisivel e sem clique na trilha inteira.
   function haModalAberto() {
-    const candidatos = document.querySelectorAll('.fixed.inset-0:not(.hidden):not(#levelup-overlay), #vf-overlay.vf-aberto, #yw-paywall');
+    const candidatos = document.querySelectorAll('.fixed.inset-0:not(.hidden):not(#levelup-overlay), #vf-overlay.vf-aberto');
     for (const el of candidatos) {
       const s = getComputedStyle(el);
       if (s.display !== 'none' && s.visibility !== 'hidden' && s.opacity !== '0') return true;
@@ -372,7 +353,7 @@
     const modal = haModalAberto();
     // Modal abriu com o painel aberto e SEM chamada: fecha o painel (ele ficaria
     // por cima do modal). Durante a chamada o painel fica — e o controle dela.
-    if (modal && isOpen && !emChamada() && !document.getElementById('yw-paywall')) fecharPainel();
+    if (modal && isOpen && !emChamada()) fecharPainel();
     const esconder = modal || (isOpen && ESTREITO());
     for (const id of ['yw-fab', 'yw-board']) {
       const el = $(id);
@@ -430,6 +411,7 @@
     const typingEl = addMsg('yara typing', 'A Yara está pensando…');
     const aula = idDaAula();
     try {
+      await window.Auth?.ready?.();
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -565,9 +547,11 @@
         if (erro === 'plano_sem_voz' && info.teste === 'confirmar_email') {
           addAviso('Confirme seu e-mail para usar a ligação de teste grátis (3 minutos).');
         } else if (erro === 'plano_sem_voz') {
-          addAviso('Sua ligação de teste grátis já foi usada. Ligar sem limite faz parte do plano Super.', { href: 'account.html', texto: 'Ver planos' });
+          addAviso('Sua ligação de teste grátis já foi usada. O plano Super inclui minutos mensais de ligação.', { href: 'account.html', texto: 'Ver planos' });
         } else if (erro === 'cota_de_voz') {
           addAviso('Você já usou os minutos de ligação deste mês. Eles renovam no dia 1º.');
+        } else if (erro === 'plano_indisponivel' || erro === 'teste_de_voz_indisponivel') {
+          addAviso('Não consegui conferir seu acesso à ligação agora. Tente de novo em instantes.');
         } else if (info && info.status === 401) {
           addAviso('Entre na sua conta para ligar para a Yara.', { href: '4_Login_Capy_Yara_Welcomes_You.html', texto: 'Entrar' });
         } else {
@@ -580,7 +564,7 @@
         vivas.clear();
         if (dados) registrarUso(dados.uso, dados.duracaoMs);
         const porque = { silencio: 'A ligação caiu depois de 3 minutos em silêncio.', tempo: 'A ligação chegou ao limite de 15 minutos.',
-          teste: 'Acabaram seus 3 minutos grátis — ligar sem limite faz parte do plano Super.', cota: 'Acabaram seus minutos de voz deste mês.' }[motivo];
+          teste: 'Acabaram seus 3 minutos grátis — o Super inclui minutos mensais de ligação.', cota: 'Acabaram seus minutos de voz deste mês.' }[motivo];
         addAviso((porque ? porque + ' ' : '') + 'Ligação encerrada. Se quiser, continue por escrito — eu lembro do que conversamos.');
         controles();
         estadoEl.textContent = '';
@@ -645,7 +629,6 @@
 
   fab.addEventListener('click', e => {
     e.stopPropagation();
-    if (!isPro() && !emChamada()) { showYaraPaywall(); return; }
     if (isOpen) fecharPainel(); else abrirPainel();
   });
   closeBtn.addEventListener('click', e => { e.stopPropagation(); fecharPainel(); });
