@@ -1,0 +1,102 @@
+'use strict';
+
+// Revisão stays a course activity. Titles/phrases are copied from the publicly
+// authored lessons at build time. Never use progress or a route from Trilha.
+const courses = {
+  starter: ['Inglês Starter', 'aula', 'classes.html#lessons-panel', 'en'],
+  advanced: ['Advanced English', 'advanced_aula', 'classes_advanced.html', 'en'],
+  agro: ['Agro English', 'agro_aula', 'classes_agro.html', 'en'],
+  business: ['Business English', 'business_aula', 'classes_business.html', 'en'],
+  diplomacy: ['English for Diplomacy', 'diplomacy_aula', 'classes_diplomacy.html', 'en'],
+  es: ['Espanhol', 'es_aula', 'classes_es.html', 'es'],
+  fr: ['Francês', 'fr_aula', 'classes_fr.html', 'fr'],
+  gpstronic: ['GPS Tronic', 'gpstronic_aula', 'classes_gpstronic.html', 'en'],
+  intermediate: ['Inglês Intermediário', 'intermediate_aula', 'classes_intermediate.html', 'en'],
+  interview: ['Entrevista em Inglês', 'interview_aula', 'classes_interview.html', 'en'],
+  it: ['Italiano', 'it_aula', 'classes_it.html', 'it'],
+  med: ['Medical English', 'med_aula', 'classes_med.html', 'en'],
+  tr: ['Turco', 'trilha_tr', 'classes_tr.html', 'tr'],
+  travel: ['Travel English', 'travel_aula', 'classes_travel.html', 'en'],
+};
+
+const custom = {
+  diplomacy_aula_01: {
+    prompt: 'Você acabou de chegar a um evento internacional. Cumprimente alguém, diga seu nome, de onde é e com o que trabalha. Termine com uma pergunta.',
+    model: "Nice to meet you. I’m from Brazil, but I live in Bucharest. I work as a policy analyst. What do you do?",
+  },
+  fr_aula_01: {
+    prompt: 'Em francês, cumprimente a pessoa, apresente-se e pergunte o nome dela. Depois, diga de onde você é.',
+    model: 'Bonjour ! Je m’appelle Camille. Comment vous appelez-vous ? Je viens du Brésil.',
+  },
+  intermediate_aula_01: {
+    prompt: 'Conte, em três frases, sobre algo que você fez no fim de semana passado. Diga onde foi, com quem e o que aconteceu.',
+    model: 'Last weekend, I went to a café with a friend. We talked for an hour. I took the bus home.',
+  },
+  agro_aula_01: {
+    prompt: 'Imagine que chegou a uma feira do agro. Cumprimente alguém, diga seu nome e de onde você é.',
+    model: 'Good morning! I’m Alex. I’m from Brazil. Nice to meet you.',
+  },
+  advanced_aula_05: {
+    prompt: 'Escolha uma pergunta da conversa da Aula 5. Responda por um minuto, com uma opinião, um motivo e um exemplo próprio.',
+    model: 'The main reason is… One example from my own experience is…',
+  },
+  intermediate_aula_05: {
+    prompt: 'Conte uma história curta: diga quando começou, o que aconteceu e como terminou.',
+    model: 'It happened last year. At first, I was nervous. In the end, everything went well.',
+  },
+  intermediate_aula_10: {
+    prompt: 'Descreva o seu trabalho e uma decisão ou mudança que marcou a sua carreira.',
+    model: 'I work in sales. Two years ago, I moved to a new team. That was a turning point for me.',
+  },
+  intermediate_aula_15: {
+    prompt: 'Descreva como seria a sua vida ideal. Inclua uma coisa que você já pode fazer para chegar mais perto.',
+    model: 'I’d like to work abroad someday. To get started, I can practise every morning.',
+  },
+};
+
+function renderBanner(id) {
+  if (!Object.hasOwn(courses, id)) throw new Error('Curso sem revisão: ' + id);
+  return '<section class="cr-banner" id="revisao-das-aulas" aria-labelledby="cr-banner-title">'
+    + '<div><p class="cr-kicker">PRÁTICA DO CURSO</p><h2 id="cr-banner-title">Revisão das aulas</h2>'
+    + '<p>Escolha uma aula e relembre os chunks antes de seguir. A revisão não altera sua Trilha diária.</p></div>'
+    + '<a class="cr-button" href="course_review.html?course=' + id + '">Escolher aula para revisar <span aria-hidden="true">→</span></a></section>';
+}
+
+function clean(list) {
+  return list.map(x => String(x || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+}
+
+function catalog(context, starterOrder) {
+  const data = {};
+  for (const [id, [title, family, hub, lang]] of Object.entries(courses)) {
+    const source = Object.entries(context).filter(([, lesson]) => lesson.familia === family);
+    source.sort((a, b) => Number(a[0].split('_').at(-1)) - Number(b[0].split('_').at(-1)));
+    if (!source.length) throw new Error('Nenhuma aula publicada para ' + id);
+
+    let rows = source;
+    if (id === 'starter' && starterOrder.length) {
+      const n = new Map(starterOrder.map((key, i) => [key, i]));
+      rows = source.sort(([a], [b]) => (n.get(a) ?? 9999) - (n.get(b) ?? 9999));
+    }
+    data[id] = { title, hub, lang, lessons: rows.map(([key, lesson], i) => {
+      const n = id === 'starter' || id === 'tr' ? i + 1 : Number(key.split('_').at(-1));
+      const special = custom[key];
+      const chunks = [...new Set(clean([...lesson.frases, ...lesson.pratica, ...lesson.falas.map(f => f.t), ...lesson.palavras]))].slice(0, 4);
+      const model = special?.model || clean([...lesson.pratica, ...lesson.falas.map(f => f.t), ...chunks])[0] || '';
+      const prompt = special?.prompt || clean(lesson.perguntas)[0] ||
+        'Use duas expressões da aula em frases sobre a sua rotina ou uma situação em que você precisaria falar.';
+      return { n, title: lesson.titulo, chunks: chunks.length ? chunks : [model].filter(Boolean), prompt, model };
+    }) };
+  }
+  return data;
+}
+
+function serializar(context, starterHtml) {
+  // Ordem real do Starter, cujos ids de arquivo 33–44 não são a ordem exibida.
+  const section = starterHtml.split('const LESSONS = [')[1]?.split('\n];')[0] || '';
+  const starterOrder = [...section.matchAll(/href:'(aula_\d+)\.html'/g)].map(m => m[1]);
+  const data = catalog(context, starterOrder);
+  return '// Generated by npm run aulas:contexto. Do not edit.\nwindow.CapyRevisaoCatalog = {\n'
+    + Object.entries(data).map(([id, c]) => JSON.stringify(id) + ':' + JSON.stringify(c)).join(',\n') + '\n};\n';
+}
+module.exports = { catalog, serializar, renderBanner, courses };
