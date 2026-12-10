@@ -166,3 +166,41 @@ test('Chat de texto avisa o limite sem inventar uma resposta ou marcar prática'
   expect(requests).toHaveLength(2);
   expect(requests.every(p => p.message === 'Quero praticar.' && p.history.length === 0)).toBe(true);
 });
+
+test('Liquid Glass na tela da voz: ligar, silenciar e desligar com transporte simulado', async ({ page }) => {
+  const { installBrowserVoiceMocks } = require('./helpers/voz-mock');
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.addInitScript(installBrowserVoiceMocks);
+  await preparar(page, { '/api/realtime-token': () => ({ value: 'mock-token', minutosRestantes: 60 }) });
+  await page.route('https://api.openai.com/v1/realtime/calls', route =>
+    route.fulfill({ status: 201, contentType: 'application/sdp', body: 'mock-browser-answer' }));
+  await page.goto('/ai_chat.html');
+  await expect(page.locator('body')).toHaveClass(/lg-yara-chamada/);
+  await expect(page.locator('.caixa')).toHaveCSS('border-top-width', '0px');
+  const call = page.locator('#ligar');
+  await expect(call).toHaveCSS('background-image', /linear-gradient/);
+  await call.click();
+  const mute = page.locator('#silenciar');
+  await expect(mute).toBeVisible();
+  await mute.click();
+  await expect(mute).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await call.click();
+  await expect(mute).toBeHidden();
+});
+
+test('Painel de voz dentro da aula carrega Liquid Glass e diz quando a chamada está ativa', async ({ page }) => {
+  const { installBrowserVoiceMocks } = require('./helpers/voz-mock');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(installBrowserVoiceMocks);
+  await preparar(page, { '/api/realtime-token': () => ({ value: 'mock-token', minutosRestantes: 60 }) });
+  await page.route('https://api.openai.com/v1/realtime/calls', route =>
+    route.fulfill({ status: 201, contentType: 'application/sdp', body: 'mock-browser-answer' }));
+  await page.goto('/aula_01.html');
+  await page.locator('#yw-fab').click();
+  await expect(page.locator('.yw-liquid #yw-panel')).toHaveCSS('background-image', /linear-gradient/);
+  await page.locator('#yw-call').click();
+  await expect(page.locator('#yw-call-estado')).toHaveText('Pode falar');
+  await page.locator('#yw-hangup').click();
+  await expect(page.locator('#yw-callbar')).toBeHidden();
+});
