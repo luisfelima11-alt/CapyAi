@@ -26,6 +26,7 @@ const {
     clearSessionCookies,
     createOAuthState,
     createPkceChallenge,
+    preparePkceChallenge,
     oauthAuthorizeUrl,
     oauthReturnOrigin,
     createGuestSession,
@@ -3794,8 +3795,10 @@ module.exports = async (req, res) => {
         const limited = await checkRateLimit(req, 'auth-signup', null);
         if (!limited.ok) { rateLimitedResponse(res, limited); return; }
         if (await senhaVazada(password)) throw new HttpError(400, 'pwned_password', MSG_SENHA_VAZADA);
-        const codeChallenge = createPkceChallenge(res);
-        const result = await signUpWithPassword(norm, password, { name: cleanName, avatar: String(avatar || '🐾').slice(0, 32) }, codeChallenge);
+        // A failed retry must not replace the cookie for a link already sent.
+        const pkce = preparePkceChallenge();
+        const result = await signUpWithPassword(norm, password, { name: cleanName, avatar: String(avatar || '🐾').slice(0, 32) }, pkce.challenge);
+        if (!result.access_token || !result.refresh_token) pkce.commit(res);
         const authUser = result.user;
         let reivindicarPorEmail = false;
         if (authUser) {

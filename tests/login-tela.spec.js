@@ -145,3 +145,29 @@ test('celular 390 px: sem rolagem lateral e Google visível sem rolar', async ({
   const caixa = await page.locator('#btn-google').boundingBox();
   expect(caixa.y + caixa.height).toBeLessThanOrEqual(844);
 });
+
+for (const limited of [false, true]) {
+  test(limited ? 'intervalo de envio em português, sem erro de senha' : 'confirmação por e-mail não aparece como erro de campo', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await dublarApi(page);
+    let requests = 0;
+    await page.route('**/api/auth/signup', async route => {
+      requests++;
+      await route.fulfill(limited
+        ? { status: 429, json: { error: 'over_email_send_rate_limit', message: 'For security purposes, you can only request this after 55 seconds.' } }
+        : { status: 202, json: { ok: true, verificationRequired: true } });
+    });
+    await page.goto(LOGIN + '#signup');
+    await page.fill('#signup-name', 'Estudante');
+    await page.fill('#signup-email', 'aluno@example.test');
+    await page.fill('#signup-password', 'senha fictícia para teste');
+    await page.fill('#signup-confirm', 'senha fictícia para teste');
+    await page.locator('#btn-signup').click({ clickCount: 2 });
+    await expect(page.locator('#status-signup')).toContainText(limited ? 'Aguarde 55 segundos' : 'Confira seu e-mail para confirmar a conta');
+    await expect(page.locator('#status-signup')).toContainText('spam');
+    await expect(page.locator('#err-signup-email')).toBeHidden();
+    await expect(page.locator('#err-signup-password')).toBeHidden();
+    await expect(page.locator('#btn-signup')).toBeDisabled();
+    expect(requests).toBe(1);
+  });
+}

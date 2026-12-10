@@ -113,11 +113,20 @@ function clearSessionCookies(res) {
   clearCookie(res, COOKIE_NAMES.pkce);
 }
 
-function createPkceChallenge(res) {
+function preparePkceChallenge() {
   const verifier = crypto.randomBytes(48).toString('base64url');
-  const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
-  appendSetCookie(res, cookie(COOKIE_NAMES.pkce, verifier, { maxAge: 60 * 60, sameSite: 'Lax' }));
-  return challenge;
+  return {
+    challenge: crypto.createHash('sha256').update(verifier).digest('base64url'),
+    commit(res) {
+      appendSetCookie(res, cookie(COOKIE_NAMES.pkce, verifier, { maxAge: 60 * 60, sameSite: 'Lax' }));
+    },
+  };
+}
+
+function createPkceChallenge(res) {
+  const pkce = preparePkceChallenge();
+  pkce.commit(res);
+  return pkce.challenge;
 }
 
 function clearPkceCookie(res) {
@@ -517,6 +526,7 @@ module.exports = {
   oauthAuthorizeUrl,
   oauthReturnOrigin,
   createPkceChallenge,
+  preparePkceChallenge,
   createGuestSession,
   getAuthenticatedSession,
   getRequestIdentity,

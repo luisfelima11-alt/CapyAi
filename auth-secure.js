@@ -114,8 +114,13 @@
         }
         return { ok: true, user: data.user || null, verificationRequired: Boolean(data.verificationRequired) };
       } catch (error) {
-        const field = error.code === 'invalid_name' ? 'name' : error.code === 'invalid_email' ? 'email' : 'password';
-        return { ok: false, field, error: error.message };
+        if (error.status === 429 || error.code === 'over_email_send_rate_limit' || error.code === 'over_request_rate_limit') {
+          const seconds = /after ([1-9]\d{0,3}) seconds?\b/i.exec(error.message);
+          return { ok: false, field: 'general', limited: true, seconds: seconds ? Number(seconds[1]) : null };
+        }
+        const field = error.code === 'invalid_name' ? 'name' : error.code === 'invalid_email' ? 'email' :
+          ['weak_password', 'pwned_password'].includes(error.code) ? 'password' : 'general';
+        return { ok: false, field, error: field === 'general' ? 'Não foi possível concluir o cadastro. Tente novamente em instantes.' : error.message };
       }
     },
     async requestPasswordReset(email) {

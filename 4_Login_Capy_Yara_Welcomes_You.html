@@ -206,14 +206,15 @@
             <p id="err-signup-confirm" class="text-red-500 text-xs font-label hidden"></p>
           </div>
 
-          <button type="button" data-capy-onclick="handleSignup()"
+          <button id="btn-signup" type="button" data-capy-onclick="handleSignup()"
                   class="btn-gradient w-full h-12 rounded-full font-label font-bold text-white text-sm
                          shadow-lg shadow-pink-brand/30 flex items-center justify-center gap-2 mt-1">
             <span class="material-symbols-outlined text-xl" style="font-variation-settings:'FILL' 1;" aria-hidden="true">person_add</span>
             Criar conta
           </button>
 
-          <p id="err-signup-general" class="text-red-500 text-xs font-label text-center hidden"></p>
+          <p id="status-signup" role="status" class="text-slate-700 text-sm font-label text-center hidden"></p>
+          <p id="err-signup-general" role="alert" class="text-red-500 text-xs font-label text-center hidden"></p>
         </div>
       </div>
     </div>
@@ -265,8 +266,8 @@
 </div>
 
 <script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=seg3"></script>
-<script src="assets/js/pages/4_login_capy_yara_welcomes_you-2.js?v=login2"></script>
+<script src="auth-secure.js?v=seg-cadastro1"></script>
+<script src="assets/js/pages/4_login_capy_yara_welcomes_you-2.js?v=login-cadastro1"></script>
   <script src="assets/js/secure-inline-events.js?v=sie2"></script>
 </body>
 </html>

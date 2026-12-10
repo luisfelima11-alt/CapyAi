@@ -1998,3 +1998,16 @@ node -e "console.log(require('./vercel.json').builds.map(b=>b.src).join('\n'))"
 - **Causa raiz:** as telas finais (`renderQuizFinish`, `renderListenFinish`, `renderTypingFinish`, `renderSpeedFinish`, `renderScrambleFinish` e o fim do Build) tinham `switchTool(...)` fixo; `Store.completeMini` só rodava em `guidedLessonComplete`.
 - **Correção:** `botaoSeguir(atual, proxima, rotulo)` mostra "Continuar na trilha →" quando a atividade é o passo atual da trilha (fora dela, o botão de antes); `markToolDone` marca o dia ao terminar o último passo (o XP do dia continua no Continue; `completeMini` é idempotente).
 - **Denuncia:** `tests/trilha-dias.spec.js` ("último passo do dia…" e "fora da trilha…").
+
+## 2026-12-10 — Cadastre-se: confirmação parecia erro de e-mail; repetir podia invalidar o link
+
+O formulário tratava a resposta 202 como erro do campo de e-mail. O erro 429
+do Supabase caía no campo de senha, em inglês. Uma tentativa recusada ainda
+gravava outro verificador PKCE, invalidando no navegador o do link anterior.
+
+A confirmação vira instrução separada do formulário; a espera aparece em
+português. O cookie do cadastro só é gravado quando o provedor aceita o envio.
+Os limites e a verificação de e-mail continuam ativos.
+
+**Como pegar isso de novo:** `node --test --test-name-pattern="signup confirmation cookie" tests/magic-link-auth.test.js`
+e `npx playwright test login-tela.spec.js`.

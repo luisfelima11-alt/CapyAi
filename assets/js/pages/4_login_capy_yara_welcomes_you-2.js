@@ -273,6 +273,11 @@ async function handleLogin() {
 
 /* ── signup handler ─────────────────────────────── */
 async function handleSignup() {
+  const button = document.getElementById('btn-signup');
+  if (button.disabled) return;
+  const status = document.getElementById('status-signup');
+  status.classList.add('hidden');
+  status.textContent = '';
   clearErrors();
   const name     = document.getElementById('signup-name').value.trim();
   const email    = document.getElementById('signup-email').value.trim();
@@ -288,14 +293,35 @@ async function handleSignup() {
     return;
   }
 
-  const result = await Auth.signUp(name, email, password, selectedAvatar);
+  button.disabled = true;
+  let result;
+  try {
+    result = await Auth.signUp(name, email, password, selectedAvatar);
+  } finally {
+    button.disabled = false;
+  }
   if (!result.ok) {
-    showError('signup-' + result.field, result.error);
+    if (result.limited) {
+      const wait = result.seconds
+        ? `Aguarde ${result.seconds} ${result.seconds === 1 ? 'segundo' : 'segundos'} antes de tentar de novo.`
+        : 'Não foi possível enviar outro e-mail agora. Tente mais tarde.';
+      status.textContent = wait + ' Se já pediu o cadastro, confira também a caixa de entrada e o spam.';
+      status.classList.remove('hidden');
+      if (result.seconds) {
+        button.disabled = true;
+        window.setTimeout(() => { button.disabled = false; }, result.seconds * 1000);
+      }
+    } else {
+      showError('signup-' + result.field, result.error);
+    }
     return;
   }
 
   if (result.verificationRequired || !result.user) {
-    showError('signup-email', 'Confira seu e-mail para confirmar a conta antes de entrar.');
+    status.textContent = 'Confira seu e-mail para confirmar a conta. Veja também o spam e abra o link neste mesmo navegador. Se você já confirmou, use Entrar.';
+    status.classList.remove('hidden');
+    button.disabled = true;
+    window.setTimeout(() => { button.disabled = false; }, 60000);
     return;
   }
 
