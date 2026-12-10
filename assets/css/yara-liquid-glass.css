@@ -48,6 +48,12 @@
 .lg-yara-chamada #btn-capivara .avatar::after { background:#68e1b8; }
 .lg-yara-chamada #btn-capivara[data-estado="ia_falando"] .avatar::after { background:var(--yc-rosa); }
 .lg-yara-chamada #cron { color:var(--yc-verde); }
+.lg-yara-chamada .caixa:has(#ligar.desligar) #entrada { display:none; }
+.lg-yara-chamada .caixa:has(#ligar.desligar) .acoes { margin-top:0; }
+.lg-yara-chamada .caixa:has(#ligar.desligar)::before {
+  content:"Ligação com a Yara"; display:block; margin:3px 0 7px; color:var(--yc-suave);
+  font-size:.77rem; font-weight:700;
+}
 .lg-yara-chamada .caixa:focus-within { box-shadow:var(--yc-brilho), inset 0 0 0 2px #f9a8d480, var(--yc-sombra); }
 .lg-yara-chamada :is(#btn-modo,#silenciar) {
   border:0;
@@ -86,6 +92,7 @@
 @media (orientation:landscape) and (min-width:900px) {
   .lg-yara-chamada #palco .quadro {
     border-radius:36px;
+    overflow:hidden;
     -webkit-mask-image:none; mask-image:none;
     box-shadow:0 28px 100px #01040f9e, 0 0 0 1px #ffffff28;
   }
