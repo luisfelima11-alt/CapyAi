@@ -1,0 +1,101 @@
+/* Capy Arcade. Scope every rule to the catalog or the opt-in game shell. */
+:where(.capy-arcade,.capy-play) {
+  --arc-bg: #100e21; --arc-panel: #1c1830; --arc-border: #3d3555;
+  --arc-text: #fff4e4; --arc-muted: #d0c6de; --arc-pink: #ff83b6;
+  --arc-lilac: #dec9ff; --arc-mint: #9eebcb;
+  background-color: var(--arc-bg) !important;
+}
+body.capy-arcade, body.capy-play {
+  background-image: radial-gradient(ellipse at 92% 0%, #302047 0%, transparent 54%), radial-gradient(ellipse at 0 84%, #20203b, transparent 40%);
+}
+.capy-arcade .arc-hero {
+  position:relative; isolation:isolate; overflow:hidden; display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(160px,.43fr); gap:clamp(1rem,4vw,3rem);
+  align-items:center; border:1px solid #514362; border-radius:32px;
+  padding:clamp(1.2rem,4.2vw,2.65rem); color:var(--arc-text);
+  background:radial-gradient(ellipse at 88% 45%, #61355d, transparent 58%), linear-gradient(130deg,#221833,#2b1b40 68%,#3f2449);
+}
+.arc-kicker { display:block; color:var(--arc-mint); font-size:.7rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+.capy-arcade .arc-title { margin:.38em 0 .24em; font-size:clamp(2.35rem,6vw,5.1rem); letter-spacing:-.067em; line-height:.95; color:var(--arc-text); }
+.capy-arcade .arc-title span { color:var(--arc-pink); }
+.capy-arcade .arc-intro { color:var(--arc-muted); max-width:36ch; line-height:1.58; font-size:clamp(.9rem,2vw,1.08rem); }
+.capy-arcade .arc-hero-links { display:flex; flex-wrap:wrap; gap:.55rem; margin-top:1.25rem; }
+.capy-arcade .arc-hero-links a, .capy-arcade #surprise-game-btn {
+ display:inline-flex; align-items:center; justify-content:center; gap:.45rem;
+ color:var(--arc-text); font-weight:800; font-size:.83rem; min-height:44px;
+ padding:.55rem .9rem; border-radius:12px; background:#3a2c52; border:1px solid #604f7d;
+}
+.capy-arcade .arc-hero-links a:hover,.capy-arcade #surprise-game-btn:hover { background:#4c3a68; }
+.capy-arcade .arc-control-card {
+  display:grid; justify-self:end; justify-items:center; align-content:center; gap:.85rem;
+  width:min(100%,15rem); min-height:10.5rem; padding:1.2rem; border-radius:22px;
+  background:linear-gradient(145deg,#9e75c329,#39204982);
+  box-shadow:inset 0 1px 0 #f9bde558, inset 0 -1px 0 #ffffff1a, 0 14px 35px -20px #100b28;
+}
+.capy-arcade .arc-control-icon {
+  display:grid; place-items:center; width:3.7rem; height:3.7rem; border-radius:1.15rem;
+  background:linear-gradient(145deg,#6a457e,#402b5c);
+  color:var(--arc-lilac); box-shadow:inset 0 1px 0 #ffffff3c;
+}
+.capy-arcade .arc-control-icon svg { width:1.95rem; height:1.95rem; }
+.capy-arcade .arc-level-copy { display:grid; gap:.18rem; text-align:center; }
+.capy-arcade .arc-level-label { color:var(--arc-muted); font-size:.67rem; font-weight:750; letter-spacing:.09em; text-transform:uppercase; }
+.capy-arcade .arc-level-copy #stat-level-badge { color:var(--arc-mint); font-size:1.02rem; font-weight:850; white-space:nowrap; }
+.capy-arcade .arc-mission { border:1px solid #57415f; border-radius:22px; background:linear-gradient(115deg,#31233f,#211930); }
+.capy-arcade .arc-mission-icon { color:var(--arc-pink); background:#503257; }
+.capy-arcade #daily-mission-btn { background:var(--arc-pink); color:#25152d; border-radius:12px; min-height:44px; }
+.capy-arcade #daily-mission-btn:hover { background:#ffb1d1; }
+.capy-arcade #arcade-catalog, .capy-arcade #trophies { scroll-margin-top:6rem; }
+.capy-arcade .arc-zone { border:1px solid var(--arc-border); border-radius:24px; background:#191629; padding:clamp(.8rem,2.5vw,1.65rem); }
+.capy-arcade .arc-section-title { color:var(--arc-text); font-size:clamp(1.3rem,3vw,2rem); letter-spacing:-.035em; }
+.capy-arcade #visible-game-count,.capy-arcade .arc-count { color:var(--arc-lilac); white-space:nowrap; border:1px solid #5d4b78; padding:.35rem .6rem; border-radius:10px; }
+.capy-arcade .filter-btn { border-radius:12px; min-height:44px; border:1px solid #544667; background:#242035; color:var(--arc-muted); }
+.capy-arcade .filter-btn.active { background:var(--arc-lilac); color:#241633; border-color:transparent; }
+.capy-arcade #game-search { border:1px solid #59486f; border-radius:13px; min-height:46px; background:#211a35; }
+.capy-arcade #game-search::placeholder { color:#c2b4d5; }
+.capy-arcade #games-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+.capy-arcade #games-grid > button {
+  display:flex; flex-direction:column; min-width:0; align-items:stretch; gap:.42rem; text-align:left;
+  padding:.72rem; border:1px solid var(--arc-border); border-radius:16px;
+  background:var(--arc-panel); transform:none; color:var(--arc-text);
+  transition:border-color .18s,background-color .18s;
+}
+.capy-arcade #games-grid > button:hover { border-color:#a37ab4; background:#2a2241; }
+.capy-arcade #games-grid > button > div:first-child { aspect-ratio:2.3; min-height:3.3rem; border-radius:10px; }
+.capy-arcade #games-grid > button > .font-label.font-bold { text-align:left; font-size:clamp(.77rem,2.1vw,.96rem); font-weight:800; padding:0; }
+.capy-arcade .arc-card-desc { color:var(--arc-muted); font-size:.73rem; line-height:1.42; }
+.capy-arcade #games-grid > button > span:not(.font-label):not(.arc-card-desc) { align-self:flex-start; margin-top:auto; font-size:.63rem; border-radius:6px; line-height:1.25; }
+.capy-arcade #badge-vault { display:grid; grid-template-columns:repeat(auto-fill,minmax(9rem,1fr)); gap:.65rem; }
+.capy-arcade #badge-vault > div { aspect-ratio:auto; min-height:9rem; background:#201a33; border-radius:14px; padding:.75rem; transform:none; }
+.capy-arcade #badge-vault > div > div { width:2.9rem; height:2.9rem; margin-bottom:.45rem; }
+.capy-arcade #badge-vault .material-symbols-outlined { font-size:1.55rem; }
+.capy-arcade #games-empty { border:1px dashed #68547a; }
+.capy-play .capy-play-heading { border:1px solid #4b3b63; border-radius:21px; padding:clamp(.9rem,4vw,2rem); background:radial-gradient(ellipse at 92% 8%,#54355b,transparent 60%),#211a35; }
+.capy-play .capy-play-title { letter-spacing:-.037em; overflow-wrap:anywhere; }
+.capy-play .capy-play-hud { background-color:#261e3c; border-color:#4b3b63; }
+.capy-play .glass-card { background-color:#251d3c; border-color:#554368; }
+.capy-play #game-wrapper,.capy-play #board { border-radius:18px; outline:1px solid #684f85; box-shadow:0 15px 46px #0b071aa3; }
+.capy-play #status-banner,.capy-play #quiz-box { border-color:#785a99; }
+.capy-play .score-pill,.capy-play #score-bar .pill { background:#2c2344; border-color:#594470; }
+.capy-play #back-btn,.capy-play .capy-play-back { border:1px solid #685080; border-radius:11px; background:#332549; color:#fff4e4; }
+.capy-play #back-btn:hover,.capy-play .capy-play-back:hover { background:#47335f; color:#fff4e4; }
+.capy-arcade :is(a,button,input):focus-visible,.capy-play :is(a,button,input,select,textarea):focus-visible { outline:3px solid var(--arc-mint); outline-offset:3px; }
+@media (min-width:680px) { .capy-arcade #games-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (min-width:1100px) { .capy-arcade #games-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media (max-width:599px) {
+  .capy-arcade main.pt-32 { padding-top:calc(5.5rem + env(safe-area-inset-top,0px)); }
+  .capy-arcade .arc-hero { grid-template-columns:minmax(0,1fr); gap:.85rem; border-radius:23px; }
+  .capy-arcade .arc-control-card {
+    justify-self:stretch; grid-template-columns:auto minmax(0,1fr); align-items:center;
+    justify-items:start; width:auto; min-height:0; padding:.55rem .68rem; border-radius:13px; gap:.65rem;
+  }
+  .capy-arcade .arc-control-icon { width:2.25rem; height:2.25rem; border-radius:9px; }
+  .capy-arcade .arc-control-icon svg { width:1.27rem; height:1.27rem; }
+  .capy-arcade .arc-level-copy { text-align:left; gap:0; }
+  .capy-arcade .arc-title { font-size:clamp(1.75rem,8vw,2.35rem); }
+  .capy-arcade .arc-hero-links a { padding:.38rem .52rem; font-size:.73rem; }
+  .capy-arcade #badge-vault { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (prefers-reduced-motion:reduce) {
+ .capy-arcade #games-grid > button,.capy-arcade #games-grid > button * { transition:none !important; }
+}
