@@ -31,7 +31,8 @@ test('entrada antiga mantém seu catálogo e filtros', async ({ page }) => {
 });
 
 test.describe('Arcade em tela de celular', () => {
-  test.use(devices['iPhone 13']);
+  const { viewport, deviceScaleFactor, isMobile, hasTouch, userAgent } = devices['iPhone 13'];
+  test.use({ viewport, deviceScaleFactor, isMobile, hasTouch, userAgent });
   test('abre Word Match pelo catálogo e carrega o tema', async ({ page }) => {
     await page.goto(catalog);
     const match = page.getByRole('button', { name: /Word Match/ });
