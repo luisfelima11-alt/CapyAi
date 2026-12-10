@@ -53,18 +53,19 @@
 
 <!-- Guard: redirect to login if not authenticated -->
 <script>
-(function() {
-  if (!Auth.isLoggedIn()) {
-    window.location.href = '4_Login_Capy_Yara_Welcomes_You.html';
-  }
+(async function() {
   // ?editar=1 = "Sobre mim": o aluno voltou para ATUALIZAR do que gosta. Antes
   // o guard abaixo mandava todo mundo que ja tinha feito o onboarding para a
   // home — o link "Refazer onboarding" da conta nunca funcionou, e a Yara
   // ficava para sempre com os gostos do primeiro dia.
   window.CAPY_EDITANDO = /[?&]editar=1(?:&|$)/.test(location.search);
   // If already completed, go to learn
-  const session = Auth.getSession();
-  if (session && session.id !== 'guest' && !window.CAPY_EDITANDO) {
+  const session = await Auth.ready();
+  if (!session || session.role === 'guest' || session.id === 'guest') {
+    window.location.replace('4_Login_Capy_Yara_Welcomes_You.html');
+    return;
+  }
+  if (!window.CAPY_EDITANDO) {
     Auth.fetchProfile(session.id).then(p => {
       // Already onboarded: send them home, not into a lesson — firstLessonUrl()
       // reads profile.level, which is still empty this early in the page.
@@ -498,10 +499,9 @@ async function saveProfile() {
   btn.textContent = 'Salvando...';
 
   try {
-    const session = Auth.getSession();
-    if (!session || session.id === 'guest') {
-      localStorage.setItem('capyPlacementDone', '1');
-      window.location.href = firstLessonUrl();
+    const session = await Auth.ready();
+    if (!session || session.role === 'guest' || session.id === 'guest') {
+      window.location.replace('4_Login_Capy_Yara_Welcomes_You.html?reason=session');
       return;
     }
 

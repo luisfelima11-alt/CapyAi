@@ -50,7 +50,16 @@ function harness(options = {}) {
     if (url.pathname === '/rest/v1/rpc/consume_rate_limit') {
       return response(200, [{ allowed: !options.limited, used: 1, retry_after: 60 }]);
     }
+    if (url.pathname === '/rest/v1/user_profiles') {
+      assert.equal(init.headers.Authorization, 'Bearer ' + SESSION.access_token);
+      if (options.profileFailure) return response(503, {});
+      return response(200, options.firstSignup ? [] : [{ onboarding_complete: true }]);
+    }
+    if (url.pathname === '/rest/v1/accounts' && init.method === 'POST' && options.firstSignup) {
+      return response(201, [body]);
+    }
     if (url.pathname === '/rest/v1/accounts' && String(init.method || 'GET').toUpperCase() === 'GET') {
+      if (options.firstSignup) return response(200, []);
       if (options.duplicate) {
         return response(200, url.searchParams.has('auth_user_id') ? [] : [ACCOUNT, { ...ACCOUNT, id: 'outra' }]);
       }
@@ -139,6 +148,7 @@ test('oauth/google: 302 para o Supabase com PKCE, state em cookie HttpOnly e vol
   assert.equal(volta.origin, ORIGIN);
   assert.equal(volta.pathname, '/api/auth/callback');
   assert.equal(volta.searchParams.get('next'), '/learn.html');
+  assert.equal(volta.searchParams.get('welcome'), '1');
   const state = cookieValue(res, h.names.oauthState);
   assert.ok(state.length >= 43);
   assert.equal(volta.searchParams.get('st'), state);
@@ -238,4 +248,20 @@ test('volta do Google sem code (com state certo) vai para o login, não para a p
   const res = await h.call({ url: `/api/auth/callback?st=${st}`, headers: { cookie: `${h.names.oauthState}=${st}; ${h.names.pkce}=v` } });
   assert.equal(res.statusCode, 302);
   assert.equal(location(res).searchParams.get('reason'), 'oauth_falhou');
+});
+
+test('primeiro cadastro Google cria o cadastro da Capy e vai ao onboarding; retorno entra na trilha', async () => {
+  for (const options of [{ firstSignup: true }, {}, { profileFailure: true }]) {
+    const h = harness({ google: true, ...options });
+    const start = await h.call({ url: '/api/auth/oauth/google' });
+    const retorno = new URL(new URL(start.headers.location).searchParams.get('redirect_to'));
+    retorno.searchParams.set('code', 'codigo-ficticio-google');
+    const cookie = `${h.names.oauthState}=${cookieValue(start,h.names.oauthState)}; ${h.names.pkce}=${cookieValue(start,h.names.pkce)}`;
+    const res = await h.call({ url: retorno.pathname + retorno.search, headers: { cookie } });
+    assert.equal(res.statusCode, 302);
+    assert.equal(res.headers.location, options.firstSignup ? '/onboarding.html' : '/learn.html');
+    assert.equal(cookieValue(res, h.names.access), SESSION.access_token);
+    assert.equal(h.calls.filter(c => c.init.method === 'POST' && c.url.pathname === '/rest/v1/accounts').length, options.firstSignup ? 1 : 0);
+    assert.ok(h.calls.some(c => c.url.pathname === '/rest/v1/user_profiles'));
+  }
 });

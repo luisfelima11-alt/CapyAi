@@ -171,3 +171,46 @@ for (const limited of [false, true]) {
     expect(requests).toBe(1);
   });
 }
+
+test('a tela de criar conta oferece Google e mantém o cadastro por e-mail', async ({ page }) => {
+  await dublarApi(page);
+  await page.goto(LOGIN + '#signup');
+  await expect(page.getByRole('link', { name: 'Criar conta com Google' })).toBeVisible();
+  await expect(page.locator('#signup-email')).toBeVisible();
+  await page.getByRole('link', { name: 'Criar conta com Google' }).click();
+  await expect(page).toHaveURL(/\/api\/auth\/oauth\/google$/);
+  expect(await page.evaluate(() => localStorage.getItem('capyLoginPendente'))).toBe('google');
+});
+
+test('onboarding de primeiro acesso espera o cookie de sessão no navegador limpo', async ({ page }) => {
+  await page.route('**/api/**', async route => {
+    const p = new URL(route.request().url()).pathname;
+    if (p === '/api/auth/session') {
+      await new Promise(resolve => setTimeout(resolve, 350));
+      return route.fulfill({ json: { user: { id: 'primeiro', name: 'Aluno Teste', role: 'student' }, csrfToken: 'csrf-teste' } });
+    }
+    if (p === '/api/profile') return route.fulfill({ json: { onboarding_complete: false } });
+    return route.fulfill({ json: null });
+  });
+  await page.goto('/onboarding.html');
+  await expect.poll(() => page.evaluate(() => window.Auth?.getSession()?.id)).toBe('primeiro');
+  await expect(page).toHaveURL(/onboarding\.html$/);
+});
+
+test('cadastro: e-mail inválido não envia; falha de rede não acusa a senha', async ({ page }) => {
+  const calls = await dublarApi(page);
+  await page.goto(LOGIN + '#signup');
+  await page.fill('#signup-name', 'Estudante');
+  await page.fill('#signup-email', 'email-invalido');
+  await page.fill('#signup-password', 'senha fictícia para teste');
+  await page.fill('#signup-confirm', 'senha fictícia para teste');
+  await page.locator('#signup-confirm').press('Enter');
+  await expect(page.locator('#err-signup-email')).toHaveText('Digite um e-mail válido.');
+  expect(calls.some(c => c.path === '/api/auth/signup')).toBe(false);
+  await page.route('**/api/auth/signup', route => route.abort());
+  await page.fill('#signup-email', 'teste@example.test');
+  await page.locator('#signup-confirm').press('Enter');
+  await expect(page.locator('#err-signup-general')).toContainText('Não foi possível concluir o cadastro');
+  await expect(page.locator('#err-signup-password')).toBeHidden();
+  await expect(page.locator('#btn-signup')).toBeEnabled();
+});

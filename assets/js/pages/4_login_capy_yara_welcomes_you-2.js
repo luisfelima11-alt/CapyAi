@@ -105,6 +105,12 @@ async function carregarProvedores() {
     btn.classList.remove('hidden');
     btn.addEventListener('click', () => marcarLoginPendente(nome));
   });
+  const criarGoogle = document.getElementById('btn-google-signup');
+  if (provedores.google && criarGoogle) {
+    criarGoogle.classList.remove('hidden');
+    document.getElementById('signup-email-divider')?.classList.remove('hidden');
+    criarGoogle.addEventListener('click', () => marcarLoginPendente('google'));
+  }
   // Sem login social ligado, o e-mail volta a ser a entrada principal.
   if (!algum) abrirEmail();
   mostrarSeloUltimoLogin();
@@ -284,8 +290,8 @@ async function handleSignup() {
   const password = document.getElementById('signup-password').value;
   const confirm  = document.getElementById('signup-confirm').value;
 
-  if (!name)    { showError('signup-name',    'Digite como quer ser chamado.');    return; }
-  if (!email)   { showError('signup-email',   'Digite seu e-mail.');   return; }
+  if (name.length < 2) { showError('signup-name', 'Digite um nome com pelo menos 2 caracteres.'); return; }
+  if (!email || !document.getElementById('signup-email').validity.valid) { showError('signup-email', 'Digite um e-mail válido.'); return; }
   if (!password){ showError('signup-password','Crie uma senha.'); return; }
   if (password.length < 12) { showError('signup-password', 'Use pelo menos 12 caracteres.'); return; }
   if (password !== confirm) {
@@ -311,7 +317,11 @@ async function handleSignup() {
         window.setTimeout(() => { button.disabled = false; }, seconds * 1000);
       }
     } else {
-      showError('signup-' + result.field, result.error);
+      if (result.field === 'name' || result.field === 'email' || /^(Use pelo menos 12|Essa senha já apareceu)/.test(result.error)) {
+        showError('signup-' + result.field, result.error);
+      } else {
+        showError('signup-general', 'Não foi possível concluir o cadastro agora. Se já tentou, confira seu e-mail e o spam antes de tentar novamente.');
+      }
     }
     return;
   }

@@ -43,7 +43,7 @@ function harness(options = {}) {
     }
     if (options.signup && url.pathname === '/auth/v1/signup') {
       const attempts = calls.filter(c => c.url.pathname === '/auth/v1/signup').length;
-      return attempts === 1 ? response(200, { user: USER })
+      return attempts === 1 ? response(200, USER)
         : response(429, { error_code: 'over_email_send_rate_limit', msg: 'For security purposes, you can only request this after 55 seconds.' });
     }
     if (url.pathname === '/auth/v1/admin/generate_link') {
@@ -382,18 +382,22 @@ test('signup confirmation cookie survives a provider-rejected retry', async () =
   const first = await h.call({ url: '/api/auth/signup', body });
   assert.equal(first.statusCode, 202);
   assert.equal(JSON.parse(first.body).verificationRequired, true);
-  const pkceCookie = cookies(first).find(c => c.startsWith(h.names.pkce + '=')).split(';')[0];
-  const verifier = pkceCookie.slice(h.names.pkce.length + 1);
+  const pkceCookie = cookies(first).find(c => c.startsWith(h.names.signupPkce + '=')).split(';')[0];
+  const verifier = pkceCookie.slice(h.names.signupPkce.length + 1);
   const providerRequest = h.calls.find(c => c.url.pathname === '/auth/v1/signup');
   assert.equal(providerRequest.body.code_challenge, crypto.createHash('sha256').update(verifier).digest('base64url'));
 
+  assert.equal(h.calls.some(c => c.url.pathname === '/rest/v1/accounts'), false, 'pending confirmation does not create or look up an app account');
   const retry = await h.call({ url: '/api/auth/signup', headers: { cookie: pkceCookie }, body });
   assert.equal(retry.statusCode, 429);
   assert.equal(retry.headers['retry-after'], '55');
   assert.equal(JSON.parse(retry.body).message, 'Aguarde 55 segundos antes de tentar de novo.');
-  assert.equal(cookies(retry).some(c => c.startsWith(h.names.pkce + '=')), false);
+  assert.equal(cookies(retry).some(c => c.startsWith(h.names.signupPkce + '=')), false);
 
-  const confirmation = await h.call({ method: 'GET', url: '/api/auth/callback?code=mock-code&next=/onboarding.html', headers: { cookie: pkceCookie } });
+  const redirect = new URL(providerRequest.url.searchParams.get('redirect_to'));
+  assert.equal(redirect.searchParams.get('flow'), 'signup');
+  redirect.searchParams.set('code', 'mock-code');
+  const confirmation = await h.call({ method: 'GET', url: redirect.pathname + redirect.search, headers: { cookie: `${pkceCookie}; ${h.names.pkce}=different-google-or-reset-flow` } });
   assert.equal(confirmation.statusCode, 302);
   assert.equal(confirmation.headers.location, '/onboarding.html');
   assert.equal(h.calls.find(c => c.url.searchParams.get('grant_type') === 'pkce').body.code_verifier, verifier);

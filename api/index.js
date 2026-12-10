@@ -3789,9 +3789,9 @@ module.exports = async (req, res) => {
         const { name, email, password, avatar } = await readBody(req);
         const norm = String(email || '').toLowerCase().trim();
         const cleanName = String(name || '').trim();
-        if (cleanName.length < 2 || cleanName.length > 80) throw new HttpError(400, 'invalid_name', 'Name must contain 2 to 80 characters.');
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(norm)) throw new HttpError(400, 'invalid_email', 'A valid email is required.');
-        if (typeof password !== 'string' || password.length < 12) throw new HttpError(400, 'weak_password', 'Password must contain at least 12 characters.');
+        if (cleanName.length < 2 || cleanName.length > 80) throw new HttpError(400, 'invalid_name', 'Digite um nome com pelo menos 2 caracteres.');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(norm)) throw new HttpError(400, 'invalid_email', 'Digite um e-mail válido.');
+        if (typeof password !== 'string' || password.length < 12) throw new HttpError(400, 'weak_password', 'Use pelo menos 12 caracteres.');
         const limited = await checkRateLimit(req, 'auth-signup', null);
         if (!limited.ok) {
             res.setHeader('Retry-After', String(limited.retryAfter));
@@ -3799,10 +3799,10 @@ module.exports = async (req, res) => {
         }
         if (await senhaVazada(password)) throw new HttpError(400, 'pwned_password', MSG_SENHA_VAZADA);
         // A failed retry must not replace the cookie for a link already sent.
-        const pkce = preparePkceChallenge();
+        const pkce = preparePkceChallenge(COOKIE_NAMES.signupPkce);
         let result;
         try {
-            result = await signUpWithPassword(norm, password, { name: cleanName, avatar: String(avatar || '🐾').slice(0, 32) }, pkce.challenge);
+            result = await signUpWithPassword(norm, password, { name: cleanName, avatar: String(avatar || '🐾').slice(0, 32) }, pkce.challenge, oauthReturnOrigin(req));
         } catch (error) {
             if (error.status !== 429 && error.code !== 'over_email_send_rate_limit') throw error;
             const seconds = Number(/after ([1-9]\d{0,3}) seconds?\b/i.exec(error.message)?.[1] || 0);
@@ -3812,19 +3812,15 @@ module.exports = async (req, res) => {
                 : 'Não foi possível enviar outro e-mail agora. Tente mais tarde.';
             throw new HttpError(429, 'signup_rate_limited', message);
         }
-        if (!result.access_token || !result.refresh_token) pkce.commit(res);
-        const authUser = result.user;
-        let reivindicarPorEmail = false;
-        if (authUser) {
-            try { await ensureAppAccount(authUser, { name: cleanName, avatar }); }
-            catch (e) { if (e && e.code === 'email_claim_required') reivindicarPorEmail = true; else throw e; }
-        }
-        if (result.access_token && result.refresh_token && !reivindicarPorEmail) {
-            clearPkceCookie(res);
+        if (result.access_token && result.refresh_token) {
+            // Don't claim old app data using unverified signup metadata.
+            const account = await ensureAppAccount(result.user, { name: cleanName, avatar });
+            clearPkceCookie(res, COOKIE_NAMES.signupPkce);
             const csrfToken = setSessionCookies(res, result);
-            const account = await accountForAuthUser(authUser);
-            res.status(201).json({ ok: true, verificationRequired: false, user: publicUser(authUser, account), csrfToken });
+            res.status(201).json({ ok: true, verificationRequired: false, user: publicUser(result.user, account), csrfToken });
         } else {
+            // Only create/link app data once the callback proves ownership.
+            pkce.commit(res);
             res.status(202).json({ ok: true, verificationRequired: true });
         }
         return;
@@ -3864,9 +3860,10 @@ module.exports = async (req, res) => {
         if (!limited.ok) { voltarAoLogin(res, 'muitas_tentativas'); return; }
         const qs = new URL(req.url, 'http://localhost').searchParams;
         const next = destinoOAuth(qs.get('next'));
+        const firstRun = provider === 'google' && next === '/learn.html';
         const state = createOAuthState(res);
         const codeChallenge = createPkceChallenge(res);
-        const volta = `${oauthReturnOrigin(req)}/api/auth/callback?next=${encodeURIComponent(next)}&st=${encodeURIComponent(state)}`;
+        const volta = `${oauthReturnOrigin(req)}/api/auth/callback?next=${encodeURIComponent(next)}&st=${encodeURIComponent(state)}${firstRun ? '&welcome=1' : ''}`;
         res.statusCode = 302;
         res.setHeader('Cache-Control', 'no-store');
         res.setHeader('Location', oauthAuthorizeUrl(provider, volta, codeChallenge));
@@ -3907,19 +3904,29 @@ module.exports = async (req, res) => {
             const verifier = parseCookies(req)[COOKIE_NAMES.pkce] || '';
             clearPkceCookie(res);
             if (!code || !verifier) { voltarAoLogin(res, 'oauth_falhou'); return; }
+            let account;
             try {
                 session = await exchangePkceCode(code, verifier);
-                // O Google confirma o e-mail: liga a conta antiga do mesmo
-                // endereço pela mesma regra do link por e-mail.
-                if (session.user) await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
+                if (!session.user?.id) { voltarAoLogin(res, 'oauth_falhou'); return; }
+                // Mesma identidade autenticada: preserva o cadastro já ligado.
+                account = await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
+                if (!account?.id) { voltarAoLogin(res, 'oauth_falhou'); return; }
             } catch (e) {
                 if (!(e instanceof HttpError)) throw e;
                 voltarAoLogin(res, e.status === 409 ? 'conta_em_revisao' : 'oauth_falhou');
                 return;
             }
+            let next = destinoOAuth(qs.get('next'));
+            if (next === '/learn.html' && qs.get('welcome') === '1' && session.user.app_metadata?.provider === 'google') {
+                try {
+                    const profiles = await sbUser({ session: { accessToken: session.access_token } },
+                        `/user_profiles?id=eq.${encodeURIComponent(account.id)}&select=onboarding_complete&limit=1`);
+                    if (Array.isArray(profiles) && profiles[0]?.onboarding_complete !== true) next = '/onboarding.html';
+                } catch { /* mantém entrada disponível se a leitura do perfil falhar */ }
+            }
             setSessionCookies(res, session);
             res.statusCode = 302;
-            res.setHeader('Location', destinoOAuth(qs.get('next')));
+            res.setHeader('Location', next);
             res.end();
             return;
         }
@@ -3938,10 +3945,11 @@ module.exports = async (req, res) => {
         }
         try {
             if (code) {
-                const verifier = parseCookies(req)[COOKIE_NAMES.pkce] || '';
+                const pkceCookie = qs.get('flow') === 'signup' ? COOKIE_NAMES.signupPkce : COOKIE_NAMES.pkce;
+                const verifier = parseCookies(req)[pkceCookie] || '';
                 if (!verifier) throw new HttpError(400, 'missing_pkce_verifier', 'Authentication flow expired.');
                 session = await exchangePkceCode(code, verifier);
-                clearPkceCookie(res);
+                clearPkceCookie(res, pkceCookie);
             } else {
                 session = await verifyEmailToken(tokenHash, type);
             }

@@ -23,6 +23,7 @@ const COOKIE_NAMES = IS_PRODUCTION
       csrf: '__Host-capy-csrf',
       guest: '__Host-capy-guest',
       pkce: '__Host-capy-pkce',
+      signupPkce: '__Host-capy-signup-pkce',
       oauthState: '__Host-capy-oauth-state',
     }
   : {
@@ -31,6 +32,7 @@ const COOKIE_NAMES = IS_PRODUCTION
       csrf: 'capy-csrf',
       guest: 'capy-guest',
       pkce: 'capy-pkce',
+      signupPkce: 'capy-signup-pkce',
       oauthState: 'capy-oauth-state',
     };
 
@@ -111,14 +113,15 @@ function clearSessionCookies(res) {
   clearCookie(res, COOKIE_NAMES.guest);
   clearCookie(res, COOKIE_NAMES.csrf, false);
   clearCookie(res, COOKIE_NAMES.pkce);
+  clearCookie(res, COOKIE_NAMES.signupPkce);
 }
 
-function preparePkceChallenge() {
+function preparePkceChallenge(name = COOKIE_NAMES.pkce) {
   const verifier = crypto.randomBytes(48).toString('base64url');
   return {
     challenge: crypto.createHash('sha256').update(verifier).digest('base64url'),
     commit(res) {
-      appendSetCookie(res, cookie(COOKIE_NAMES.pkce, verifier, { maxAge: 60 * 60, sameSite: 'Lax' }));
+      appendSetCookie(res, cookie(name, verifier, { maxAge: 60 * 60, sameSite: 'Lax' }));
     },
   };
 }
@@ -129,8 +132,8 @@ function createPkceChallenge(res) {
   return pkce.challenge;
 }
 
-function clearPkceCookie(res) {
-  clearCookie(res, COOKIE_NAMES.pkce);
+function clearPkceCookie(res, name = COOKIE_NAMES.pkce) {
+  clearCookie(res, name);
 }
 
 // ── Login com Google/Apple (OAuth via Supabase, 7/dez) ──────────────────────
@@ -234,8 +237,8 @@ async function signInWithPassword(email, password) {
   });
 }
 
-async function signUpWithPassword(email, password, data = {}, codeChallenge = '') {
-  const redirectTo = `${APP_ORIGIN}/api/auth/callback?next=${encodeURIComponent('/onboarding.html')}`;
+async function signUpWithPassword(email, password, data = {}, codeChallenge = '', returnOrigin = APP_ORIGIN) {
+  const redirectTo = `${returnOrigin}/api/auth/callback?flow=signup&next=${encodeURIComponent('/onboarding.html')}`;
   return authRequest(`/auth/v1/signup?redirect_to=${encodeURIComponent(redirectTo)}`, {
     method: 'POST',
     body: JSON.stringify({ email, password, data, ...(codeChallenge ? { code_challenge: codeChallenge, code_challenge_method: 's256' } : {}) }),

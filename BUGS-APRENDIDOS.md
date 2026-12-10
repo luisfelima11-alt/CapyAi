@@ -2011,3 +2011,19 @@ Os limites e a verificação de e-mail continuam ativos.
 
 **Como pegar isso de novo:** `node --test --test-name-pattern="signup confirmation cookie" tests/magic-link-auth.test.js`
 e `npx playwright test login-tela.spec.js`.
+
+### Varredura de primeiro acesso
+
+- O cadastro por e-mail tem verificador próprio. Abrir Google ou pedir link de
+  acesso não apaga a confirmação já recebida. Um cadastro pendente ainda não
+  cria conta de aplicativo; a criação/associação acontece no retorno verificado.
+- No navegador novo, o onboarding aguarda o servidor validar a sessão antes
+  de tomar qualquer decisão. O Google leva conta sem onboarding à configuração;
+  quem já concluiu segue para a trilha. Links para destinos permitidos mantêm
+  seu fluxo e o login por e-mail não depende da disponibilidade do Google.
+- Antes de promover: usar caixa e conta Google de teste controladas, sem dados
+  de aluno. No Safari no iPhone e no desktop, checar entrega e link mais recente
+  no navegador onde começou, reenvio bloqueado, link expirado, cadastro Google
+  inédito, cancelamento, login repetido sem segunda conta, conclusão e recarga.
+  Validar o remetente/SMTP e a URL de retorno no Supabase. HTTP 202 não prova
+  entrega. Não desativar confirmação, PKCE ou a proteção contra reenvios.
