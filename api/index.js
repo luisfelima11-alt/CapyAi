@@ -5607,6 +5607,42 @@ Rules:
         return;
     }
 
+    // Radar TikTok: reuse the existing admin authorization.
+    if (req.method === 'POST' && url === '/api/admin/tiktok-radar') {
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        res.setHeader('Cache-Control', 'no-store');
+        const input = await readBody(req);
+        const radar = require('./tiktok-radar');
+        try {
+            if (input.action === 'classify') {
+                const comment = String(input.comment || '').trim().slice(0, 500);
+                if (!comment) { res.status(400).json({ error: 'Comentário obrigatório' }); return; }
+                const result = await radar.classify(comment);
+                res.status(200).json(result); return;
+            }
+            if (input.action === 'search') {
+                const query = String(input.query || '').trim().slice(0, 120);
+                if (!query) { res.status(400).json({ error: 'Palavra-chave obrigatória' }); return; }
+                const data = await radar.monid(radar.SEARCH, { query });
+                const rows = [data?.data?.videos, data?.data?.items, data?.videos, data?.items, data?.data, data].find(Array.isArray);
+                if (!rows) { res.status(502).json({ error: 'Formato da Monid não reconhecido' }); return; }
+                const videos = rows.slice(0, 20).flatMap(v => {
+                    const candidate = v?.url || v?.video_url || v?.share_url || v?.webVideoUrl;
+                    try {
+                        const u = new URL(candidate);
+                        if (u.protocol !== 'https:' || !['www.tiktok.com','tiktok.com','vm.tiktok.com','vt.tiktok.com'].includes(u.hostname) || u.username || u.password) return [];
+                        return [{ url: u.href, title: String(v.title || v.desc || v.description || 'Vídeo TikTok').slice(0, 160) }];
+                    } catch { return []; }
+                });
+                res.status(200).json({ videos }); return;
+            }
+            res.status(400).json({ error: 'Ação inválida' }); return;
+        } catch (err) {
+            const message = String(err?.message || '');
+            res.status(502).json({ error: message.startsWith('missing_') ? 'Configure as credenciais do Radar no servidor' : 'Integração indisponível ou resposta incompatível' }); return;
+        }
+    }
+
     // ── Admin: CRM de leads ────────────────────────────────────────────────────
     // GET/POST/DELETE /api/admin/leads
     if ((req.method === 'GET' || req.method === 'POST' || req.method === 'DELETE') && url === '/api/admin/leads') {
