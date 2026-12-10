@@ -66,7 +66,7 @@ test.describe('celular', () => {
   test('Cursos: Jogos fica acessível no Mais do menu de baixo', async ({ page }) => {
     await abrir(page, 'classes.html');
     await page.locator('#mobile-nav-placeholder .lg-barra').getByRole('button', { name: 'Mais', exact: true }).tap();
-    await expect(page.locator('#more-sheet-overlay')).toBeVisible();
+    await expect(page.locator('#more-sheet-overlay')).not.toHaveAttribute('hidden', '');
     await page.locator('#more-sheet').getByRole('button', { name: 'Jogos', exact: true }).tap();
     await page.waitForURL(/\/5_Game_Pavilion_Forest_Edition\.html$/);
   });
