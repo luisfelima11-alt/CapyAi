@@ -2027,3 +2027,14 @@ e `npx playwright test login-tela.spec.js`.
   inédito, cancelamento, login repetido sem segunda conta, conclusão e recarga.
   Validar o remetente/SMTP e a URL de retorno no Supabase. HTTP 202 não prova
   entrega. Não desativar confirmação, PKCE ou a proteção contra reenvios.
+
+### Proteção de cadastro não é cota da IA
+
+O antigo teto diário de cinco tentativas era compartilhado por toda a rede.
+Quando bloqueava, a resposta genérica pedia que o visitante assinasse Pro.
+O cadastro mantém um freio por rede e um limite separado por destinatário
+(representado por hash), com resposta própria. O limite do Supabase segue ativo.
+
+Teste de regressão: `node --test --test-name-pattern="limites.*cadastro|cadastro separa limites" tests/magic-link-auth.test.js`.
+Antes de promover, simule dois cadastros numa rede compartilhada e confirme a
+resposta de espera sem disparar e-mails reais a cada tentativa.

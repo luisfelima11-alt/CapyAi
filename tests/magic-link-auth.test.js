@@ -43,7 +43,7 @@ function harness(options = {}) {
     }
     if (options.signup && url.pathname === '/auth/v1/signup') {
       const attempts = calls.filter(c => c.url.pathname === '/auth/v1/signup').length;
-      return attempts === 1 ? response(200, USER)
+      return attempts === 1 || options.signup === 'success' ? response(200, USER)
         : response(429, { error_code: 'over_email_send_rate_limit', msg: 'For security purposes, you can only request this after 55 seconds.' });
     }
     if (url.pathname === '/auth/v1/admin/generate_link') {
@@ -63,7 +63,10 @@ function harness(options = {}) {
       if (init.headers.Authorization === 'Bearer mock-stale-access') return response(401, { error_code: 'bad_jwt' });
       return response(200, USER);
     }
-    if (url.pathname === '/rest/v1/rpc/consume_rate_limit') return response(200, [{ allowed: true, used: 1, retry_after: 60 }]);
+    if (url.pathname === '/rest/v1/rpc/consume_rate_limit') {
+      const limited = options.limitSignup?.(body);
+      return response(200, [{ allowed: !limited, used: limited ? body.p_limit : 1, retry_after: limited ? 42 : 60 }]);
+    }
     if (options.contaDuplicada && url.pathname === '/rest/v1/accounts' && String(init.method || 'GET').toUpperCase() === 'GET') {
       return response(200, url.searchParams.has('auth_user_id') ? [] : [{ ...ACCOUNT, auth_user_id: null }, { ...ACCOUNT, id: 'outra-conta', auth_user_id: null }]);
     }
@@ -401,4 +404,38 @@ test('signup confirmation cookie survives a provider-rejected retry', async () =
   assert.equal(confirmation.statusCode, 302);
   assert.equal(confirmation.headers.location, '/onboarding.html');
   assert.equal(h.calls.find(c => c.url.searchParams.get('grant_type') === 'pkce').body.code_verifier, verifier);
+});
+
+test('cadastro separa limites da rede e do destinatário, sem usar a cota da IA', async () => {
+  const h = harness({ signup: 'success' });
+  for (const email of ['um@example.test', 'dois@example.test']) {
+    const res = await h.call({ url: '/api/auth/signup', body: { email, name: 'Student', password: 'mock-only-long-password' } });
+    assert.equal(res.statusCode, 202);
+  }
+  const daily = h.calls.filter(c => c.url.pathname.endsWith('/consume_rate_limit') && c.body.p_window_seconds === 86400).map(c => c.body);
+  const network = daily.filter(x => x.p_bucket.includes('|auth-signup|'));
+  const emails = daily.filter(x => x.p_bucket.includes('|auth-signup-email|'));
+  assert.equal(network.length, 2);
+  assert.equal(network[0].p_bucket, network[1].p_bucket, 'same network remains capped');
+  assert.equal(network[0].p_limit, 25);
+  assert.equal(emails.length, 2);
+  assert.notEqual(emails[0].p_bucket, emails[1].p_bucket, 'distinct recipients do not share their inbox quota');
+  assert.ok(emails.every(x => x.p_limit === 5 && !x.p_bucket.includes('@')));
+  assert.equal(daily.some(x => x.p_bucket.includes('guest-ai')), false);
+});
+
+test('limites de cadastro mostram espera, nunca mensagem de assinatura, e não enviam outro e-mail', async () => {
+  for (const [key, window, message] of [
+    ['auth-signup', 60, /Aguarde 42 segundos/],
+    ['auth-signup-email', 86400, /Tente mais tarde/],
+  ]) {
+    const h = harness({ signup: 'success', limitSignup: b => b.p_bucket.includes('|' + key + '|') && b.p_window_seconds === window });
+    const res = await h.call({ url: '/api/auth/signup', body: { email: EMAIL, name: 'Student', password: 'mock-only-long-password' } });
+    assert.equal(res.statusCode, 429);
+    assert.equal(res.headers['retry-after'], '42');
+    assert.equal(JSON.parse(res.body).error, 'signup_rate_limited');
+    assert.match(JSON.parse(res.body).message, message);
+    assert.doesNotMatch(res.body, /Assine Pro|plano grátis/i);
+    assert.equal(h.calls.some(c => c.url.pathname === '/auth/v1/signup'), false);
+  }
 });

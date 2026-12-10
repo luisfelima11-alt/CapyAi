@@ -239,7 +239,10 @@ const RATE_LIMITS = {
     'transcribe-prep': { free: 40, pro: 120, super: 200 },
     homework:     { free:  20, pro: 100, super: 200 },
     'auth-login': { free:  20, pro:  20, super:  20 },
-    'auth-signup':{ free:   5, pro:   5, super:   5 },
+    // Registro não deve esgotar o dia inteiro de uma rede com cinco tentativas.
+    // Mantém um freio por rede e um limite separado para cada destinatário.
+    'auth-signup': { free: 25, pro: 25, super: 25 },
+    'auth-signup-email': { free: 5, pro: 5, super: 5 },
     mfa:          { free:  20, pro:  20, super:  20 },  // admin MFA enroll/verify attempts per day
     track:        { free: 200, pro: 200, super: 200 },  // per IP per day (analytics beacon)
     // Memoria da Yara: uma extracao curta por conversa livre. Balde proprio para
@@ -276,9 +279,13 @@ function requestIp(req) {
     return String(raw).split(',')[0].trim().slice(0, 128);
 }
 
-function privacySafeIpKey(req) {
+function privacySafeRateKey(value) {
     const salt = process.env.IP_HASH_SECRET || process.env.RATE_LIMIT_SALT || process.env.SESSION_COOKIE_SECRET || 'local-rate-limit-salt';
-    return crypto.createHmac('sha256', salt).update(requestIp(req)).digest('hex').slice(0, 32);
+    return crypto.createHmac('sha256', salt).update(value).digest('hex').slice(0, 32);
+}
+
+function privacySafeIpKey(req) {
+    return privacySafeRateKey(requestIp(req));
 }
 
 // Routes in AI_ROUTE_KEYS that call no AI: the proxies to the lyrics catalogue.
@@ -300,7 +307,7 @@ function assertLeituraDoProprioSite(req) {
     }
 }
 
-async function checkRateLimit(req, key, _untrustedUserId) {
+async function checkRateLimit(req, key, _untrustedUserId, signupEmail = '') {
     req._rateLimitResults = req._rateLimitResults || {};
     if (req._rateLimitResults[key]) return req._rateLimitResults[key];
     // Dia de Brasília, o mesmo do contador do navegador (store.js). O dia UTC
@@ -310,7 +317,9 @@ async function checkRateLimit(req, key, _untrustedUserId) {
     const trusted = req._securityIdentity || null;
     const isGuest = trusted?.kind === 'guest';
     const appUserId = trusted?.appUserId || null;
-    const identityKey = trusted?.kind === 'user'
+    const identityKey = key === 'auth-signup-email' && signupEmail
+        ? `recipient:${privacySafeRateKey('signup:' + signupEmail)}`
+        : trusted?.kind === 'user'
         ? `u:${trusted.authUserId}`
         : trusted?.kind === 'guest'
             ? `g:${trusted.guestId}|ip:${privacySafeIpKey(req)}`
@@ -3792,10 +3801,15 @@ module.exports = async (req, res) => {
         if (cleanName.length < 2 || cleanName.length > 80) throw new HttpError(400, 'invalid_name', 'Digite um nome com pelo menos 2 caracteres.');
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(norm)) throw new HttpError(400, 'invalid_email', 'Digite um e-mail válido.');
         if (typeof password !== 'string' || password.length < 12) throw new HttpError(400, 'weak_password', 'Use pelo menos 12 caracteres.');
-        const limited = await checkRateLimit(req, 'auth-signup', null);
+        const networkLimit = await checkRateLimit(req, 'auth-signup', null);
+        const limited = networkLimit.ok ? await checkRateLimit(req, 'auth-signup-email', null, norm) : networkLimit;
         if (!limited.ok) {
             res.setHeader('Retry-After', String(limited.retryAfter));
-            throw new HttpError(429, 'signup_rate_limited', 'Não foi possível enviar outro e-mail agora. Tente mais tarde.');
+            const seconds = limited.retryAfter;
+            const message = limited.janela === 'minuto'
+                ? `Aguarde ${seconds} ${seconds === 1 ? 'segundo' : 'segundos'} antes de tentar de novo.`
+                : 'Não foi possível enviar outro e-mail agora. Tente mais tarde.';
+            throw new HttpError(429, 'signup_rate_limited', message);
         }
         if (await senhaVazada(password)) throw new HttpError(400, 'pwned_password', MSG_SENHA_VAZADA);
         // A failed retry must not replace the cookie for a link already sent.
