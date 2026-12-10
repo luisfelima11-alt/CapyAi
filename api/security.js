@@ -24,6 +24,7 @@ const COOKIE_NAMES = IS_PRODUCTION
       guest: '__Host-capy-guest',
       pkce: '__Host-capy-pkce',
       signupPkce: '__Host-capy-signup-pkce',
+      magicPkce: '__Host-capy-magic-pkce',
       oauthState: '__Host-capy-oauth-state',
     }
   : {
@@ -33,6 +34,7 @@ const COOKIE_NAMES = IS_PRODUCTION
       guest: 'capy-guest',
       pkce: 'capy-pkce',
       signupPkce: 'capy-signup-pkce',
+      magicPkce: 'capy-magic-pkce',
       oauthState: 'capy-oauth-state',
     };
 
@@ -114,10 +116,11 @@ function clearSessionCookies(res) {
   clearCookie(res, COOKIE_NAMES.csrf, false);
   clearCookie(res, COOKIE_NAMES.pkce);
   clearCookie(res, COOKIE_NAMES.signupPkce);
+  clearCookie(res, COOKIE_NAMES.magicPkce);
 }
 
-function preparePkceChallenge(name = COOKIE_NAMES.pkce) {
-  const verifier = crypto.randomBytes(48).toString('base64url');
+function preparePkceChallenge(name = COOKIE_NAMES.pkce, existing = '') {
+  const verifier = /^[A-Za-z0-9_-]{64}$/.test(existing) ? existing : crypto.randomBytes(48).toString('base64url');
   return {
     challenge: crypto.createHash('sha256').update(verifier).digest('base64url'),
     commit(res) {

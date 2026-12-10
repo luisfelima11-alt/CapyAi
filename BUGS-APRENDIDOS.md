@@ -2038,3 +2038,10 @@ O cadastro mantém um freio por rede e um limite separado por destinatário
 Teste de regressão: `node --test --test-name-pattern="limites.*cadastro|cadastro separa limites" tests/magic-link-auth.test.js`.
 Antes de promover, simule dois cadastros numa rede compartilhada e confirme a
 resposta de espera sem disparar e-mails reais a cada tentativa.
+
+### Link de acesso após confirmação fora da Capy
+
+A identidade pode estar confirmada no Supabase sem ainda ter uma conta local
+na Capy (por exemplo, o retorno caiu na landing). O link de acesso usa o OTP
+do Supabase com criação desativada quando não acha conta local. Usa a origem
+verificada do pedido; falha de envio não sobrescreve o verificador.

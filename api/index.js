@@ -3959,7 +3959,8 @@ module.exports = async (req, res) => {
         }
         try {
             if (code) {
-                const pkceCookie = qs.get('flow') === 'signup' ? COOKIE_NAMES.signupPkce : COOKIE_NAMES.pkce;
+                const pkceCookie = qs.get('flow') === 'signup' ? COOKIE_NAMES.signupPkce
+                    : qs.get('flow') === 'magic' ? COOKIE_NAMES.magicPkce : COOKIE_NAMES.pkce;
                 const verifier = parseCookies(req)[pkceCookie] || '';
                 if (!verifier) throw new HttpError(400, 'missing_pkce_verifier', 'Authentication flow expired.');
                 session = await exchangePkceCode(code, verifier);
@@ -5867,7 +5868,7 @@ Respond ONLY with valid JSON, no markdown:
         const limited = await checkRateLimit(req, 'magic-link', null);
         if (!limited.ok) { rateLimitedResponse(res, limited); return; }
 
-        const appOrigin = String(process.env.APP_ORIGIN || 'https://www.capyenglish.com.br').replace(/\/$/, '');
+        const appOrigin = oauthReturnOrigin(req);
         const nextPath = '/learn.html';
 
         // ── Só quem JÁ tem conta recebe link (decisão do Luis, 23/set) ────────
@@ -5879,13 +5880,37 @@ Respond ONLY with valid JSON, no markdown:
         // A resposta é a MESMA com ou sem conta, e quem não tem conta espera um
         // tempo parecido com o de um envio: nem o texto nem o relógio dizem se
         // o e-mail tem cadastro. Falha na consulta = trata como sem conta.
-        let temConta = false;
+        let contas;
         try {
-            const contas = await sb(`/accounts?email=eq.${encodeURIComponent(norm)}&select=id&limit=1`);
-            temConta = Array.isArray(contas) && contas.length > 0;
-        } catch (e) { console.error('[magic-link] consulta de conta falhou:', e.message); }
-        if (!temConta) {
-            await new Promise(resolve => setTimeout(resolve, 700 + Math.floor(Math.random() * 600)));
+            contas = await sb(`/accounts?email=eq.${encodeURIComponent(norm)}&select=id&limit=1`);
+        } catch { console.error('[magic-link] consulta de conta falhou'); }
+
+        // Mesmo cookie e mesma resposta independentemente da existência da
+        // conta. Reutiliza o verificador recente para não invalidar outro link.
+        const pkce = preparePkceChallenge(COOKIE_NAMES.magicPkce, parseCookies(req)[COOKIE_NAMES.magicPkce]);
+        pkce.commit(res);
+
+        async function enviarOtpDeContaExistente() {
+            // Ao contrário de admin/generate_link, não cria contas. Também atende
+            // à identidade confirmada que ainda não terminou o callback da Capy.
+            const volta = encodeURIComponent(`${appOrigin}/api/auth/callback?flow=magic&next=${encodeURIComponent(nextPath)}`);
+            await authRequest(`/auth/v1/otp?redirect_to=${volta}`, {
+                method: 'POST',
+                body: JSON.stringify({ email: norm, create_user: false,
+                    code_challenge: pkce.challenge, code_challenge_method: 's256' }),
+            });
+        }
+
+        if (!Array.isArray(contas) || !contas.length) {
+            // Preserva a resposta e o tempo mínimo, sem expor o endereço.
+            const espera = new Promise(resolve => setTimeout(resolve, 700 + Math.floor(Math.random() * 600)));
+            if (Array.isArray(contas)) {
+                try { await enviarOtpDeContaExistente(); }
+                catch (erro) {
+                    if (erro?.status >= 500 || !erro?.status) console.error('[magic-link] otp indisponível');
+                }
+            }
+            await espera;
             res.status(200).json({ ok: true });
             return;
         }
@@ -5967,12 +5992,7 @@ Respond ONLY with valid JSON, no markdown:
                     // `options.emailRedirectTo` é do cliente JS do Supabase; a
                     // API REST do GoTrue ignora esse campo no corpo em silêncio,
                     // e o aluno cairia na home em vez da trilha.
-                    const volta = encodeURIComponent(`${appOrigin}/api/auth/callback?next=${encodeURIComponent(nextPath)}`);
-                    await authRequest(`/auth/v1/otp?redirect_to=${volta}`, {
-                        method: 'POST',
-                        body: JSON.stringify({ email: norm, create_user: false,
-                            code_challenge: createPkceChallenge(res), code_challenge_method: 's256' }),
-                    });
+                    await enviarOtpDeContaExistente();
                     entregue = true;
                     console.warn('[magic-link] entregue pelo Supabase (Resend fora do ar)');
                 } catch (e2) {
@@ -5984,13 +6004,8 @@ Respond ONLY with valid JSON, no markdown:
             console.warn('[magic-link] primary delivery unavailable:', e.status || 'provider_error');
             // The default email template must return a PKCE code, not browser
             // fragment tokens that an HttpOnly-cookie callback cannot read.
-            const volta = encodeURIComponent(`${appOrigin}/api/auth/callback?next=${encodeURIComponent(nextPath)}`);
             try {
-                await authRequest(`/auth/v1/otp?redirect_to=${volta}`, {
-                    method: 'POST',
-                    body: JSON.stringify({ email: norm, create_user: false,
-                        code_challenge: createPkceChallenge(res), code_challenge_method: 's256' }),
-                });
+                await enviarOtpDeContaExistente();
                 entregue = true;
             } catch (fallbackError) {
                 console.error('[magic-link] fallback delivery failed:', fallbackError.status || 'network_error');

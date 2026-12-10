@@ -27,6 +27,7 @@ function harness(options = {}) {
     SUPABASE_PUBLISHABLE_KEY: 'mock-public-key', SUPABASE_SECRET_KEY: 'mock-secret-key',
     SESSION_COOKIE_SECRET: 'mock-cookie-signing-secret',
     ...(options.resendKey === false ? {} : { RESEND_API_KEY: 'mock-resend-key' }),
+    ...(options.env || {}),
   };
   const calls = [], unexpected = [], logs = [];
   async function mockFetch(input, init = {}) {
@@ -52,6 +53,7 @@ function harness(options = {}) {
         ? { properties: { hashed_token: 'mock-hashed-token', user: USER } }
         : { hashed_token: 'mock-hashed-token', user: USER });
     }
+    if (url.pathname === '/auth/v1/otp' && options.semConta && !options.authConfirmado) return response(400, { error_code: 'user_not_found' });
     if (url.pathname === '/auth/v1/otp') return response(options.otpFailure ? 503 : 200, options.otpFailure ? { error_code: 'mock_otp_unavailable' } : {});
     if (url.pathname === '/auth/v1/verify') {
       if (options.verifyExpired) return response(403, { error_code: 'otp_expired', msg: 'Email link is invalid or has expired' });
@@ -165,10 +167,10 @@ function assertOtpPkce(h, res) {
   assert.equal(otp.body.email, EMAIL);
   assert.equal(otp.body.create_user, false);
   assert.equal(otp.body.code_challenge_method, 's256');
-  const verifier = cookieValue(res, h.names.pkce);
+  const verifier = cookieValue(res, h.names.magicPkce);
   assert.ok(verifier.length >= 43, 'PKCE verifier must be stored for callback');
   assert.equal(otp.body.code_challenge, crypto.createHash('sha256').update(verifier).digest('base64url'));
-  const pkceCookie = cookies(res).find(value => value.startsWith(h.names.pkce + '='));
+  const pkceCookie = cookies(res).find(value => value.startsWith(h.names.magicPkce + '='));
   assert.match(pkceCookie, /HttpOnly/); assert.match(pkceCookie, /Secure/); assert.match(pkceCookie, /SameSite=Lax/);
   const redirect = new URL(otp.url.searchParams.get('redirect_to'));
   assert.equal(redirect.origin, ORIGIN);
@@ -184,7 +186,8 @@ test('e-mail sem conta: nada e gerado nem enviado, e a resposta e identica', { t
   const h = harness({ semConta: true, timersImediatos: true }); const res = await h.call();
   uniformSuccess(res);
   assert.equal(h.calls.some(call => call.url.pathname === '/auth/v1/admin/generate_link'), false, 'não pode criar usuário');
-  assert.equal(h.calls.some(call => call.url.pathname === '/auth/v1/otp'), false);
+  assert.equal(h.calls.find(call => call.url.pathname === '/auth/v1/otp')?.body.create_user, false);
+  assert.equal(cookies(res).some(c => c.startsWith(h.names.magicPkce + '=')), true);
   assert.equal(h.calls.some(call => call.url.hostname === 'api.resend.com'), false);
 });
 
@@ -236,7 +239,7 @@ test('custom Resend success sends only a hashed-token callback link and never ex
 test('PKCE callback exchanges the exact fallback verifier and returns HttpOnly session cookies plus learn redirect', { timeout: 5_000 }, async () => {
   const h = harness({ resendKey: false }); const issued = await h.call();
   const verifier = assertOtpPkce(h, issued);
-  const callback = await h.call({ method: 'GET', url: '/api/auth/callback?code=mock-auth-code&next=%2Flearn.html', headers: { cookie: h.names.pkce + '=' + encodeURIComponent(verifier) }, body: null });
+  const callback = await h.call({ method: 'GET', url: '/api/auth/callback?flow=magic&code=mock-auth-code&next=%2Flearn.html', headers: { cookie: h.names.magicPkce + '=' + encodeURIComponent(verifier) }, body: null });
   const exchange = h.calls.find(call => call.url.searchParams.get('grant_type') === 'pkce');
   assert.deepEqual(exchange.body, { auth_code: 'mock-auth-code', code_verifier: verifier });
   assert.equal(exchange.init.headers.apikey, 'mock-public-key');
@@ -244,7 +247,7 @@ test('PKCE callback exchanges the exact fallback verifier and returns HttpOnly s
   assert.equal(callback.body, ''); assert.equal(cookieValue(callback, h.names.access), SESSION.access_token);
   assert.equal(cookieValue(callback, h.names.refresh), SESSION.refresh_token);
   assert.match(cookies(callback).find(value => value.startsWith(h.names.access + '=')), /HttpOnly; Secure/);
-  assert.match(cookies(callback).find(value => value.startsWith(h.names.pkce + '=')), /Max-Age=0/);
+  assert.match(cookies(callback).find(value => value.startsWith(h.names.magicPkce + '=')), /Max-Age=0/);
 });
 
 // 07/dez/2026 (caso do Jadson): o GET do link gastava o token na hora, sem toque
@@ -438,4 +441,36 @@ test('limites de cadastro mostram espera, nunca mensagem de assinatura, e não e
     assert.doesNotMatch(res.body, /Assine Pro|plano grátis/i);
     assert.equal(h.calls.some(c => c.url.pathname === '/auth/v1/signup'), false);
   }
+});
+
+test('identidade confirmada sem cadastro local recupera acesso sem criar outra conta', async () => {
+  const h = harness({ semConta: true, authConfirmado: true, timersImediatos: true });
+  const r = await h.call();
+  uniformSuccess(r);
+  assert.equal(h.calls.some(c => c.url.pathname === '/auth/v1/admin/generate_link'), false);
+  const otp = h.calls.find(c => c.url.pathname === '/auth/v1/otp');
+  assert.equal(otp.body.create_user, false);
+  const verifier = cookies(r).find(c => c.startsWith(h.names.magicPkce + '=')).split(';')[0].slice(h.names.magicPkce.length + 1);
+  assert.equal(otp.body.code_challenge, crypto.createHash('sha256').update(verifier).digest('base64url'));
+});
+
+test('link de acesso fica na prévia autorizada e reenvio preserva o verificador', async () => {
+  const host = 'capy-preview.example.test';
+  const h = harness({ semConta: true, authConfirmado: true, timersImediatos: true, env: { VERCEL_ENV: 'preview', VERCEL_URL: host } });
+  const headers = { host, origin: 'https://' + host };
+  const first = await h.call({ headers });
+  uniformSuccess(first);
+  const cookie = cookies(first).find(c => c.startsWith(h.names.magicPkce + '=')).split(';')[0];
+  const second = await h.call({ headers: { ...headers, cookie } });
+  uniformSuccess(second);
+  assert.equal(cookies(second).find(c => c.startsWith(h.names.magicPkce + '=')).split(';')[0], cookie);
+  const attempts = h.calls.filter(c => c.url.pathname === '/auth/v1/otp');
+  assert.equal(attempts.length, 2);
+  for (const otp of attempts) {
+    const next = new URL(otp.url.searchParams.get('redirect_to'));
+    assert.equal(next.host, host);
+    assert.equal(next.pathname, '/api/auth/callback');
+    assert.equal(next.searchParams.get('flow'), 'magic');
+  }
+  assert.equal(attempts[0].body.code_challenge, attempts[1].body.code_challenge);
 });
