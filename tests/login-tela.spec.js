@@ -154,7 +154,7 @@ for (const limited of [false, true]) {
     await page.route('**/api/auth/signup', async route => {
       requests++;
       await route.fulfill(limited
-        ? { status: 429, json: { error: 'over_email_send_rate_limit', message: 'For security purposes, you can only request this after 55 seconds.' } }
+        ? { status: 429, json: { error: 'signup_rate_limited', message: 'Aguarde 55 segundos antes de tentar de novo.' } }
         : { status: 202, json: { ok: true, verificationRequired: true } });
     });
     await page.goto(LOGIN + '#signup');

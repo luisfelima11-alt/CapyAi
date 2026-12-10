@@ -44,7 +44,7 @@ function harness(options = {}) {
     if (options.signup && url.pathname === '/auth/v1/signup') {
       const attempts = calls.filter(c => c.url.pathname === '/auth/v1/signup').length;
       return attempts === 1 ? response(200, { user: USER })
-        : response(429, { error_code: 'over_email_send_rate_limit', msg: 'Please wait before requesting another email.' });
+        : response(429, { error_code: 'over_email_send_rate_limit', msg: 'For security purposes, you can only request this after 55 seconds.' });
     }
     if (url.pathname === '/auth/v1/admin/generate_link') {
       if (options.generateFailure) return response(503, { error_code: 'mock_auth_unavailable' });
@@ -389,6 +389,8 @@ test('signup confirmation cookie survives a provider-rejected retry', async () =
 
   const retry = await h.call({ url: '/api/auth/signup', headers: { cookie: pkceCookie }, body });
   assert.equal(retry.statusCode, 429);
+  assert.equal(retry.headers['retry-after'], '55');
+  assert.equal(JSON.parse(retry.body).message, 'Aguarde 55 segundos antes de tentar de novo.');
   assert.equal(cookies(retry).some(c => c.startsWith(h.names.pkce + '=')), false);
 
   const confirmation = await h.call({ method: 'GET', url: '/api/auth/callback?code=mock-code&next=/onboarding.html', headers: { cookie: pkceCookie } });

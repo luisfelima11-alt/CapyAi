@@ -3793,11 +3793,25 @@ module.exports = async (req, res) => {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(norm)) throw new HttpError(400, 'invalid_email', 'A valid email is required.');
         if (typeof password !== 'string' || password.length < 12) throw new HttpError(400, 'weak_password', 'Password must contain at least 12 characters.');
         const limited = await checkRateLimit(req, 'auth-signup', null);
-        if (!limited.ok) { rateLimitedResponse(res, limited); return; }
+        if (!limited.ok) {
+            res.setHeader('Retry-After', String(limited.retryAfter));
+            throw new HttpError(429, 'signup_rate_limited', 'Não foi possível enviar outro e-mail agora. Tente mais tarde.');
+        }
         if (await senhaVazada(password)) throw new HttpError(400, 'pwned_password', MSG_SENHA_VAZADA);
         // A failed retry must not replace the cookie for a link already sent.
         const pkce = preparePkceChallenge();
-        const result = await signUpWithPassword(norm, password, { name: cleanName, avatar: String(avatar || '🐾').slice(0, 32) }, pkce.challenge);
+        let result;
+        try {
+            result = await signUpWithPassword(norm, password, { name: cleanName, avatar: String(avatar || '🐾').slice(0, 32) }, pkce.challenge);
+        } catch (error) {
+            if (error.status !== 429 && error.code !== 'over_email_send_rate_limit') throw error;
+            const seconds = Number(/after ([1-9]\d{0,3}) seconds?\b/i.exec(error.message)?.[1] || 0);
+            if (seconds) res.setHeader('Retry-After', String(seconds));
+            const message = seconds
+                ? `Aguarde ${seconds} ${seconds === 1 ? 'segundo' : 'segundos'} antes de tentar de novo.`
+                : 'Não foi possível enviar outro e-mail agora. Tente mais tarde.';
+            throw new HttpError(429, 'signup_rate_limited', message);
+        }
         if (!result.access_token || !result.refresh_token) pkce.commit(res);
         const authUser = result.user;
         let reivindicarPorEmail = false;

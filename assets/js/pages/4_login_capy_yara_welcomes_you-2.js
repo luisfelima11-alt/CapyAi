@@ -301,15 +301,14 @@ async function handleSignup() {
     button.disabled = false;
   }
   if (!result.ok) {
-    if (result.limited) {
-      const wait = result.seconds
-        ? `Aguarde ${result.seconds} ${result.seconds === 1 ? 'segundo' : 'segundos'} antes de tentar de novo.`
-        : 'Não foi possível enviar outro e-mail agora. Tente mais tarde.';
-      status.textContent = wait + ' Se já pediu o cadastro, confira também a caixa de entrada e o spam.';
+    const seconds = Number(/^Aguarde ([1-9]\d{0,3}) segundos? antes de tentar de novo\.$/.exec(result.error)?.[1] || 0);
+    // Auth.signUp forwards the public message from the signup endpoint.
+    if (seconds || result.error === 'Não foi possível enviar outro e-mail agora. Tente mais tarde.') {
+      status.textContent = result.error + ' Se já pediu o cadastro, confira também a caixa de entrada e o spam.';
       status.classList.remove('hidden');
-      if (result.seconds) {
+      if (seconds) {
         button.disabled = true;
-        window.setTimeout(() => { button.disabled = false; }, result.seconds * 1000);
+        window.setTimeout(() => { button.disabled = false; }, seconds * 1000);
       }
     } else {
       showError('signup-' + result.field, result.error);
