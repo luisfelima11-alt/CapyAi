@@ -2495,8 +2495,12 @@ function buildContinueCard() {
     document.getElementById('continue-chapter-count').textContent = '';
     document.getElementById('continue-chapter-bar').style.width = '100%';
     const btn = document.getElementById('continue-btn');
-    btn.textContent = 'Explore other courses →';
-    btn.onclick = () => window.location.href = 'classes.html';
+    btn.textContent = 'Escolher outro idioma →';
+    btn.onclick = () => {
+      const toggle = document.getElementById('trail-lang-toggle');
+      toggle.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toggle.querySelector('[data-lang]:not([aria-pressed="true"])')?.focus({ preventScroll: true });
+    };
     card.classList.remove('hidden');
     return;
   }
@@ -2524,7 +2528,6 @@ function buildContinueCard() {
 
 // ── Auto-scroll to the "next mini" node (Duolingo-style resume) ─────────────
 function scrollToNextMini() {
-  if (currentTrailLang === 'fr') return; // French retains its legacy non-guided behavior
   const target = computeNextMini(currentTrailLang);
   if (!target) return;
   setTimeout(() => {
@@ -2613,17 +2616,10 @@ function setTrailLang(lang) {
   syncTrailLangButtons(lang);
   setLevelBadge();
   document.getElementById('trail-placement-link').hidden = lang !== 'en';
-  // French retains its legacy non-guided behavior; Turkish uses the shared guided runner.
-  const continueCard = document.getElementById('continue-card');
-  if (lang === 'fr') {
-    if (continueCard) continueCard.style.display = 'none';
-  } else {
-    if (continueCard) continueCard.style.display = '';
-  }
   renderTrail();
   updateTrailCounter();
   renderReviewCard();
-  if (lang !== 'fr') buildContinueCard();
+  buildContinueCard();
 }
 
 // ── Overall progress / completion counter (per language) ──────────────────────
@@ -2790,12 +2786,11 @@ document.addEventListener('stateChanged', () => {
   const focusedNode = document.activeElement?.closest('#trail-container button[id]');
   renderTrail();
   updateTrailCounter();
-  if (currentTrailLang !== 'fr') buildContinueCard();
+  buildContinueCard();
   if (focusedNode) document.getElementById(focusedNode.id)?.focus({ preventScroll: true });
 });
 
 setLevelBadge();
-buildContinueCard();
 renderQuestsCard();
 renderStreakRisco();
 renderReviewCard();

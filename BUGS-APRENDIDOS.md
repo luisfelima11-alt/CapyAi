@@ -1,5 +1,14 @@
 # Bugs aprendidos — Capy Yara English
 
+
+## 2026-12-10 — Sair de um dia da Trilha diária de francês abria a navegação do curso
+
+**Sintoma:** a Trilha diária em `learn.html?lang=fr` abria a lição guiada compartilhada, mas o retorno caía na antiga prática francesa, com a aba Cursos ativa e botões levando ao curso e às aulas. O cartão de retomada também não aparecia na trilha diária de francês.
+
+**Correção:** lições francesas retornam à trilha diária pelo endereço canônico `learn.html?lang=fr`, tanto no cabeçalho como no resumo. A trilha diária mostra a retomada também em francês. O endereço antigo mantém os mesmos exercícios, chaves e progresso, mas não apresenta os links do curso. Na trilha concluída, o botão troca de idioma na própria trilha.
+
+**Como pegar isso de novo:** `tests/trilha-dias.spec.js` cobre entrar, voltar sem concluir, terminar o Dia 4, avançar e voltar, verificar o progresso no francês e conferir que o inglês não foi alterado. Um segundo teste cobre o endereço legado.
+
 ## 2026-12-08 — Quem entrava pelo link de acesso caía no teste de nível (e conta não ligada virava JSON)
 
 **Sintoma (achado na revisão antes de mandar o link ao Jadson):**
