@@ -100,8 +100,9 @@
 <meta name="twitter:description" content="Aprenda inglês (e francês) conversando com a Yara: trilha diária, cursos completos, jogos e correção por IA. Comece de graça."/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
+<link rel="stylesheet" href="assets/css/capy-arcade.css?v=1"/>
 </head>
-<body class="bg-navy font-body text-slate-100 selection:bg-pink-brand selection:text-white">
+<body class="capy-arcade bg-navy font-body text-slate-100 selection:bg-pink-brand selection:text-white">
 <!-- Component Placeholders -->
 <div id="top-nav-placeholder"></div>
 <div id="side-nav-placeholder"></div>
@@ -114,176 +115,191 @@
 <span class="material-symbols-outlined text-[100px] text-pink-brand" data-icon="local_florist">local_florist</span>
 </div>
 <!-- Hero Section -->
-<header class="max-w-7xl mx-auto mb-6 relative z-10">
-<div class="flex items-center gap-5">
-<div class="relative flex-shrink-0">
-<div class="bg-navy-light rounded-full p-2 relative z-10 shadow-[0_8px_20px_0px_rgba(0,0,0,0.4)]">
-<img alt="Yara the Capybara" class="w-16 h-16 rounded-full object-cover border-4 border-pink-brand" src="yara.png"/>
-</div>
-<div id="stat-level-badge" class="absolute -bottom-2 -right-2 bg-green-brand text-white px-3 py-0.5 rounded-full font-label font-bold text-xs shadow-md">Level 12</div>
-</div>
-<div class="flex-1 min-w-0">
-<h1 class="font-headline text-2xl md:text-4xl font-black text-white leading-tight tracking-tight">Pavilhão de Jogos: <span class="text-pink-brand">Forest Edition</span></h1>
-<p class="font-body text-sm text-slate-400 mt-1">Complete missões e ganhe medalhas raras!</p>
-<div class="mt-3 flex flex-wrap gap-2">
-<a href="#trophies" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 px-4 py-1.5 rounded-full font-label font-bold text-xs hover:scale-105 transition-all">
-<span class="material-symbols-outlined text-green-brand text-sm" style="font-variation-settings:'FILL' 1;">military_tech</span>Badge Vault
-</a>
-</div>
-</div>
-</div>
+<header class="arc-hero max-w-7xl mx-auto mb-6 relative z-10">
+  <div>
+    <span class="arc-kicker">Capy English / Jogos</span>
+    <h1 class="arc-title font-headline font-black">Arcade <span>da Yara</span></h1>
+    <p class="arc-intro">Treine inglês jogando: ouça, combine palavras e monte frases no seu ritmo.</p>
+    <div class="arc-hero-links">
+      <a href="#arcade-catalog"><span class="material-symbols-outlined text-lg" aria-hidden="true">sports_esports</span>Explorar jogos</a>
+      <a href="#trophies"><span class="material-symbols-outlined text-lg" aria-hidden="true">military_tech</span>Minhas medalhas</a>
+    </div>
+  </div>
+  <div class="arc-avatar">
+    <img src="yara.png" alt="Yara, mascote da Capy English" width="220" height="220"/>
+    <span id="stat-level-badge">Nível</span>
+  </div>
 </header>
 <!-- Daily Forest Mission -->
 <section class="max-w-7xl mx-auto mb-7 relative z-10" aria-labelledby="daily-mission-title">
-<div class="mission-card rounded-[2rem] p-5 md:p-7 overflow-hidden relative">
+<div class="arc-mission p-5 md:p-7 overflow-hidden relative">
 <div class="flex flex-col md:flex-row md:items-center gap-5">
-<div class="w-20 h-20 rounded-[1.5rem] bg-emerald-400/15 flex items-center justify-center text-5xl flex-shrink-0" aria-hidden="true">🧭</div>
+<div class="w-20 h-20 rounded-[1.5rem] arc-mission-icon flex items-center justify-center text-5xl flex-shrink-0" aria-hidden="true">🧭</div>
 <div class="flex-1 min-w-0">
-<p class="font-label text-[10px] font-black uppercase tracking-[.2em] text-emerald-300">Missão da floresta · muda todo dia</p>
+<p class="font-label text-[10px] font-black uppercase tracking-[.2em] text-emerald-300">Destaque do dia</p>
 <h2 id="daily-mission-title" class="font-headline text-xl md:text-3xl font-black text-white mt-1">A Yara escolheu um desafio para você</h2>
 <p id="daily-mission-copy" class="text-slate-300 text-sm mt-2">Uma prática curta para manter sua sequência ativa.</p>
 </div>
 <div class="flex flex-wrap gap-2 md:justify-end">
 <button id="daily-mission-btn" class="bg-pink-brand hover:bg-pink-brand-dim text-white rounded-full px-6 py-3 font-label font-black text-sm active:scale-95 transition-all">Jogar missão</button>
-<button id="surprise-game-btn" class="bg-white/10 hover:bg-white/20 text-white rounded-full px-5 py-3 font-label font-black text-sm active:scale-95 transition-all">🎲 Surpresa</button>
+<button id="surprise-game-btn" class="bg-white/10 hover:bg-white/20 text-white rounded-full px-5 py-3 font-label font-black text-sm active:scale-95 transition-all">Jogo surpresa</button>
 </div>
 </div>
 </div>
 </section>
 <!-- Games Grid -->
-<section class="max-w-7xl mx-auto relative z-10">
+<section id="arcade-catalog" class="arc-zone max-w-7xl mx-auto relative z-10" aria-labelledby="arc-catalog-title">
 <div class="flex items-center justify-between mb-3">
-<h2 class="font-headline text-base font-extrabold text-white">Escolha um jogo</h2>
-<span id="visible-game-count" class="text-slate-500 text-xs font-label">25 jogos</span>
+<h2 id="arc-catalog-title" class="arc-section-title font-headline font-extrabold">Explore os jogos</h2>
+<span id="visible-game-count" aria-live="polite" class="text-slate-500 text-xs font-label">25 jogos</span>
 </div>
-<div class="flex gap-2 flex-wrap mb-4" id="filter-bar">
-<button class="filter-btn active" data-filter="all">Todos</button>
-<button class="filter-btn" data-filter="vocab">📝 Palavras</button>
-<button class="filter-btn" data-filter="math">🔢 Matemática</button>
-<button class="filter-btn" data-filter="grammar">🔬 Padrões</button>
-<button class="filter-btn" data-filter="arcade">🕹️ Arcade</button>
-<button class="filter-btn" data-filter="ai">🤖 IA</button>
+<div class="flex gap-2 flex-wrap mb-4" id="filter-bar" role="group" aria-label="Categorias de jogos">
+<button class="filter-btn active" type="button" aria-pressed="true" data-filter="all">Todos</button>
+<button class="filter-btn" type="button" aria-pressed="false" data-filter="vocab">📝 Palavras</button>
+<button class="filter-btn" type="button" aria-pressed="false" data-filter="math">🔢 Matemática</button>
+<button class="filter-btn" type="button" aria-pressed="false" data-filter="grammar">🔬 Padrões</button>
+<button class="filter-btn" type="button" aria-pressed="false" data-filter="arcade">🕹️ Arcade</button>
+<button class="filter-btn" type="button" aria-pressed="false" data-filter="ai">🤖 IA</button>
 </div>
 <label class="block mb-4 max-w-xl">
 <span class="sr-only">Buscar jogo</span>
 <span class="relative block">
 <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">search</span>
-<input id="game-search" class="game-search w-full rounded-full bg-white/10 text-white placeholder:text-slate-500 pl-12 pr-5 py-3 border-0 font-label text-sm" type="search" placeholder="Buscar por nome: verbos, listening, palavras..." autocomplete="off">
+<input id="game-search" class="game-search w-full rounded-full bg-white/10 text-white placeholder:text-slate-500 pl-12 pr-5 py-3 border-0 font-label text-sm" type="search" placeholder="Buscar jogo, habilidade ou palavra…" autocomplete="off">
 </span>
 </label>
 <div id="games-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
 <button onclick="window.location.href='word_match_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-blue-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🔤</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Word Match</span>
-<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Words</span>
+<span class="arc-card-desc">Associe palavras às traduções.</span>
+<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Palavras</span>
 </button>
 <button onclick="window.location.href='color_catch_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="arcade">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-pink-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🎨</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Color Catch</span>
+<span class="arc-card-desc">Escolha a cor certa antes do tempo acabar.</span>
 <span class="text-[9px] font-bold text-pink-300 bg-pink-500/15 px-2 py-0.5 rounded-full leading-none">Arcade</span>
 </button>
 <button onclick="window.location.href='forest_puzzle_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="arcade">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-emerald-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🌿</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Forest Puzzle</span>
+<span class="arc-card-desc">Monte as peças da floresta.</span>
 <span class="text-[9px] font-bold text-pink-300 bg-pink-500/15 px-2 py-0.5 rounded-full leading-none">Arcade</span>
 </button>
 <button onclick="window.location.href='berry_math_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="math">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-red-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🍓</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Berry Math</span>
-<span class="text-[9px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full leading-none">Math</span>
+<span class="arc-card-desc">Resolva contas e pratique os números.</span>
+<span class="text-[9px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full leading-none">Números</span>
 </button>
 <button onclick="window.location.href='sound_seekers_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-violet-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🔊</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Sound Seekers</span>
-<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Words</span>
+<span class="arc-card-desc">Ouça a palavra e encontre a resposta.</span>
+<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Palavras</span>
 </button>
 <button onclick="window.location.href='sentence_builder_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="grammar">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-purple-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🏗️</span><span class="absolute top-1 right-1 bg-purple-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Sentence Builder</span>
+<span class="arc-card-desc">Coloque as palavras na ordem certa.</span>
 <span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full leading-none">Padrões</span>
 </button>
 <button onclick="window.location.href='matching_pairs_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="arcade">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-cyan-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🃏</span><span class="absolute top-1 right-1 bg-cyan-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Matching Pairs</span>
+<span class="arc-card-desc">Encontre as cartas que formam um par.</span>
 <span class="text-[9px] font-bold text-pink-300 bg-pink-500/15 px-2 py-0.5 rounded-full leading-none">Arcade</span>
 </button>
 <button onclick="window.location.href='spelling_bee_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-yellow-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🐝</span><span class="absolute top-1 right-1 bg-yellow-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Spelling Bee</span>
-<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Words</span>
+<span class="arc-card-desc">Ouça e soletre em inglês.</span>
+<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Palavras</span>
 </button>
 <button onclick="window.location.href='fill_blank_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="grammar">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-orange-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">✏️</span><span class="absolute top-1 right-1 bg-orange-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Fill in the Blank</span>
+<span class="arc-card-desc">Complete as frases com a palavra certa.</span>
 <span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full leading-none">Padrões</span>
 </button>
 <button onclick="window.location.href='alphabet.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-indigo-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-2xl font-black text-white/60 group-hover:scale-110 transition-transform duration-200 select-none">Aa</span><span class="absolute top-1 right-1 bg-indigo-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Alphabet Explorer</span>
-<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Words</span>
+<span class="arc-card-desc">Explore o som das letras.</span>
+<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Palavras</span>
 </button>
 <button onclick="window.location.href='daily_challenge.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="ai">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-rose-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">⚡</span><span class="absolute top-1 right-1 bg-rose-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">AI</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">AI Daily Challenge</span>
-<span class="text-[9px] font-bold text-rose-300 bg-rose-500/15 px-2 py-0.5 rounded-full leading-none">AI</span>
+<span class="arc-card-desc">Encare o desafio do dia com a Yara.</span>
+<span class="text-[9px] font-bold text-rose-300 bg-rose-500/15 px-2 py-0.5 rounded-full leading-none">IA</span>
 </button>
 <button onclick="window.location.href='word_search_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-teal-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🔍</span><span class="absolute top-1 right-1 bg-teal-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Word Search</span>
-<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Words</span>
+<span class="arc-card-desc">Encontre palavras escondidas no tabuleiro.</span>
+<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Palavras</span>
 </button>
 <button onclick="window.location.href='hangman_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-emerald-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🌿</span><span class="absolute top-1 right-1 bg-emerald-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Hangman</span>
-<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Words</span>
+<span class="arc-card-desc">Adivinhe a palavra letra por letra.</span>
+<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Palavras</span>
 </button>
 <button onclick="window.location.href='flappy_yara_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="arcade">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-pink-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🐦</span><span class="absolute top-1 right-1 bg-pink-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Flappy Yara</span>
+<span class="arc-card-desc">Voe com a Yara e encare desafios de inglês.</span>
 <span class="text-[9px] font-bold text-pink-300 bg-pink-500/15 px-2 py-0.5 rounded-full leading-none">Arcade</span>
 </button>
 <button onclick="window.location.href='reading_room.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-violet-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">📖</span><span class="absolute top-1 right-1 bg-violet-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">AI</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Reading Room</span>
-<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Words</span>
+<span class="arc-card-desc">Leia textos curtos e confira o que entendeu.</span>
+<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Palavras</span>
 </button>
 <button onclick="window.location.href='word_scramble_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-amber-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🔀</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Word Scramble</span>
-<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Words</span>
+<span class="arc-card-desc">Desembaralhe as letras para formar palavras.</span>
+<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Palavras</span>
 </button>
 <button onclick="window.location.href='grammar_lab.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="grammar">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-cyan-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🔬</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Laboratório de Padrões</span>
+<span class="arc-card-desc">Pratique padrões em frases do dia a dia.</span>
 <span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full leading-none">Padrões</span>
 </button>
 <button onclick="window.location.href='number_quest.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="math">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-violet-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🔢</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Number Quest</span>
-<span class="text-[9px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full leading-none">Math</span>
+<span class="arc-card-desc">Treine números com desafios rápidos.</span>
+<span class="text-[9px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full leading-none">Números</span>
 </button>
 <button onclick="window.location.href='tictactoe_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="arcade">
 <div class="w-full aspect-square rounded-xl bg-gradient-to-br from-slate-700 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">⭕</span><span class="absolute top-1 right-1 bg-slate-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
 <span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Tic Tac Toe</span>
+<span class="arc-card-desc">Jogue uma partida da velha contra a Yara.</span>
 <span class="text-[9px] font-bold text-slate-300 bg-slate-500/15 px-2 py-0.5 rounded-full leading-none">Arcade</span>
 </button>
 <button onclick="window.location.href='listening_sprint_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-sky-700 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">🎧</span><span class="absolute top-1 right-1 bg-sky-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Listening Sprint</span><span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full">Words</span>
+<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-sky-700 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">🎧</span><span class="absolute top-1 right-1 bg-sky-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Listening Sprint</span><span class="arc-card-desc">Treine o ouvido em rodadas rápidas.</span><span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full">Palavras</span>
 </button>
 <button onclick="window.location.href='phrase_path_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="grammar">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-fuchsia-800 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">🧩</span><span class="absolute top-1 right-1 bg-fuchsia-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Phrase Path</span><span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full">Padrões</span>
+<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-fuchsia-800 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">🧩</span><span class="absolute top-1 right-1 bg-fuchsia-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Phrase Path</span><span class="arc-card-desc">Monte frases em pequenos desafios.</span><span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full">Padrões</span>
 </button>
 <button onclick="window.location.href='rapid_translate_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-orange-700 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">⚡</span><span class="absolute top-1 right-1 bg-orange-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Rapid Translate</span><span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full">Words</span>
+<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-orange-700 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">⚡</span><span class="absolute top-1 right-1 bg-orange-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Rapid Translate</span><span class="arc-card-desc">Traduza antes que o tempo acabe.</span><span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full">Palavras</span>
 </button>
 <button onclick="window.location.href='dialogue_quest_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="grammar">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-emerald-700 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">💬</span><span class="absolute top-1 right-1 bg-emerald-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Dialogue Quest</span><span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full">Padrões</span>
+<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-emerald-700 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">💬</span><span class="absolute top-1 right-1 bg-emerald-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Dialogue Quest</span><span class="arc-card-desc">Escolha como continuar a conversa.</span><span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full">Padrões</span>
 </button>
 <button onclick="window.location.href='verb_voyage_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="grammar">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-sky-700 via-violet-800 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">⛵</span><span class="absolute top-1 right-1 bg-pink-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Verb Voyage</span><span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full">Padrões</span>
+<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-sky-700 via-violet-800 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">⛵</span><span class="absolute top-1 right-1 bg-pink-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Verb Voyage</span><span class="arc-card-desc">Pratique verbos em frases e desafios.</span><span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full">Padrões</span>
 </button>
 <button onclick="window.location.href='preposition_picnic_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="grammar">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-emerald-600 via-teal-800 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">🧺</span><span class="absolute top-1 right-1 bg-pink-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Preposition Picnic</span><span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full">Padrões</span>
+<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-emerald-600 via-teal-800 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">🧺</span><span class="absolute top-1 right-1 bg-pink-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Preposition Picnic</span><span class="arc-card-desc">Escolha a preposição que encaixa na frase.</span><span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full">Padrões</span>
 </button>
 </div>
 <div id="games-empty" class="hidden mt-5 rounded-[2rem] bg-white/5 px-6 py-10 text-center">
@@ -343,7 +359,7 @@
     ];
 
     function updateUI() {
-        document.getElementById('stat-level-badge').textContent = 'Level ' + Store.getLevel();
+        document.getElementById('stat-level-badge').textContent = 'Nível ' + Store.getLevel();
         const unlocked = Store.state.badges;
         document.getElementById('badge-vault').innerHTML = BADGE_CATALOG.map(b => {
             if (unlocked.includes(b.id)) {
@@ -391,11 +407,12 @@
 
     let selectedCategory = 'all';
     function applyGameFilters() {
-        const query = document.getElementById('game-search').value.toLocaleLowerCase('pt-BR').trim();
+        const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
+        const query = normalize(document.getElementById('game-search').value);
         let visible = 0;
         gameTiles.forEach(tile => {
             const matchesCategory = selectedCategory === 'all' || tile.dataset.category === selectedCategory;
-            const matchesQuery = !query || tile.textContent.toLocaleLowerCase('pt-BR').includes(query);
+            const matchesQuery = !query || normalize(tile.textContent).includes(query);
             const show = matchesCategory && matchesQuery;
             tile.style.display = show ? '' : 'none';
             if (show) visible++;
@@ -407,8 +424,10 @@
     // Category filter
     document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.toggle('active', b === btn);
+                b.setAttribute('aria-pressed', String(b === btn));
+            });
             selectedCategory = btn.dataset.filter;
             applyGameFilters();
         });
@@ -417,7 +436,11 @@
     document.getElementById('clear-game-search').addEventListener('click', () => {
         document.getElementById('game-search').value = '';
         selectedCategory = 'all';
-        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.filter === 'all'));
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            const active = btn.dataset.filter === 'all';
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', String(active));
+        });
         applyGameFilters();
         document.getElementById('game-search').focus();
     });
