@@ -1079,3 +1079,45 @@ document.getElementById('pwd-set')?.addEventListener('click', async (ev) => {
     btn.disabled = false; btn.textContent = rotulo;
   }
 });
+
+
+/* Radar TikTok — revisão manual, sem disparos automáticos. */
+(function initTikTokRadar(){
+  const el=id=>document.getElementById(id);
+  if(!el('radar-query')) return;
+  let selectedUrl='';
+  const query=()=>el('radar-query').value.trim();
+  el('radar-open').addEventListener('click',()=>window.open('https://www.tiktok.com/search?q='+encodeURIComponent(query()),'_blank','noopener,noreferrer'));
+  async function run(button,status,body,onResult){
+    const btn=el(button); btn.disabled=true; el(status).textContent='Consultando…';
+    try {const data=await api('/api/admin/tiktok-radar',{method:'POST',body:JSON.stringify(body)}); if(data.error) throw Error(data.error); onResult(data); }
+    catch(e){el(status).textContent='Não foi possível consultar: '+String(e.message||'erro');}
+    finally{btn.disabled=false;}
+  }
+  el('radar-search').addEventListener('click',()=>{
+    if(!query()) return;
+    selectedUrl=''; el('radar-results').replaceChildren();
+    run('radar-search','radar-status',{action:'search',query:query()},data=>{
+      el('radar-status').textContent='Resultados: '+data.videos.length;
+      for(const v of data.videos){
+        const row=document.createElement('div'), link=document.createElement('a'), choose=document.createElement('button');
+        link.href=v.url; link.target='_blank'; link.rel='noopener noreferrer'; link.textContent=v.title||'Abrir vídeo';
+        choose.type='button'; choose.textContent='Selecionar vídeo'; choose.addEventListener('click',()=>{selectedUrl=v.url;el('radar-status').textContent='Vídeo selecionado. Abra e copie um comentário relevante.';});
+        row.append(link,document.createTextNode(' · '),choose);el('radar-results').append(row);
+      }
+    });
+  });
+  el('radar-classify').addEventListener('click',()=>{
+    const comment=el('radar-comment').value.trim();if(!comment)return;
+    run('radar-classify','radar-intent',{action:'classify',comment},data=>{el('radar-intent').textContent='Categoria: '+data.category+' · confiança do modelo: '+Math.round(data.confidence*100)+'%';});
+  });
+  el('radar-draft').addEventListener('click',()=>{
+    if(!el('radar-comment').value.trim())return;
+    if(!confirm('Você confirmou que a pessoa é adulta, demonstrou interesse e há base adequada para cadastrar o contato?'))return;
+    openLeadModal(null);
+    el('lead-source').value='TikTok - Radar CAP';
+    el('lead-notes').value=('Comentário: '+el('radar-comment').value.trim()+(selectedUrl?' | Vídeo: '+selectedUrl:'')).slice(0,1000);
+    el('lead-next-action').value='Confirmar interesse e oferecer aula experimental se solicitado';
+    el('lead-name').focus();
+  });
+})();
