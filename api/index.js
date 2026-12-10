@@ -261,13 +261,29 @@ const TRACK_EVENTS = new Set([
     'home_ligar', 'home_super', 'home_chat', 'home_curso', 'home_plano',
 ]);
 
+function planoAtivo(row) {
+    if (row?.plan !== 'pro' && row?.plan !== 'super') return 'free';
+    if (row.plan_expires_at && new Date(row.plan_expires_at) < new Date()) return 'free';
+    return row.plan;
+}
+
+function perfilPlanoPath(userId) {
+    return `/user_profiles?id=eq.${encodeURIComponent(userId)}&select=plan,plan_expires_at`;
+}
+
+// A página Minha conta e o porteiro da voz devem usar a mesma identidade e
+// fonte. Se o banco falhar, não tratar a resposta como um plano grátis.
+async function planoDaPropriaConta(identity) {
+    const rows = await sbUser(identity, perfilPlanoPath(identity.appUserId));
+    if (!Array.isArray(rows)) throw new HttpError(503, 'plano_indisponivel', 'Não foi possível conferir o plano agora.');
+    const row = rows[0] || {};
+    return { plan: planoAtivo(row), planExpiresAt: row.plan_expires_at || null };
+}
+
 async function getUserPlan(userId) {
     if (!userId) return 'free';
-    const rows = await sb(`/user_profiles?id=eq.${encodeURIComponent(userId)}&select=plan,plan_expires_at`);
-    const row = rows?.[0];
-    if (!row) return 'free';
-    if (row.plan_expires_at && new Date(row.plan_expires_at) < new Date()) return 'free';
-    return (row.plan === 'pro' || row.plan === 'super') ? row.plan : 'free';
+    const rows = await sb(perfilPlanoPath(userId));
+    return planoAtivo(rows?.[0]);
 }
 
 function requestIp(req) {
@@ -317,7 +333,7 @@ async function checkRateLimit(req, key, _untrustedUserId) {
     const guestAi = isGuest && !ROTAS_SEM_IA.has(key);
     const effectiveKey = guestAi ? 'guest-ai' : key;
     const bucket = `${identityKey}|${effectiveKey}|${today}`;
-    const plan = isGuest ? 'free' : await getUserPlan(appUserId);
+    const plan = isGuest ? 'free' : ((key === 'realtime' && req._planoVoz) || await getUserPlan(appUserId));
     const limit = guestAi ? 3 : ((RATE_LIMITS[key] || RATE_LIMITS.chat)[plan] || 10);
     const minuteLimit = guestAi ? 2 : Math.max(3, Math.min(60, Math.ceil(limit / 10)));
 
@@ -4166,17 +4182,24 @@ module.exports = async (req, res) => {
             // Never derive the plan or rate-limit identity from client input.
             await resolveSecurityIdentity(req, res, { allowGuest: true });
         }
+        // Admin mantém a exceção existente, sem depender de um perfil de aluno.
+        const ehAdmin = await isAdminReq(req, res);
+        const quem = req._securityIdentity || null;
+        if (!ehAdmin && quem?.appUserId) {
+            try {
+                req._planoVoz = (await planoDaPropriaConta(quem)).plan;
+            } catch {
+                res.status(503).json({ error: 'plano_indisponivel', message: 'Não consegui conferir seu plano agora. Tente de novo em instantes.' });
+                return;
+            }
+        }
         const _rl = await checkRateLimit(req, 'realtime', null);
         if (!_rl.ok) { rateLimitedResponse(res, _rl); return; }
         if (!API_KEY) { res.status(503).json({ error: 'realtime_not_configured' }); return; }
 
         // ── Quem pode ligar ──────────────────────────────────────────────────
-        // Admin passa sempre: e quem precisa medir o custo antes de calibrar a
-        // cota, e trancar o dono para fora do proprio produto seria absurdo.
-        const ehAdmin = await isAdminReq(req, res);
         if (!ehAdmin) {
-            const quem = req._securityIdentity || null;
-            const alunoId = quem && quem.appUserId ? quem.appUserId : null;
+            const alunoId = quem?.appUserId || null;
             if (!alunoId) {
                 res.status(401).json({
                     error: 'login_necessario',
@@ -4185,7 +4208,7 @@ module.exports = async (req, res) => {
                 });
                 return;
             }
-            const plano = await getUserPlan(alunoId);
+            const plano = req._planoVoz;
             const cota = VOZ_MINUTOS_MES[plano] || 0;
             // Freio global antes de tudo: se o site estourou o teto, nao adianta
             // o aluno ter minutos sobrando, e o teste gratis nao pode ser gasto.
@@ -4202,6 +4225,10 @@ module.exports = async (req, res) => {
                 // Sem voz no plano: a ligacao de teste, uma vez so.
                 const teste = await liberarTesteDeVoz(req._securityIdentity);
                 if (!teste.ok) {
+                    if (teste.motivo === 'indisponivel') {
+                        res.status(503).json({ error: 'teste_de_voz_indisponivel', message: 'A ligação de teste está indisponível agora. Tente novamente em instantes.' });
+                        return;
+                    }
                     res.status(403).json({
                         error: 'plano_sem_voz',
                         message: teste.motivo === 'confirmar_email'
@@ -5995,21 +6022,13 @@ Respond ONLY with valid JSON, no markdown:
     // Cache: private 60s (don't broadcast plan to CDN, but allow short browser cache).
     if (req.method === 'GET' && url.startsWith('/api/me')) {
         const identity = await requireAppUser(req, res);
-        const rows = await sbUser(identity, `/user_profiles?id=eq.${encodeURIComponent(identity.appUserId)}&select=plan,plan_expires_at`);
-        const row = rows?.[0] || {};
-        // Default to 'free' if no row or plan column doesn't exist yet
-        const plan = (row.plan === 'pro' || row.plan === 'super') ? row.plan : 'free';
-        // If plan expired, downgrade to free
-        let effectivePlan = plan;
-        if (plan !== 'free' && row.plan_expires_at) {
-            if (new Date(row.plan_expires_at) < new Date()) effectivePlan = 'free';
-        }
+        const { plan: effectivePlan, planExpiresAt } = await planoDaPropriaConta(identity);
         // A home mostra "1ª ligação: 3 min grátis" ou o convite ao Super.
         const vozTeste = effectivePlan === 'super' ? null : await estadoTesteDeVoz(identity.appUserId);
         res.setHeader('Cache-Control', 'private, max-age=60');
         res.status(200).json({
             plan: effectivePlan,
-            planExpiresAt: row.plan_expires_at || null,
+            planExpiresAt,
             vozTeste,
         });
         return;

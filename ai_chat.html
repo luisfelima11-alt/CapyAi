@@ -1253,8 +1253,12 @@ const chamada = CapyChamada({
   aoUso() { $('cron').textContent = chamada.ligado() ? mmss(chamada.decorridoMs()) : ''; },
   aoErro(msg, info) { avisar((info && info.erro === 'plano_sem_voz')
       ? (info.teste === 'confirmar_email' ? 'Confirme seu e-mail para usar a ligação de teste grátis (3 minutos).'
-        : 'Sua ligação de teste grátis já foi usada. Ligar sem limite faz parte do plano Super.')
-      : msg, true); controles(); },
+        : 'Sua ligação de teste grátis já foi usada. O plano Super inclui minutos mensais de ligação.')
+      : (info?.erro === 'plano_indisponivel' || info?.erro === 'teste_de_voz_indisponivel')
+        ? 'Não consegui conferir seu acesso à ligação agora. Tente de novo em instantes.'
+        : info?.erro === 'cota_de_voz'
+          ? 'Você já usou os minutos de ligação deste mês. Eles renovam no dia 1º.'
+          : msg, true); controles(); },
   aoDesligar(motivo, dados) {
     registrarUso(dados.uso, dados.duracaoMs);
     if (dados && dados.duracaoMs > 30000) { try { localStorage.setItem('capyConversaDia', new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })); } catch (e) {} }
@@ -1263,7 +1267,7 @@ const chamada = CapyChamada({
     $('cron').textContent = '';
     if (motivo === 'silencio') avisar('Encerrei depois de 3 minutos de silêncio.');
     else if (motivo === 'tempo') avisar('Encerrei no limite de 15 minutos.');
-    else if (motivo === 'teste') avisar('Acabaram seus 3 minutos grátis. Para ligar sem limite, conheça o plano Super.');
+    else if (motivo === 'teste') avisar('Acabaram seus 3 minutos grátis. O plano Super inclui minutos mensais de ligação.');
     else if (motivo === 'cota') avisar('Acabaram seus minutos de voz deste mês. Eles renovam no dia 1º.');
   },
 });
@@ -1456,6 +1460,7 @@ window.addEventListener('pagehide', () => pararGravacao(true));
 
 // ── Enviar texto ─────────────────────────────────────────────────────────────
 const entrada = $('entrada');
+let enviandoTexto = false;
 function ajustarAltura() {
   entrada.style.height = 'auto';
   entrada.style.height = Math.min(entrada.scrollHeight, 144) + 'px';
@@ -1468,22 +1473,31 @@ $('compositor').addEventListener('submit', e => { e.preventDefault(); enviar(); 
 
 async function enviar(canal) {
   const texto = entrada.value.trim();
-  if (!texto || chamada.ligado() || chamada.pendente() || gravando()) return;
+  if (!texto || enviandoTexto || chamada.ligado() || chamada.pendente() || gravando()) return;
+  enviandoTexto = true;
+  const historicoAnterior = historia.slice(-10);
   entrada.value = '';
   ajustarAltura();
   controles();
-  dizer('eu', canal === 'voz' ? 'voz' : 'texto', texto);
-  historia.push({ role: 'user', content: texto });
+  const rascunhoNaTela = dizer('eu', canal === 'voz' ? 'voz' : 'texto', texto);
+  avisar('');
   pensando(true);
   try {
+    await window.Auth?.ready?.();
     const r = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
-      body: JSON.stringify({ message: texto, userId, persona: personaAtual, nivel: nivelEfetivo(), estilo: estiloEfetivo(), history: historia.slice(-10) }),
+      body: JSON.stringify({ message: texto, userId, persona: personaAtual, nivel: nivelEfetivo(), estilo: estiloEfetivo(), history: historicoAnterior }),
     });
-    const d = await r.json();
-    const resposta = d.reply || d.message
+    const d = await r.json().catch(() => null);
+    if (!r.ok || !d || d.error) {
+      rascunhoNaTela.p.remove();
+      if (!entrada.value) entrada.value = texto;
+      avisar(d?.message || 'Não consegui responder agora. Tenta de novo?', true);
+      return;
+    }
+    const resposta = d.reply
       || (d.candidates && d.candidates[0] && d.candidates[0].content
           && d.candidates[0].content.parts && d.candidates[0].content.parts[0]
           && d.candidates[0].content.parts[0].text)
@@ -1493,12 +1507,19 @@ async function enviar(canal) {
     // No chat escrito ela tambem "responde" no palco: o clipe falando toca pelo
     // tempo de leitura da resposta. E o uso mais comum da pagina.
     if (window.CapyPresence) CapyPresence.falarTexto(resposta);
+    historia.push({ role: 'user', content: texto });
     historia.push({ role: 'assistant', content: resposta });
     // Plano de hoje (plano-hoje.js): a conversa do dia conta como feita.
     try { localStorage.setItem('capyConversaDia', new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })); } catch (e) {}
   } catch (_) {
+    rascunhoNaTela.p.remove();
+    if (!entrada.value) entrada.value = texto;
+    avisar('Não consegui responder agora. Tenta de novo?', true);
+  } finally {
+    enviandoTexto = false;
     pensando(false);
-    dizer('ia', 'texto', 'Não consegui responder agora. Tenta de novo?');
+    ajustarAltura();
+    controles();
   }
 }
 
