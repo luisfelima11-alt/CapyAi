@@ -28,6 +28,7 @@ const { chromium } = require('playwright');
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*', async r=>{
    const u=new URL(r.request().url());
+   if(u.hostname==='cdn.tailwindcss.com') return r.fulfill({contentType:'application/javascript',body:'window.tailwind = {};'});
    if(u.origin!==origin) return r.abort();
    if(u.pathname==='/api/auth/session') {
     await new Promise(resolve=>setTimeout(resolve,100));
