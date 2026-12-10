@@ -16,7 +16,7 @@ function head(title,description,slug){return `<!DOCTYPE html><html lang="pt-BR">
 <script src="https://cdn.tailwindcss.com"></script><script>tailwind.config={theme:{extend:{colors:{navy:'#001f3f'},fontFamily:{sans:['Plus Jakarta Sans','sans-serif']}}}}</script>
 <link rel="stylesheet" href="romance-course.css?v=rc1"><script src="analytics.js?v=ga1" defer></script></head>
 <body><div id="top-nav-placeholder"></div><div id="side-nav-placeholder"></div><div id="mobile-nav-placeholder"></div>`;}
-const scripts=`<script src="auth-secure.js?v=seg3"></script><script src="store.js?v=st6"></script><script src="capy-skins.js?v=skins1"></script><script src="components.js?v=seg5"></script>`;
+const scripts=`<script src="auth-secure.js?v=seg3"></script><script src="store.js?v=st6"></script><script src="capy-skins.js?v=skins1"></script><script src="components.js?v=seg6"></script>`;
 function makeData(lang,config,i,units){
  const source=config.lessons[i],pair=units.slice(i*2,i*2+2),allSentences=[...source.dialogue.map(d=>d[1]),...(source.examples||[]),...pair.flatMap(u=>u.sentences),...pair.flatMap(u=>u.expressions.map(e=>e.example))];
  const wordIn=(text,word)=>new RegExp('(^|[^\\p{L}])'+word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^\\p{L}])','iu').test(text);

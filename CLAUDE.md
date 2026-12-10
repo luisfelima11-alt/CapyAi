@@ -895,6 +895,18 @@ um objeto usa o modo JSON da API (`callOpenAI(..., { json: true })`); rota que r
 
 ## Design System
 
+**Liquid Glass "Meia-noite" (09/dez/2026):** menus em vidro escuro em todo o site e a home em feed.
+- `assets/css/liquid-glass.css` (injetado pelo `components.js`, link same-origin): classes `lg-topo`, `lg-lateral`,
+  `lg-barra` (cápsula flutuante), `lg-folha` (Mais) e, na home (`body.lg-home`), `lg-cartao`, `lg-botao`, `lg-peca`...
+  Plano B sólido sem `backdrop-filter` ou com "reduzir transparência".
+- Animações (somem com "reduzir movimento"): brilho do vidro segue o dedo (`--lg-mx/--lg-my`), bolha da aba ativa
+  desliza (`.lg-gota`) e a barra encolhe ao rolar (código no topo do `components.js`); cartões surgem ao rolar
+  (`.lg-revela`, `home-feed.js`).
+- Home: `6_Home_Forest_Expedition.html` + `assets/js/pages/home.js` (topo, Yara, plano, curso) +
+  `assets/js/pages/home-feed.js` (3 mini-jogos com +10 XP uma vez por jogo no dia, palavra do dia sem IA,
+  cursos, feed que continua ao rolar). Testes: `tests/home-feed.spec.js`.
+
+
 Full spec in `1_Design_System.md`. Key constraints:
 
 - **Font:** Plus Jakarta Sans (400–900) via Google Fonts

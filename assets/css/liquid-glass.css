@@ -1,0 +1,177 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   Liquid Glass "Meia-noite" (escolha do Luis, 09/dez/2026)
+   ────────────────────────────────────────────────────────────────────────────
+   1) Os menus do site inteiro (topo, lateral, barra de baixo e o "Mais") em
+      vidro escuro. O components.js põe as classes lg-* e injeta este arquivo
+      (link same-origin: funciona também nas páginas com CSP rígida, onde não há
+      Tailwind do CDN nem <style>).
+   2) A home em feed (body.lg-home): fundo navy vivo e os cartões de vidro.
+   Sem borda de 1px (regra do design): o brilho da borda é sombra interna.
+   Sem backdrop-filter, ou com "reduzir transparência", o vidro vira cor sólida.
+   ════════════════════════════════════════════════════════════════════════════ */
+:root {
+    --lg-vidro: linear-gradient(135deg, rgba(30, 41, 82, .62), rgba(8, 15, 40, .48));
+    --lg-vidro-menu: linear-gradient(135deg, rgba(16, 24, 58, .86), rgba(6, 12, 34, .78));
+    --lg-solido: #0b1736;
+    --lg-blur: blur(24px) saturate(160%);
+    --lg-brilho: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -1px 0 rgba(255, 255, 255, .06), inset 1px 0 0 rgba(255, 255, 255, .08);
+    --lg-sombra: 0 14px 40px -12px rgba(0, 0, 0, .55);
+    --lg-texto: #fff;
+    --lg-suave: rgba(255, 255, 255, .7);
+    --lg-rosa: #f9a8d4;
+}
+
+/* ── Menus ─────────────────────────────────────────────────────────────── */
+.lg-topo, .lg-lateral, .lg-barra, .lg-folha {
+    background: var(--lg-vidro-menu) !important;
+    -webkit-backdrop-filter: var(--lg-blur) !important;
+    backdrop-filter: var(--lg-blur) !important;
+    box-shadow: var(--lg-brilho), var(--lg-sombra) !important;
+    border: 0 !important;
+    color: var(--lg-texto);
+}
+.lg-topo { border-radius: 0 0 24px 24px; }
+.lg-topo .lg-marca, .lg-topo #nav-xp { color: var(--lg-texto) !important; }
+.lg-topo .bg-orange-50, .lg-topo .bg-amber-50 {
+    background: rgba(255, 255, 255, .12) !important; border: 0 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+.lg-topo .text-amber-700 { color: #fde68a !important; }
+.lg-topo .text-slate-300 { color: rgba(255, 255, 255, .4) !important; }
+
+.lg-lateral .text-slate-400, .lg-lateral .text-slate-300 { color: var(--lg-suave) !important; }
+.lg-lateral button:hover { background: rgba(255, 255, 255, .08) !important; }
+
+/* Barra de baixo: cápsula flutuante */
+.lg-barra {
+    left: 12px !important; right: 12px !important;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 9999px !important;
+    padding: 8px 6px !important;
+}
+.lg-barra button { color: var(--lg-suave) !important; background: transparent !important; border-radius: 9999px !important; }
+.lg-barra button.lg-ativo {
+    color: var(--lg-rosa) !important;
+    background: rgba(255, 255, 255, .13) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+
+/* Folha do "Mais" */
+.lg-folha { border-radius: 28px 28px 0 0 !important; }
+.lg-folha .text-navy, .lg-folha .text-slate-600, .lg-folha .text-slate-500 { color: var(--lg-texto) !important; }
+.lg-folha .bg-slate-200 { background: rgba(255, 255, 255, .25) !important; }
+.lg-folha .border-slate-100 { border-color: rgba(255, 255, 255, .1) !important; }
+.lg-folha .grid > button {
+    background: rgba(255, 255, 255, .08) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .lg-topo, .lg-lateral, .lg-barra, .lg-folha, .lg-cartao { background: var(--lg-solido) !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+    .lg-topo, .lg-lateral, .lg-barra, .lg-folha, .lg-cartao {
+        background: var(--lg-solido) !important;
+        -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    }
+}
+
+/* ── Home em feed (body.lg-home) ──────────────────────────────────────── */
+body.lg-home {
+    background: #01040d !important;
+    color: var(--lg-texto) !important;
+    min-height: 100vh;
+}
+.lg-fundo {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    background: radial-gradient(120% 80% at 50% 0%, #0b2a55 0%, #020b1f 60%, #01040d 100%);
+}
+.lg-fundo i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .5; }
+.lg-home main { position: relative; z-index: 1; }
+.lg-cartao {
+    position: relative; border-radius: 28px; color: var(--lg-texto);
+    background: var(--lg-vidro);
+    -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+    box-shadow: var(--lg-brilho), var(--lg-sombra);
+}
+.lg-cartao::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(120% 60% at 15% 0%, rgba(255, 255, 255, .12), transparent 55%);
+}
+.lg-cartao > * { position: relative; z-index: 1; }
+.lg-etq { font-size: 11px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--lg-suave); }
+.lg-sub { color: var(--lg-suave); }
+.lg-botao {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 0; border-radius: 9999px; padding: 12px 18px; font: 800 14px 'Plus Jakarta Sans', sans-serif;
+    cursor: pointer; text-decoration: none; transition: transform .15s;
+}
+.lg-botao:active { transform: scale(.98); }
+.lg-rosa { background: linear-gradient(135deg, #f472b6, #ec4899 55%, #db2777); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 8px 20px -6px rgba(236, 72, 153, .6); }
+.lg-claro { background: rgba(255, 255, 255, .14); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28); }
+.lg-peca {
+    display: inline-block; border: 0; padding: 9px 13px; border-radius: 14px; margin: 4px 3px;
+    font: 800 15px 'Plus Jakarta Sans', sans-serif; color: #fff; cursor: pointer;
+    background: rgba(255, 255, 255, .14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.lg-peca:disabled { opacity: .3; cursor: default; }
+.lg-peca.certa { background: rgba(16, 185, 129, .55); }
+.lg-peca.errada { background: rgba(239, 68, 68, .5); }
+.lg-encaixe {
+    min-height: 54px; border-radius: 16px; padding: 4px; margin: 10px 0;
+    display: flex; flex-wrap: wrap; align-items: center;
+    background: rgba(0, 0, 0, .25); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .3);
+}
+.lg-barra-prog { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.lg-barra-prog i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #34d399, #10b981); }
+.lg-foto { border-radius: 28px; overflow: hidden; position: relative; display: block; }
+.lg-foto img { display: block; width: 100%; object-fit: cover; }
+.lg-foto .lg-sobre { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 14px 16px; }
+.lg-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 99px; background: rgba(255, 255, 255, .14); }
+.lg-home .dia { color: var(--lg-suave) !important; }
+.lg-home .dia b { background: rgba(255, 255, 255, .12) !important; color: #fff !important; }
+.lg-home .dia.feito b { background: #10b981 !important; }
+.lg-home .dia.hoje b { background: #ec4899 !important; box-shadow: 0 0 0 3px rgba(249, 168, 212, .35) !important; }
+.lg-home #ph-itens { background: transparent !important; }
+.lg-home #ph-itens > * { border-color: rgba(255, 255, 255, .1) !important; }
+.lg-home #ph-itens a, .lg-home #ph-itens span, .lg-home #ph-itens b { color: #fff; }
+.lg-home footer { position: relative; z-index: 1; }
+.lg-feito { color: #6ee7b7; font-weight: 800; }
+@media (prefers-reduced-motion: no-preference) {
+    .lg-entra { animation: lgEntra .45s ease both; }
+    @keyframes lgEntra { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+}
+
+/* ── Animações (pedido do Luis, 09/dez/2026): vidro vivo, cartões surgindo
+      ao rolar e menu líquido. Tudo some com "reduzir movimento". ─────────── */
+.lg-cartao::after, .lg-barra::after {
+    background: radial-gradient(160px 160px at var(--lg-mx, 15%) var(--lg-my, 0%), rgba(255, 255, 255, .16), transparent 70%);
+}
+.lg-barra { position: fixed; overflow: hidden; }
+.lg-barra::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.lg-gota {
+    position: absolute; top: 8px; bottom: 8px; left: 0; width: 0; border-radius: 9999px; pointer-events: none; z-index: 0;
+    background: rgba(255, 255, 255, .13);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 6px 18px -6px rgba(236, 72, 153, .45);
+}
+.lg-com-gota button { position: relative; z-index: 1; }
+.lg-com-gota button.lg-ativo { background: transparent !important; box-shadow: none !important; }
+.lg-botao, .lg-peca, .lg-barra button, .lg-chip { transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), background .2s; }
+.lg-botao:active, .lg-peca:active, .lg-barra button:active, a.lg-chip:active { transform: scale(.94); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .lg-gota { transition: left .45s cubic-bezier(.34, 1.4, .64, 1), width .45s cubic-bezier(.34, 1.4, .64, 1); }
+    .lg-barra { transition: padding .3s ease, left .3s ease, right .3s ease, transform .3s ease; }
+    .lg-barra.lg-encolhe { padding: 4px 4px !important; left: 48px !important; right: 48px !important; }
+    .lg-barra.lg-encolhe button span:last-child { display: none; }
+    .lg-fundo i { animation: lgDeriva 18s ease-in-out infinite alternate; }
+    .lg-fundo i:nth-child(2) { animation-duration: 22s; animation-delay: -6s; }
+    .lg-fundo i:nth-child(3) { animation-duration: 26s; animation-delay: -12s; }
+    @keyframes lgDeriva {
+        0% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(40px, -30px) scale(1.12); }
+        100% { transform: translate(-30px, 40px) scale(.94); }
+    }
+    .lg-revela { opacity: 0; transform: translateY(24px) scale(.98); transition: opacity .55s ease, transform .65s cubic-bezier(.22, 1, .36, 1); }
+    .lg-revela.lg-visivel { opacity: 1; transform: none; }
+}
