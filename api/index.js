@@ -1799,7 +1799,7 @@ async function provedoresLigados() {
 // Para onde o aluno vai depois de entrar pelo Google. Lista FECHADA, igual à
 // DESTINOS_DEPOIS_DO_LOGIN da página de login: aceitar qualquer `next` seria
 // redirecionamento aberto.
-const DESTINOS_OAUTH = ['/learn.html', '/admin.html', '/extensao.html'];
+const DESTINOS_OAUTH = ['/learn.html', '/admin.html', '/extensao.html', '/classes_diplomacy.html'];
 function destinoOAuth(valor) {
     const bruto = String(valor || '').trim();
     const caminho = caminhoInterno(bruto.startsWith('/') ? bruto : '/' + bruto);
