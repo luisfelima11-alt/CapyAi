@@ -44,7 +44,7 @@ test('Flashcards: carta, áudio, tradução e filtros em celular e desktop', { t
                 await page.getByRole('button', { name: 'Ouvir', exact: true }).click();
                 assert.deepEqual(await page.evaluate(() => window.__spoken), ['Apple']);
                 await page.getByRole('button', { name: 'Traduzir', exact: true }).click();
-                await page.locator('#translate-result').getByText('maçã', { exact: true }).waitFor();
+                await page.waitForFunction(() => document.getElementById('translate-result').textContent === 'maçã');
                 await page.locator('#favorite-card-btn').click();
                 assert.equal(await page.locator('#favorite-card-btn').getAttribute('aria-pressed'), 'true');
                 await page.getByRole('button', { name: 'Ainda aprendendo' }).click();
@@ -55,7 +55,7 @@ test('Flashcards: carta, áudio, tradução e filtros em celular e desktop', { t
                 await page.locator('#deck-picker').getByRole('button', { name: /Forest Friends/ }).click();
                 await page.getByRole('button', { name: '5 cartões' }).click();
                 assert.match(await page.locator('#progress-text').innerText(), /^1 \/ 5/);
-                await page.getByText('Baralhos com IA', { exact: true }).click();
+                await page.locator('.fc-ai summary').click();
                 await page.locator('#ai-chip-weather').waitFor();
             } finally {
                 await page.close();
