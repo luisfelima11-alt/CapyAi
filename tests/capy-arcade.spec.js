@@ -35,6 +35,13 @@ test.describe('Arcade em tela de celular', () => {
   test.use({ viewport, deviceScaleFactor, isMobile, hasTouch, userAgent });
   test('abre Word Match pelo catálogo e carrega o tema', async ({ page }) => {
     await page.goto(catalog);
+    await expect(page.locator('.arc-hero img')).toHaveCount(0);
+    const level = page.locator('.arc-hero #stat-level-badge');
+    await expect(level).toBeVisible();
+    await expect(level).toHaveText(/^Nível \d+/);
+    expect(await page.locator('.arc-hero').evaluate(hero =>
+      hero.getBoundingClientRect().right <= document.documentElement.clientWidth &&
+      hero.getBoundingClientRect().left >= 0)).toBe(true);
     const match = page.getByRole('button', { name: /Word Match/ });
     await expect(match).toBeVisible();
     await expect(page.locator('#games-grid')).toHaveCSS('display', 'grid');

@@ -90,7 +90,7 @@
 <meta name="twitter:description" content="Aprenda inglês (e francês) conversando com a Yara: trilha diária, cursos completos, jogos e correção por IA. Comece de graça."/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
-<link rel="stylesheet" href="assets/css/capy-arcade.css?v=1"/>
+<link rel="stylesheet" href="assets/css/capy-arcade.css?v=2"/>
 </head>
 <body class="capy-arcade bg-navy font-body text-slate-100 selection:bg-pink-brand selection:text-white">
 <!-- TopNavBar Shared Component Implementation -->
@@ -180,9 +180,14 @@
       <a href="#trophies"><span class="material-symbols-outlined text-lg" aria-hidden="true">military_tech</span>Minhas medalhas</a>
     </div>
   </div>
-  <div class="arc-avatar">
-    <img src="yara.png" alt="Yara, mascote da Capy English" width="220" height="220"/>
-    <span id="stat-level-badge">Nível</span>
+  <div class="arc-control-card">
+    <div class="arc-control-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <path d="M6 7h12c1.9 0 3.2 1.5 3.5 3.4l.7 4.6a2.5 2.5 0 0 1-4.3 2.1L15 14H9l-2.9 3.1A2.5 2.5 0 0 1 1.8 15l.7-4.6C2.8 8.5 4.1 7 6 7Z"/>
+        <path d="M6 11h4m-2-2v4m8-.5h.01m2-2h.01"/>
+      </svg>
+    </div>
+    <div class="arc-level-copy"><span class="arc-level-label">Seu progresso</span><strong id="stat-level-badge">Nível</strong></div>
   </div>
 </header>
 <!-- Games Grid -->
