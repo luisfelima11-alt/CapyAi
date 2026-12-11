@@ -47,7 +47,7 @@
   <div class="max-w-2xl mx-auto px-4">
 
     <!-- Header -->
-    <a href="classes_intermediate.html" class="inline-flex items-center gap-1 text-slate-400 hover:text-rose-600 text-sm font-bold transition-colors mb-4">← Voltar ao curso</a>
+    <a href="learn.html#trilhas-tematicas" class="inline-flex items-center gap-1 text-slate-400 hover:text-rose-600 text-sm font-bold transition-colors mb-4">← Voltar à Trilha diária</a>
     <div class="bg-gradient-to-br from-navy via-rose-900 to-orange-900 text-white rounded-3xl p-6 mb-5 card-in">
       <div class="flex items-center gap-3 mb-2">
         <span class="text-4xl">🎯</span>
@@ -64,15 +64,9 @@
       </div>
       <div class="flex flex-wrap gap-2 mt-4">
         <a href="#trilha-revisao" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-black px-3.5 py-2 rounded-xl transition-all">
-          🔥 Ir para a Trilha de Revisão (10 Unidades · 40 Mini-Lições) ↓
+          🔥 Ir para a etapa de consolidação (10 Unidades · 40 Mini-Lições) ↓
         </a>
-        <a href="intermediate_revisao.html" class="inline-flex items-center gap-1.5 bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200 text-xs font-black px-3.5 py-2 rounded-xl transition-all">
-          📚 Abrir Aula de Revisão →
-        </a>
-        <a href="intermediate_prova.html" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-400 to-orange-500 text-navy text-xs font-black px-3.5 py-2 rounded-xl transition-all">
-          🏆 Prova Final (30 min) →
-        </a>
-      </div>
+        </div>
     </div>
 
     <!-- Continue card -->
@@ -95,9 +89,8 @@
     <div id="int-done" class="hidden card-in bg-gradient-to-br from-rose-600 to-orange-600 text-white rounded-3xl p-8 text-center mt-6">
       <div class="text-5xl mb-3">🏆</div>
       <p class="font-black text-xl mb-1">Prática completa!</p>
-      <p class="text-rose-100 text-sm mb-4">Você treinou todas as 49 unidades (196 mini-lições), incluindo toda a Trilha Diária de Revisão!</p>
-      <a href="intermediate_prova.html" class="inline-block bg-white text-rose-700 font-black px-6 py-3 rounded-2xl hover:scale-105 transition-all">🚀 Fazer Prova Final →</a>
-    </div>
+      <p class="text-rose-100 text-sm mb-4">Você treinou todas as 49 unidades (196 mini-lições), incluindo a etapa de consolidação!</p>
+      </div>
 
   </div>
 </main>
@@ -111,9 +104,9 @@
 <script src="components.js?v=seg6"></script>
 <script src="yara-widget.js?v=yw11"></script>
 <script>
-Components.mount('top-nav-placeholder', Components.renderTopNav('classes'));
-Components.mount('side-nav-placeholder', Components.renderSideNav('classes'));
-Components.mount('mobile-nav-placeholder', Components.renderMobileNav('classes'));
+Components.mount('top-nav-placeholder', Components.renderTopNav('lessons'));
+Components.mount('side-nav-placeholder', Components.renderSideNav('lessons'));
+Components.mount('mobile-nav-placeholder', Components.renderMobileNav('lessons'));
 
 // ── Trilha Intermediate: 49 unidades × 4 minis = 196 nós ────────────────────
 // (39 unidades das aulas + 10 unidades da Trilha Diária da Revisão Pré-Prova)
@@ -215,10 +208,10 @@ function render() {
       html += `
         <div id="trilha-revisao" class="pt-6 pb-2">
           <div class="bg-gradient-to-br from-rose-600 via-rose-700 to-orange-600 text-white rounded-3xl p-5 shadow-lg">
-            <span class="inline-block bg-white/20 text-[11px] font-black uppercase tracking-widest px-3 py-0.5 rounded-full mb-2">🔥 Trilha Diária da Revisão Expandida · 10 Unidades · 40 Mini-Lições</span>
-            <h2 class="text-xl font-black mb-1">Maratona Diária de Revisão Pré-Prova</h2>
+            <span class="inline-block bg-white/20 text-[11px] font-black uppercase tracking-widest px-3 py-0.5 rounded-full mb-2">🔥 Consolidação na Trilha diária · 10 Unidades · 40 Mini-Lições</span>
+            <h2 class="text-xl font-black mb-1">Prática extra de consolidação</h2>
             <p class="text-rose-100 text-xs md:text-sm leading-relaxed">
-              Treine todos os dias as expressões, preposições e situações de passado, presente e futuro antes de fazer a Prova Final de 30 minutos!
+              Treine todos os dias as expressões, preposições e situações de passado, presente e futuro em atividades extras da Trilha!
             </p>
           </div>
         </div>`;
@@ -259,22 +252,6 @@ function render() {
         <div class="space-y-2">${rows}</div>
       </div>`;
 
-    if (l.miniExamAfter) {
-      html += `
-        <a href="mini_prova.html?curso=intermediate&bloco=${l.miniExamAfter.bloco}" class="block card-in bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-3xl p-5 shadow-md hover:scale-[1.01] transition-all">
-          <div class="flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-              <span class="text-3xl">⚡</span>
-              <div>
-                <span class="inline-block bg-white/20 text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full mb-1">Checkpoint a cada 10 Lições · 15 Minutos</span>
-                <p class="font-black text-base">${l.miniExamAfter.title}</p>
-                <p class="text-amber-100 text-xs">15 questões práticas com frases para completar, áudio e pronúncia</p>
-              </div>
-            </div>
-            <span class="bg-white text-orange-700 font-black text-xs px-4 py-2.5 rounded-xl flex-shrink-0">Fazer Mini-Prova →</span>
-          </div>
-        </a>`;
-    }
   });
 
   cont.innerHTML = html;

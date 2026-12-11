@@ -179,6 +179,16 @@
       <button data-lang="es" onclick="setTrailLang('es')" class="bg-white/10 text-slate-300 font-bold text-xs px-4 py-1.5 rounded-full transition-all">🇪🇸 Español</button>
       <button data-lang="it" onclick="setTrailLang('it')" class="bg-white/10 text-slate-300 font-bold text-xs px-4 py-1.5 rounded-full transition-all">🇮🇹 Italiano</button>
     </div>
+    <details id="trilhas-tematicas" class="mt-2 mb-4 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-200">
+      <summary class="cursor-pointer font-bold">Trilhas temáticas</summary>
+      <ul class="flex flex-wrap gap-2 pt-2">
+        <li><a class="inline-flex min-h-10 items-center rounded-xl bg-white/10 px-3 py-2 hover:bg-white/20" href="learn_intermediate.html">Intermediate English</a></li>
+        <li><a class="inline-flex min-h-10 items-center rounded-xl bg-white/10 px-3 py-2 hover:bg-white/20" href="learn_agro.html">Agro English</a></li>
+        <li><a class="inline-flex min-h-10 items-center rounded-xl bg-white/10 px-3 py-2 hover:bg-white/20" href="learn_gpstronic.html">GPS Tronic</a></li>
+        <li><a class="inline-flex min-h-10 items-center rounded-xl bg-white/10 px-3 py-2 hover:bg-white/20" href="learn_med.html">Medical English</a></li>
+        <li><a class="inline-flex min-h-10 items-center rounded-xl bg-white/10 px-3 py-2 hover:bg-white/20" href="learn_interview.html">Entrevista de emprego</a></li>
+      </ul>
+    </details>
     <!-- Free plan banner -->
     <div id="free-plan-banner" class="hidden flex items-center justify-between bg-pink-500/10 border border-pink-500/25 rounded-xl px-4 py-2.5 mb-3">
       <div class="flex items-center gap-2">
@@ -2495,8 +2505,12 @@ function buildContinueCard() {
     document.getElementById('continue-chapter-count').textContent = '';
     document.getElementById('continue-chapter-bar').style.width = '100%';
     const btn = document.getElementById('continue-btn');
-    btn.textContent = 'Explore other courses →';
-    btn.onclick = () => window.location.href = 'classes.html';
+    btn.textContent = 'Escolher outro idioma →';
+    btn.onclick = () => {
+      const toggle = document.getElementById('trail-lang-toggle');
+      toggle.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toggle.querySelector('[data-lang]:not([aria-pressed="true"])')?.focus({ preventScroll: true });
+    };
     card.classList.remove('hidden');
     return;
   }
@@ -2524,7 +2538,6 @@ function buildContinueCard() {
 
 // ── Auto-scroll to the "next mini" node (Duolingo-style resume) ─────────────
 function scrollToNextMini() {
-  if (currentTrailLang === 'fr') return; // French retains its legacy non-guided behavior
   const target = computeNextMini(currentTrailLang);
   if (!target) return;
   setTimeout(() => {
@@ -2613,17 +2626,10 @@ function setTrailLang(lang) {
   syncTrailLangButtons(lang);
   setLevelBadge();
   document.getElementById('trail-placement-link').hidden = lang !== 'en';
-  // French retains its legacy non-guided behavior; Turkish uses the shared guided runner.
-  const continueCard = document.getElementById('continue-card');
-  if (lang === 'fr') {
-    if (continueCard) continueCard.style.display = 'none';
-  } else {
-    if (continueCard) continueCard.style.display = '';
-  }
   renderTrail();
   updateTrailCounter();
   renderReviewCard();
-  if (lang !== 'fr') buildContinueCard();
+  buildContinueCard();
 }
 
 // ── Overall progress / completion counter (per language) ──────────────────────
@@ -2790,12 +2796,11 @@ document.addEventListener('stateChanged', () => {
   const focusedNode = document.activeElement?.closest('#trail-container button[id]');
   renderTrail();
   updateTrailCounter();
-  if (currentTrailLang !== 'fr') buildContinueCard();
+  buildContinueCard();
   if (focusedNode) document.getElementById(focusedNode.id)?.focus({ preventScroll: true });
 });
 
 setLevelBadge();
-buildContinueCard();
 renderQuestsCard();
 renderStreakRisco();
 renderReviewCard();
