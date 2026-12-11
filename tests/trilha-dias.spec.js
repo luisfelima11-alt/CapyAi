@@ -197,3 +197,86 @@ test('Dia 4 antes, em turco: a trilha turca retoma no Dia 1 e não mistura com o
   await expect(page.locator('#continue-step')).toHaveText(/Day 1/);
   await expect(page.locator('#trail-progress-label')).toHaveText(/^0 \/ /);
 });
+
+
+test('a trilha diária de francês mantém o idioma ao avançar, voltar e retomar', async ({ page }) => {
+  await preparar(page, { local: { capyTrailLang: 'en' } });
+  await page.goto('/learn.html?lang=fr');
+  await expect(page.locator('#continue-step')).toHaveText(/Day 1/);
+  await page.locator('#continue-btn').click();
+  await expect(page).toHaveURL(/lessons\.html\?lesson=201&mini=1&guided=1$/);
+  await expect(page.locator('#guided-header')).toBeVisible();
+
+  // O progresso de uma revisão do curso não deverá ser usado pela trilha.
+  const inicial = await estado(page);
+  await page.locator('#guided-header').getByRole('button', { name: /Learning Path/ }).click();
+  await expect(page).toHaveURL(/learn\.html\?lang=fr$/);
+  expect((await estado(page)).completedMinis || []).toEqual(inicial.completedMinis || []);
+
+  // Dia 4 feito primeiro: Próximo mantém a unidade francesa no Dia 1.
+  await page.goto('/lessons.html?lesson=201&mini=4&guided=1');
+  await fazerDia4PelaPraticaEscrita(page);
+  await expect(page.locator('#gco-next-btn')).toHaveText(/Day 1/);
+  expect((await estado(page)).completedMinis).toEqual(['fr:201_4']);
+  await page.locator('#gco-next-btn').click();
+  await expect(page).toHaveURL(/lessons\.html\?lesson=201&mini=1&guided=1$/);
+  await page.locator('#guided-header').getByRole('button', { name: /Learning Path/ }).click();
+  await expect(page).toHaveURL(/learn\.html\?lang=fr$/);
+  await expect(page.locator('#mini-node-201-4')).toContainText('Done');
+  await expect(page.locator('#continue-step')).toHaveText(/Day 1/);
+  await page.locator('#trail-lang-toggle [data-lang="en"]').click();
+  await expect(page.locator('#mini-node-1-4')).not.toContainText('Done');
+});
+
+test('o endereço antigo da trilha de francês também não manda para o curso', async ({ page }) => {
+  await preparar(page);
+  await page.goto('/learn_fr.html');
+  await expect(page.locator('#fr-trail button').first()).toBeVisible();
+  await expect(page.locator('main a[href="classes_fr.html"], main a[href^="fr_aula_"]')).toHaveCount(0);
+  await page.locator('#fr-cont-btn').click();
+  await expect(page).toHaveURL(/lessons\.html\?lesson=201&mini=1&guided=1$/);
+  await page.locator('#guided-header').getByRole('button', { name: /Learning Path/ }).click();
+  await expect(page).toHaveURL(/learn\.html\?lang=fr$/);
+});
+
+test('a revisão do curso de francês e sua trilha diária mantêm avanço e progresso separados', async ({ page }) => {
+  const revisionKey = 'capy-course-review-v1:fr';
+  const initial = { completedMinis: ['1_1'], completedLessons: [], xp: 50, streakDays: 0 };
+  await preparar(page, { local: { capyYaraState: JSON.stringify(initial) } });
+  const revisions = () => page.evaluate(key => JSON.parse(localStorage.getItem(key) || '[]'), revisionKey);
+  const daily = async () => {
+    const s = await estado(page);
+    return { completedMinis: s.completedMinis, completedLessons: s.completedLessons, xp: s.xp, streakDays: s.streakDays };
+  };
+  await page.goto('/classes_fr.html');
+  await page.getByRole('link', { name: 'Escolher aula para revisar' }).click();
+  await expect(page).toHaveURL(/course_review\.html\?course=fr$/);
+  await page.locator('.cr-tile').first().click();
+  await expect(page).toHaveURL(/course_review\.html\?course=fr&lesson=1$/);
+  await page.getByRole('button', { name: 'Marcar como revisada' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Revisão concluída' })).toBeDisabled();
+  await page.getByRole('link', { name: 'Próxima revisão' }).click();
+  await expect(page).toHaveURL(/course_review\.html\?course=fr&lesson=2$/);
+  await page.getByRole('link', { name: 'Voltar ao curso' }).click();
+  await expect(page).toHaveURL(/classes_fr\.html$/);
+  expect(await revisions()).toEqual([1]);
+  expect(await daily()).toEqual(initial);
+
+  await page.goto('/learn.html?lang=fr');
+  await page.locator('#mini-node-201-4').click();
+  await page.locator('#popup-start-btn').click();
+  await expect(page).toHaveURL(/lessons\.html\?lesson=201&mini=4&guided=1$/);
+  await fazerDia4PelaPraticaEscrita(page);
+  await page.locator('#gco-next-btn').click();
+  await expect(page).toHaveURL(/lessons\.html\?lesson=201&mini=1&guided=1$/);
+  await page.locator('#guided-header').getByRole('button', { name: /Learning Path/ }).click();
+  await expect(page).toHaveURL(/learn\.html\?lang=fr$/);
+  await page.reload();
+  await expect(page.locator('#mini-node-201-4')).toContainText('Done');
+  expect((await daily()).completedMinis).toEqual(expect.arrayContaining(['1_1', 'fr:201_4']));
+  expect(await revisions()).toEqual([1]);
+  await page.locator('#trail-lang-toggle [data-lang="en"]').click();
+  await expect(page.locator('#mini-node-1-1')).toContainText('Done');
+  await expect(page.locator('#mini-node-1-4')).not.toContainText('Done');
+});

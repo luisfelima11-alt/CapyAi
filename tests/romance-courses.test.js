@@ -16,7 +16,7 @@ for(const lang of ['es','it'])test(lang+': eight complete standalone classes, ex
   assert.equal(d.cloze.answers.length,6);assert.equal(new Set(d.cloze.answers.map(w=>w.toLowerCase())).size,6);
   assert(!d.cloze.distractors.some(w=>d.cloze.answers.includes(w)));
   assert.equal(d.next,n===8?null:lang+'_aula_'+String(n+1).padStart(2,'0')+'.html');
-  assert(hub.includes(slug+'.html'));assert(html.includes('learn.html?lang='+lang));
+  assert(hub.includes(slug+'.html'));assert(!html.includes('learn.html?lang='+lang));
   const visible=html.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,'').replace(/<[^>]+>/g,'');assert.doesNotMatch(visible,/gram[aá]tic|grammar/i);
   const pdf=fs.readFileSync(path.join(root,'assets/pdf/'+slug+'-folha.pdf'));assert.equal(pdf.subarray(0,4).toString(),'%PDF');assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length,1);
   const ctx=JSON.parse(read('api/aulas-contexto.json'))[slug];assert.equal(ctx.lang,lang);assert.equal(ctx.familia,lang+'_aula');assert.equal(ctx.falas.length,10);assert(ctx.palavras.length>=10);
