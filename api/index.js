@@ -243,7 +243,8 @@ const RATE_LIMITS = {
     'transcribe-prep': { free: 40, pro: 120, super: 200 },
     homework:     { free:  20, pro: 100, super: 200 },
     'auth-login': { free:  20, pro:  20, super:  20 },
-    'auth-signup':{ free:   5, pro:   5, super:   5 },
+    // Por rede (IP), por dia: uma sala de aula no mesmo Wi-Fi cria várias contas (11/dez).
+    'auth-signup':{ free:  25, pro:  25, super:  25 },
     mfa:          { free:  20, pro:  20, super:  20 },  // admin MFA enroll/verify attempts per day
     track:        { free: 200, pro: 200, super: 200 },  // per IP per day (analytics beacon)
     // Memoria da Yara: uma extracao curta por conversa livre. Balde proprio para
