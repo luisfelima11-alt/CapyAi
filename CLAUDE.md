@@ -492,6 +492,10 @@ Supabase Auth behind the API: tokens live only in HttpOnly `__Host-` cookies set
   `app_metadata` (role/plan ficam), antes de reivindicar conta antiga. Ela é exigida na ligação grátis de voz
   (`liberarTesteDeVoz`) e na reivindicação por e-mail (`accountForAuthUser`). `/api/me` e o `user` das rotas de
   auth devolvem `emailComprovado`. Teste: `tests/cadastro-na-hora.test.js`.
+- **Tomada de conta antes do dono:** o cadastro grava `app_metadata.senha_sem_prova: true`. Na 1ª prova (link ou Google) o
+  callback (`provarEmail`) troca a senha por uma aleatória, grava `senha_sem_prova:false` + `email_comprovado:true` no mesmo PUT
+  e chama `POST /auth/v1/logout?scope=others` com o token da sessão nova. Falhou a troca? Sem a marca (`emailComprovado` é false
+  enquanto `senha_sem_prova` for true, até com Google), e o login segue.
 - Guests get a signed session cookie (`/api/auth/guest`). Plans are `free | pro | super`, written only
   by the Kiwify webhook and admin routes.
 - Roles come from `app_metadata.role` (set with the Supabase admin API). Admin routes accept only an

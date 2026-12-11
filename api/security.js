@@ -230,27 +230,42 @@ async function signInWithPassword(email, password) {
 // confirmar o e-mail, e o e-mail quase nunca chegava (51 de 63 contas presas).
 // Por isso `email_confirmed_at` deixou de provar posse da caixa de entrada:
 // quem prova é `emailComprovado(user)`.
+// `senha_sem_prova`: a senha foi escolhida por alguém que nunca provou abrir
+// aquele e-mail. Na primeira prova (link ou Google) o callback troca a senha e
+// derruba as outras sessões: quem cadastrou o e-mail de outra pessoa perde o acesso.
 async function createConfirmedUser(email, password, metadata = {}) {
   return authRequest('/auth/v1/admin/users', {
     method: 'POST',
-    body: JSON.stringify({ email, password, email_confirm: true, user_metadata: metadata }),
+    body: JSON.stringify({ email, password, email_confirm: true, user_metadata: metadata, app_metadata: { senha_sem_prova: true } }),
   }, true);
 }
 
 // Grava app_metadata pela API de admin, mesclando com o que já existe
 // (role, plan): nunca manda um app_metadata menor do que o atual.
-async function mergeAppMetadata(user, extra) {
+async function mergeAppMetadata(user, extra, outros = {}) {
   const app_metadata = { ...(user?.app_metadata || {}), ...extra };
   return authRequest(`/auth/v1/admin/users/${encodeURIComponent(user.id)}`, {
     method: 'PUT',
-    body: JSON.stringify({ app_metadata }),
+    body: JSON.stringify({ ...outros, app_metadata }),
   }, true);
+}
+
+// Desconecta as OUTRAS sessões do usuário; a do token passado continua.
+// O GoTrue não tem logout por id na API de admin: o `auth.admin.signOut` do
+// supabase-js chama este mesmo `/logout?scope=` com o JWT do usuário.
+async function signOutOthers(accessToken) {
+  await authRequest('/auth/v1/logout?scope=others', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
 }
 
 // Posse comprovada do e-mail: a marca que só o link por e-mail ou o login
 // social gravam (app_metadata, que o aluno não edita), ou uma conta Google.
 function emailComprovado(user) {
   const meta = user?.app_metadata || {};
+  // Senha escolhida sem prova ainda não trocada: nem o Google vale até a troca.
+  if (meta.senha_sem_prova === true) return false;
   if (meta.email_comprovado === true) return true;
   if (meta.provider === 'google') return true;
   return Array.isArray(meta.providers) && meta.providers.includes('google');
@@ -558,6 +573,7 @@ module.exports = {
   signExtensao,
   signInWithPassword,
   signOut,
+  signOutOthers,
   createConfirmedUser,
   emailComprovado,
   mergeAppMetadata,

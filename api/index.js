@@ -44,6 +44,7 @@ const {
     createConfirmedUser,
     emailComprovado,
     mergeAppMetadata,
+    signOutOthers,
     updatePassword,
     verifyEmailToken,
     verifyExtensao,
@@ -619,6 +620,29 @@ async function marcarEmailComprovado(user) {
         console.error('[auth] marca email_comprovado falhou:', e?.code || e?.status || 'erro');
     }
     return local;
+}
+
+// A prova do e-mail chegou (link ou login social). Se a senha da conta foi
+// escolhida sem prova (cadastro na hora), ela pode ser de quem cadastrou o
+// e-mail de outra pessoa: troca por uma aleatória, limpa `senha_sem_prova`,
+// marca `email_comprovado` (num PUT só, mesclado) e derruba as outras sessões.
+// A sessão desta requisição continua. Se a troca falhar, a conta segue sem
+// prova (sem a marca) e o login segue; tudo vai só ao log.
+async function provarEmail(session) {
+    const user = session?.user;
+    if (!user?.id || user.app_metadata?.senha_sem_prova !== true) return marcarEmailComprovado(user);
+    const marcas = { senha_sem_prova: false, email_comprovado: true };
+    let atualizado;
+    try {
+        atualizado = await mergeAppMetadata(user, marcas, { password: crypto.randomBytes(32).toString('base64url') });
+    } catch (e) {
+        console.error('[auth] troca da senha sem prova falhou:', e?.code || e?.status || 'erro');
+        return user;
+    }
+    try { await signOutOthers(session.access_token); }
+    catch (e) { console.error('[auth] desconectar outras sessoes falhou:', e?.code || e?.status || 'erro'); }
+    if (atualizado?.id === user.id && emailComprovado(atualizado)) return atualizado;
+    return { ...user, app_metadata: { ...(user.app_metadata || {}), ...marcas } };
 }
 
 async function resolveSecurityIdentity(req, res, options = {}) {
@@ -3941,7 +3965,7 @@ module.exports = async (req, res) => {
                 // endereço pela mesma regra do link por e-mail. A marca vem
                 // antes da reivindicação, que a exige.
                 if (session.user) {
-                    session.user = await marcarEmailComprovado(session.user);
+                    session.user = await provarEmail(session);
                     await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
                 }
             } catch (e) {
@@ -3993,7 +4017,7 @@ module.exports = async (req, res) => {
         // fica com meia sessao que o devolve ao login em toda pagina.
         if (session.user) {
             // A marca vem antes da reivindicação, que a exige (11/dez).
-            session.user = await marcarEmailComprovado(session.user);
+            session.user = await provarEmail(session);
             try {
                 await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
             } catch (error) {

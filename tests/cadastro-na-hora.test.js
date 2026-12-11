@@ -69,10 +69,14 @@ function harness(options = {}) {
     }
     if (p.startsWith('/auth/v1/admin/users/') && metodo === 'PUT') {
       if (options.marcaFalha) return response(500, { msg: 'mock admin down' });
-      return response(200, { ...DO_LINK, app_metadata: body.app_metadata });
+      return response(200, { ...(options.usuarioLink || DO_LINK), app_metadata: body.app_metadata });
+    }
+    if (p === '/auth/v1/logout') return response(204, '');
+    if (p === '/auth/v1/token' && url.searchParams.get('grant_type') === 'pkce') {
+      return response(200, { ...SESSAO_LINK, user: options.usuarioLink || DO_LINK });
     }
     if (p === '/auth/v1/token' && url.searchParams.get('grant_type') === 'password') return response(200, SESSAO);
-    if (p === '/auth/v1/verify') return response(200, SESSAO_LINK);
+    if (p === '/auth/v1/verify') return response(200, { ...SESSAO_LINK, user: options.usuarioLink || DO_LINK });
     if (p === '/auth/v1/user') {
       const token = String(init.headers?.Authorization || '').replace('Bearer ', '');
       return usuarioDoToken[token] ? response(200, usuarioDoToken[token]) : response(401, { error_code: 'bad_jwt' });
@@ -166,7 +170,9 @@ test('cadastro novo entra na hora: 201, cookies de sessão, conta criada confirm
   const criar = h.calls.find(c => c.url.pathname === '/auth/v1/admin/users' && c.metodo === 'POST');
   assert.ok(criar, 'creates the user through the admin API');
   assert.equal(criar.init.headers.apikey, 'mock-secret-key', 'admin API uses the server key');
-  assert.deepEqual(criar.body, { email: EMAIL, password: SENHA, email_confirm: true, user_metadata: { name: 'Nova Aluna', avatar: '🐾' } });
+  assert.deepEqual(criar.body, { email: EMAIL, password: SENHA, email_confirm: true,
+    user_metadata: { name: 'Nova Aluna', avatar: '🐾' }, app_metadata: { senha_sem_prova: true } },
+    'the password was chosen without proving the inbox');
   const login = h.calls.find(c => c.url.pathname === '/auth/v1/token');
   assert.equal(login.url.searchParams.get('grant_type'), 'password');
   assert.deepEqual(login.body, { email: EMAIL, password: SENHA });
@@ -226,6 +232,8 @@ test('emailComprovado: só a marca do link ou o Google; email_confirmed_at sozin
   assert.equal(emailComprovado({ app_metadata: { provider: 'google' } }), true);
   assert.equal(emailComprovado({ app_metadata: { provider: 'email', providers: ['email', 'google'] } }), true);
   assert.equal(emailComprovado(null), false);
+  assert.equal(emailComprovado({ app_metadata: { provider: 'google', providers: ['email', 'google'], senha_sem_prova: true } }), false,
+    'a password chosen without proof must be swapped before anything counts as proof');
 });
 
 test('liberarTesteDeVoz nega sem email_comprovado (mesmo confirmado) e libera com a marca ou com Google', async () => {
@@ -282,4 +290,80 @@ test('o handler do cadastro não usa mais o /auth/v1/signup', () => {
   assert.doesNotMatch(sec, /\/auth\/v1\/signup/);
   assert.doesNotMatch(idx, /signUpWithPassword|\/auth\/v1\/signup/);
   assert.doesNotMatch(idx, /\.email_confirmed_at/, 'e-mail proof is emailComprovado, never email_confirmed_at');
+});
+
+// ── Tomada de conta antes do dono (aprovado 11/dez) ─────────────────────────
+// Alguém cadastra com senha o e-mail de outra pessoa. Quando a dona prova o
+// e-mail (link ou Google), a senha de quem cadastrou deixa de valer e as
+// outras sessões caem; a sessão de quem provou continua.
+const SEM_PROVA = { ...DO_LINK, app_metadata: { provider: 'email', providers: ['email'], role: 'teacher', plan: 'pro', senha_sem_prova: true } };
+const LINK_FORM = { url: '/api/auth/callback', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+  body: 'token_hash=mock-hashed-token&type=magiclink&next=%2Flearn.html' };
+
+function conferirTroca(h, res, metaEsperado) {
+  assert.equal(cookieValue(res, h.names.access), SESSAO_LINK.access_token, 'the session that proved the inbox stays');
+  const puts = h.calls.filter(c => c.metodo === 'PUT' && c.url.pathname === `/auth/v1/admin/users/${DO_LINK.id}`);
+  assert.equal(puts.length, 1, 'one PUT: password and marks together');
+  assert.match(puts[0].body.password, /^[A-Za-z0-9_-]{43}$/, 'random strong password');
+  assert.deepEqual(puts[0].body.app_metadata, metaEsperado);
+  const sair = h.calls.find(c => c.url.pathname === '/auth/v1/logout');
+  assert.ok(sair, 'other sessions are signed out');
+  assert.equal(sair.url.searchParams.get('scope'), 'others');
+  assert.equal(sair.init.headers.Authorization, `Bearer ${SESSAO_LINK.access_token}`);
+  assert.ok(h.calls.indexOf(sair) > h.calls.indexOf(puts[0]), 'sign-out after the password swap');
+}
+
+test('prova pelo link troca a senha sem prova, limpa a marca, derruba as outras sessões e preserva role/plan', async () => {
+  const h = harness({ usuarioLink: SEM_PROVA });
+  const res = await h.call(LINK_FORM);
+  assert.equal(res.statusCode, 303);
+  conferirTroca(h, res, { provider: 'email', providers: ['email'], role: 'teacher', plan: 'pro', senha_sem_prova: false, email_comprovado: true });
+  const liga = h.calls.findIndex(c => c.url.pathname === '/rest/v1/accounts' && c.metodo === 'PATCH');
+  assert.ok(liga > h.calls.findIndex(c => c.metodo === 'PUT'), 'claim only after the swap');
+});
+
+test('prova pelo Google também troca a senha sem prova e derruba as outras sessões', async () => {
+  const google = { ...SEM_PROVA, app_metadata: { ...SEM_PROVA.app_metadata, provider: 'google', providers: ['email', 'google'] } };
+  const h = harness({ usuarioLink: google });
+  const st = 'estado-oauth-de-teste';
+  const res = await h.call({ method: 'GET', url: `/api/auth/callback?code=mock-code&st=${st}&next=%2Flearn.html`,
+    headers: { cookie: `${h.names.oauthState}=${st}; ${h.names.pkce}=mock-verifier` } });
+  assert.equal(res.statusCode, 302);
+  assert.equal(res.headers.location, '/learn.html');
+  conferirTroca(h, res, { provider: 'google', providers: ['email', 'google'], role: 'teacher', plan: 'pro', senha_sem_prova: false, email_comprovado: true });
+});
+
+test('falha na troca da senha: login segue, mas sem a marca (e sem reivindicar conta antiga)', async () => {
+  const h = harness({ usuarioLink: SEM_PROVA, marcaFalha: true });
+  const res = await h.call(LINK_FORM);
+  assert.ok(h.logs.some(l => /troca da senha sem prova falhou/.test(l)));
+  assert.equal(h.calls.some(c => c.url.pathname === '/auth/v1/logout'), false);
+  assert.equal(h.calls.some(c => c.url.pathname === '/rest/v1/accounts' && c.metodo === 'PATCH'), false,
+    'without the swap the inbox is not proven, so no legacy claim');
+  // O link tinha uma conta antiga para ligar: sem prova, a página de ajuste
+  // aparece no lugar de uma sessão com a conta errada.
+  assert.equal(res.statusCode, 409);
+  assert.equal(cookieValue(res, h.names.access), '');
+});
+
+test('falha na troca com conta já ligada: entra normalmente, sem a marca', async () => {
+  const h = harness({ usuarioLink: { ...SEM_PROVA, id: NOVO.id }, marcaFalha: true, contaDoNovo: true });
+  const res = await h.call(LINK_FORM);
+  assert.equal(res.statusCode, 303);
+  assert.equal(cookieValue(res, h.names.access), SESSAO_LINK.access_token, 'login is not dropped');
+  const put = h.calls.find(c => c.metodo === 'PUT');
+  assert.equal(put.body.app_metadata.senha_sem_prova, false, 'it tried the swap');
+});
+
+test('conta sem senha_sem_prova não troca senha nem derruba sessões', async () => {
+  const h = harness();
+  await h.call(LINK_FORM);
+  const put = h.calls.find(c => c.metodo === 'PUT');
+  assert.equal('password' in put.body, false);
+  assert.equal(h.calls.some(c => c.url.pathname === '/auth/v1/logout'), false);
+  const g = harness({ usuarioLink: { ...DO_LINK, app_metadata: { provider: 'google', role: 'student' } } });
+  const st = 'st2';
+  await g.call({ method: 'GET', url: `/api/auth/callback?code=c&st=${st}&next=%2Flearn.html`,
+    headers: { cookie: `${g.names.oauthState}=${st}; ${g.names.pkce}=v` } });
+  assert.equal(g.calls.some(c => c.metodo === 'PUT' || c.url.pathname === '/auth/v1/logout'), false, 'Google without the flag: no extra call');
 });

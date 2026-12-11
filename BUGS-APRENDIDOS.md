@@ -16,6 +16,8 @@ responde igual para não revelar contas).
 - como `email_confirmed_at` passou a valer para todos, a posse do e-mail é `emailComprovado(user)`
   (`app_metadata.email_comprovado`, gravado pelo callback do link por e-mail/Google, ou conta Google). Ela
   protege a ligação grátis de voz e a reivindicação de conta antiga por e-mail.
+- conta que nasce confirmada abre a porta para alguém cadastrar com senha o e-mail de outra pessoa. Por isso o
+  cadastro grava `senha_sem_prova`, e a primeira prova do e-mail troca a senha e derruba as outras sessões (`provarEmail`).
 
 **Como pegar isso de novo (5 s):**
 ```bash
