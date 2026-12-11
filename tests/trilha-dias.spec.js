@@ -107,6 +107,7 @@ for (const [pagina, prefixo, id] of [
     const antigo = { completedMinis: [`${id}_4`], completedLessons: [id] };
     await preparar(page, { local: { capyYaraState: JSON.stringify(antigo) } });
     await page.goto('/' + pagina);
+    await expect(page.locator('#yw-fab, #yw-board')).toHaveCount(0);
     await expect(page.locator(`#${prefixo}-progress-label`)).toHaveText(/^1 \/ /);
     await expect(page.locator(`#${prefixo}-cont-sub`)).toHaveText(/^Day 1/);
   });
@@ -279,4 +280,29 @@ test('a revisão do curso de francês e sua trilha diária mantêm avanço e pro
   await page.locator('#trail-lang-toggle [data-lang="en"]').click();
   await expect(page.locator('#mini-node-1-1')).toContainText('Done');
   await expect(page.locator('#mini-node-1-4')).not.toContainText('Done');
+});
+
+test('mapas da Trilha não mostram atalhos flutuantes; a lição mantém chat e lousa', async ({ page }) => {
+  await preparar(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  await page.goto('/learn_fr.html');
+  await expect(page.locator('#fr-trail button').first()).toBeVisible();
+  await expect(page.locator('#yw-fab, #yw-board')).toHaveCount(0);
+
+  await page.goto('/learn.html?lang=en');
+  await expect(page.locator('#mini-node-1-1')).toBeVisible();
+  await expect(page.locator('#yw-fab, #yw-board')).toHaveCount(0);
+
+  await page.locator('#trail-lang-toggle [data-lang="fr"]').click();
+  const dia4 = page.locator('#mini-node-201-4');
+  await expect(dia4).toBeVisible();
+  await expect(page.locator('#yw-fab, #yw-board')).toHaveCount(0);
+
+  await dia4.click();
+  await page.locator('#popup-start-btn').click();
+  await expect(page).toHaveURL(/lessons\.html\?lesson=201&mini=4&guided=1$/);
+  await expect(page.locator('#panel-aichat')).toBeVisible();
+  await expect(page.locator('#yw-fab')).toHaveCount(1);
+  await expect(page.locator('#yw-board')).toHaveCount(1);
 });
