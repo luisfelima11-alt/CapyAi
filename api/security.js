@@ -225,12 +225,35 @@ async function signInWithPassword(email, password) {
   });
 }
 
-async function signUpWithPassword(email, password, data = {}, codeChallenge = '') {
-  const redirectTo = `${APP_ORIGIN}/api/auth/callback?next=${encodeURIComponent('/onboarding.html')}`;
-  return authRequest(`/auth/v1/signup?redirect_to=${encodeURIComponent(redirectTo)}`, {
+// Cadastro que entra na hora (11/dez/2026): a conta nasce pela API de admin,
+// já confirmada, e o login com senha vem logo depois. O signup público exigia
+// confirmar o e-mail, e o e-mail quase nunca chegava (51 de 63 contas presas).
+// Por isso `email_confirmed_at` deixou de provar posse da caixa de entrada:
+// quem prova é `emailComprovado(user)`.
+async function createConfirmedUser(email, password, metadata = {}) {
+  return authRequest('/auth/v1/admin/users', {
     method: 'POST',
-    body: JSON.stringify({ email, password, data, ...(codeChallenge ? { code_challenge: codeChallenge, code_challenge_method: 's256' } : {}) }),
-  });
+    body: JSON.stringify({ email, password, email_confirm: true, user_metadata: metadata }),
+  }, true);
+}
+
+// Grava app_metadata pela API de admin, mesclando com o que já existe
+// (role, plan): nunca manda um app_metadata menor do que o atual.
+async function mergeAppMetadata(user, extra) {
+  const app_metadata = { ...(user?.app_metadata || {}), ...extra };
+  return authRequest(`/auth/v1/admin/users/${encodeURIComponent(user.id)}`, {
+    method: 'PUT',
+    body: JSON.stringify({ app_metadata }),
+  }, true);
+}
+
+// Posse comprovada do e-mail: a marca que só o link por e-mail ou o login
+// social gravam (app_metadata, que o aluno não edita), ou uma conta Google.
+function emailComprovado(user) {
+  const meta = user?.app_metadata || {};
+  if (meta.email_comprovado === true) return true;
+  if (meta.provider === 'google') return true;
+  return Array.isArray(meta.providers) && meta.providers.includes('google');
 }
 
 async function requestPasswordReset(email, codeChallenge = '') {
@@ -491,6 +514,7 @@ function publicUser(user, appUser = null) {
     email: user?.email || '',
     avatar: semMarcacao(appUser?.avatar || user?.user_metadata?.avatar || '🐾', 32) || '🐾',
     role: user?.app_metadata?.role || 'student',
+    emailComprovado: emailComprovado(user),
   };
 }
 
@@ -534,7 +558,9 @@ module.exports = {
   signExtensao,
   signInWithPassword,
   signOut,
-  signUpWithPassword,
+  createConfirmedUser,
+  emailComprovado,
+  mergeAppMetadata,
   updatePassword,
   verifyEmailToken,
   verifyExtensao,

@@ -41,7 +41,9 @@ const {
     signExtensao,
     signInWithPassword,
     signOut,
-    signUpWithPassword,
+    createConfirmedUser,
+    emailComprovado,
+    mergeAppMetadata,
     updatePassword,
     verifyEmailToken,
     verifyExtensao,
@@ -158,7 +160,9 @@ const VOZ_USD_POR_MIN_TETO = Math.max(VOZ_USD_POR_MIN_PISO, Number(process.env.V
 
 // Ligacao de teste (28/out/2026, decisao do Luis): quem nao e Super liga UMA vez,
 // com 3 minutos gratis. E o que vende o Super, entao so conta conta com e-mail
-// confirmado (senao cada e-mail inventado vira 3 minutos de graca).
+// comprovado (senao cada e-mail inventado vira 3 minutos de graca). Desde o
+// cadastro que entra na hora (11/dez) o `email_confirmed_at` vem preenchido
+// para todo mundo: a prova e `emailComprovado` (link por e-mail ou Google).
 //
 // A marca e uma linha `__vozteste_<aluno>` no user_state, gravada no PRIMEIRO
 // token: o teste vale 3 minutos de relogio a partir dali. Se a ligacao cair ou
@@ -171,7 +175,7 @@ const VOZ_TESTE_TOKENS = 3;
 async function liberarTesteDeVoz(identity, agora = Date.now()) {
     const alunoId = identity && identity.appUserId;
     if (!alunoId) return { ok: false, motivo: 'login' };
-    if (!identity.session?.user?.email_confirmed_at) return { ok: false, motivo: 'confirmar_email' };
+    if (!emailComprovado(identity.session?.user)) return { ok: false, motivo: 'confirmar_email' };
     const chave = `__vozteste_${alunoId}`;
     const iso = new Date(agora).toISOString();
     let linha = null;
@@ -545,9 +549,10 @@ async function sbPublic(path, opts = {}) {
 
 // Claiming an unlinked account row by e-mail (legacy accounts, courtesy plans
 // granted to an address before signup) needs proof that this person owns the
-// inbox. Only the e-mailed-link callback gives that proof; anywhere else an
-// unconfirmed (or auto-confirmed) signup could take someone else's plan and
-// progress just by typing their address.
+// inbox. Only the e-mailed-link / social-login callback gives that proof
+// (`emailComprovado`: app_metadata.email_comprovado or Google); anywhere else an
+// auto-confirmed signup could take someone else's plan and progress just by
+// typing their address.
 async function accountForAuthUser(authUser, { podeReivindicarPorEmail = false } = {}) {
     if (!authUser?.id) return null;
     let rows = await sb(`/accounts?auth_user_id=eq.${encodeURIComponent(authUser.id)}&select=id,name,email,avatar,auth_user_id&limit=2`);
@@ -568,7 +573,7 @@ async function accountForAuthUser(authUser, { podeReivindicarPorEmail = false } 
     if (legacy.auth_user_id && legacy.auth_user_id !== authUser.id) {
         throw new HttpError(409, 'account_already_linked', 'This account is already linked to another identity.');
     }
-    if (!podeReivindicarPorEmail || !authUser.email_confirmed_at) {
+    if (!podeReivindicarPorEmail || !emailComprovado(authUser)) {
         throw new HttpError(409, 'email_claim_required', 'This account already exists. Open the link we e-mail you to recover it.');
     }
     await sb(`/accounts?id=eq.${encodeURIComponent(legacy.id)}`, {
@@ -598,6 +603,22 @@ async function ensureAppAccount(authUser, requested = {}, opcoes = {}) {
         body: JSON.stringify(row),
     });
     return Array.isArray(created) ? created[0] : row;
+}
+
+// O link por e-mail e o login social provam que a pessoa abre aquela caixa de
+// entrada: grava a marca `email_comprovado` (app_metadata, mesclado; role e plan
+// ficam). Devolve o usuario com a marca para o resto da requisicao, mesmo se a
+// gravacao falhar: a prova desta requisicao e real, e a falha so vai ao log.
+async function marcarEmailComprovado(user) {
+    if (!user?.id || emailComprovado(user)) return user;
+    const local = { ...user, app_metadata: { ...(user.app_metadata || {}), email_comprovado: true } };
+    try {
+        const atualizado = await mergeAppMetadata(user, { email_comprovado: true });
+        if (atualizado?.id === user.id && emailComprovado(atualizado)) return atualizado;
+    } catch (e) {
+        console.error('[auth] marca email_comprovado falhou:', e?.code || e?.status || 'erro');
+    }
+    return local;
 }
 
 async function resolveSecurityIdentity(req, res, options = {}) {
@@ -3794,22 +3815,46 @@ module.exports = async (req, res) => {
         const limited = await checkRateLimit(req, 'auth-signup', null);
         if (!limited.ok) { rateLimitedResponse(res, limited); return; }
         if (await senhaVazada(password)) throw new HttpError(400, 'pwned_password', MSG_SENHA_VAZADA);
-        const codeChallenge = createPkceChallenge(res);
-        const result = await signUpWithPassword(norm, password, { name: cleanName, avatar: String(avatar || '🐾').slice(0, 32) }, codeChallenge);
-        const authUser = result.user;
-        let reivindicarPorEmail = false;
-        if (authUser) {
-            try { await ensureAppAccount(authUser, { name: cleanName, avatar }); }
-            catch (e) { if (e && e.code === 'email_claim_required') reivindicarPorEmail = true; else throw e; }
+        const emailEmUso = () => res.status(409).json({ ok: false, error: 'email_em_uso', message: 'Esse e-mail já tem conta.' });
+        // Conta antiga (ou cortesia) com este e-mail: o cadastro nunca a
+        // reivindica (isso só com o link por e-mail). Responde antes de criar
+        // alguém no Auth, para não deixar um login que não abre conta nenhuma.
+        const antigas = await sb(`/accounts?email=eq.${encodeURIComponent(norm)}&select=id&limit=1`);
+        if (Array.isArray(antigas) && antigas.length) { emailEmUso(); return; }
+        const cleanAvatar = String(avatar || '🐾').slice(0, 32);
+        let authUser;
+        try {
+            authUser = await createConfirmedUser(norm, password, { name: cleanName, avatar: cleanAvatar });
+        } catch (e) {
+            if (!(e instanceof HttpError)) throw e;
+            const texto = String(e.message || '');
+            if (e.code === 'email_exists' || e.code === 'user_already_exists' || /already (been )?registered|already exists/i.test(texto)) {
+                emailEmUso(); return;
+            }
+            if (e.code === 'weak_password') throw new HttpError(400, 'weak_password', 'Password must contain at least 12 characters.');
+            // O texto do provedor fica no log, nunca na resposta.
+            console.error('[auth/signup] criar conta falhou:', e.code || e.status);
+            throw new HttpError(502, 'signup_failed', 'Não foi possível criar a conta agora.');
         }
-        if (result.access_token && result.refresh_token && !reivindicarPorEmail) {
-            clearPkceCookie(res);
-            const csrfToken = setSessionCookies(res, result);
-            const account = await accountForAuthUser(authUser);
-            res.status(201).json({ ok: true, verificationRequired: false, user: publicUser(authUser, account), csrfToken });
-        } else {
-            res.status(202).json({ ok: true, verificationRequired: true });
+        let session;
+        try { session = await signInWithPassword(norm, password); }
+        catch (e) {
+            if (!(e instanceof HttpError)) throw e;
+            console.error('[auth/signup] login depois do cadastro falhou:', e.code || e.status);
+            throw new HttpError(502, 'signup_login_failed', 'Sua conta foi criada. Entre com seu e-mail e senha.');
         }
+        const user = session.user || authUser;
+        let account;
+        try { account = await ensureAppAccount(user, { name: cleanName, avatar: cleanAvatar }); }
+        catch (e) {
+            // Corrida com uma conta antiga criada no meio do caminho: mesma
+            // resposta segura, sem sessão (nem de reivindicação).
+            if (e && e.code === 'email_claim_required') { emailEmUso(); return; }
+            throw e;
+        }
+        clearPkceCookie(res);
+        const csrfToken = setSessionCookies(res, session);
+        res.status(201).json({ ok: true, verificationRequired: false, user: publicUser(user, account), csrfToken });
         return;
     }
 
@@ -3893,8 +3938,12 @@ module.exports = async (req, res) => {
             try {
                 session = await exchangePkceCode(code, verifier);
                 // O Google confirma o e-mail: liga a conta antiga do mesmo
-                // endereço pela mesma regra do link por e-mail.
-                if (session.user) await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
+                // endereço pela mesma regra do link por e-mail. A marca vem
+                // antes da reivindicação, que a exige.
+                if (session.user) {
+                    session.user = await marcarEmailComprovado(session.user);
+                    await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
+                }
             } catch (e) {
                 if (!(e instanceof HttpError)) throw e;
                 voltarAoLogin(res, e.status === 409 ? 'conta_em_revisao' : 'oauth_falhou');
@@ -3943,6 +3992,8 @@ module.exports = async (req, res) => {
         // ve uma pagina em portugues com o que fazer, em vez de um JSON, e nao
         // fica com meia sessao que o devolve ao login em toda pagina.
         if (session.user) {
+            // A marca vem antes da reivindicação, que a exige (11/dez).
+            session.user = await marcarEmailComprovado(session.user);
             try {
                 await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
             } catch (error) {
@@ -6011,6 +6062,7 @@ Respond ONLY with valid JSON, no markdown:
             plan: effectivePlan,
             planExpiresAt: row.plan_expires_at || null,
             vozTeste,
+            emailComprovado: emailComprovado(identity.session?.user),
         });
         return;
     }

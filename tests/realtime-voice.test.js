@@ -1526,7 +1526,7 @@ test('o teto global de gasto barra o teste antes de gasta-lo', async () => {
   assert.equal(h.requests.length, 0);
 });
 
-test('liberarTesteDeVoz: uma vez so, religa dentro dos 3 minutos com o que sobrou, e exige e-mail confirmado', () => {
+test('liberarTesteDeVoz: uma vez so, religa dentro dos 3 minutos com o que sobrou, e exige e-mail comprovado', () => {
   const saida = require('node:child_process').execFileSync(process.execPath, ['-e', `
     const tabela = new Map();
     global.fetch = async (url, opts = {}) => {
@@ -1543,18 +1543,20 @@ test('liberarTesteDeVoz: uma vez so, religa dentro dos 3 minutos com o que sobro
       return r(200, tabela.has(id) ? [{ data: tabela.get(id).data }] : []);
     };
     const { liberarTesteDeVoz, estadoTesteDeVoz } = require('./api/index.js')._vozTeste;
-    const quem = { appUserId: 'a1', session: { user: { email_confirmed_at: '2026-10-01T00:00:00Z' } } };
+    const quem = { appUserId: 'a1', session: { user: { email_confirmed_at: '2026-10-01T00:00:00Z', app_metadata: { email_comprovado: true } } } };
     const t0 = Date.parse('2026-10-28T12:00:00Z');
     (async () => {
       const out = {};
       out.antes = await estadoTesteDeVoz('a1');
       out.semEmail = await liberarTesteDeVoz({ appUserId: 'a1', session: { user: {} } }, t0);
+      // Cadastro na hora (11/dez): email_confirmed_at vem para todos e nao prova nada.
+      out.soConfirmado = await liberarTesteDeVoz({ appUserId: 'a1', session: { user: { email_confirmed_at: '2026-10-01T00:00:00Z', app_metadata: {} } } }, t0);
       out.primeira = await liberarTesteDeVoz(quem, t0);
       out.depois = await estadoTesteDeVoz('a1');
       out.religa = await liberarTesteDeVoz(quem, t0 + 60000);
       out.terceira = await liberarTesteDeVoz(quem, t0 + 90000);
       out.quarta = await liberarTesteDeVoz(quem, t0 + 100000);
-      const outro = { appUserId: 'b2', session: { user: { email_confirmed_at: 'x' } } };
+      const outro = { appUserId: 'b2', session: { user: { app_metadata: { provider: 'google' } } } };
       await liberarTesteDeVoz(outro, t0);
       out.tarde = await liberarTesteDeVoz(outro, t0 + 170000);
       console.log(JSON.stringify(out));
@@ -1563,6 +1565,7 @@ test('liberarTesteDeVoz: uma vez so, religa dentro dos 3 minutos com o que sobro
   const r = JSON.parse(saida.trim().split('\n').pop());
   assert.equal(r.antes, 'disponivel');
   assert.deepEqual(r.semEmail, { ok: false, motivo: 'confirmar_email' });
+  assert.deepEqual(r.soConfirmado, { ok: false, motivo: 'confirmar_email' }, 'email_confirmed_at alone no longer proves the inbox');
   assert.deepEqual(r.primeira, { ok: true, minutos: 3, primeira: true });
   assert.equal(r.depois, 'usado');
   assert.deepEqual(r.religa, { ok: true, minutos: 2, primeira: false }, 'a dropped call redials with what is left');
