@@ -167,6 +167,16 @@
                             focus:outline-none focus:border-pink-brand transition-all"/>
             </div>
             <p id="err-signup-email" class="text-red-500 text-xs font-label hidden"></p>
+            <!-- 409 email_em_uso: o e-mail já tem conta. Os botões ganham listener no JS. -->
+            <div id="email-em-uso" role="alert" class="hidden rounded-2xl bg-pink-50 dark:bg-pink-500/15 px-4 py-3 mt-1">
+              <p class="font-label text-sm font-bold text-navy dark:text-white">Esse e-mail já tem conta.</p>
+              <div class="flex flex-wrap gap-2 mt-2">
+                <button id="em-uso-entrar" type="button"
+                        class="h-10 px-5 rounded-full bg-navy text-white font-label font-bold text-sm active:scale-[0.98] transition-all">Entrar</button>
+                <button id="em-uso-link" type="button"
+                        class="h-10 px-5 rounded-full bg-white dark:bg-white/10 text-pink-brand dark:text-white font-label font-bold text-sm shadow-sm active:scale-[0.98] transition-all">Receber link de acesso</button>
+              </div>
+            </div>
           </div>
 
           <div class="flex flex-col gap-1.5">
@@ -265,8 +275,8 @@
 </div>
 
 <script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=seg3"></script>
-<script src="assets/js/pages/4_login_capy_yara_welcomes_you-2.js?v=login2"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="assets/js/pages/4_login_capy_yara_welcomes_you-2.js?v=cad1"></script>
   <script src="assets/js/secure-inline-events.js?v=sie2"></script>
 </body>
 </html>

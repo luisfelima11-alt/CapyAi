@@ -1,5 +1,35 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-11 — Cadastro com e-mail não entrava: a conta esperava uma confirmação que quase nunca chegava
+
+**Sintoma (produção):** 51 de 63 contas criadas pelo cadastro com e-mail nunca entraram. Quem repetia o cadastro
+com o mesmo e-mail recebia 202 "confira seu e-mail" e nenhum e-mail saía: beco sem saída.
+
+**Causa raiz:** o `POST /api/auth/signup` chamava o signup público do Supabase (`/auth/v1/signup`), e o projeto
+exige confirmar o e-mail antes de entrar (`mailer_autoconfirm: false`). A sessão só vinha depois do clique no
+e-mail de confirmação, que o Supabase quase nunca entregava. E-mail repetido também caía no 202 (o Supabase
+responde igual para não revelar contas).
+
+**Correção:**
+- a conta nasce pela API de admin (`POST /auth/v1/admin/users`, `email_confirm: true`) e o login com senha sai
+  na hora: `201` com cookies; e-mail já existente (no Auth ou numa conta antiga) dá `409 email_em_uso`;
+- como `email_confirmed_at` passou a valer para todos, a posse do e-mail é `emailComprovado(user)`
+  (`app_metadata.email_comprovado`, gravado pelo callback do link por e-mail/Google, ou conta Google). Ela
+  protege a ligação grátis de voz e a reivindicação de conta antiga por e-mail.
+- conta que nasce confirmada abre a porta para alguém cadastrar com senha o e-mail de outra pessoa. Por isso o
+  cadastro grava `senha_sem_prova`, e a primeira prova do e-mail troca a senha e derruba as outras sessões (`provarEmail`).
+
+**Como pegar isso de novo (5 s):**
+```bash
+grep -n "auth/v1/signup\|signUpWithPassword\|\.email_confirmed_at" api/index.js api/security.js   # tem que vir vazio
+node --test tests/cadastro-na-hora.test.js
+```
+
+**Lição:** fluxo que depende de um e-mail chegar precisa de um número medido na produção (quantas contas
+confirmaram). Um "confira seu e-mail" sem envio garantido é uma porta fechada.
+
+---
+
 ## 2026-12-08 — Quem entrava pelo link de acesso caía no teste de nível (e conta não ligada virava JSON)
 
 **Sintoma (achado na revisão antes de mandar o link ao Jadson):**

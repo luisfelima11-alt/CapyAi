@@ -481,6 +481,21 @@ Supabase Auth behind the API: tokens live only in HttpOnly `__Host-` cookies set
   automatically when no provider is on), "Criar conta grátis" as a secondary link, `#signup` opens it.
   Badge "Último acesso com …" = `localStorage.capyUltimoLogin` (display only); Google/link set
   `capyLoginPendente` and `auth-secure.js` confirms it when a real session arrives.
+- **Cadastro entra na hora (11/dez):** `POST /api/auth/signup` cria a pessoa pela API de admin
+  (`/auth/v1/admin/users`, `email_confirm: true`) e faz o login com senha na mesma chamada: `201 {ok, verificationRequired:false,
+  user, csrfToken}` com os cookies. E-mail que já tem conta (no Auth ou numa linha antiga de `accounts`) → `409 email_em_uso`;
+  o cadastro nunca reivindica conta antiga. Nunca volte ao `/auth/v1/signup`: o e-mail de confirmação quase não chegava
+  (51 de 63 contas presas).
+- **E-mail comprovado:** como todo mundo nasce com `email_confirmed_at`, ele não prova nada. A prova é
+  `emailComprovado(user)` (`api/security.js`): `app_metadata.email_comprovado === true` ou conta Google. O
+  `/api/auth/callback` (link por e-mail, recuperação, OAuth) grava a marca pela API de admin, mesclando o
+  `app_metadata` (role/plan ficam), antes de reivindicar conta antiga. Ela é exigida na ligação grátis de voz
+  (`liberarTesteDeVoz`) e na reivindicação por e-mail (`accountForAuthUser`). `/api/me` e o `user` das rotas de
+  auth devolvem `emailComprovado`. Teste: `tests/cadastro-na-hora.test.js`.
+- **Tomada de conta antes do dono:** o cadastro grava `app_metadata.senha_sem_prova: true`. Na 1ª prova (link ou Google) o
+  callback (`provarEmail`) troca a senha por uma aleatória, grava `senha_sem_prova:false` + `email_comprovado:true` no mesmo PUT
+  e chama `POST /auth/v1/logout?scope=others` com o token da sessão nova. Falhou a troca? Sem a marca (`emailComprovado` é false
+  enquanto `senha_sem_prova` for true, até com Google), e o login segue.
 - Guests get a signed session cookie (`/api/auth/guest`). Plans are `free | pro | super`, written only
   by the Kiwify webhook and admin routes.
 - Roles come from `app_metadata.role` (set with the Supabase admin API). Admin routes accept only an

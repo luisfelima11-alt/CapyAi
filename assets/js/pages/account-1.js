@@ -432,3 +432,52 @@ function montarAulas(aulas) {
     .then(d => { if (d && Array.isArray(d.fatos)) montarLembrancas(d.fatos); })
     .catch(() => { /* sem memória na tela: o resto da conta segue */ });
 })();
+
+// ── Confirmar o e-mail (ligação grátis com a Yara) ─────────────────────────
+// O cadastro entra na hora, sem confirmar o e-mail (11/dez). A ligação de teste
+// grátis continua pedindo e-mail comprovado; comprovar = abrir o link de acesso
+// de POST /api/auth/magic-link. O cartão só aparece quando o /api/me diz
+// emailComprovado === false: campo ausente (servidor antigo) não mostra nada.
+function mostrarConfirmarEmail(email) {
+  const card = document.getElementById('confirmar-email');
+  if (!card) return;
+  document.getElementById('confirmar-email-endereco').textContent = email;
+  card.hidden = false;
+  const btn = document.getElementById('confirmar-email-btn');
+  const status = document.getElementById('confirmar-email-status');
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    btn.textContent = 'Enviando…';
+    status.hidden = true;
+    let texto;
+    try {
+      const r = await fetch('/api/auth/magic-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      if (r.ok) texto = 'Enviamos um link para seu e-mail. Abra no mesmo aparelho.';
+      else if (r.status === 429) texto = 'Muitas tentativas. Espere um pouco e tente de novo.';
+      else texto = 'Não conseguimos enviar agora. Tente de novo em alguns minutos.';
+      if (r.ok) { btn.textContent = 'Link enviado ✓'; }
+      else { btn.disabled = false; btn.textContent = 'Enviar link de confirmação'; }
+    } catch (e) {
+      texto = 'Sem conexão. Confira a internet e tente de novo.';
+      btn.disabled = false;
+      btn.textContent = 'Enviar link de confirmação';
+    }
+    status.textContent = texto;
+    status.hidden = false;
+  });
+  if (location.hash === '#confirmar-email') card.scrollIntoView({ block: 'center' });
+}
+
+(function carregarConfirmarEmail() {
+  let session = null;
+  try { session = JSON.parse(localStorage.getItem('capySession') || 'null'); } catch (e) {}
+  if (!session || !session.id || session.id === 'guest' || !session.email) return;
+  fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => { if (d && d.emailComprovado === false) mostrarConfirmarEmail(String(session.email)); })
+    .catch(() => { /* sem o cartão: o resto da conta segue */ });
+})();
