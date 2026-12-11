@@ -131,6 +131,7 @@ function mostrarAvisoDaUrl() {
 
 /* ── error helpers ──────────────────────────────── */
 function clearErrors() {
+  if (typeof esconderEmailEmUso === 'function') esconderEmailEmUso();
   document.querySelectorAll('[id^="err-"]').forEach(el => {
     el.textContent = '';
     el.classList.add('hidden');
@@ -290,12 +291,19 @@ async function handleSignup() {
 
   const result = await Auth.signUp(name, email, password, selectedAvatar);
   if (!result.ok) {
+    if (result.status === 409 || result.code === 'email_em_uso') { mostrarEmailEmUso(email); return; }
+    if (result.status === 429) {
+      showError('signup-general', 'Muitas tentativas. Espere um minuto e tente de novo.');
+      return;
+    }
     showError('signup-' + result.field, result.error);
     return;
   }
 
+  // Desde 11/dez o cadastro entra na hora (201 com user). Este caminho só
+  // sobra se o servidor um dia voltar a pedir confirmação antes de entrar.
   if (result.verificationRequired || !result.user) {
-    showError('signup-email', 'Confira seu e-mail para confirmar a conta antes de entrar.');
+    showError('signup-general', 'Conta criada. Entre com seu e-mail e senha para continuar.');
     return;
   }
 
@@ -315,6 +323,36 @@ async function handleSignup() {
 
   showSuccess(result.user.name, true);
 }
+
+/* ── e-mail que já tem conta (409 email_em_uso) ──── */
+// Dois caminhos: entrar com a senha (o formulário de login abre com o e-mail
+// preenchido) ou receber o link de acesso (o mesmo fluxo do "Esqueci a senha").
+function mostrarEmailEmUso(email) {
+  const caixa = document.getElementById('email-em-uso');
+  if (!caixa) { showError('signup-email', 'Esse e-mail já tem conta.'); return; }
+  caixa.dataset.email = email;
+  caixa.classList.remove('hidden');
+  const input = document.getElementById('signup-email');
+  if (input) input.classList.replace('border-slate-200', 'border-red-400');
+}
+function esconderEmailEmUso() {
+  const caixa = document.getElementById('email-em-uso');
+  if (caixa) caixa.classList.add('hidden');
+}
+function entrarComEmailEmUso(depois) {
+  const caixa = document.getElementById('email-em-uso');
+  const email = (caixa && caixa.dataset.email) || document.getElementById('signup-email').value.trim();
+  switchTab('login');
+  document.getElementById('login-email').value = email;
+  if (depois) depois();
+  else document.getElementById('login-password').focus();
+}
+(function ligarEmailEmUso() {
+  const entrar = document.getElementById('em-uso-entrar');
+  const link = document.getElementById('em-uso-link');
+  if (entrar) entrar.addEventListener('click', () => entrarComEmailEmUso());
+  if (link) link.addEventListener('click', () => entrarComEmailEmUso(forgotPassword));
+})();
 
 /* ── guest handler ──────────────────────────────── */
 async function handleGuest() {

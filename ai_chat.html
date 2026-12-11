@@ -534,7 +534,7 @@
 <div id="toast" role="status" hidden></div>
 
 <script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=seg3"></script>
+<script src="auth-secure.js?v=cad1"></script>
 <script src="store.js?v=st6"></script>
 <script src="streak-overlay.js?v=land1"></script>
 <script src="conversa-core.js?v=vt2"></script>
@@ -565,6 +565,19 @@ function avisar(txt, erro) {
   a.textContent = txt;
   a.className = erro ? 'erro' : '';
   a.hidden = false;
+}
+// Ligação grátis sem e-mail comprovado: texto + link para o cartão da conta
+// que manda o link de confirmação (account.html#confirmar-email).
+function avisoConfirmarEmail() {
+  avisar('Para a ligação grátis de 3 minutos, confirme seu e-mail. Leva um minuto.', true);
+  const a = document.createElement('a');
+  a.href = 'account.html#confirmar-email';
+  a.textContent = 'Confirmar meu e-mail →';
+  a.style.fontWeight = '800';
+  a.style.textDecoration = 'underline';
+  a.style.marginLeft = '6px';
+  a.style.color = 'inherit';
+  $('aviso').appendChild(a);
 }
 function toast(msg, dur) {
   const t = $('toast');
@@ -1251,9 +1264,10 @@ const chamada = CapyChamada({
     if (colado) rolar();
   },
   aoUso() { $('cron').textContent = chamada.ligado() ? mmss(chamada.decorridoMs()) : ''; },
-  aoErro(msg, info) { avisar((info && info.erro === 'plano_sem_voz')
-      ? (info.teste === 'confirmar_email' ? 'Confirme seu e-mail para usar a ligação de teste grátis (3 minutos).'
-        : 'Sua ligação de teste grátis já foi usada. Ligar sem limite faz parte do plano Super.')
+  aoErro(msg, info) {
+    if (info && info.erro === 'plano_sem_voz' && info.teste === 'confirmar_email') avisoConfirmarEmail();
+    else avisar((info && info.erro === 'plano_sem_voz')
+      ? 'Sua ligação de teste grátis já foi usada. Ligar sem limite faz parte do plano Super.'
       : msg, true); controles(); },
   aoDesligar(motivo, dados) {
     registrarUso(dados.uso, dados.duracaoMs);

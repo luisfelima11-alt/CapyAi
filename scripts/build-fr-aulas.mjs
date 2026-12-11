@@ -423,13 +423,13 @@ ${patternCardsHtml}
 <div id="mobile-nav-placeholder"></div>
 
 <script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=seg3"></script>
+<script src="auth-secure.js?v=cad1"></script>
 <script src="store.js?v=st6"></script>
 <script src="streak-overlay.js?v=land1"></script>
 <script src="components.js?v=seg6"></script>
 <script>window.YARA_WIDGET={lang:'fr',lessonTitle:${JSON.stringify(l.title)},lessonNum:${l.num}};</script>
 <script src="tts-fr.js?v=fr1"></script>
-<script src="yara-widget.js?v=yw10"></script>
+<script src="yara-widget.js?v=yw11"></script>
 <script src="vocab-focus.js?v=vf2"></script>
 <script src="listening-lab.js?v=som1"></script>
 <script src="self-study.js?v=ss4"></script>

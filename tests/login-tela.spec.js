@@ -57,7 +57,7 @@ test('Google: o clique vai para /api/auth/oauth/google e o selo aparece depois d
   // Volta do Google com sessão: o auth-secure.js confirma o selo.
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   await page.route('**/api/auth/session', r => r.fulfill({ json: { ok: true, user: { id: 'u1', name: 'Ana', role: 'student' }, csrfToken: 'c' } }));
-  await page.route('**/learn.html', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><script src="/auth-secure.js?v=seg3"></script>' }));
+  await page.route('**/learn.html', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><script src="/auth-secure.js?v=cad1"></script>' }));
   await page.goto('/learn.html');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('capyUltimoLogin'))).toBe('google');
 
