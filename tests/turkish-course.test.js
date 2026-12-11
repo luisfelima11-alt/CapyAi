@@ -162,9 +162,12 @@ test('trail and runner expose Turkish without replacing English or French', () =
   }
 });
 
-test('course page links to all Turkish lessons and its own daily trail', () => {
+// Desde a Etapa 1 (#103) o curso leva à Revisão das aulas, não à Trilha diária
+// (a trilha turca fica no seletor de idioma do learn.html).
+test('course page links to all Turkish lessons and its own review', () => {
   const page = read('classes_tr.html');
-  assert.match(page, /learn\.html\?lang=tr/);
+  assert.match(page, /course_review\.html\?course=tr/);
+  assert.doesNotMatch(page, /learn\.html\?lang=tr/);
   assert.match(page, /144 minilições/);
   assert.match(page, /CHAPTERS_TR/);
   assert.match(page, /Store\.isLessonDone\(l\.id,'tr'\)/);
