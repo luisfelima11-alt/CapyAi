@@ -302,7 +302,7 @@ test('mapas da Trilha não mostram atalhos flutuantes; a lição mantém chat e 
   await dia4.click();
   await page.locator('#popup-start-btn').click();
   await expect(page).toHaveURL(/lessons\.html\?lesson=201&mini=4&guided=1$/);
-  await expect(page.locator('#panel-chat')).toBeVisible();
+  await expect(page.locator('#panel-aichat')).toBeVisible();
   await expect(page.locator('#yw-fab')).toHaveCount(1);
   await expect(page.locator('#yw-board')).toHaveCount(1);
 });
