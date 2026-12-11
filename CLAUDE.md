@@ -908,6 +908,14 @@ um objeto usa o modo JSON da API (`callOpenAI(..., { json: true })`); rota que r
   (`deltaAtividade`), sem nada novo no navegador. SQL: `202610190003_turmas.sql`, antes do código.
 - `professor.html` e `turma.html` são páginas endurecidas (CSP estrita): JS em `assets/js/pages/`, só `textContent`.
 
+## Alunos particulares no admin (11/dez/2026)
+
+Na ficha do aluno (admin → Alunos), o botão "Marcar particular" grava o plano das aulas, o valor por mês e
+o dia do pagamento. A lista de Alunos tem o filtro **Particulares**, e a linha de cada um mostra esses dados.
+Fica numa linha só do admin, `user_state.__admin_particulares` (sem SQL). Rotas: `POST /api/admin/particular
+{aluno, ativo, plano, valor, diaPagamento}` (admin + CSRF); `/api/admin/students` e `/api/admin/aluno` trazem
+`particular`. O aluno nunca vê. Teste: `tests/admin-novo.test.js`.
+
 ## Design System
 
 **Liquid Glass "Meia-noite" (09/dez/2026):** menus em vidro escuro em todo o site e a home em feed.

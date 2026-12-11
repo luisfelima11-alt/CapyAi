@@ -24,6 +24,7 @@ const CONSTANTES = [
   recorte('const CRONS_DO_SITE = [', '];'),
   recorte('const CURSOS_DO_ADMIN = [', '];'),
   recorte('function resumoDoAluno(', '\n}\n'),
+  recorte('    function particularLimpo(', '\n    }\n'),
 ].join('\n');
 const ROTAS = recorte('    // ── Admin novo (26/set)', '    // ── fim do admin novo');
 
@@ -42,6 +43,7 @@ function rota(options = {}) {
   };
   const res = { statusCode: 200, body: undefined, status(c) { this.statusCode = c; return this; }, json(b) { this.body = b; return this; } };
   const notas = { ...(options.notas || {}) };
+  const particulares = { atual: { ...(options.particulares || {}) } };
   const tabelas = options.tabelas || {};
   const context = vm.createContext({
     console, JSON, String, Array, Number, Boolean, Object, Promise, Date, URL, Math,
@@ -59,13 +61,15 @@ function rota(options = {}) {
     },
     lerNotas: async id => (notas[id] || []).slice(),
     gravarNotas: async (id, lista) => { notas[id] = lista; },
+    lerParticulares: async () => ({ ...particulares.atual }),
+    gravarParticulares: async mapa => { particulares.atual = mapa; },
     memoriaDoAluno: async () => options.memoria || [],
     consumoVozDoMes: async quem => (quem === null ? options.vozGeral : options.vozAluno) || { segundos: 0, minutos: 0, usd: 0 },
     lerBrief: async () => options.resumo || null,
     aulasContexto: () => require('../api/aulas-contexto.json'),
   });
   vm.runInContext(CONSTANTES + '\nasync function rodar() {\n' + ROTAS + '\n}', context);
-  return { rodar: () => context.rodar(), res, notas };
+  return { rodar: () => context.rodar(), res, notas, particulares };
 }
 
 const LUAN = { id: 'grant-luan', name: 'Luan Soares', email: 'luan@exemplo.com', created_at: '2026-08-03T12:00:00Z' };
@@ -214,4 +218,50 @@ test('rotas do admin novo: todas atras do isAdminReq', async () => {
   const notas = rota({ admin: false, method: 'POST', url: '/api/admin/notas', comCsrf: true, body: { aluno: 'grant-luan', texto: 'x' } });
   await notas.rodar();
   assert.equal(notas.res.statusCode, 401);
+});
+
+// Alunos particulares (11/dez/2026): o Luis marca à mão na ficha.
+test('particular: exige CSRF e admin, valida aluno, valor e dia, e desmarca', async () => {
+  const contas = { '/accounts?id=eq.grant-luan': [LUAN] };
+  const semCsrf = rota({ method: 'POST', url: '/api/admin/particular', body: { aluno: 'grant-luan' } });
+  await assert.rejects(semCsrf.rodar(), e => e.status === 403);
+
+  const naoAdmin = rota({ admin: false, method: 'POST', url: '/api/admin/particular', comCsrf: true, body: { aluno: 'grant-luan' } });
+  await naoAdmin.rodar();
+  assert.equal(naoAdmin.res.statusCode, 401);
+
+  const alunoRuim = rota({ method: 'POST', url: '/api/admin/particular', comCsrf: true, body: { aluno: '../x' } });
+  await alunoRuim.rodar();
+  assert.equal(alunoRuim.res.statusCode, 400);
+
+  const naoExiste = rota({ method: 'POST', url: '/api/admin/particular', comCsrf: true, body: { aluno: 'ninguem' } });
+  await naoExiste.rodar();
+  assert.equal(naoExiste.res.statusCode, 404);
+
+  const diaRuim = rota({ method: 'POST', url: '/api/admin/particular', comCsrf: true, tabelas: contas, body: { aluno: 'grant-luan', diaPagamento: 40 } });
+  await diaRuim.rodar();
+  assert.equal(diaRuim.res.statusCode, 400);
+
+  const marca = rota({ method: 'POST', url: '/api/admin/particular', comCsrf: true, tabelas: contas,
+    body: { aluno: 'grant-luan', ativo: true, plano: '  2x por semana  ', valor: 400, diaPagamento: 10 } });
+  await marca.rodar();
+  assert.equal(marca.res.statusCode, 200);
+  assert.deepEqual(JSON.parse(JSON.stringify(marca.particulares.atual['grant-luan'])), { plano: '2x por semana', valor: 400, diaPagamento: 10, desde: HOJE });
+
+  const tira = rota({ method: 'POST', url: '/api/admin/particular', comCsrf: true, tabelas: contas,
+    particulares: { 'grant-luan': { plano: 'x', valor: 1, diaPagamento: 1, desde: '2026-12-01' } }, body: { aluno: 'grant-luan', ativo: false } });
+  await tira.rodar();
+  assert.equal(tira.res.statusCode, 200);
+  assert.equal(tira.particulares.atual['grant-luan'], undefined);
+});
+
+test('particular: a ficha devolve os dados da aula; quem não é particular vem null', async () => {
+  const comDados = rota({ url: '/api/admin/aluno?id=grant-luan', tabelas: { '/accounts': [LUAN] },
+    particulares: { 'grant-luan': { plano: '1x por semana', valor: 250, diaPagamento: 5, desde: '2026-12-01' } } });
+  await comDados.rodar();
+  assert.deepEqual(JSON.parse(JSON.stringify(comDados.res.body.particular)), { plano: '1x por semana', valor: 250, diaPagamento: 5, desde: '2026-12-01' });
+
+  const sem = rota({ url: '/api/admin/aluno?id=grant-luan', tabelas: { '/accounts': [LUAN] } });
+  await sem.rodar();
+  assert.equal(sem.res.body.particular, null);
 });
