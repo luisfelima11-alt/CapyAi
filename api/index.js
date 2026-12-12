@@ -3965,9 +3965,19 @@ Respond ONLY with valid JSON, no markdown:
         const corpoSt = await readBody(req);
         const nomeAluno = textoLivreParaPrompt(corpoSt.name, 40) || 'Explorer';
         const listaSt = listaParaPrompt(corpoSt.words, 12, 30);
-        const wordList  = (listaSt.length ? listaSt : ['apple','tree','bird']).join(', ');
-        const prompt = `Write a short, light English story for a Brazilian learner (16+) named ${nomeAluno}, with Yara the capybara in it.\nUse every one of these words: ${wordList}.\nAt most 5 sentences of simple English (A1-A2), 1-2 emojis per sentence, and an upbeat ending.\nRespond ONLY with valid JSON with these fields: "title" (short), "sentences" (array with the story sentences), "moral" (one short sentence).`;
-        callOpenAI([{ role: 'user', content: prompt }], 400, 0.85, res, req, { json: true }); return;
+        const wordList  = (listaSt.length ? listaSt : ['deadline','coffee','airport']).join(', ');
+        const level = /^(A1|A2|B1|B2|C1)$/i.test(String(corpoSt.level || '')) ? String(corpoSt.level).toUpperCase() : 'B1';
+        const lang = corpoSt.lang === 'fr' ? 'French' : 'English';
+        const style = textoLivreParaPrompt(corpoSt.style, 60) || 'realistic everyday adult scene';
+        const prompt = [
+            `Write an engaging, realistic short story in ${lang} at CEFR ${level} level for a Brazilian ADULT learner (18+) named ${nomeAluno}.`,
+            `Style / setting: ${style}. Focus on natural, practical adult communication; never write for children and avoid technical linguistic jargon.`,
+            `Naturally include EVERY one of these target words/expressions: ${wordList}.`,
+            `Write exactly 6 clear sentences. Each sentence must include both "text" (in ${lang}) and "pt" (natural Brazilian Portuguese translation).`,
+            `Respond ONLY with valid JSON with these fields:`,
+            `{"title":"Short engaging title in ${lang}","emoji":"one relevant emoji","sentences":[{"text":"...","pt":"..."}],"moral":"One practical reflection or language tip in Brazilian Portuguese"}`
+        ].join('\n');
+        callOpenAI([{ role: 'user', content: prompt }], 650, 0.85, res, req, { json: true }); return;
     }
 
     if (req.method === 'GET' && url === '/api/word-of-day') {

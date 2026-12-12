@@ -1,25 +1,74 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html class="dark" lang="pt-BR">
 <head>
 <meta charset="utf-8"/>
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
-  <meta http-equiv="Pragma" content="no-cache"/>
-  <meta http-equiv="Expires" content="0"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta http-equiv="Pragma" content="no-cache"/>
+<meta http-equiv="Expires" content="0"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>My Progress — Capy Yara English</title>
-<meta name="description" content="Seu progresso no Capy English: XP, nível, sequência de dias, medalhas e conquistas da sua jornada no inglês."/>
+<title>Meu Progresso — Capy Yara English</title>
+<meta name="description" content="Painel unificado de progresso no Capy English: cursos, domínio nos 15 jogos, leituras, caderno de vocabulário, provas, XP, sequência e medalhas."/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;700&family=Lexend:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <script id="tailwind-config">
-  tailwind.config={darkMode:"class",theme:{extend:{
-    colors:{"navy":"#001f3f","navy-light":"#002d5c","pink-brand":"#ec4899","green-brand":"#10b981"},
-    fontFamily:{"headline":["Plus Jakarta Sans"],"body":["Be Vietnam Pro"],"label":["Lexend"]},
-    borderRadius:{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"}
-  }}}
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "navy": "#001f3f",
+          "navy-light": "#002d5c",
+          "pink-brand": "#ec4899",
+          "green-brand": "#10b981"
+        },
+        fontFamily: {
+          "headline": ["Plus Jakarta Sans", "sans-serif"],
+          "body": ["Plus Jakarta Sans", "sans-serif"],
+          "label": ["Plus Jakarta Sans", "sans-serif"]
+        }
+      }
+    }
+  };
 </script>
 <style>
-  .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
-  .xp-bar-fill { transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+  body {
+    background-color: #001f3f;
+    color: #f8fafc;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    overflow-x: hidden;
+  }
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.045);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .interactive-card {
+    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  }
+  .interactive-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(167, 139, 250, 0.45);
+    background: rgba(255, 255, 255, 0.075);
+  }
+  .xp-bar-fill {
+    transition: width 0.9s cubic-bezier(.4, 0, .2, 1);
+  }
+  .filter-chip {
+    transition: all 0.16s ease;
+  }
+  .filter-chip.active {
+    background: rgba(139, 92, 246, 0.28);
+    border-color: #a78bfa;
+    color: #ede9fe;
+  }
+  button:focus-visible, a:focus-visible {
+    outline: 3px solid #a78bfa;
+    outline-offset: 2px;
+  }
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
@@ -29,241 +78,937 @@
 <meta property="og:site_name" content="Capy Yara English"/>
 <meta property="og:locale" content="pt_BR"/>
 <meta property="og:url" content="https://www.capyenglish.com.br/progress.html"/>
-<meta property="og:title" content="My Progress — Capy Yara English"/>
-<meta property="og:description" content="Seu progresso no Capy English: XP, nível, sequência de dias, medalhas e conquistas da sua jornada no inglês."/>
+<meta property="og:title" content="Meu Progresso — Capy Yara English"/>
+<meta property="og:description" content="Acompanhe cursos, domínio nos 15 jogos, leituras, vocabulário salvo, provas, XP, sequência e medalhas."/>
 <meta property="og:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:image:alt" content="A Yara, capivara professora, ao lado da frase Aprenda inglês conversando."/>
 <meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="My Progress — Capy Yara English"/>
-<meta name="twitter:description" content="Seu progresso no Capy English: XP, nível, sequência de dias, medalhas e conquistas da sua jornada no inglês."/>
+<meta name="twitter:title" content="Meu Progresso — Capy Yara English"/>
+<meta name="twitter:description" content="Painel completo de evolução no Capy English."/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
 </head>
-<body class="bg-white font-body text-slate-900 min-h-screen">
+<body class="min-h-screen text-slate-100">
 <div id="top-nav-placeholder"></div>
 <div id="side-nav-placeholder"></div>
 
-<main class="md:pl-32 pt-28 pb-20 px-6 max-w-4xl mx-auto flex flex-col gap-10">
+<!-- Subtle background glows -->
+<div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+  <div class="absolute -top-24 -left-24 w-96 h-96 bg-violet-600/15 rounded-full blur-3xl"></div>
+  <div class="absolute top-1/3 -right-24 w-96 h-96 bg-emerald-500/12 rounded-full blur-3xl"></div>
+  <div class="absolute bottom-0 left-1/3 w-96 h-96 bg-pink-500/10 rounded-full blur-3xl"></div>
+</div>
 
-  <!-- Page header -->
-  <div class="flex items-center gap-6">
-    <div class="relative flex-shrink-0">
-      <div class="w-24 h-24 rounded-[2rem] overflow-hidden bg-pink-50 border-4 border-pink-200 shadow-xl shadow-pink-100">
-        <img src="yara-avatar.png" alt="Yara" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='yara.svg'"/>
+<main class="md:pl-28 lg:pl-32 pt-24 pb-24 px-4 sm:px-6 max-w-6xl mx-auto flex flex-col gap-8">
+
+  <!-- Profile / Hero Header -->
+  <section class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+    <div class="flex items-center gap-5">
+      <div class="relative flex-shrink-0">
+        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl overflow-hidden bg-violet-950/60 border-2 border-violet-400/50 shadow-xl shadow-violet-900/40">
+          <img src="yara-avatar.png" alt="Yara" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='yara.svg'"/>
+        </div>
+        <div class="absolute -bottom-2 -right-2 bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 w-8 h-8 rounded-full flex items-center justify-center shadow-lg font-black text-xs" id="avatar-level-badge">
+          1
+        </div>
       </div>
-      <div class="absolute -bottom-2 -right-2 bg-yellow-400 text-white w-8 h-8 rounded-full flex items-center justify-center shadow-md">
-        <span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1;">star</span>
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-violet-500/20 text-violet-200 border border-violet-400/30">
+            Painel do Aluno
+          </span>
+          <span id="profile-cefr-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 hidden"></span>
+          <span id="profile-plan-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-200 border border-amber-400/30"></span>
+        </div>
+        <h1 id="profile-heading" class="text-2xl sm:text-4xl font-black tracking-tight text-white">Meu Progresso</h1>
+        <p id="profile-sub" class="text-slate-300 text-sm sm:text-base mt-1">
+          Acompanhe aulas, domínio nos jogos, leituras, provas e conquistas em um só lugar.
+        </p>
       </div>
     </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <a id="continue-cta" href="classes.html" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-pink-500 hover:from-violet-500 hover:to-pink-400 text-white font-extrabold text-sm shadow-lg shadow-violet-900/40 transition active:scale-95">
+        <span class="material-symbols-outlined text-lg" style="font-variation-settings:'FILL' 1;">play_arrow</span>
+        <span id="continue-cta-label">Continuar Estudos</span>
+      </a>
+      <a href="5_Game_Pavilion_Forest_Edition.html" class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-100 font-bold text-sm transition active:scale-95">
+        <span class="material-symbols-outlined text-lg text-emerald-400">sports_esports</span>
+        <span>Jogos</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 4 Hero KPI Cards -->
+  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- Level & XP -->
+    <div class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-violet-300">Nível Atual</p>
+          <p id="stat-level-title" class="text-xl font-black text-white mt-0.5">Explorador</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-violet-600 flex items-center justify-center shadow-lg">
+          <span id="stat-level" class="text-xl font-black text-white">1</span>
+        </div>
+      </div>
+      <div>
+        <div class="flex justify-between items-baseline text-xs mb-1.5">
+          <span id="stat-total-xp" class="font-extrabold text-emerald-300">0 XP</span>
+          <span id="stat-xp-label" class="text-slate-400 font-semibold">0 / 100 XP</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+          <div id="stat-xp-bar" class="xp-bar-fill h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300 w-0"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Streak & Freezes -->
+    <div class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-3">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-orange-300">Sequência Ativa</p>
+          <p class="text-3xl font-black text-white mt-0.5"><span id="stat-streak">0</span> <span class="text-sm font-bold text-slate-300">dias</span></p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-orange-500/20 border border-orange-400/30 flex items-center justify-center">
+          <span class="material-symbols-outlined text-orange-400 text-3xl" style="font-variation-settings:'FILL' 1;">local_fire_department</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between text-xs pt-1 border-t border-white/10">
+        <span id="stat-streak-status" class="font-semibold text-slate-300">Pratique hoje para manter</span>
+        <span id="stat-freezes" class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 font-bold">❄️ 0</span>
+      </div>
+    </div>
+
+    <!-- Lessons & Games Mastery -->
+    <div class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-3">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Domínio Total</p>
+          <p class="text-2xl font-black text-white mt-0.5"><span id="stat-lessons-done">0</span> <span class="text-xs font-bold text-slate-400">aulas</span></p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center">
+          <span class="material-symbols-outlined text-emerald-300 text-2xl" style="font-variation-settings:'FILL' 1;">school</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between text-xs pt-1 border-t border-white/10">
+        <span class="text-slate-300 font-semibold">🎮 <strong id="stat-games-mastered" class="text-white">0</strong> / 2.048 desafios</span>
+        <span class="text-amber-300 font-extrabold">🫐 <span id="stat-berries">0</span></span>
+      </div>
+    </div>
+
+    <!-- Reading, Vocab & Stories -->
+    <div class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-3">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-pink-300">Leitura &amp; Caderno</p>
+          <p class="text-2xl font-black text-white mt-0.5"><span id="stat-readings-done">0</span><span class="text-sm font-bold text-slate-400"> / 16 textos</span></p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-pink-500/20 border border-pink-400/30 flex items-center justify-center">
+          <span class="material-symbols-outlined text-pink-300 text-2xl" style="font-variation-settings:'FILL' 1;">auto_stories</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between text-xs pt-1 border-t border-white/10">
+        <span class="text-slate-300 font-semibold">🔖 <strong id="stat-vocab-saved" class="text-white">0</strong> palavras</span>
+        <span class="text-slate-300 font-semibold">✨ <strong id="stat-stories-saved" class="text-white">0</strong> histórias</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7-Day Activity + Today's Missions -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- 7-Day Rolling Streak Calendar -->
+    <div class="lg:col-span-5 glass-card rounded-3xl p-6 flex flex-col justify-between gap-5">
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <h2 class="text-lg font-black text-white flex items-center gap-2">
+            <span class="material-symbols-outlined text-orange-400">calendar_month</span>
+            Últimos 7 Dias
+          </h2>
+          <span id="weekly-meta-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Horário de Brasília</span>
+        </div>
+        <p class="text-xs text-slate-400">Cada dia com prática em aulas, jogos ou leitura mantém sua chama acesa.</p>
+      </div>
+
+      <div id="streak-calendar" class="grid grid-cols-7 gap-2 py-2"></div>
+
+      <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 flex items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2.5">
+          <span class="text-lg">🎯</span>
+          <div>
+            <p class="font-bold text-slate-200">Meta diária configurada</p>
+            <p id="daily-goal-text" class="text-slate-400">10 minutos por dia</p>
+          </div>
+        </div>
+        <a href="learn.html" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 font-extrabold transition shrink-0">
+          Trilha Diária →
+        </a>
+      </div>
+    </div>
+
+    <!-- Today's Activities -->
+    <div class="lg:col-span-7 glass-card rounded-3xl p-6 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-black text-white flex items-center gap-2">
+            <span class="material-symbols-outlined text-emerald-400">task_alt</span>
+            Atividades de Hoje
+          </h2>
+          <p class="text-xs text-slate-400">Clique em qualquer card para praticar agora — reinicia todo dia à meia-noite.</p>
+        </div>
+        <span id="today-done-pill" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">0 / 7 concluídas</span>
+      </div>
+      <div id="activity-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </section>
+
+  <!-- Progresso por Curso (10 Cursos) -->
+  <section class="glass-card rounded-3xl p-6 sm:p-7 flex flex-col gap-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-black text-white flex items-center gap-2">
+          <span class="material-symbols-outlined text-violet-400">menu_book</span>
+          Progresso por Curso
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Acompanhe sua evolução em todas as trilhas de Inglês e Francês da plataforma.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="courses-summary-pill" class="text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/30">0 / 184 aulas</span>
+        <a href="classes.html" class="text-xs font-bold px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 text-slate-200 transition">Ver catálogo →</a>
+      </div>
+    </div>
+
+    <div id="courses-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+  </section>
+
+  <!-- Domínio no Pavilhão de Jogos (15 Jogos - 2.048 desafios) -->
+  <section class="glass-card rounded-3xl p-6 sm:p-7 flex flex-col gap-5">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-black text-white flex items-center gap-2">
+          <span class="material-symbols-outlined text-emerald-400">sports_esports</span>
+          Domínio no Pavilhão de Jogos
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">15 jogos práticos com 2.048 desafios reais em 8 trilhas temáticas.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="setGameFilter('all')" id="gf-all" class="filter-chip active text-xs font-bold px-3 py-1.5 rounded-full border border-white/15 bg-white/5 text-slate-200">Todos (15)</button>
+        <button type="button" onclick="setGameFilter('started')" id="gf-started" class="filter-chip text-xs font-bold px-3 py-1.5 rounded-full border border-white/15 bg-white/5 text-slate-200">Em andamento</button>
+        <button type="button" onclick="setGameFilter('unstarted')" id="gf-unstarted" class="filter-chip text-xs font-bold px-3 py-1.5 rounded-full border border-white/15 bg-white/5 text-slate-200">Para explorar</button>
+      </div>
+    </div>
+
+    <!-- Aggregate Game Mastery Bar -->
+    <div class="rounded-2xl bg-white/5 border border-white/10 p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+        <span class="font-bold text-slate-200">Progresso Global nos Jogos</span>
+        <span id="games-total-label" class="font-extrabold text-emerald-300">0 / 2.048 desafios dominados (0%)</span>
+      </div>
+      <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden">
+        <div id="games-total-bar" class="xp-bar-fill h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 w-0"></div>
+      </div>
+    </div>
+
+    <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+  </section>
+
+  <!-- Provas + Leituras & Caderno de Vocabulário -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Provas & Avaliações -->
+    <div class="lg:col-span-6 glass-card rounded-3xl p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-black text-white flex items-center gap-2">
+            <span class="material-symbols-outlined text-amber-400">workspace_premium</span>
+            Provas &amp; Avaliações
+          </h2>
+          <p class="text-xs text-slate-400">Resultados das provas finais e mini-provas a cada 10 aulas.</p>
+        </div>
+        <span id="exams-count-pill" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">0 registradas</span>
+      </div>
+
+      <div id="exams-list" class="flex flex-col gap-3"></div>
+
+      <div class="pt-3 border-t border-white/10">
+        <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2.5">Acessar Provas Oficiais</p>
+        <div class="grid grid-cols-2 gap-2">
+          <a href="intermediate_prova.html" class="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 flex items-center justify-between transition">
+            <span>📗 Prova Intermediate</span>
+            <span class="text-slate-400">→</span>
+          </a>
+          <a href="agro_prova.html" class="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 flex items-center justify-between transition">
+            <span>🚜 Prova Agro</span>
+            <span class="text-slate-400">→</span>
+          </a>
+          <a href="gpstronic_prova.html" class="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 flex items-center justify-between transition">
+            <span>📡 Prova GPS Tronic</span>
+            <span class="text-slate-400">→</span>
+          </a>
+          <a href="placement_test.html" class="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 flex items-center justify-between transition">
+            <span>🧭 Teste de Nível</span>
+            <span class="text-slate-400">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sala de Leitura, Histórias & Caderno -->
+    <div class="lg:col-span-6 glass-card rounded-3xl p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-black text-white flex items-center gap-2">
+            <span class="material-symbols-outlined text-pink-400">bookmarks</span>
+            Leituras &amp; Caderno Pessoal
+          </h2>
+          <p class="text-xs text-slate-400">Clique em uma palavra salva para ouvir a pronúncia agora.</p>
+        </div>
+        <div class="flex gap-2">
+          <a href="reading_room.html" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-pink-500/20 hover:bg-pink-500/30 text-pink-200 border border-pink-400/30 transition">Sala de Leitura</a>
+          <a href="story_time.html" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-400/30 transition">Histórias</a>
+        </div>
+      </div>
+
+      <!-- Mini progress bar for Reading Room -->
+      <div class="rounded-2xl bg-white/5 border border-white/10 p-4">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="font-bold text-slate-200">📖 Leituras Guiadas Concluídas</span>
+          <span id="reading-bar-label" class="font-extrabold text-pink-300">0 / 16</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+          <div id="reading-bar-fill" class="xp-bar-fill h-full rounded-full bg-gradient-to-r from-pink-500 to-violet-500 w-0"></div>
+        </div>
+      </div>
+
+      <!-- Saved Vocabulary List -->
+      <div class="flex-1 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Palavras Salvas no Caderno</p>
+          <span id="vocab-count-label" class="text-xs font-bold text-slate-400">0 salvas</span>
+        </div>
+        <div id="vocab-preview-list" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Saved Stories Summary -->
+      <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-3 text-xs">
+        <span class="text-slate-300">✨ <strong id="stories-summary-count" class="text-white">0</strong> histórias criadas e salvas no Criador de Histórias.</span>
+        <a href="story_time.html" class="text-violet-300 hover:text-violet-200 font-extrabold shrink-0">Criar nova →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Coleção de Medalhas -->
+  <section class="glass-card rounded-3xl p-6 sm:p-7 flex flex-col gap-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-black text-white flex items-center gap-2">
+          <span class="material-symbols-outlined text-yellow-400" style="font-variation-settings:'FILL' 1;">military_tech</span>
+          Coleção de Medalhas
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Desbloqueie medalhas completando aulas, jogos, leituras e mantendo sua sequência.</p>
+      </div>
+      <span id="badges-summary-pill" class="text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-yellow-500/20 text-yellow-200 border border-yellow-400/30">0 / 15 conquistadas</span>
+    </div>
+
+    <div id="badge-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5"></div>
+  </section>
+
+  <!-- Reset Progress (Safe Footer Action) -->
+  <section class="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
     <div>
-      <h1 class="font-headline text-5xl font-extrabold text-navy">My Progress</h1>
-      <p class="font-body text-slate-500 text-lg mt-1">Your adventure stats, badges, and achievements.</p>
+      <p class="text-sm font-bold text-slate-300">Deseja recomeçar do zero neste navegador?</p>
+      <p class="text-xs text-slate-400 mt-0.5">Esta ação limpa seu XP, sequência e medalhas locais. Use apenas se quiser reiniciar sua jornada.</p>
     </div>
-  </div>
-
-  <!-- Hero stats row -->
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-    <!-- Level card -->
-    <div class="bg-navy rounded-[2rem] p-8 flex flex-col items-center gap-3 text-white text-center shadow-xl">
-      <div class="w-20 h-20 rounded-full bg-pink-brand flex items-center justify-center shadow-lg shadow-pink-500/30">
-        <span id="stat-level" class="font-headline text-3xl font-black">1</span>
-      </div>
-      <div>
-        <p class="font-label text-pink-brand text-xs uppercase tracking-widest font-bold">Current Level</p>
-        <p id="stat-level-title" class="font-headline text-xl font-bold mt-1">Explorer</p>
-      </div>
-    </div>
-    <!-- XP card -->
-    <div class="bg-slate-50 border border-slate-100 rounded-[2rem] p-8 flex flex-col gap-4 shadow-sm">
-      <div class="flex justify-between items-center">
-        <span class="font-label text-slate-500 text-xs uppercase tracking-widest font-bold">Total XP</span>
-        <span id="stat-total-xp" class="font-headline text-2xl font-black text-navy">0</span>
-      </div>
-      <div class="w-full bg-slate-200 rounded-full h-4 overflow-hidden">
-        <div id="stat-xp-bar" class="xp-bar-fill h-full bg-green-brand rounded-full w-0"></div>
-      </div>
-      <p id="stat-xp-label" class="font-label text-slate-400 text-xs text-center">0 / 100 XP to next level</p>
-    </div>
-    <!-- Streak card -->
-    <div class="bg-orange-50 border border-orange-100 rounded-[2rem] p-8 flex flex-col items-center gap-3 text-center shadow-sm">
-      <span class="material-symbols-outlined text-orange-500 text-5xl" style="font-variation-settings:'FILL' 1;">local_fire_department</span>
-      <div>
-        <p class="font-label text-orange-500 text-xs uppercase tracking-widest font-bold">Day Streak</p>
-        <p id="stat-streak" class="font-headline text-5xl font-black text-orange-500">0</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Weekly streak calendar -->
-  <div class="bg-slate-50 border border-slate-100 rounded-[2rem] p-8 shadow-sm">
-    <h2 class="font-headline text-2xl font-extrabold text-navy mb-6">Weekly Activity</h2>
-    <div id="streak-calendar" class="flex justify-around items-center gap-2"></div>
-  </div>
-
-  <!-- Badges section -->
-  <div>
-    <h2 class="font-headline text-2xl font-extrabold text-navy mb-6">Badge Collection</h2>
-    <div id="badge-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-5 gap-5"></div>
-  </div>
-
-  <!-- Activities section -->
-  <div>
-    <div class="flex items-center gap-3 mb-6">
-      <h2 class="font-headline text-2xl font-extrabold text-navy">Today's Activities</h2>
-      <span class="font-label text-xs font-bold text-slate-400 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full">Resets daily</span>
-    </div>
-    <div id="activity-list" class="grid grid-cols-1 sm:grid-cols-3 gap-5"></div>
-  </div>
-
-  <!-- Reset progress -->
-  <div class="border-t border-slate-100 pt-8 flex flex-col items-center gap-3">
-    <p class="font-label text-slate-400 text-sm">Want to start fresh?</p>
-    <button onclick="resetProgress()"
-            class="bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-500
-                   font-label font-bold px-8 py-3 rounded-full border border-slate-200
-                   hover:border-red-200 transition-all active:scale-95 text-sm">
-      Reset All Progress
+    <button type="button" onclick="resetProgress()"
+            class="px-5 py-2.5 rounded-2xl bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-200 border border-white/10 hover:border-rose-400/40 font-bold text-xs transition active:scale-95 shrink-0">
+      Reiniciar Progresso Local
     </button>
-  </div>
+  </section>
 
 </main>
+
 <div id="footer-placeholder"></div>
 <div id="mobile-nav-placeholder"></div>
 
 <script src="capy-skins.js?v=skins1"></script>
 <script src="auth-secure.js?v=seg1"></script>
-    <script src="store.js?v=xpfix"></script>
+<script src="store.js?v=xpfix"></script>
 <script src="streak-overlay.js?v=land1"></script>
 <script src="badge-toast.js?v=c52d7db"></script>
 <script src="components.js?v=seg1"></script>
 <script>
-  Components.mount('top-nav-placeholder', Components.renderTopNav(''));
-  Components.mount('side-nav-placeholder', Components.renderSideNav(''));
-  Components.mount('mobile-nav-placeholder', Components.renderMobileNav(''));
+  Components.mount('top-nav-placeholder', Components.renderTopNav('progress'));
+  Components.mount('side-nav-placeholder', Components.renderSideNav('progress'));
+  Components.mount('mobile-nav-placeholder', Components.renderMobileNav('progress'));
   Components.mount('footer-placeholder', Components.renderFooter());
 
-  const BADGE_CATALOG = [
-    {id:'tree_warden',   icon:'eco',                      color:'bg-emerald-500',  iconColor:'text-white', label:'Tree Warden',   desc:'Complete the Alphabet adventure'},
-    {id:'fast_tracker',  icon:'rocket_launch',            color:'bg-pink-500',     iconColor:'text-white', label:'Fast Tracker',  desc:'Score 80%+ in Pronunciation'},
-    {id:'explorer',      icon:'style',                    color:'bg-pink-500',     iconColor:'text-white', label:'Card Explorer', desc:'Complete a flashcard deck'},
-    {id:'chat_master',   icon:'chat_bubble',              color:'bg-emerald-500',  iconColor:'text-white', label:'Chat Master',   desc:'Finish a full dialogue scene'},
-    {id:'game_hero',     icon:'sports_esports',           color:'bg-pink-500',     iconColor:'text-white', label:'Game Hero',     desc:'Score 40+ pts in Word Match'},
-    {id:'forest_sage',   icon:'auto_awesome',             color:'bg-emerald-500',  iconColor:'text-white', label:'Forest Sage',   desc:'Score 90+ in Forest Puzzle'},
-    {id:'grammar_star',  icon:'school',                   color:'bg-cyan-500',     iconColor:'text-white', label:'Grammar Star',  desc:'Perfect score in Laboratório de Padrões'},
-    {id:'word_wizard',   icon:'spellcheck',               color:'bg-violet-500',   iconColor:'text-white', label:'Word Wizard',   desc:'Score 70+ in Sound Seekers'},
-    {id:'number_wizard', icon:'123',                      color:'bg-amber-500',    iconColor:'text-white', label:'Number Wizard', desc:'3 stars in Number Quest'},
-    {id:'story_teller',  icon:'menu_book',                color:'bg-rose-500',     iconColor:'text-white', label:'Story Teller',  desc:'Generate a Story Time adventure'},
-    {id:'week_warrior',  icon:'local_fire_department',    color:'bg-orange-500',   iconColor:'text-white', label:'Week Warrior',  desc:'Complete 7 Daily Challenges'},
-    {id:'body_champ',    icon:'directions_run',           color:'bg-teal-500',     iconColor:'text-white', label:'Body Champ',    desc:'Coming soon!'},
-    {id:'food_explorer', icon:'restaurant',               color:'bg-yellow-500',   iconColor:'text-white', label:'Food Explorer', desc:'Coming soon!'},
-    {id:'emotion_star',  icon:'sentiment_very_satisfied', color:'bg-fuchsia-500',  iconColor:'text-white', label:'Emotion Star',  desc:'Coming soon!'},
-    {id:'legend',        icon:'emoji_events',             color:'bg-yellow-400',   iconColor:'text-white', label:'Legend',        desc:'Earn every other badge'},
+  // ── Helpers seguros ────────────────────────────────────────────────────────
+  function safeReadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed !== null && parsed !== undefined ? parsed : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function speakWord(text, lang) {
+    if (!('speechSynthesis' in window) || !text) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang === 'fr' ? 'fr-FR' : 'en-US';
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  // ── Catálogos Reais da Plataforma ──────────────────────────────────────────
+  const COURSES_CATALOG = [
+    { id: 'starter',      em: '🎓', nome: 'Inglês Starter',        nivel: 'A1 → B1', total: 44, href: 'classes.html',              color: 'from-violet-500 to-purple-500', key: null },
+    { id: 'intermediate', em: '📗', nome: 'Inglês Intermediate',   nivel: 'B1 → B2', total: 28, href: 'classes_intermediate.html', color: 'from-emerald-500 to-teal-500',  key: 'capyIntermediateCompleted' },
+    { id: 'advanced',     em: '🎯', nome: 'Inglês Advanced',       nivel: 'B2 → C1', total: 10, href: 'classes_advanced.html',     color: 'from-pink-500 to-rose-500',     key: 'capyAdvancedCompleted' },
+    { id: 'business',     em: '💼', nome: 'Business English',      nivel: 'B1 → B2', total: 15, href: 'classes_business.html',     color: 'from-blue-500 to-indigo-500',   key: 'capyBizCompleted' },
+    { id: 'interview',    em: '🎤', nome: 'Entrevista de Emprego', nivel: 'B1 → B2', total: 8,  href: 'classes_interview.html',    color: 'from-fuchsia-500 to-pink-500',  key: 'capyInterviewCompleted' },
+    { id: 'travel',       em: '✈️', nome: 'Travel English',        nivel: 'A2 → B1', total: 15, href: 'classes_travel.html',       color: 'from-orange-500 to-amber-500',  key: 'capyTravelCompleted' },
+    { id: 'gpstronic',    em: '📡', nome: 'GPS Tronic',            nivel: 'A2 → B1', total: 27, href: 'classes_gpstronic.html',    color: 'from-teal-500 to-cyan-500',     key: 'capyGpstronicCompleted' },
+    { id: 'agro',         em: '🚜', nome: 'Agro English',          nivel: 'A0 → A1', total: 15, href: 'classes_agro.html',         color: 'from-green-500 to-lime-500',    key: 'capyAgroCompleted' },
+    { id: 'med',          em: '🩺', nome: 'Medical English',       nivel: 'A0 → A2', total: 10, href: 'classes_med.html',          color: 'from-red-500 to-rose-500',      key: 'capyMedCompleted' },
+    { id: 'francais',     em: '🇫🇷', nome: 'Français com a Yara',  nivel: 'A1 → A2', total: 12, href: 'classes_fr.html',           color: 'from-sky-500 to-blue-500',      key: 'capyFrCompleted' }
+  ];
+
+  const GAMES_CATALOG = [
+    { id: 'sentence_builder',    nome: 'Sentence Builder',    em: '🧱', total: 130, key: 'capySentenceBuilderMastered_v1',    href: 'sentence_builder_game.html' },
+    { id: 'dialogue_quest',      nome: 'Dialogue Quest',      em: '💬', total: 124, key: 'capyDialogueQuestMastered_v1',      href: 'dialogue_quest_game.html' },
+    { id: 'fill_blank',          nome: 'Fill the Blank',      em: '✍️', total: 130, key: 'capyFillBlankMastered_v1',          href: 'fill_blank_game.html' },
+    { id: 'rapid_translate',     nome: 'Rapid Translate',     em: '⚡', total: 160, key: 'capyRapidTranslateMastered_v1',     href: 'rapid_translate_game.html' },
+    { id: 'listening_sprint',    nome: 'Listening Sprint',    em: '🎧', total: 128, key: 'capyListeningSprintMastered_v1',    href: 'listening_sprint_game.html' },
+    { id: 'phrase_path',         nome: 'Phrase Path',         em: '🧭', total: 128, key: 'capyPhrasePathMastered_v1',         href: 'phrase_path_game.html' },
+    { id: 'verb_voyage',         nome: 'Verb Voyage',         em: '⛵', total: 120, key: 'capyVerbVoyageMastered_v1',         href: 'verb_voyage_game.html' },
+    { id: 'preposition_picnic',  nome: 'Preposition Picnic',  em: '📍', total: 112, key: 'capyPrepositionPicnicMastered_v1',  href: 'preposition_picnic_game.html' },
+    { id: 'matching_pairs',      nome: 'Matching Pairs',      em: '🃏', total: 160, key: 'capyMatchingPairsMastered_v1',      href: 'matching_pairs_game.html' },
+    { id: 'word_scramble',       nome: 'Word Scramble',       em: '🔀', total: 144, key: 'capyWordScrambleMastered_v1',       href: 'word_scramble_game.html' },
+    { id: 'spelling_bee',        nome: 'Spelling Bee',        em: '🐝', total: 144, key: 'capySpellingBeeMastered_v1',        href: 'spelling_bee_game.html' },
+    { id: 'word_search',         nome: 'Word Search',         em: '🔍', total: 144, key: 'capyWordSearchMastered_v1',         href: 'word_search_game.html' },
+    { id: 'word_match',          nome: 'Word Match',          em: '🎯', total: 144, key: 'capyWordMatchMastered_v1',          href: 'word_match_game.html' },
+    { id: 'sound_seekers',       nome: 'Sound Seekers',       em: '🔊', total: 120, key: 'capySoundSeekersMastered_v1',       href: 'sound_seekers_game.html' },
+    { id: 'hangman',             nome: 'Hangman',             em: '🪢', total: 160, key: 'capyHangmanMastered_v1',            href: 'hangman_game.html' }
   ];
 
   const ACTIVITIES = [
-    {id:'flashcards',   icon:'style',          color:'bg-navy',       label:'Flashcard Journey',  desc:'Complete a full deck of 10 cards'},
-    {id:'dialogue',     icon:'chat_bubble',    color:'bg-pink-500',   label:'Yara Dialogue',      desc:'Finish a full dialogue scene'},
-    {id:'games',        icon:'sports_esports', color:'bg-green-brand',label:'Mini-Games',         desc:'Play any mini-game to completion'},
-    {id:'story_time',   icon:'menu_book',      color:'bg-rose-500',   label:'Story Time',         desc:'Generate a story adventure'},
-    {id:'ai_chat',      icon:'smart_toy',      color:'bg-violet-500', label:'AI Chat',            desc:'Chat with Yara AI'},
-    {id:'pronun_practice', icon:'record_voice_over', color:'bg-cyan-500', label:'Pronunciation',  desc:'Complete a pronunciation session'},
+    { id: 'flashcards',      icon: 'style',             color: 'bg-indigo-500',  label: 'Flashcards',          desc: 'Complete 1 baralho de revisão',       href: '2_Flashcard_Journey_Expedition_Edition.html' },
+    { id: 'games',           icon: 'sports_esports',    color: 'bg-emerald-500', label: 'Pavilhão de Jogos',   desc: 'Jogue qualquer desafio até o fim',    href: '5_Game_Pavilion_Forest_Edition.html' },
+    { id: 'reading_room',    icon: 'auto_stories',      color: 'bg-pink-500',    label: 'Sala de Leitura',     desc: 'Leia 1 texto guiado + quiz',          href: 'reading_room.html' },
+    { id: 'story_time',      icon: 'menu_book',         color: 'bg-rose-500',    label: 'Criador de Histórias',desc: 'Crie uma história no seu nível',      href: 'story_time.html' },
+    { id: 'ai_chat',         icon: 'smart_toy',         color: 'bg-violet-500',  label: 'Conversa com a Yara', desc: 'Pratique conversação com a IA',       href: 'ai_chat.html' },
+    { id: 'pronun_practice', icon: 'record_voice_over', color: 'bg-cyan-500',    label: 'Prática de Pronúncia',desc: 'Treine sua fala com feedback',        href: 'pronun_practice.html' },
+    { id: 'dialogue',        icon: 'forum',             color: 'bg-amber-500',   label: 'Aulas & Diálogos',    desc: 'Conclua uma aula ou cena de diálogo', href: 'classes.html' }
   ];
 
-  const LEVEL_TITLES = ['Explorer','Sapling','Adventurer','Trail Blazer','Forest Guide',
-                        'Wilderness Scout','Nature Keeper','Tree Whisperer','Forest Sage','Legend'];
+  // Mantém IDs legados para compatibilidade com contas existentes, 100% em PT-BR e sem palavras proibidas
+  const BADGE_CATALOG = [
+    { id: 'course_climber', icon: 'school',                color: 'bg-violet-500',  label: 'Ritmo de Estudo',     desc: 'Conclua 5+ aulas em qualquer curso' },
+    { id: 'explorer',       icon: 'style',                 color: 'bg-pink-500',    label: 'Mestre dos Cards',    desc: 'Complete um baralho de Flashcards' },
+    { id: 'game_hero',      icon: 'sports_esports',        color: 'bg-emerald-500', label: 'Campeão dos Jogos',   desc: 'Destaque no Pavilhão de Jogos' },
+    { id: 'game_collector', icon: 'trophy',                color: 'bg-teal-500',    label: 'Colecionador 50+',    desc: 'Domine 50+ desafios nos 15 jogos' },
+    { id: 'reader_pro',     icon: 'auto_stories',          color: 'bg-rose-500',    label: 'Leitor Dedicado',     desc: 'Conclua 3+ textos na Sala de Leitura' },
+    { id: 'story_teller',   icon: 'menu_book',             color: 'bg-fuchsia-500', label: 'Autor de Histórias',  desc: 'Crie uma história com a Yara' },
+    { id: 'chat_master',    icon: 'chat_bubble',           color: 'bg-sky-500',     label: 'Boa Conversa',        desc: 'Complete uma cena de diálogo' },
+    { id: 'fast_tracker',   icon: 'record_voice_over',     color: 'bg-cyan-500',    label: 'Voz Segura',          desc: 'Acerte 80%+ na prática de pronúncia' },
+    { id: 'grammar_star',   icon: 'auto_awesome',          color: 'bg-indigo-500',  label: 'Mestre dos Padrões',  desc: 'Pontuação máxima no Laboratório de Padrões' },
+    { id: 'word_wizard',    icon: 'spellcheck',            color: 'bg-purple-500',  label: 'Ouvido Afiado',       desc: 'Pontuação alta no Sound Seekers' },
+    { id: 'tree_warden',    icon: 'eco',                   color: 'bg-green-600',   label: 'Base Sólida',         desc: 'Conclua o módulo inicial de sons e letras' },
+    { id: 'forest_sage',    icon: 'psychology',            color: 'bg-amber-600',   label: 'Mente Rápida',        desc: 'Excelente desempenho em desafios de lógica' },
+    { id: 'week_warrior',   icon: 'local_fire_department', color: 'bg-orange-500',  label: 'Guerreiro 7 Dias',    desc: 'Mantenha 7 dias seguidos de sequência' },
+    { id: 'fortnight_hero', icon: 'bolt',                  color: 'bg-amber-500',   label: 'Imparável 14 Dias',   desc: 'Mantenha 14 dias seguidos de sequência' },
+    { id: 'legend',         icon: 'emoji_events',          color: 'bg-yellow-500',  label: 'Lenda Capy',          desc: 'Alcance 30 dias seguidos ou conquiste todas' }
+  ];
+
+  const LEVEL_TITLES = [
+    'Explorador',
+    'Iniciante Ativo',
+    'Viajante',
+    'Desbravador',
+    'Comunicador',
+    'Guia Bilíngue',
+    'Fluente em Ação',
+    'Especialista',
+    'Mentor Capy',
+    'Lenda Capy'
+  ];
+
+  const CEFR_LABELS = {
+    beginner:     'Nível Iniciante (A1)',
+    elementary:   'Nível Básico (A2)',
+    intermediate: 'Nível Intermediário (B1-B2)',
+    advanced:     'Nível Avançado (C1)'
+  };
+
+  const PLAN_LABELS = {
+    free:  'Plano Gratuito',
+    plus:  'Plano Plus',
+    pro:   'Plano Pro ⭐',
+    super: 'Plano Super 👑'
+  };
+
+  let currentGameFilter = 'all';
 
   function getLevelTitle(level) {
-    return LEVEL_TITLES[Math.min(level - 1, LEVEL_TITLES.length - 1)];
+    return LEVEL_TITLES[Math.min(Math.max(1, level) - 1, LEVEL_TITLES.length - 1)];
+  }
+
+  function countCourseDone(course) {
+    if (!course.key) {
+      // Starter lessons in Store.state.completedLessons (exclude 'fr:' prefixed entries)
+      const list = Array.isArray(Store.state.completedLessons) ? Store.state.completedLessons : [];
+      const enOnly = list.filter(item => !String(item).startsWith('fr:'));
+      return Math.min(course.total, new Set(enOnly).size);
+    }
+    const arr = safeReadJSON(course.key, []);
+    if (!Array.isArray(arr)) return 0;
+    return Math.min(course.total, new Set(arr).size);
+  }
+
+  function countGameMastered(game) {
+    const arr = safeReadJSON(game.key, []);
+    if (!Array.isArray(arr)) return 0;
+    return Math.min(game.total, new Set(arr).size);
+  }
+
+  function collectExams() {
+    const results = [];
+
+    const inter = safeReadJSON('capyIntermediateExamResult', null);
+    if (inter && typeof inter === 'object') {
+      results.push({
+        title: 'Prova Final — Inglês Intermediate',
+        pct: Number(inter.pct ?? inter.bestPct ?? 0),
+        scoreText: inter.score != null && inter.total ? `${inter.score}/${inter.total}` : '',
+        passed: Boolean(inter.passed || (Number(inter.pct || 0) >= 70)),
+        date: inter.date || inter.completedAt || '',
+        href: 'intermediate_prova.html'
+      });
+    }
+
+    const agro = safeReadJSON('capyAgroExamResult', null);
+    if (agro && typeof agro === 'object') {
+      results.push({
+        title: 'Prova Final — Agro English',
+        pct: Number(agro.pct || 0),
+        scoreText: agro.score != null && agro.total ? `${agro.score}/${agro.total}` : '',
+        passed: Boolean(agro.passed || Number(agro.pct || 0) >= 70),
+        date: agro.date || '',
+        href: 'agro_prova.html'
+      });
+    }
+
+    const gps = safeReadJSON('capyGpstronicExamResult', null);
+    if (gps && typeof gps === 'object') {
+      results.push({
+        title: 'Prova Final — GPS Tronic',
+        pct: Number(gps.pct || 0),
+        scoreText: gps.score != null && gps.total ? `${gps.score}/${gps.total}` : '',
+        passed: Boolean(gps.passed || Number(gps.pct || 0) >= 70),
+        date: gps.date || '',
+        href: 'gpstronic_prova.html'
+      });
+    }
+
+    // Mini-provas (capyMiniExam_*)
+    try {
+      const courseNames = {
+        starter: 'Starter',
+        intermediate: 'Intermediate',
+        agro: 'Agro English',
+        gpstronic: 'GPS Tronic',
+        business: 'Business',
+        travel: 'Travel',
+        med: 'Medical',
+        fr: 'Français'
+      };
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith('capyMiniExam_')) continue;
+        const data = safeReadJSON(k, null);
+        if (!data || typeof data !== 'object') continue;
+        const suffix = k.replace('capyMiniExam_', '');
+        const parts = suffix.split('_');
+        const cId = parts[0] || '';
+        const bloco = parts[1] ? `Bloco ${parts[1]}` : suffix;
+        results.push({
+          title: `Mini-Prova — ${courseNames[cId] || cId} (${bloco})`,
+          pct: Number(data.pct || 0),
+          scoreText: data.score != null && data.total ? `${data.score}/${data.total}` : '',
+          passed: Boolean(data.passed || Number(data.pct || 0) >= 70),
+          date: data.date || '',
+          href: parts.length >= 2 ? `mini_prova.html?curso=${encodeURIComponent(cId)}&bloco=${encodeURIComponent(parts[1])}` : 'classes.html'
+        });
+      }
+    } catch (e) {}
+
+    return results;
+  }
+
+  function evaluateDynamicBadges(totalLessons, totalGamesMastered, completedReadingsCount, savedStoriesCount) {
+    if (totalLessons >= 5 && !Store.state.badges.includes('course_climber')) {
+      Store.unlockBadge('course_climber');
+    }
+    if (totalGamesMastered >= 50 && !Store.state.badges.includes('game_collector')) {
+      Store.unlockBadge('game_collector');
+    }
+    if (completedReadingsCount >= 3 && !Store.state.badges.includes('reader_pro')) {
+      Store.unlockBadge('reader_pro');
+    }
+    if (savedStoriesCount >= 1 && !Store.state.badges.includes('story_teller')) {
+      Store.unlockBadge('story_teller');
+    }
+    const others = BADGE_CATALOG.filter(b => b.id !== 'legend').map(b => b.id);
+    if (others.every(id => Store.state.badges.includes(id)) && !Store.state.badges.includes('legend')) {
+      Store.unlockBadge('legend');
+    }
+  }
+
+  function renderWeeklyCalendar() {
+    const hoje = typeof capyHojeBR === 'function' ? capyHojeBR() : new Date().toISOString().slice(0, 10);
+    const { streakDays, lastPracticeDate, streakCoveredThrough } = Store.state;
+    const dowNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+    // Determine which dates in the last 7 days are lit by the active streak
+    const activeDates = new Set();
+    const anchor = lastPracticeDate || '';
+    if (anchor && streakDays > 0) {
+      for (let d = 0; d < Math.min(streakDays, 7); d++) {
+        const dt = typeof capyDiaBR === 'function' ? capyDiaBR(-d, anchor) : '';
+        if (dt) activeDates.add(dt);
+      }
+    }
+
+    const cells = [];
+    for (let offset = -6; offset <= 0; offset++) {
+      const iso = typeof capyDiaBR === 'function' ? capyDiaBR(offset, hoje) : hoje;
+      const dateObj = new Date(iso + 'T12:00:00Z');
+      const dow = dowNames[dateObj.getUTCDay()] || '';
+      const dayNum = iso.slice(8, 10);
+      const isToday = offset === 0;
+      const isLit = activeDates.has(iso);
+      const isFrozen = !isLit && streakCoveredThrough && iso === streakCoveredThrough;
+
+      let circleCls = 'bg-white/5 border border-white/10 text-slate-400';
+      let inner = `<span class="text-xs font-extrabold">${dayNum}</span>`;
+      if (isLit) {
+        circleCls = 'bg-gradient-to-br from-orange-500 to-amber-400 text-slate-950 shadow-lg shadow-orange-500/30 border border-amber-300/60';
+        inner = `<span class="material-symbols-outlined text-lg" style="font-variation-settings:'FILL' 1;">local_fire_department</span>`;
+      } else if (isFrozen) {
+        circleCls = 'bg-sky-500/25 border border-sky-400/50 text-sky-200';
+        inner = `<span class="text-sm">❄️</span>`;
+      } else if (isToday) {
+        circleCls = 'bg-violet-500/20 border-2 border-dashed border-violet-400 text-violet-200';
+      }
+
+      cells.push(`
+        <div class="flex flex-col items-center gap-1.5">
+          <span class="text-[10px] font-bold uppercase ${isToday ? 'text-violet-300' : 'text-slate-400'}">${dow}</span>
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center ${circleCls}" title="${iso}">
+            ${inner}
+          </div>
+          <span class="text-[10px] font-bold ${isToday ? 'text-violet-300' : isLit ? 'text-orange-300' : 'text-slate-500'}">${isToday ? 'Hoje' : dayNum}</span>
+        </div>
+      `);
+    }
+
+    document.getElementById('streak-calendar').innerHTML = cells.join('');
+  }
+
+  function renderGamesSection() {
+    let totalMastered = 0;
+    const totalPossible = GAMES_CATALOG.reduce((sum, g) => sum + g.total, 0);
+
+    const enriched = GAMES_CATALOG.map(g => {
+      const done = countGameMastered(g);
+      totalMastered += done;
+      const pct = g.total ? Math.round((done / g.total) * 100) : 0;
+      return { ...g, done, pct };
+    });
+
+    const totalPct = totalPossible ? Math.round((totalMastered / totalPossible) * 100) : 0;
+    document.getElementById('stat-games-mastered').textContent = totalMastered.toLocaleString('pt-BR');
+    document.getElementById('games-total-label').textContent = `${totalMastered.toLocaleString('pt-BR')} / ${totalPossible.toLocaleString('pt-BR')} desafios dominados (${totalPct}%)`;
+    document.getElementById('games-total-bar').style.width = `${totalPct}%`;
+
+    const filtered = enriched.filter(g => {
+      if (currentGameFilter === 'started') return g.done > 0;
+      if (currentGameFilter === 'unstarted') return g.done === 0;
+      return true;
+    });
+
+    const grid = document.getElementById('games-grid');
+    if (filtered.length === 0) {
+      grid.innerHTML = `
+        <div class="col-span-full rounded-2xl bg-white/5 border border-dashed border-white/15 p-6 text-center text-sm text-slate-400">
+          Nenhum jogo neste filtro ainda. Escolha um desafio no <a href="5_Game_Pavilion_Forest_Edition.html" class="text-emerald-300 font-bold underline">Pavilhão de Jogos</a>!
+        </div>`;
+      return totalMastered;
+    }
+
+    grid.innerHTML = filtered.map(g => `
+      <a href="${g.href}" class="interactive-card rounded-2xl bg-white/5 border border-white/10 p-4 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-xl shrink-0">${g.em}</span>
+            <span class="font-extrabold text-sm text-white truncate">${escHtml(g.nome)}</span>
+          </div>
+          <span class="text-xs font-extrabold ${g.done > 0 ? 'text-emerald-300' : 'text-slate-400'} shrink-0">${g.pct}%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+          <div class="h-full rounded-full ${g.pct >= 100 ? 'bg-amber-400' : 'bg-gradient-to-r from-emerald-400 to-teal-400'}" style="width:${g.pct}%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span><strong class="text-slate-200">${g.done}</strong> / ${g.total} dominados</span>
+          <span class="text-violet-300 font-bold">Jogar →</span>
+        </div>
+      </a>
+    `).join('');
+
+    return totalMastered;
+  }
+
+  function setGameFilter(mode) {
+    currentGameFilter = mode;
+    ['all', 'started', 'unstarted'].forEach(m => {
+      const btn = document.getElementById('gf-' + m);
+      if (btn) btn.classList.toggle('active', m === mode);
+    });
+    renderGamesSection();
   }
 
   function renderPage() {
-    const {xp, streakDays, badges, completedActivities, playerName} = Store.state;
-    const level   = Store.getLevel();
+    const s = Store.state;
+    const xp = Number(s.xp || 0);
+    const streakDays = Number(s.streakDays || 0);
+    const level = Store.getLevel();
     const xpInLvl = xp % 100;
-    const pct     = Math.min(xpInLvl, 100);
+    const xpPct = Math.min(xpInLvl, 100);
+    const hoje = typeof capyHojeBR === 'function' ? capyHojeBR() : new Date().toISOString().slice(0, 10);
 
-    // Hero stats
-    document.getElementById('stat-level').textContent       = level;
+    // Profile header
+    const name = (s.playerName || '').trim();
+    document.getElementById('profile-heading').textContent = name ? `Olá, ${name}!` : 'Meu Progresso';
+    document.getElementById('avatar-level-badge').textContent = level;
+
+    const cefrPill = document.getElementById('profile-cefr-pill');
+    if (s.englishLevel && CEFR_LABELS[s.englishLevel]) {
+      cefrPill.textContent = CEFR_LABELS[s.englishLevel];
+      cefrPill.classList.remove('hidden');
+    } else {
+      cefrPill.classList.add('hidden');
+    }
+    document.getElementById('profile-plan-pill').textContent = PLAN_LABELS[s.planType || 'free'] || 'Plano Gratuito';
+
+    // Continue last lesson CTA
+    const lastLesson = safeReadJSON('capyUltimaAula', null);
+    const ctaEl = document.getElementById('continue-cta');
+    const ctaLbl = document.getElementById('continue-cta-label');
+    if (lastLesson && lastLesson.url) {
+      ctaEl.href = lastLesson.url;
+      ctaLbl.textContent = lastLesson.title ? `Continuar: ${String(lastLesson.title).slice(0, 26)}` : 'Continuar Última Aula';
+    } else {
+      ctaEl.href = 'classes.html';
+      ctaLbl.textContent = 'Continuar Estudos';
+    }
+
+    // Hero KPIs
+    document.getElementById('stat-level').textContent = level;
     document.getElementById('stat-level-title').textContent = getLevelTitle(level);
-    document.getElementById('stat-total-xp').textContent    = xp + ' XP';
-    document.getElementById('stat-xp-bar').style.width      = pct + '%';
-    document.getElementById('stat-xp-label').textContent    = `${xpInLvl} / 100 XP to Level ${level + 1}`;
-    document.getElementById('stat-streak').textContent      = streakDays;
+    document.getElementById('stat-total-xp').textContent = `${xp.toLocaleString('pt-BR')} XP`;
+    document.getElementById('stat-xp-bar').style.width = `${xpPct}%`;
+    document.getElementById('stat-xp-label').textContent = `${xpInLvl} / 100 XP p/ Nível ${level + 1}`;
+
+    document.getElementById('stat-streak').textContent = streakDays;
+    document.getElementById('stat-freezes').textContent = `❄️ ${Number(s.streakFreezes || 0)}`;
+    const practicedToday = s.lastPracticeDate === hoje;
+    const streakStatusEl = document.getElementById('stat-streak-status');
+    if (practicedToday) {
+      streakStatusEl.textContent = '✅ Prática registrada hoje!';
+      streakStatusEl.className = 'font-bold text-emerald-300';
+    } else {
+      streakStatusEl.textContent = 'Pratique hoje para manter a chama';
+      streakStatusEl.className = 'font-semibold text-amber-200';
+    }
+
+    document.getElementById('stat-berries').textContent = Number(s.starBerries || 0).toLocaleString('pt-BR');
+    document.getElementById('daily-goal-text').textContent = `${Number(s.dailyGoalMinutes || 10)} minutos por dia`;
 
     // Weekly calendar
-    const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-    document.getElementById('streak-calendar').innerHTML = days.map((d, i) => {
-      const lit = i < streakDays;
-      return `<div class="flex flex-col items-center gap-2">
-        <div class="w-10 h-10 rounded-full flex items-center justify-center font-label text-xs font-bold
-                    ${lit ? 'bg-orange-500 text-white shadow-md shadow-orange-500/30' : 'bg-slate-200 text-slate-400'}">
-          ${lit ? '<span class="material-symbols-outlined text-sm" style="font-variation-settings:\'FILL\' 1;">local_fire_department</span>' : d.charAt(0)}
-        </div>
-        <span class="text-[10px] font-label font-bold ${lit ? 'text-orange-500' : 'text-slate-400'}">${d}</span>
-      </div>`;
-    }).join('');
+    renderWeeklyCalendar();
 
-    // Badges
-    document.getElementById('badge-grid').innerHTML = BADGE_CATALOG.map(b => {
-      const unlocked = badges.includes(b.id);
-      return `<div class="flex flex-col items-center gap-3 p-5 rounded-[2rem]
-                          ${unlocked ? 'bg-slate-50 border border-slate-100 shadow-md' : 'bg-white border border-dashed border-slate-200 opacity-60'}
-                          transition-all hover:scale-105 hover:opacity-100 cursor-default"
-                   title="${unlocked ? b.label + ' — Earned!' : b.desc}">
-        <div class="w-16 h-16 rounded-full ${unlocked ? b.color : 'bg-slate-100 border-2 border-dashed border-slate-200'} flex items-center justify-center shadow-md relative">
-          <span class="material-symbols-outlined text-2xl ${unlocked ? b.iconColor : 'text-slate-300'}"
-                style="${unlocked ? "font-variation-settings:'FILL' 1;" : ''}">${unlocked ? b.icon : 'lock'}</span>
-        </div>
-        <div class="text-center">
-          <p class="font-label text-xs font-bold ${unlocked ? 'text-slate-800' : 'text-slate-500'}">${b.label}</p>
-          <p class="font-body text-[10px] ${unlocked ? 'text-emerald-500 font-bold' : 'text-slate-400'} mt-0.5">${unlocked ? 'âœ… Earned!' : b.desc}</p>
-        </div>
-      </div>`;
-    }).join('');
-
-    // Activities
+    // Today's Activities
+    const completedActs = s.completedActivities || {};
+    let todayDone = 0;
     document.getElementById('activity-list').innerHTML = ACTIVITIES.map(a => {
-      const done = completedActivities[a.id];
-      return `<div class="flex items-center gap-5 p-6 rounded-[2rem] bg-slate-50 border
-                          ${done ? 'border-green-brand/30 bg-green-50' : 'border-slate-100'} shadow-sm">
-        <div class="w-14 h-14 rounded-full ${done ? a.color : 'bg-slate-200'} flex items-center justify-center flex-shrink-0 shadow-md">
-          <span class="material-symbols-outlined text-2xl text-white"
-                style="font-variation-settings:'FILL' 1;">${a.icon}</span>
+      const done = Boolean(completedActs[a.id]);
+      if (done) todayDone++;
+      return `
+        <a href="${a.href}" class="interactive-card flex items-center gap-3.5 p-3.5 rounded-2xl border ${done ? 'bg-emerald-500/12 border-emerald-400/35' : 'bg-white/5 border-white/10'}">
+          <div class="w-11 h-11 rounded-xl ${done ? a.color : 'bg-white/10'} flex items-center justify-center shrink-0 shadow">
+            <span class="material-symbols-outlined text-xl text-white" style="font-variation-settings:'FILL' 1;">${a.icon}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-extrabold text-sm text-white truncate">${escHtml(a.label)}</p>
+            <p class="text-[11px] text-slate-400 truncate">${escHtml(a.desc)}</p>
+          </div>
+          <span class="material-symbols-outlined text-xl shrink-0 ${done ? 'text-emerald-400' : 'text-slate-500'}"
+                style="${done ? "font-variation-settings:'FILL' 1;" : ''}">
+            ${done ? 'check_circle' : 'arrow_forward_ios'}
+          </span>
+        </a>
+      `;
+    }).join('');
+    document.getElementById('today-done-pill').textContent = `${todayDone} / ${ACTIVITIES.length} concluídas`;
+
+    // Courses (10)
+    let totalLessonsDone = 0;
+    const totalLessonsAll = COURSES_CATALOG.reduce((sum, c) => sum + c.total, 0);
+    document.getElementById('courses-grid').innerHTML = COURSES_CATALOG.map(c => {
+      const done = countCourseDone(c);
+      totalLessonsDone += done;
+      const pct = c.total ? Math.round((done / c.total) * 100) : 0;
+      return `
+        <a href="${c.href}" class="interactive-card rounded-2xl bg-white/5 border border-white/10 p-4 flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-2xl shrink-0">${c.em}</span>
+              <div class="min-w-0">
+                <p class="font-extrabold text-sm text-white truncate">${escHtml(c.nome)}</p>
+                <p class="text-[11px] font-semibold text-slate-400">${escHtml(c.nivel)}</p>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${done > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-slate-400'} shrink-0">${pct}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+            <div class="h-full rounded-full bg-gradient-to-r ${c.color}" style="width:${pct}%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span><strong class="text-slate-200">${done}</strong> / ${c.total} aulas concluídas</span>
+            <span class="text-violet-300 font-bold">${done > 0 ? 'Continuar →' : 'Iniciar →'}</span>
+          </div>
+        </a>
+      `;
+    }).join('');
+    document.getElementById('stat-lessons-done').textContent = totalLessonsDone;
+    document.getElementById('courses-summary-pill').textContent = `${totalLessonsDone} / ${totalLessonsAll} aulas`;
+
+    // Games (15)
+    const totalGamesMastered = renderGamesSection();
+
+    // Reading Room, Vocab Notebook & Saved Stories
+    const readingsDone = safeReadJSON('capyReadingRoomCompleted_v1', []);
+    const readingsCount = Array.isArray(readingsDone) ? new Set(readingsDone).size : 0;
+    const readingsPct = Math.min(100, Math.round((readingsCount / 16) * 100));
+
+    const vocabList = safeReadJSON('capyReadingVocab_v1', []);
+    const vocabArr = Array.isArray(vocabList) ? vocabList : [];
+
+    const storiesList = safeReadJSON('capyStoryTimeSaved_v1', []);
+    const storiesCount = Array.isArray(storiesList) ? storiesList.length : 0;
+
+    document.getElementById('stat-readings-done').textContent = readingsCount;
+    document.getElementById('stat-vocab-saved').textContent = vocabArr.length;
+    document.getElementById('stat-stories-saved').textContent = storiesCount;
+    document.getElementById('reading-bar-label').textContent = `${readingsCount} / 16 textos (${readingsPct}%)`;
+    document.getElementById('reading-bar-fill').style.width = `${readingsPct}%`;
+    document.getElementById('vocab-count-label').textContent = `${vocabArr.length} salvas`;
+    document.getElementById('stories-summary-count').textContent = storiesCount;
+
+    const vocabEl = document.getElementById('vocab-preview-list');
+    if (vocabArr.length === 0) {
+      vocabEl.innerHTML = `
+        <div class="w-full rounded-2xl bg-white/5 border border-dashed border-white/15 p-4 text-xs text-slate-400">
+          Seu caderno ainda está vazio. Na <a href="reading_room.html" class="text-pink-300 font-bold underline">Sala de Leitura</a>, clique em qualquer palavra para traduzir e salvar aqui!
+        </div>`;
+    } else {
+      vocabEl.innerHTML = vocabArr.slice(0, 12).map(v => {
+        const word = v.word || v.en || '';
+        const pt = v.pt || v.translation || '';
+        const lang = v.lang || 'en';
+        return `
+          <button type="button" onclick="speakWord(${JSON.stringify(word).replace(/"/g, '&quot;')}, ${JSON.stringify(lang).replace(/"/g, '&quot;')})"
+                  class="px-3 py-1.5 rounded-xl bg-white/8 hover:bg-violet-500/25 border border-white/12 hover:border-violet-400/40 text-left transition flex items-center gap-2">
+            <span class="text-xs font-extrabold text-white">${escHtml(word)}</span>
+            ${pt ? `<span class="text-[11px] text-slate-400">· ${escHtml(pt)}</span>` : ''}
+            <span class="material-symbols-outlined text-xs text-violet-300">volume_up</span>
+          </button>`;
+      }).join('');
+    }
+
+    // Exams
+    const exams = collectExams();
+    document.getElementById('exams-count-pill').textContent = `${exams.length} registrada${exams.length === 1 ? '' : 's'}`;
+    const examsEl = document.getElementById('exams-list');
+    if (exams.length === 0) {
+      examsEl.innerHTML = `
+        <div class="rounded-2xl bg-white/5 border border-dashed border-white/15 p-4 text-xs text-slate-400 leading-relaxed">
+          Nenhuma prova concluída neste aparelho ainda. Faça o <a href="placement_test.html" class="text-amber-300 font-bold underline">Teste de Nível</a> ou uma prova final abaixo para registrar sua nota!
+        </div>`;
+    } else {
+      examsEl.innerHTML = exams.map(ex => `
+        <a href="${ex.href}" class="interactive-card rounded-2xl bg-white/5 border ${ex.passed ? 'border-emerald-400/30' : 'border-amber-400/30'} p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-extrabold text-sm text-white truncate">${escHtml(ex.title)}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">
+              ${ex.passed ? '✅ Aprovado' : '📘 Em revisão'}${ex.scoreText ? ` · ${escHtml(ex.scoreText)}` : ''}${ex.date ? ` · ${escHtml(String(ex.date).slice(0, 10))}` : ''}
+            </p>
+          </div>
+          <span class="px-3 py-1 rounded-xl font-black text-sm shrink-0 ${ex.passed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${ex.pct}%</span>
+        </a>
+      `).join('');
+    }
+
+    // Evaluate dynamic badges before rendering the grid
+    evaluateDynamicBadges(totalLessonsDone, totalGamesMastered, readingsCount, storiesCount);
+
+    // Badges Grid
+    const earnedBadges = Array.isArray(Store.state.badges) ? Store.state.badges : [];
+    const unlockedCount = BADGE_CATALOG.filter(b => earnedBadges.includes(b.id)).length;
+    document.getElementById('badges-summary-pill').textContent = `${unlockedCount} / ${BADGE_CATALOG.length} conquistadas`;
+
+    document.getElementById('badge-grid').innerHTML = BADGE_CATALOG.map(b => {
+      const unlocked = earnedBadges.includes(b.id);
+      return `
+        <div class="flex flex-col items-center text-center gap-2.5 p-4 rounded-2xl border transition
+                    ${unlocked ? 'bg-white/8 border-yellow-400/30 shadow-lg shadow-black/20' : 'bg-white/[0.025] border-dashed border-white/10 opacity-65 hover:opacity-95'}"
+             title="${escHtml(b.label)} — ${escHtml(b.desc)}">
+          <div class="w-14 h-14 rounded-2xl ${unlocked ? b.color : 'bg-white/5 border border-white/10'} flex items-center justify-center shadow-md">
+            <span class="material-symbols-outlined text-2xl ${unlocked ? 'text-white' : 'text-slate-500'}"
+                  style="${unlocked ? "font-variation-settings:'FILL' 1;" : ''}">${unlocked ? b.icon : 'lock'}</span>
+          </div>
+          <div>
+            <p class="text-xs font-extrabold ${unlocked ? 'text-white' : 'text-slate-300'}">${escHtml(b.label)}</p>
+            <p class="text-[11px] mt-0.5 leading-snug ${unlocked ? 'text-emerald-300 font-bold' : 'text-slate-400'}">
+              ${unlocked ? '✅ Conquistada!' : escHtml(b.desc)}
+            </p>
+          </div>
         </div>
-        <div class="flex-1 min-w-0">
-          <p class="font-label font-bold text-sm text-slate-800">${a.label}</p>
-          <p class="font-body text-xs text-slate-500 mt-0.5">${a.desc}</p>
-        </div>
-        <span class="material-symbols-outlined text-2xl ${done ? 'text-green-brand' : 'text-slate-300'}"
-              style="${done ? "font-variation-settings:'FILL' 1;" : ''}">${done ? 'check_circle' : 'radio_button_unchecked'}</span>
-      </div>`;
+      `;
     }).join('');
   }
 
   function resetProgress() {
-    if (!confirm('Reset all your progress? This cannot be undone.')) return;
+    if (!confirm('Tem certeza que deseja reiniciar seu XP, sequência e medalhas locais? Esta ação não pode ser desfeita.')) return;
     localStorage.removeItem('capyYaraState');
     location.reload();
   }
 
-  // Auto-unlock 'legend' when all other 14 badges earned
-  function checkLegend() {
-    const earned = Store.state.badges;
-    const others = BADGE_CATALOG.filter(b => b.id !== 'legend').map(b => b.id);
-    if (others.every(id => earned.includes(id))) Store.unlockBadge('legend');
-  }
-
   renderPage();
-  checkLegend();
-  document.addEventListener('stateChanged', () => { renderPage(); checkLegend(); });
-
-  // Animate XP bar after paint
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    const pct = Math.min(Store.state.xp % 100, 100);
-    document.getElementById('stat-xp-bar').style.width = pct + '%';
-  }));
+  document.addEventListener('stateChanged', renderPage);
 </script>
 </body>
 </html>
