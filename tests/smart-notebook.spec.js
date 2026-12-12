@@ -262,3 +262,47 @@ test('páginas: anotações, tarefa e lousa sobrevivem à recarga e saem da tela
   await expect(page.locator('#np-editor')).toBeHidden();
   await expect(page.locator('#np-blocks textarea')).toHaveCount(0);
 });
+
+test('cadastro manual: salva na conta, sem tradução automática ou POST duplicado', async ({ page }) => {
+  const pedidos = await preparar(page);
+  await page.goto('/smart_notebook.html');
+  await page.locator('#np-words').click();
+  await page.locator('#nb-add').click();
+  await page.locator('#nb-term').fill('aéroport');
+  await page.locator('#nb-lang').selectOption('fr');
+  await page.locator('#nb-pt').fill('aeroporto');
+  await page.locator('#nb-context').fill('Je vais à l’aéroport.');
+  await page.locator('#nb-submit').click();
+  await expect(page.locator('#nb-lista h3')).toHaveText('aéroport');
+  expect(pedidos.filter(p => p.url === '/api/notebook').map(p => p.body)).toEqual([{
+    en: 'aéroport', pt: 'aeroporto', lang: 'fr', ctx: 'Je vais à l’aéroport.',
+    origem: { titulo: 'Adicionada no caderno', url: '' },
+  }]);
+  expect(pedidos.some(p => p.url === '/api/translate')).toBe(false);
+  await expect(page.locator('#nb-revisar')).toBeVisible();
+});
+
+test('cadastro local: recarrega, protege progresso e revisa por busca', async ({ page }) => {
+  const original = { en: 'pick up', pt: 'buscar', criadaEm: 1, mastered: true, srs: { streak: 3 } };
+  const pedidos = await preparar(page, { logada: false, local: [original] });
+  await page.goto('/smart_notebook.html');
+  await page.locator('#np-words').click();
+  await page.locator('#nb-add').click();
+  await page.locator('#nb-term').fill(' PICK   UP ');
+  await page.locator('#nb-pt').fill('troca');
+  await page.locator('#nb-submit').click();
+  await expect(page.locator('#nb-result')).toContainText('já está no caderno');
+  await page.locator('#nb-term').fill('take off');
+  await page.locator('#nb-pt').fill('decolar');
+  await page.locator('#nb-context').fill('We take off at six.');
+  await page.locator('#nb-submit').click();
+  await expect(page.locator('#nb-total')).toHaveText('2');
+  await page.reload();
+  await page.locator('#np-words').click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('capyNotebookLocal'))[0])).toEqual(original);
+  await page.locator('#nb-busca').fill('take six');
+  await page.locator('#nb-revisar-filtro').click();
+  await page.locator('#nb-mostrar').click();
+  await expect(page.locator('#nb-cartao-traducao')).toHaveText('decolar');
+  expect(pedidos.some(p => p.url === '/api/notebook')).toBe(false);
+});

@@ -26,6 +26,24 @@
   .nb-chip.ativo{background:#ec4899;color:#fff}
   .nb-btn{border-radius:9999px;font-weight:900;transition:transform .1s}
   .nb-ctx mark{background:#fce7f3;color:#be185d;border-radius:.35rem;padding:0 .15rem}
+  #nb-add,#nb-new button{min-height:46px;border-radius:99px;font-weight:800;padding:10px 18px}
+  #nb-add{background:#fff;color:#361844;margin-top:18px}
+  #nb-new:not([hidden]){display:grid;gap:14px;background:#fff;color:#28163e;border-radius:24px;padding:20px;margin-top:16px}
+  #nb-new label{display:grid;gap:6px;min-width:0;font-size:14px;font-weight:800}
+  #nb-new input,#nb-new select{width:100%;min-width:0;min-height:46px;background-color:#faf8ff;border:1px solid #c9bfdb;border-radius:14px;padding:10px 12px;color:#251339;font-size:16px;font-weight:500}
+  #nb-new select{padding-right:34px}
+  #nb-new input::placeholder{color:#70657f}
+  #nb-new :focus-visible{outline:3px solid #7c3aed;outline-offset:1px}
+  #nb-new-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+  #nb-cancel{background:#f3eff9}
+  #nb-submit{background:#a51459;color:white}
+  #nb-new[aria-busy=true]{opacity:.75}
+  #nb-result:not(:empty){margin-top:12px;font-size:15px;font-weight:700}
+  #nb-result,.nb-palavra,#nb-cartao{overflow-wrap:anywhere}
+  @media(min-width:640px){
+    #nb-new{grid-template-columns:1fr 1fr}
+    #nb-new label:first-child,#nb-new label:last-of-type,#nb-new-actions{grid-column:1/-1}
+  }
   @keyframes nbIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   .nb-in{animation:nbIn .35s ease both}
 </style>
@@ -73,11 +91,31 @@
     <div class="absolute -right-4 -top-4 text-7xl opacity-20 select-none" aria-hidden="true">📒</div>
     <p class="text-pink-200 text-xs font-black uppercase tracking-widest">Suas palavras</p>
     <h1 class="text-3xl sm:text-4xl font-black mt-1">Smart Notebook</h1>
-    <p class="text-white/80 text-sm mt-2 max-w-md">Toque numa palavra em qualquer aula e depois no <b>＋ Smart Notebook</b>. Ela fica guardada aqui, com a frase de onde veio.</p>
+    <p class="text-white/80 text-sm mt-2 max-w-md">Anote uma palavra ou expressão e guarde uma frase para lembrar como usá-la.</p>
     <div class="flex flex-wrap gap-3 mt-5 text-sm font-black">
       <span class="bg-white/15 rounded-full px-4 py-2"><span id="nb-total">0</span> <span id="nb-total-txt">palavras</span></span>
       <span class="bg-white/15 rounded-full px-4 py-2">🌳 <span id="nb-dominadas">0</span> <span id="nb-dominadas-txt">dominadas</span></span>
     </div>
+    <button type="button" id="nb-add" aria-expanded="false" aria-controls="nb-new" disabled>＋ Adicionar palavra</button>
+    <form id="nb-new" aria-label="Adicionar palavra" autocomplete="off" hidden>
+      <label>Palavra ou expressão
+        <input id="nb-term" required maxlength="60" autocapitalize="off" spellcheck="false" placeholder="Ex.: pick up"/>
+      </label>
+      <label>Idioma
+        <select id="nb-lang"></select>
+      </label>
+      <label>Tradução em português
+        <input id="nb-pt" required maxlength="80" placeholder="Ex.: buscar"/>
+      </label>
+      <label>Frase de exemplo (opcional)
+        <input id="nb-context" maxlength="200" placeholder="Can you pick me up at six?"/>
+      </label>
+      <div id="nb-new-actions">
+        <button type="button" id="nb-cancel">Cancelar</button>
+        <button type="submit" id="nb-submit">Salvar</button>
+      </div>
+    </form>
+    <p id="nb-result" role="status"></p>
   </section>
 
   <!-- Aviso visitante -->
@@ -163,7 +201,7 @@
   <section id="nb-vazio" class="hidden rounded-[3rem] bg-white p-8 text-center shadow-sm">
     <div class="text-5xl">📒</div>
     <h2 class="text-xl font-black mt-3">Seu caderno ainda está vazio</h2>
-    <p class="text-slate-500 text-sm mt-2 max-w-sm mx-auto">Numa aula, toque em qualquer palavra para ver a tradução. No balão, toque em <b class="text-pink-500">＋ Smart Notebook</b> e ela aparece aqui.</p>
+    <p class="text-slate-500 text-sm mt-2 max-w-sm mx-auto">Use <b>Adicionar palavra</b> acima ou toque em <b class="text-pink-500">＋ Smart Notebook</b> no balão de tradução de uma aula.</p>
     <a href="classes.html" class="nb-btn inline-block mt-5 bg-pink-500 text-white px-6 py-3">Ir para as aulas</a>
   </section>
   <p id="nb-sem-resultado" class="hidden text-center text-slate-500 font-semibold py-6">Nada encontrado. Tente menos termos ou limpe os filtros.</p>
@@ -182,7 +220,7 @@
 <script src="components.js?v=seg6"></script>
 <script src="tts-fr.js?v=fr1"></script>
 <script src="tts-en.js?v=som2"></script>
-<script src="smart-notebook.js?v=nb2"></script>
+<script src="smart-notebook.js?v=nb3"></script>
 <script src="smart-notebook-pages.js?v=np2" defer></script>
 <script>
   Components.mount('top-nav-placeholder', Components.renderTopNav('notebook'));
