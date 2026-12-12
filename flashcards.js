@@ -297,6 +297,7 @@ function switchDeck(deckId) {
 
 // ── Card display ──────────────────────────────────────────────────────────────
 function updateFlashcard() {
+    stopReviewEntry();
     const deck = getActiveDeck();
     const card = deck.cards[currentCardIndex];
 
@@ -424,13 +425,61 @@ function rateCard(status) {
     nextCard();
 }
 
-function reviewLearningCards() {
+// A temporary, inert surface grows from the tapped button. The real card
+// never moves or loses its hit area, and changing cards cancels the effect.
+let stopReviewEntry = () => {};
+function enterReviewCard(from) {
+    const target = document.getElementById('card-container');
+    const flip = document.getElementById('fc-flip-button');
+    if (!target || !flip) return;
+    const bounds = target.getBoundingClientRect();
+    if (bounds.top < 75 || flip.getBoundingClientRect().bottom > innerHeight - 75) {
+        target.scrollIntoView({ block:'center', behavior:'instant' });
+    }
+    flip.focus({ preventScroll:true });
+    if (!from?.width || !from.height || !target.animate ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const to = target.getBoundingClientRect();
+    if (!to.width || !to.height) return;
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    const surface = document.createElement('span');
+    surface.className = 'fc-review-entry';
+    surface.setAttribute('aria-hidden', 'true');
+    target.appendChild(surface);
+    const motion = surface.animate([
+        { transform:`translate(${dx}px, ${dy}px) scale(${from.width/to.width}, ${from.height/to.height})`, opacity:1 },
+        { transform:'translate(0, 0) scale(1, 1)', opacity:0.88, offset:0.75 },
+        { transform:'translate(0, 0) scale(1, 1)', opacity:0 }
+    ], { duration:340, easing:'cubic-bezier(.22,.78,.32,1)' });
+    const reveal = target.querySelector('.card-flip-inner').animate(
+        [{ opacity:0 }, { opacity:0, offset:0.36 }, { opacity:1 }],
+        { duration:340, easing:'ease-out' }
+    );
+    const cleanup = () => {
+        if (stopReviewEntry !== cleanup) return;
+        stopReviewEntry = () => {};
+        motion.cancel();
+        reveal.cancel();
+        surface.remove();
+        target.removeEventListener('pointerdown', cleanup);
+        flip.removeEventListener('click', cleanup);
+    };
+    stopReviewEntry = cleanup;
+    target.addEventListener('pointerdown', cleanup);
+    flip.addEventListener('click', cleanup);
+    motion.onfinish = motion.oncancel = cleanup;
+}
+
+function reviewLearningCards(source) {
     const ratings = getFlashcardRatings();
     const cards = getActiveDeck().cards.filter(card => ratings[flashcardKey(card)] === 'learning');
     if (!cards.length) return;
+    const from = source?.getBoundingClientRect();
     const reviewId = `review_${activeDeckId}`;
     DECKS[reviewId] = { id:reviewId, label:'Revisão de difíceis', emoji:'🧠', badgeId:'explorer', cards };
     switchDeck(reviewId);
+    if (from) enterReviewCard(from);
 }
 
 function updateMasterySummary() {

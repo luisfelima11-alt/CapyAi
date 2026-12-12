@@ -61,9 +61,26 @@ test('Flashcards: carta, áudio, tradução e filtros em celular e desktop', { t
                 assert.match(await page.locator('#progress-text').innerText(), /^1 \/ 2/);
                 assert.equal(await page.locator('#card-word').textContent(), 'Apple');
                 assert.equal(await flip.evaluate(el => el === document.activeElement), true);
+                assert.equal(await page.locator('.fc-review-entry').count(), 0);
+                await page.emulateMedia({ reducedMotion:'no-preference' });
                 await page.locator('#deck-picker').getByRole('button', { name: /Forest Friends/ }).click();
                 await page.getByRole('button', { name: 'Revisar difíceis' }).click();
                 assert.match(await page.locator('#deck-label').innerText(), /Revisão de difíceis/);
+                const entry = page.locator('.fc-review-entry');
+                assert.equal(await entry.count(), 1);
+                assert.equal(await entry.evaluate(el => getComputedStyle(el).pointerEvents), 'none');
+                assert.equal(await flip.evaluate(el => el === document.activeElement), true);
+                await entry.waitFor({ state:'detached' });
+                await page.locator('#deck-picker').getByRole('button', { name: /Forest Friends/ }).click();
+                const interrupted = await page.evaluate(() => {
+                    document.getElementById('fc-review-now').click();
+                    const started = !!document.querySelector('.fc-review-entry');
+                    document.getElementById('fc-flip-button').click();
+                    return [started, !!document.querySelector('.fc-review-entry'),
+                        document.getElementById('card-container').classList.contains('flipped')];
+                });
+                assert.deepEqual(interrupted, [true, false, true]);
+                await page.emulateMedia({ reducedMotion:'reduce' });
                 await page.locator('#deck-picker').getByRole('button', { name: /Forest Friends/ }).click();
                 await page.getByRole('button', { name: '5 cartões' }).click();
                 assert.match(await page.locator('#progress-text').innerText(), /^1 \/ 5/);
