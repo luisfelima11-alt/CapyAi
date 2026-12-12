@@ -83,6 +83,14 @@ const Store = {
         const forceSync = new URLSearchParams(window.location.search).get('refresh') === '1';
         this.syncPlanFromServer({ force: forceSync });
         this.mergeFromServer();
+        // Aba que ficou aberta (ou celular que voltou do bolso): lê o servidor
+        // de novo antes de seguir, no máximo a cada 60 s. Sem isso ela salvava
+        // o estado de dias atrás por cima do que foi feito em outro aparelho.
+        try {
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && Date.now() - this._ultimoMerge > 60000) this.mergeFromServer();
+            });
+        } catch (e) { /* sem document */ }
     },
 
     // ── Mescla com o servidor, sempre para cima ───────────────────────────────
@@ -156,6 +164,12 @@ const Store = {
             }
             this._estadoNovo = false;
 
+            // Este aparelho à frente do servidor (12/dez/2026): um aparelho
+            // atrasado tinha apagado a sequência lá, e quem tinha o número certo
+            // não reenviava porque, para ele, nada mudou. Posta agora, e o outro
+            // aparelho já lê o certo.
+            if (!mudou && this._aFrenteDoServidor(remoto)) mudou = true;
+
             // streakDays entrou por MAIOR. Sozinho, isso ressuscitaria a streak
             // de um aparelho parado há uma semana. Reavaliar contra a data
             // mesclada é o que impede: o número só sobrevive se a data justificar.
@@ -168,6 +182,23 @@ const Store = {
             this._remoteReady = true;
             if (mudou || antes !== depois || this._postPendente) this.save();
         } catch (e) { /* offline ou sem sessão: segue com o que tem local */ }
+    },
+
+    // O que este aparelho tem e o servidor não: XP, sequência, dia de
+    // prática ou itens de lista de conquista.
+    _aFrenteDoServidor(remoto) {
+        const s = this.state;
+        if (!remoto || typeof remoto !== 'object') return (Number(s.xp) || 0) > 0 || (Number(s.streakDays) || 0) > 0;
+        if ((Number(s.xp) || 0) > (Number(remoto.xp) || 0)) return true;
+        const diaLocal = s.lastPracticeDate || '', diaRemoto = typeof remoto.lastPracticeDate === 'string' ? remoto.lastPracticeDate : '';
+        if (diaLocal > diaRemoto) return true;
+        if (diaLocal === diaRemoto && (Number(s.streakDays) || 0) > (Number(remoto.streakDays) || 0)) return true;
+        for (const k of ['badges', 'completedLessons', 'completedMinis', 'bossesBeaten', 'chestsOpened', 'purchasedItems']) {
+            const daqui = Array.isArray(s[k]) ? s[k] : [];
+            const de_la = new Set(Array.isArray(remoto[k]) ? remoto[k].map(v => JSON.stringify(v)) : []);
+            if (daqui.some(v => !de_la.has(JSON.stringify(v)))) return true;
+        }
+        return false;
     },
 
     // As regras do merge, campo a campo. Devolve true se algo mudou.

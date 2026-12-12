@@ -108,7 +108,7 @@ function abrirPagina({ loja, servidor, auth, agora = '2026-11-13T15:00:00Z' }) {
       key: i => [...loja.keys()][i] ?? null,
       get length() { return loja.size; },
     },
-    document: { dispatchEvent() {}, addEventListener() {} },
+    document: { dispatchEvent() {}, addEventListener(tipo, fn) { (servidor.ouvintes ||= {})[tipo] = fn; }, visibilityState: 'visible' },
     Event: class { constructor(t) { this.type = t; } },
     CustomEvent: class { constructor(t, o) { this.type = t; Object.assign(this, o); } },
     fetch: (url, opts = {}) => {
@@ -235,4 +235,63 @@ test('store: "zerar progresso" de quem tem conta zera no servidor e não volta c
   assert.equal(depois.state.xp, 0);
   assert.deepEqual([...depois.state.completedLessons], []);
   assert.deepEqual([...depois.state.badges], []);
+});
+
+// ── A sequência (🔥) igual em todo aparelho (12/dez/2026) ───────────────────
+test('servidor: aparelho atrasado não apaga a sequência; dia mais novo vale, empate fica com o maior', async () => {
+  banco.user_state.clear();
+  await chamar('POST', '/api/db', { type: 'state', payload: { xp: 100, streakDays: 3, lastPracticeDate: '2026-12-12' } });
+  // A aba velha do celular manda a sequência zerada e o dia antigo.
+  await chamar('POST', '/api/db', { type: 'state', payload: { xp: 100, streakDays: 0, lastPracticeDate: '2026-12-01' } });
+  assert.equal(salvo().streakDays, 3, 'a sequência não volta para 0');
+  assert.equal(salvo().lastPracticeDate, '2026-12-12');
+
+  // Mesmo dia, número menor: fica o maior.
+  await chamar('POST', '/api/db', { type: 'state', payload: { xp: 100, streakDays: 1, lastPracticeDate: '2026-12-12' } });
+  assert.equal(salvo().streakDays, 3);
+
+  // Dia de prática mais novo com 1: a sequência recomeçou de verdade.
+  await chamar('POST', '/api/db', { type: 'state', payload: { xp: 120, streakDays: 1, lastPracticeDate: '2026-12-20' } });
+  assert.equal(salvo().streakDays, 1);
+  assert.equal(salvo().lastPracticeDate, '2026-12-20');
+
+  // "Zerar progresso" explícito zera.
+  await chamar('POST', '/api/db', { type: 'state', reset: true, payload: { xp: 0, streakDays: 0, lastPracticeDate: '' } });
+  assert.equal(salvo().streakDays, 0);
+});
+
+test('store: o aparelho com a sequência certa reenvia ao servidor que ficou para trás', async () => {
+  // O computador tem 🔥 3 (praticou hoje); o servidor ficou com 0 de um aparelho atrasado.
+  const loja = new Map([
+    ['capySession', JSON.stringify(ANA)],
+    ['capyYaraState', JSON.stringify({ xp: 300, streakDays: 3, lastPracticeDate: '2026-11-13', lastQuestDate: '2026-11-13', streakSchema: 1 })],
+    ['capyPlanSyncedAt', String(Date.parse('2026-11-13T14:59:00Z'))],
+  ]);
+  const servidor = { estado: { xp: 300, streakDays: 0, lastPracticeDate: '2026-11-01' }, posts: [] };
+  const pc = abrirPagina({ loja, servidor, auth: { usuario: ANA } });
+  pc.init();
+  await esperar();
+  assert.ok(servidor.posts.length >= 1, 'o computador posta depois de ler o servidor atrasado');
+  assert.equal(servidor.estado.streakDays, 3);
+  assert.equal(servidor.estado.lastPracticeDate, '2026-11-13');
+
+  // O celular (aparelho novo) abre e vê 🔥 3.
+  const cel = abrirPagina({ loja: new Map([['capySession', JSON.stringify(ANA)]]), servidor, auth: { usuario: ANA } });
+  cel.init();
+  await esperar();
+  assert.equal(cel.state.streakDays, 3);
+});
+
+test('store: aba que volta a ficar visível lê o servidor de novo', async () => {
+  const loja = aparelhoDaAna();
+  const servidor = { estado: { xp: 700, completedLessons: ['a1', 'a2'] }, posts: [] };
+  const pagina = abrirPagina({ loja, servidor, auth: { usuario: ANA } });
+  pagina.init();
+  await esperar();
+  const antes = servidor.gets;
+  assert.equal(typeof servidor.ouvintes?.visibilitychange, 'function', 'a página escuta a volta da aba');
+  pagina._ultimoMerge = 0;           // passou mais de 1 minuto
+  servidor.ouvintes.visibilitychange();
+  await esperar();
+  assert.equal(servidor.gets, antes + 1);
 });

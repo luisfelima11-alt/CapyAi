@@ -1313,6 +1313,20 @@ function progressoQueSoSobe(antes, depois) {
         const faltam = antes[k].filter(v => !tem.has(JSON.stringify(v)));
         if (faltam.length) saida[k] = [...atual, ...faltam].slice(0, 5000);
     }
+    // A sequência (🔥) entra como PAR: streakDays vale junto com o dia em que
+    // foi contado (12/dez/2026). Um aparelho atrasado ou uma aba aberta há
+    // dias mandava streakDays 0 e uma data velha, e o servidor aceitava: o
+    // celular lia 0 enquanto o computador mostrava 3. Fica o par com o dia de
+    // prática mais recente; no mesmo dia, o maior número. Quem lê recalcula
+    // pela data (resolverStreak), então uma sequência quebrada não volta.
+    const dia = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
+    const diaAntes = dia(antes.lastPracticeDate), diaDepois = dia(saida.lastPracticeDate);
+    const nAntes = Math.max(0, Number(antes.streakDays) || 0), nDepois = Math.max(0, Number(saida.streakDays) || 0);
+    if (diaAntes > diaDepois || (diaAntes === diaDepois && nAntes > nDepois)) {
+        saida.streakDays = nAntes;
+        saida.lastPracticeDate = diaAntes;
+    }
+    if (dia(antes.streakCoveredThrough) > dia(saida.streakCoveredThrough)) saida.streakCoveredThrough = antes.streakCoveredThrough;
     return saida;
 }
 
