@@ -34,7 +34,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
 <script src="analytics.js?v=ga1" defer></script>
-<link rel="stylesheet" href="assets/css/pages/notebook-pages.css?v=np1"/>
+<link rel="stylesheet" href="assets/css/pages/notebook-pages.css?v=np2"/>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
 <div id="top-nav-placeholder"></div>
@@ -42,9 +42,9 @@
 
 <main class="md:pl-32 pt-28 pb-32 md:pb-16 px-4 sm:px-6 max-w-3xl mx-auto flex flex-col gap-6">
 
-  <div id="np-tabs" hidden>
-    <button type="button" id="np-notes" aria-controls="np-editor">Meu caderno</button>
-    <button type="button" id="np-words" aria-controls="np-vocab">Vocabulário</button>
+  <div id="np-tabs" role="group" aria-label="Áreas do Smart Notebook" hidden>
+    <button type="button" id="np-notes" aria-controls="np-editor">Minhas páginas</button>
+    <button type="button" id="np-words" aria-controls="np-vocab">Expressões salvas</button>
   </div>
   <section id="np-editor" hidden aria-label="Meu caderno">
     <div class="np-row np-pages">
@@ -183,7 +183,7 @@
 <script src="tts-fr.js?v=fr1"></script>
 <script src="tts-en.js?v=som2"></script>
 <script src="smart-notebook.js?v=nb2"></script>
-<script src="smart-notebook-pages.js?v=np1" defer></script>
+<script src="smart-notebook-pages.js?v=np2" defer></script>
 <script>
   Components.mount('top-nav-placeholder', Components.renderTopNav('notebook'));
   Components.mount('side-nav-placeholder', Components.renderSideNav('notebook'));
