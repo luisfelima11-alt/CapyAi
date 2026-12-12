@@ -24,6 +24,10 @@ const custom = {
     prompt: 'Você acabou de chegar a um evento internacional. Cumprimente alguém, diga seu nome, de onde é e com o que trabalha. Termine com uma pergunta.',
     model: "Nice to meet you. I’m from Brazil, but I live in Bucharest. I work as a policy analyst. What do you do?",
   },
+  diplomacy_aula_02: {
+    prompt: 'Você voltou de uma reunião. Conte com quem se reuniu, o assunto e o que combinaram. Termine dizendo o próximo passo.',
+    model: 'I met with Elena. We talked about the visit. We agreed to check our calendars. I’ll follow up tomorrow.',
+  },
   fr_aula_01: {
     prompt: 'Em francês, cumprimente a pessoa, apresente-se e pergunte o nome dela. Depois, diga de onde você é.',
     model: 'Bonjour ! Je m’appelle Camille. Comment vous appelez-vous ? Je viens du Brésil.',
