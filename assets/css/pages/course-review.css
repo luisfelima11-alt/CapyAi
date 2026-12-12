@@ -42,3 +42,12 @@
 .cr-feedback,.cr-day-result{font-weight:750}.cr-day-result:empty{display:none}
 .cr-day-stage summary{min-height:32px}.cr-day-form>.cr-button{margin-top:.15rem}
 @media(max-width:560px){.cr-day-nav{grid-template-columns:1fr}.cr-day-card{grid-template-columns:auto 1fr;align-items:baseline;column-gap:.65rem}.cr-day-state{grid-column:2}}
+.cr-exercise-block{width:100%;display:grid;gap:.9rem}
+.cr-day-form [hidden]{display:none!important}
+.cr-block-status{margin:.25rem 0;font-size:1rem;color:var(--cr-violet)}
+.cr-block-controls,.cr-token-pool{display:flex;gap:.5rem;flex-wrap:wrap}
+.cr-card-prompt{margin-top:.35rem}.cr-record-status{color:var(--cr-text);overflow-wrap:anywhere}
+.cr-audio{display:block;width:100%;max-width:24rem;margin:.65rem 0}
+.cr-question audio~.cr-button,.cr-question button+.cr-button{margin-inline-end:.35rem}
+.cr-sentence{border-left:3px solid var(--cr-violet);background:var(--cr-card);padding:.45rem .65rem;overflow-wrap:anywhere}
+.cr-token{padding-inline:.65rem}
