@@ -2868,6 +2868,31 @@ function renderTyping() {
   `;
   if (!typeChecked) setTimeout(() => document.getElementById('type-input')?.focus(), 100);
 }
+// Formatação decorativa e alternativas do material não fazem parte da resposta.
+function normalizeFrenchTyping(value) {
+  return String(value || '').toLowerCase().normalize('NFC')
+    .replace(/["«»“”„]/g, '')
+    .replace(/\s*['’‘ʼ]\s*/g, ' ')
+    .replace(/[\-‐‑–—]/g, ' ')
+    .replace(/[.,;:!?…]+$/g, '')
+    .replace(/\s+/g, ' ').trim();
+}
+
+function frenchTypingTarget(answer, typed) {
+  const base = answer.replace(/\([^)]*\)/g, '').trim();
+  const options = [answer, ...base.split('/').map(s => s.trim())];
+  // Ex.: l’eau (minérale / plate) → l’eau, l’eau minérale, l’eau plate.
+  const annotation = answer.match(/^([^()]*)\(([^()]*)\)\s*$/);
+  if (annotation && !annotation[1].includes('/')) {
+    for (const note of annotation[2].split('/')) options.push(annotation[1].trim() + ' ' + note.trim());
+  }
+  return options.reduce((best, label) => {
+    const normalized = normalizeFrenchTyping(label);
+    const distance = levenshtein(typed, normalized);
+    return normalized && distance < best.distance ? { label, normalized, distance } : best;
+  }, { label: answer, normalized: '', distance: Infinity });
+}
+
 function checkTyping() {
   if (typeChecked) return;
   const input = document.getElementById('type-input');
@@ -2876,23 +2901,32 @@ function checkTyping() {
   const vocab  = typingVocab();
   const card   = vocab[typeIdx];
   const isEnToPt = typeMode === 'en-to-pt';
-  const correct  = _lessonLower(isEnToPt ? card.pt : card.en);
-  // Levenshtein tolerance
+  let correct = _lessonLower(isEnToPt ? card.pt : card.en);
+  let compareTyped = typed;
+  let frenchDisplay = '';
+  if (_lessonLanguage() === 'fr') {
+    compareTyped = normalizeFrenchTyping(typed);
+    const target = frenchTypingTarget(correct, compareTyped);
+    correct = target.normalized;
+    frenchDisplay = target.label;
+  }
+  // Mantém a tolerância de digitação já usada pelo exercício.
   const maxErr = correct.length <= 5 ? 1 : correct.length <= 12 ? 2 : 3;
-  const dist   = levenshtein(typed, correct);
-  const ok     = dist <= maxErr;
+  const dist   = levenshtein(compareTyped, correct);
+  const ok     = (!frenchDisplay || Boolean(compareTyped)) && dist <= maxErr;
   typeChecked  = true;
   input.disabled = true;
   // Wordle-style char feedback
   const charDiv = document.getElementById('type-feedback-chars');
   if (charDiv) {
-    const targetChars = correct.split('');
-    const typedChars  = typed.split('');
-    charDiv.innerHTML = targetChars.map((c, i) => {
-      const tc = typedChars[i] || '';
-      const cls = tc === c ? 'hit' : 'miss';
-      return `<span class="type-char ${cls}">${c}</span>`;
-    }).join('');
+    const targetChars = (frenchDisplay && ok ? frenchDisplay : correct).split('');
+    const typedChars = compareTyped.split('');
+    charDiv.replaceChildren(...targetChars.map((c, i) => {
+      const span = document.createElement('span');
+      span.className = 'type-char ' + ((frenchDisplay && ok) || typedChars[i] === c ? 'hit' : 'miss');
+      span.textContent = c;
+      return span;
+    }));
   }
   if (ok) {
     typeScore++;
