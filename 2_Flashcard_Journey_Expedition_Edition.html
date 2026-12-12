@@ -68,7 +68,7 @@
     </script>
     <style>
     </style>
-<link rel="stylesheet" href="assets/css/flashcards-liquid.css?v=2"/>
+<link rel="stylesheet" href="assets/css/flashcards-liquid.css?v=3"/>
 <link rel="icon" href="/favicon.ico" sizes="any"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
@@ -105,15 +105,21 @@
 
   <div class="fc-layout">
     <section class="fc-panel fc-decks" aria-labelledby="fc-decks-title">
-      <h2 id="fc-decks-title">Escolher baralho</h2>
-      <p class="fc-deck-help">Deslize para ver mais baralhos.</p>
+      <div class="fc-deck-head">
+        <h2 id="fc-decks-title">Escolher baralho</h2>
+        <div class="fc-deck-paging" role="group" aria-label="Percorrer baralhos">
+          <button class="fc-button" id="fc-back" type="button" aria-label="Baralhos anteriores" aria-controls="deck-picker"><span class="material-symbols-outlined fc-icon" aria-hidden="true">chevron_left</span></button>
+          <button class="fc-button" id="fc-next" type="button" aria-label="Próximos baralhos" aria-controls="deck-picker"><span class="material-symbols-outlined fc-icon" aria-hidden="true">chevron_right</span></button>
+        </div>
+      </div>
+      <p class="fc-deck-help">Deslize ou use as setas para escolher.</p>
       <div id="deck-picker" class="fc-deck-picker" role="group" aria-label="Baralhos de vocabulário"></div>
     </section>
 
     <section class="fc-panel fc-study" aria-labelledby="deck-label">
       <div class="fc-progress">
         <div><p class="fc-eyebrow">Estudo</p><h2 id="deck-label">Cartões de vocabulário</h2></div>
-        <span id="progress-text" aria-live="polite">1 / 10 Cards</span>
+        <span id="progress-text" aria-live="polite">1 / 10 cartões</span>
       </div>
       <div class="fc-progress-track" aria-hidden="true">
         <div id="progress-bar-fill" class="h-full w-[10%] transition-all duration-500"></div>
@@ -129,7 +135,7 @@
       <div id="card-container" class="card-flip-container fc-card" onclick="toggleFlip(this)">
         <div class="card-flip-inner">
           <div class="card-front fc-card-front">
-            <img id="card-image" alt="Ilustração do cartão" src=""/>
+            <img id="card-image" alt="Ilustração do cartão" style="display:none"/>
             <span id="card-emoji-placeholder" aria-hidden="true" style="display:none"></span>
             <span class="fc-card-hint"><span class="material-symbols-outlined fc-icon" aria-hidden="true">touch_app</span> Toque para virar</span>
           </div>
@@ -141,10 +147,12 @@
               <button type="button" onclick="event.stopPropagation(); speakWord(document.getElementById('card-word').innerText)" class="fc-button fc-button-primary"><span class="material-symbols-outlined fc-icon" aria-hidden="true">volume_up</span> Ouvir</button>
               <button type="button" onclick="event.stopPropagation(); translateWord()" class="fc-button"><span class="material-symbols-outlined fc-icon" aria-hidden="true">translate</span> Traduzir</button>
             </div>
+            <p class="fc-audio-status" id="fc-audio-status" role="status"></p>
             <div id="translate-bubble" class="hidden fc-translation" aria-live="polite">
               <p class="fc-eyebrow">Tradução</p>
               <p id="translate-result"></p>
               <p id="translate-example"></p>
+              <button type="button" class="fc-button" id="fc-translate-retry" hidden onclick="event.stopPropagation();translateWord()">Tentar novamente</button>
             </div>
           </div>
         </div>
@@ -165,6 +173,7 @@
       <section class="fc-panel fc-review" aria-labelledby="fc-review-title">
         <h2 id="fc-review-title">Revisão</h2>
         <div id="mastery-summary" aria-live="polite"></div>
+        <p class="fc-empty" id="fc-review-hint">Marque um cartão como favorito ou em aprendizado para revisar.</p>
         <div class="fc-review-actions">
           <button type="button" onclick="startQuickSession()" class="fc-button fc-button-primary"><span class="material-symbols-outlined fc-icon" aria-hidden="true">bolt</span> 5 cartões</button>
           <button type="button" onclick="shuffleActiveDeck()" class="fc-button"><span class="material-symbols-outlined fc-icon" aria-hidden="true">shuffle</span> Embaralhar</button>
@@ -179,7 +188,8 @@
       </details>
       <section class="fc-panel fc-extra" aria-labelledby="fc-extra-title">
         <h2 id="fc-extra-title">Conquistas</h2>
-        <div id="sticker-grid" class="grid grid-cols-4 gap-2"></div>
+        <div id="sticker-grid"></div>
+        <p class="fc-empty" id="fc-badge-hint">Complete um baralho para ganhar uma conquista.</p>
         <a href="5_Game_Pavilion_Forest_Edition.html#trophies" class="fc-button"><span class="material-symbols-outlined fc-icon" aria-hidden="true">emoji_events</span> Ver álbum</a>
         <a href="3_Dialogue_Expedition_Yara_Turn.html" class="fc-button"><span class="material-symbols-outlined fc-icon" aria-hidden="true">chat_bubble</span> Praticar diálogo com a Yara</a>
       </section>
@@ -195,7 +205,7 @@
 <script src="streak-overlay.js?v=land1"></script>
 <script src="levelup-overlay.js?v=land1"></script>
 <script src="badge-toast.js?v=c52d7db"></script>
-<script src="flashcards.js?v=fc2"></script>
+<script src="flashcards.js?v=fc3"></script>
 <script src="components.js?v=seg6"></script>
 <script>
     const flashcard = document.getElementById('card-container');
@@ -217,64 +227,70 @@
     Components.mount('mobile-nav-placeholder', Components.renderMobileNav('flashcards'));
     Components.mount('footer-placeholder', Components.renderFooter());
 
-    const BADGE_ICONS = {
-        tree_warden:  { icon: 'eco',           color: 'text-emerald-500', bg: 'bg-emerald-500/20', border: 'border-emerald-500/30' },
-        fast_tracker: { icon: 'rocket_launch',  color: 'text-pink-500',    bg: 'bg-pink-500/20',    border: 'border-pink-500/30' },
-        explorer:     { icon: 'style',          color: 'text-pink-500',    bg: 'bg-pink-500/20',    border: 'border-pink-500/30' },
-        chat_master:  { icon: 'chat_bubble',    color: 'text-emerald-500', bg: 'bg-emerald-500/20', border: 'border-emerald-500/30' },
-        game_hero:    { icon: 'sports_esports', color: 'text-pink-500',    bg: 'bg-pink-500/20',    border: 'border-pink-500/30' },
-        forest_sage:  { icon: 'auto_awesome',   color: 'text-emerald-500', bg: 'bg-emerald-500/20', border: 'border-emerald-500/30' },
+    const badgeIcons = {
+        tree_warden: 'eco', fast_tracker: 'rocket_launch', explorer: 'style',
+        chat_master: 'chat_bubble', game_hero: 'sports_esports', forest_sage: 'auto_awesome',
     };
-
     function renderStickers() {
-        const badges = Store.state.badges.slice(0, 4);
-        const slots = 4;
-        let html = badges.map(id => {
-            const b = BADGE_ICONS[id] || { icon: 'star', color: 'text-white', bg: 'bg-white/10', border: 'border-white/20' };
-            return `<div class="aspect-square ${b.bg} rounded-full flex items-center justify-center shadow-inner border ${b.border}">
-                <span class="material-symbols-outlined text-3xl ${b.color}" style="font-variation-settings: 'FILL' 1;">${b.icon}</span>
-            </div>`;
-        }).join('');
-        for (let i = badges.length; i < slots; i++) {
-            html += `<div class="aspect-square bg-white/5 rounded-full flex items-center justify-center shadow-inner border-2 border-dashed border-white/20 opacity-40">
-                <span class="material-symbols-outlined text-2xl text-white/40">add</span>
-            </div>`;
+        const badges = (Store.state.badges || []).slice(0, 4);
+        const grid = document.getElementById('sticker-grid');
+        grid.replaceChildren();
+        grid.setAttribute('role', 'img');
+        grid.setAttribute('aria-label', `${badges.length} de 4 espaços de conquistas preenchidos`);
+        document.getElementById('fc-badge-hint').hidden = badges.length > 0;
+        for (let i = 0; i < 4; i++) {
+            const slot = document.createElement('span');
+            slot.setAttribute('aria-hidden', 'true');
+            slot.className = 'material-symbols-outlined fc-badge' + (badges[i] ? ' earned' : '');
+            slot.textContent = badges[i] ? (badgeIcons[badges[i]] || 'star') : 'lock';
+            grid.appendChild(slot);
         }
-        document.getElementById('sticker-grid').innerHTML = html;
     }
-
     renderStickers();
     document.addEventListener('stateChanged', renderStickers);
 
-    // ── Translation ───────────────────────────────────────────────────────────
+    // A late response must not attach itself to a different card.
+    let translationVersion = 0;
+    function resetTranslation() {
+        translationVersion++;
+        document.getElementById('translate-bubble').classList.add('hidden');
+        document.getElementById('translate-result').textContent = '';
+        document.getElementById('translate-example').textContent = '';
+    }
     async function translateWord() {
-        const word    = document.getElementById('card-word').innerText.trim();
-        const bubble  = document.getElementById('translate-bubble');
-        const result  = document.getElementById('translate-result');
+        const version = ++translationVersion;
+        const word = document.getElementById('card-word').textContent.trim();
+        const bubble = document.getElementById('translate-bubble');
+        const result = document.getElementById('translate-result');
         const example = document.getElementById('translate-example');
-
-        // Get language from settings
-        const settings = JSON.parse(localStorage.getItem('capySettings') || '{}');
-        const lang     = settings.translateLang || 'Portuguese';
-
+        const retry = document.getElementById('fc-translate-retry');
+        retry.hidden = true;
         bubble.classList.remove('hidden');
-        result.textContent  = 'Traduzindo…';
+        bubble.dataset.state = 'loading';
+        result.textContent = 'Traduzindo…';
         example.textContent = '';
-
+        let lang = 'Portuguese';
+        try { lang = JSON.parse(localStorage.getItem('capySettings') || '{}').translateLang || lang; }
+        catch (_) { /* keep the default language */ }
         try {
-            const res  = await fetch('/api/translate', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+            const res = await fetch('/api/translate', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ word, targetLang: lang })
             });
+            if (!res.ok) throw new Error('translation');
             const data = await res.json();
-            const raw  = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-            const clean = raw.replace(/```json/gi,'').replace(/```/g,'').trim();
-            const obj   = JSON.parse(clean);
-            result.textContent  = obj.translation || '—';
-            example.textContent = obj.example     || '';
-        } catch(e) {
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+            const obj = JSON.parse(raw.replace(/```json|```/gi, '').trim());
+            if (version !== translationVersion) return;
+            if (typeof obj.translation !== 'string' || !obj.translation.trim()) throw new Error('empty');
+            bubble.dataset.state = 'success';
+            result.textContent = obj.translation;
+            example.textContent = typeof obj.example === 'string' ? obj.example : '';
+        } catch (_) {
+            if (version !== translationVersion) return;
+            bubble.dataset.state = 'error';
             result.textContent = 'Tradução indisponível';
+            retry.hidden = false;
         }
     }
 </script>
