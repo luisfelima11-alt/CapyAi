@@ -2465,10 +2465,24 @@ function renderGram() {
 // TOOL 6: SPEAKING PRACTICE
 // ══════════════════════════════════════════════════════════════════════════════
 let isListening  = false;
+let englishSpeechTurn = 0;
+const skippedEnglishPhrases = new Set();
+
+function isEnglishDay3Speech() {
+  return GUIDED_MODE && miniNum === 3 && _lessonLanguage() === 'en'
+    && activeSteps[guidedStep] === 'speak' && guidedStep === activeSteps.length - 1;
+}
+
+function canSkipFinalSpeech() {
+  return isEnglishDay3Speech() && speakIdx === (shuffledSpeak.length || currentLesson.speak.length) - 1
+    && getLessonProgress(currentLesson.id).tools.build === true;
+}
 
 function renderSpeak() {
   const phrases = shuffledSpeak.length ? shuffledSpeak : currentLesson.speak;
   const phrase  = phrases[speakIdx];
+  const finalSkip = canSkipFinalSpeech();
+  const skipped = i => isEnglishDay3Speech() && skippedEnglishPhrases.has(i);
   document.getElementById('panel-speak').innerHTML = `
     <div class="space-y-5">
       <div class="text-center bg-gradient-to-br from-teal-50 to-cyan-50 rounded-3xl border border-teal-100 p-6">
@@ -2494,9 +2508,9 @@ function renderSpeak() {
         <div class="space-y-2">
           ${phrases.map((p,i) => `
             <div class="flex items-center gap-3">
-              <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 ${i<speakIdx?'bg-emerald-500 text-white':i===speakIdx?'bg-teal-500 text-white':'bg-slate-100 text-slate-400'}">${i<speakIdx?'✓':i+1}</span>
+              <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 ${i<speakIdx&&!skipped(i)?'bg-emerald-500 text-white':i===speakIdx?'bg-teal-500 text-white':'bg-slate-100 text-slate-400'}">${i<speakIdx&&!skipped(i)?'✓':i+1}</span>
               <span class="text-sm ${i===speakIdx?'font-bold text-navy':'text-slate-500'}">${p}</span>
-              ${i < speakIdx ? '<span class="ml-auto text-emerald-500 text-xs font-bold">✓ Feito</span>' : ''}
+              ${i < speakIdx ? (skipped(i) ? '<span class="ml-auto text-slate-500 text-xs font-bold">Pulada</span>' : '<span class="ml-auto text-emerald-500 text-xs font-bold">✓ Feito</span>') : ''}
             </div>
           `).join('')}
         </div>
@@ -2504,13 +2518,15 @@ function renderSpeak() {
 
       <div class="flex gap-3">
         ${speakIdx > 0 ? `<button onclick="speakIdx--;renderSpeak()" class="px-4 py-3 bg-slate-100 text-slate-600 font-bold rounded-2xl text-sm hover:bg-slate-200">‹ Anterior</button>` : ''}
-        <button onclick="skipSpeak()" class="flex-1 py-3 bg-white border-2 border-slate-200 text-slate-500 font-bold rounded-2xl text-sm hover:bg-slate-50">Pular →</button>
+        <button onclick="skipSpeak()" class="flex-1 py-3 bg-white border-2 border-slate-200 text-slate-500 font-bold rounded-2xl text-sm hover:bg-slate-50">${finalSkip ? 'Pular esta última frase' : 'Pular →'}</button>
       </div>
+      ${finalSkip ? '<p class="text-center text-sm text-slate-600">O dia será concluído pelo exercício de montar frases. Pular não dá XP nem conta na missão de fala.</p>' : ''}
     </div>
   `;
 }
 
 async function toggleMic(phrase) {
+  const turn = englishSpeechTurn;
   const btn  = document.getElementById('mic-btn');
   const hint = document.getElementById('mic-hint');
 
@@ -2527,6 +2543,7 @@ async function toggleMic(phrase) {
     }
     const lang = _lessonLanguage();
     const { text, empty, error } = await CapyMic.stopAndTranscribe({ lang });
+    if (turn !== englishSpeechTurn) return; // resposta tardia de uma tentativa pulada
     if (empty)  { showSpeakFeedback(false, '(nada foi ouvido)', phrase); return; }
     // Falha TÉCNICA (limite diário, rede, etc.) — nunca compara isto com a
     // frase-alvo. Antes, o texto do erro entrava em showSpeakFeedback como se
@@ -2555,14 +2572,19 @@ async function toggleMic(phrase) {
   if (hint) hint.textContent = 'Toque de novo para enviar';
   const started = await CapyMic.start({
     onError: (kind) => {
+      if (turn !== englishSpeechTurn) return;
       isListening = false;
       if (btn)  { btn.style.background = ''; btn.style.boxShadow = ''; }
       if (hint) hint.textContent = 'Toque para falar';
       showSpeakError(kind === 'not_supported' ? 'Microfone não suportado neste navegador.' : 'Permita o microfone para praticar a fala.', phrase);
     },
     // A trava de 15s parou o gravador: segue como se o aluno tivesse tocado de novo.
-    onAutoStop: () => { if (isListening) toggleMic(phrase); }
+    onAutoStop: () => { if (turn === englishSpeechTurn && isListening) toggleMic(phrase); }
   });
+  if (turn !== englishSpeechTurn) {
+    if (started && !isListening) CapyMic.cancel();
+    return;
+  }
   if (!started) isListening = false;
 }
 
@@ -2586,12 +2608,14 @@ function showSpeakFeedback(ok, spoken, target) {
     fb.innerHTML = `<div class="text-emerald-500 font-extrabold text-xl mb-1">🎉 Excelente!</div>
                     <p class="text-sm text-slate-500">Você disse: "<span class="font-bold text-navy">${spoken}</span>"</p>`;
     fb.className = 'bg-emerald-50 border border-emerald-200 rounded-3xl p-5 text-center shadow-sm';
+    if (isEnglishDay3Speech()) skippedEnglishPhrases.delete(speakIdx);
+    const turn = englishSpeechTurn;
     const nextIdx = speakIdx + 1;
     if (window.Store) Store.questProgress('speak_ok', 1);
     if (nextIdx >= (shuffledSpeak.length || currentLesson.speak.length)) {
       markToolDone(currentLesson.id, 'speak');
     }
-    setTimeout(() => { speakIdx = Math.min(nextIdx, (shuffledSpeak.length || currentLesson.speak.length)-1); renderSpeak(); }, 1500);
+    setTimeout(() => { if (turn !== englishSpeechTurn) return; speakIdx = Math.min(nextIdx, (shuffledSpeak.length || currentLesson.speak.length)-1); renderSpeak(); }, 1500);
   } else {
     // Record the phrase word as weak (find matching vocab)
     const wv = currentLesson.vocab.find(v => _lessonLower(target).includes(_lessonLower(v.en)));
@@ -2606,6 +2630,14 @@ function showSpeakFeedback(ok, spoken, target) {
 }
 
 function skipSpeak() {
+  if (isEnglishDay3Speech()) {
+    englishSpeechTurn++;
+    if (isListening) { isListening = false; window.CapyMic?.cancel?.(); }
+    skippedEnglishPhrases.add(speakIdx);
+    // Fecha apenas o dia pelo Builder. Nunca passa por markToolDone('speak')
+    // nem pelo caminho de pontuação da pronúncia.
+    if (canSkipFinalSpeech()) { guidedNextStep(); return; }
+  }
   if (speakIdx < (shuffledSpeak.length || currentLesson.speak.length) - 1) { speakIdx++; renderSpeak(); }
 }
 
@@ -2863,7 +2895,7 @@ function renderTyping() {
       <button onclick="checkTyping()" class="w-full py-3 bg-navy text-white font-bold rounded-2xl shadow-md hover:bg-navy/90 transition-all">
         ✓ Verificar
       </button>
-      <p class="text-center text-xs font-bold text-emerald-600">✓ ${typeScore} corretas · 💡 ${typeHints} hints</p>
+      <p class="text-center text-xs font-bold text-emerald-600">✓ ${typeScore} corretas · 💡 <span id="type-hint-count" role="status">${typeHintLabel()}</span></p>
     </div>
   `;
   if (!typeChecked) setTimeout(() => document.getElementById('type-input')?.focus(), 100);
@@ -2905,8 +2937,11 @@ function checkTyping() {
     setTimeout(() => { typeChecked=false; renderTyping(); }, 2000);
   }
 }
+function typeHintLabel() {
+  return typeHints + (typeHints === 1 ? ' dica usada' : ' dicas usadas');
+}
 function useTypeHint() {
-  typeHints++;
+  if (typeChecked) return;
   const vocab  = typingVocab();
   const card   = vocab[typeIdx];
   const isEnToPt = typeMode === 'en-to-pt';
@@ -2914,6 +2949,9 @@ function useTypeHint() {
   const input    = document.getElementById('type-input');
   if (!input) return;
   const curr = input.value;
+  if (curr === correct) { input.focus(); return; }
+  typeHints++;
+  document.getElementById('type-hint-count').textContent = typeHintLabel();
   input.value = correct.substring(0, curr.length + 1);
   input.focus();
 }
@@ -3116,7 +3154,7 @@ function renderScramble() {
         `).join('')}
       </div>
 
-      <div id="scramble-feedback" class="hidden text-center py-2.5 rounded-2xl font-bold text-sm"></div>
+      <div id="scramble-feedback" role="status" class="hidden text-center py-2.5 rounded-2xl font-bold text-sm"></div>
 
       <div class="flex gap-3">
         <button onclick="scrambleClear()" class="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-2xl text-sm">✕ Limpar</button>
@@ -3144,13 +3182,15 @@ function scramblePressLetter(idx, letter) {
   const tile = document.getElementById(`stile-${idx}`);
   if (!tile || tile.classList.contains('used')) return;
   tile.classList.add('used');
+  document.getElementById('scramble-feedback')?.classList.add('hidden');
   scrambleInput.push({ letter, tileIdx: idx });
   renderScrambleBoxes();
   // Auto-check when all boxes filled
   const words = getScrambleWords();
   const card = words[scrambleIdx];
   if (scrambleInput.length === card.en.length) {
-    setTimeout(() => scrambleCheckNow(), 400);
+    const attempt = scrambleInput;
+    setTimeout(() => { if (attempt === scrambleInput) scrambleCheckNow(); }, 400);
   }
 }
 function scrambleClear() {
@@ -3203,12 +3243,12 @@ function scrambleCheckNow() {
     avancarDepois('scramble', 1200, acabou && renderScrambleFinish, renderScramble);
   } else {
     recordWeakWord(currentLesson.id, card, 'scramble');
+    scrambleClear();
     if (fb) {
       fb.className = 'text-center py-2.5 rounded-2xl font-bold text-sm bg-red-100 text-red-600';
       fb.textContent = '🔄 Tente novamente!';
       fb.classList.remove('hidden');
     }
-    scrambleClear();
   }
 }
 function renderScrambleFinish() {
