@@ -34,6 +34,21 @@ sessão passa pela revisão dela antes de ir ao ar, para não quebrar o site.
     **preview**, e o domínio fica no deploy anterior.
   - Depois do merge, pegue a URL do deploy do commit de merge, que está no status "Vercel" do commit
     ou no `npx vercel ls`, e rode `vercel promote` (veja "Deployment and branches").
+  - **Antes de promover: as duas verificações abaixo precisam passar no mesmo deploy do commit de merge.**
+    1. **Destino:** confirme a equipe e o projeto `capy-yara-adventures`, o commit exato da
+       `sync/estado-producao` e o domínio de produção `capyenglish.com.br`. Não use o deploy
+       mais recente só por ser o mais recente.
+    2. **Trilha de inglês:** abra a URL dessa prévia no navegador, como aluno de teste aprovado,
+       sem usar contas ou progresso de alunos reais. Entre na trilha de inglês, abra o Dia 1,
+       toque um áudio de verdade (confirme que a reprodução começa e avança), conclua a etapa,
+       recarregue para confirmar que o progresso persistiu e abra o próximo dia. Repita os
+       controles críticos em viewport móvel. Não trate viewport móvel como Safari em iPhone real.
+       Os testes simulados da CI complementam essa prova, mas não a substituem. Se a alteração
+       mexer em uma atividade específica, teste também o caminho afetado.
+    Se uma verificação falhar ou ficar sem evidência (inclusive por falta de conta de teste),
+    **não promova**. Registre URL da prévia, SHA, etapa e resultado no PR e corrija ou destrave
+    o teste antes de repetir. Este é um passo obrigatório do fluxo da sessão mestre, não um
+    bloqueio configurado na Vercel.
   - O promote leva junto os domínios e os crons.
   - Se um dia a Production Branch da Vercel passar a ser a `sync/estado-producao` (Settings → Git, quem
     muda é o Luis), o promote deixa de ser necessário. Atualize este arquivo quando isso acontecer;
