@@ -118,6 +118,7 @@ test('visitante: a palavra fica no aparelho e aparece o convite para criar conta
 
   // A página do caderno mostra a palavra do aparelho.
   await page.goto('/smart_notebook.html');
+  await page.locator('#np-words').click();
   await expect(page.locator('.nb-palavra')).toHaveCount(1);
   await expect(page.locator('#nb-visitante')).toBeVisible();
 });
@@ -126,6 +127,7 @@ test('ao entrar, as palavras salvas sem conta vão para a conta', async ({ page 
   const local = [{ en: 'tractor', pt: 'trator', ctx: 'The tractor is red.', lang: 'en', criadaEm: 1000 }];
   const pedidos = await preparar(page, { local, words: [] });
   await page.goto('/smart_notebook.html');
+  await page.locator('#np-words').click();
   await expect(page.locator('#nb-vazio')).toBeVisible();
   const imp = pedidos.find(p => p.url === '/api/notebook/importar');
   expect(imp.body.words).toEqual(local);
@@ -143,6 +145,7 @@ test('página: lista só as salvas, busca sem acento, filtra e tira do caderno',
   ];
   const pedidos = await preparar(page, { words });
   await page.goto('/smart_notebook.html');
+  await page.locator('#np-words').click();
   await expect(page.locator('.nb-palavra')).toHaveCount(2);
   await expect(page.locator('#nb-total')).toHaveText('2');
   await expect(page.locator('#nb-dominadas')).toHaveText('1');
@@ -172,6 +175,7 @@ test('revisão do dia: lembrei/não lembrei atualizam a palavra e dão +10 XP um
   ];
   const pedidos = await preparar(page, { words });
   await page.goto('/smart_notebook.html');
+  await page.locator('#np-words').click();
   await expect(page.locator('#nb-vencidas')).toHaveText('2 palavras esperando');
   await expect(page.locator('#nb-revisar')).toHaveText('Revisar 2 palavras');
   await page.waitForFunction(() => window.Store && Store.addXP);
@@ -206,6 +210,7 @@ test('revisão do dia: lembrei/não lembrei atualizam a palavra e dão +10 XP um
 
   // Mesmo dia, outra revisão (a página recarregada com as mesmas vencidas): sem XP de novo.
   await page.reload();
+  await page.locator('#np-words').click();
   await page.waitForFunction(() => window.Store && Store.addXP);
   await page.evaluate(() => {
     window.__xp = [];
@@ -226,8 +231,34 @@ test.describe('celular', () => {
     await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Mais/ }).tap();
     await page.locator('#more-sheet').getByRole('button', { name: /Smart Notebook/ }).tap();
     await page.waitForURL(/\/smart_notebook\.html$/);
+    await expect(page.locator('#np-title')).toBeVisible();
+    await page.locator('#np-words').tap();
     await expect(page.locator('#nb-vazio')).toBeVisible();
     const largura = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(largura).toBeLessThanOrEqual(390);
   });
+});
+
+test('páginas: anotações, tarefa e lousa sobrevivem à recarga e saem da tela ao trocar de conta', async ({ page }) => {
+  await preparar(page);
+  await page.goto('/smart_notebook.html');
+  await page.locator('#np-title').fill('At the airport');
+  await page.locator('#np-blocks textarea').fill('Where is the check-in counter?');
+  await page.locator('[data-add=task]').click();
+  await page.locator('[data-kind=task] input').check();
+  await page.locator('[data-add=draw]').click();
+  const canvas = page.locator('canvas.np-paper');
+  await canvas.click();
+  const saved = await canvas.evaluate(el => el.toDataURL());
+  await page.locator('#np-add').click();
+  await page.locator('#np-title').fill('Página 2');
+  await page.reload();
+  await expect(page.locator('#np-title')).toHaveValue('Página 2');
+  await page.locator('#np-select').selectOption('0');
+  await expect(page.locator('[data-kind=text] textarea')).toHaveValue('Where is the check-in counter?');
+  await expect(page.locator('[data-kind=task] input')).toBeChecked();
+  expect(await canvas.evaluate(el => el.toDataURL())).toBe(saved);
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent('capy:session', { detail:null })));
+  await expect(page.locator('#np-editor')).toBeHidden();
+  await expect(page.locator('#np-blocks textarea')).toHaveCount(0);
 });
