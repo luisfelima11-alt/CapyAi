@@ -1094,6 +1094,10 @@ const AULAS = typeof window.CapyAdminAulas === 'function'
   : null;
 if (AULAS) { Object.assign(TITULOS, AULAS.titulos); Object.assign(TELAS, AULAS.telas); }
 
+const DESAFIO = typeof window.CapyAdminDesafio === 'function'
+  ? window.CapyAdminDesafio({ el, montar, copiar }) : null;
+if (DESAFIO) { Object.assign(TITULOS, DESAFIO.titulos); Object.assign(TELAS, DESAFIO.telas); }
+
 // ── Boot ───────────────────────────────────────────────────────────────────
 Auth.ready().then(user => {
   if (!user || user.role === 'guest') showGate('deslogado');
