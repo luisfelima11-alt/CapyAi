@@ -18,16 +18,20 @@ test('revisões de três dias apontam para aulas publicadas com vocabulário e t
     assert.ok(CapyRevisaoCatalog[course].lessons.some(l => l.n === Number(lesson)), key);
     assert.ok(pack.tip && pack.transfer);
     assert.equal(pack.vocab.length, 6);
-    assert.equal(pack.choose.length, 4);
-    assert.equal(pack.fill.length, 4);
-    assert.equal(pack.speak.length, 3);
-    for (const [situation, ...options] of pack.choose) {
-      assert.ok(situation && options.every(Boolean) && new Set(options).size === 3, key);
+    assert.equal(pack.days.length, 3);
+    for (const [day, cards] of pack.days.entries()) {
+      assert.equal(cards.length, 20);
+      assert.equal(new Set(cards.map(c => c.prompt)).size, 20);
+      assert.equal(cards.filter(c => c.type === 'record').length, 1);
+      assert.equal(cards.filter(c => c.type === 'listen').length, 5);
+      assert.ok(new Set(cards.map(c => c.type)).size >= 5);
+      for (const item of cards) {
+        assert.ok(item.prompt && item.model && !/[{}]/.test(item.model), key);
+        if (item.type === 'choose') assert.ok(new Set(item.options).size === 3 && item.options.includes(item.model));
+        if (item.type === 'fill') assert.equal(item.sentence.replace('___', item.answer), item.model);
+        if (item.type === 'order') assert.ok(item.model.split(/\s+/).length > 1, key + ' / ' + day);
+      }
     }
-    for (const [situation, sentence, answers] of pack.fill) {
-      assert.ok(situation && sentence.match(/___/g)?.length === 1 && answers.length && answers.every(Boolean), key);
-    }
-    for (const [scene, model] of pack.speak) assert.ok(scene && model, key);
   }
 });
 
@@ -37,7 +41,7 @@ test('carrega conteúdo antes da interface e mantém a trilha fora da revisão',
   const ui = html.indexOf('course-review.js?');
   assert.ok(content > 0 && ui > content);
   const source = read('assets/js/pages/course-review.js');
-  assert.match(source, /capy-course-review-days-v1:/);
+  assert.match(source, /capy-course-review-days-v2:/);
   assert.match(source, /capy-course-review-v1:/);
   assert.doesNotMatch(source, /learn\.html|lessons\.html|fetch\(|addXP/);
 });
