@@ -4591,6 +4591,46 @@ module.exports = async (req, res) => {
         });
     }
 
+    // Alunos particulares (11/dez/2026): o Luis marca à mão, na ficha do admin,
+    // quem faz aula particular com ele, com o plano das aulas, o valor e o dia
+    // do pagamento. Uma linha sintética só do admin (`__` fica fora das
+    // varreduras de alunos); o aluno nunca vê.
+    const PARTICULARES_LINHA = '__admin_particulares';
+    function particularLimpo(v) {
+        if (!v || typeof v !== 'object') return null;
+        const plano = sanitizeStoredJson(String(v.plano || '').trim().slice(0, 60));
+        const valor = Number(v.valor);
+        const dia = Number(v.diaPagamento);
+        return {
+            plano,
+            valor: Number.isFinite(valor) && valor >= 0 && valor <= 100000 ? Math.round(valor * 100) / 100 : null,
+            diaPagamento: Number.isInteger(dia) && dia >= 1 && dia <= 31 ? dia : null,
+            desde: typeof v.desde === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.desde) ? v.desde : null,
+        };
+    }
+    async function lerParticulares() {
+        try {
+            const linhas = await sb(`/user_state?user_id=eq.${PARTICULARES_LINHA}&select=data`);
+            const mapa = linhas && linhas[0] && linhas[0].data && linhas[0].data.alunos;
+            const limpo = {};
+            if (mapa && typeof mapa === 'object') {
+                for (const [id, v] of Object.entries(mapa)) {
+                    if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) continue;
+                    const p = particularLimpo(v);
+                    if (p) limpo[id] = p;
+                }
+            }
+            return limpo;
+        } catch (e) { return {}; }
+    }
+    async function gravarParticulares(alunos) {
+        await sb('/user_state', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify({ user_id: PARTICULARES_LINHA, data: { alunos }, updated_at: new Date().toISOString() }),
+        });
+    }
+
     async function gravarMemoria(appUserId, fatos) {
         await sb('/user_state', {
             method: 'POST',
@@ -6819,7 +6859,11 @@ Rules:
     // two always agree.
     if (req.method === 'GET' && url === '/api/admin/students') {
         if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
-        res.status(200).json(await buildStudentRoster());
+        const [roster, particulares] = await Promise.all([buildStudentRoster(), lerParticulares()]);
+        if (roster && Array.isArray(roster.students)) {
+            roster.students = roster.students.map(a => (particulares[a.id] ? { ...a, particular: particulares[a.id] } : a));
+        }
+        res.status(200).json(roster);
         return;
     }
 
@@ -6835,7 +6879,7 @@ Rules:
         const id = String(new URL(req.url, 'http://localhost').searchParams.get('id') || '');
         if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) { res.status(400).json({ error: 'aluno_invalido' }); return; }
         const enc = encodeURIComponent(id);
-        const [contas, estados, perfis, campanha, notas, fatos, voz] = await Promise.all([
+        const [contas, estados, perfis, campanha, notas, fatos, voz, particulares] = await Promise.all([
             sb(`/accounts?id=eq.${enc}&select=id,name,email,created_at`),
             sb(`/user_state?user_id=eq.${enc}&select=data,updated_at`),
             sb(`/user_profiles?id=eq.${enc}&select=plan,plan_expires_at,kiwify_subscription_id,english_level,goals,interests,interests_detail`),
@@ -6843,6 +6887,7 @@ Rules:
             lerNotas(id),
             memoriaDoAluno(id),
             consumoVozDoMes(id),
+            lerParticulares(),
         ]);
         const conta = contas && contas[0];
         if (!conta) { res.status(404).json({ error: 'aluno_nao_encontrado' }); return; }
@@ -6877,6 +6922,7 @@ Rules:
             voz: { minutos: voz ? Number(voz.minutos.toFixed(1)) : null, cota: VOZ_MINUTOS_MES[plano] || 0 },
             memoria: fatos.map(f => ({ id: f.id, texto: f.texto, tipo: f.tipo, em: f.em, canal: f.canal })),
             notas,
+            particular: particulares[id] || null,
         });
         return;
     }
@@ -7243,6 +7289,31 @@ Rules:
         }
 
         res.status(404).json({ error: 'not_found' });
+        return;
+    }
+
+    // POST /api/admin/particular {aluno, ativo, plano, valor, diaPagamento}
+    // → marca (ou desmarca, com ativo:false) um aluno particular.
+    if (req.method === 'POST' && url === '/api/admin/particular') {
+        assertCsrf(req);
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const body = (await readBody(req)) || {};
+        const aluno = String(body.aluno || '');
+        if (!/^[A-Za-z0-9_-]{1,80}$/.test(aluno)) { res.status(400).json({ error: 'aluno_invalido' }); return; }
+        const conta = await sb(`/accounts?id=eq.${encodeURIComponent(aluno)}&select=id&limit=1`);
+        if (!Array.isArray(conta) || !conta.length) { res.status(404).json({ error: 'aluno_nao_encontrado' }); return; }
+        const alunos = await lerParticulares();
+        if (body.ativo === false) {
+            delete alunos[aluno];
+        } else {
+            const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+            const p = particularLimpo({ ...body, desde: (alunos[aluno] && alunos[aluno].desde) || hoje });
+            if (body.valor !== undefined && body.valor !== '' && body.valor !== null && p.valor === null) { res.status(400).json({ error: 'valor_invalido' }); return; }
+            if (body.diaPagamento !== undefined && body.diaPagamento !== '' && body.diaPagamento !== null && p.diaPagamento === null) { res.status(400).json({ error: 'dia_invalido' }); return; }
+            alunos[aluno] = p;
+        }
+        await gravarParticulares(alunos);
+        res.status(200).json({ ok: true, particular: alunos[aluno] || null });
         return;
     }
 
