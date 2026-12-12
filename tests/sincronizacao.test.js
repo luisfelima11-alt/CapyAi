@@ -46,6 +46,9 @@ global.fetch = async (url, opts = {}) => {
     const porId = eq('id'), porAuth = eq('auth_user_id');
     return resposta(200, banco.accounts.filter(a => (porId && a.id === porId) || (porAuth && a.auth_user_id === porAuth)));
   }
+  if (tabela === 'atividade_diaria' && metodo === 'GET') {
+    return resposta(200, (banco.atividade || []).filter(l => l.user_id === eq('user_id')));
+  }
   if (tabela === 'user_state' && metodo === 'GET') {
     const linha = banco.user_state.get(eq('user_id'));
     return resposta(200, linha ? [linha] : []);
@@ -294,4 +297,45 @@ test('store: aba que volta a ficar visível lê o servidor de novo', async () =>
   servidor.ouvintes.visibilitychange();
   await esperar();
   assert.equal(servidor.gets, antes + 1);
+});
+
+// ── Os dias praticados (mini calendário da home, 12/dez/2026) ────────────────
+test('servidor: dias praticados não somem e o GET traz os dias da atividade_diaria', async () => {
+  banco.user_state.clear();
+  await chamar('POST', '/api/db', { type: 'state', payload: { xp: 100, diasPraticados: ['2025-01-08', '2025-01-10'] } });
+  await chamar('POST', '/api/db', { type: 'state', payload: { xp: 100, diasPraticados: [] } });
+  assert.deepEqual([...salvo().diasPraticados].sort(), ['2025-01-08', '2025-01-10'], 'aparelho atrasado não apaga os dias');
+
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const ontem = new Date(Date.parse(hoje + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
+  const anteontem = new Date(Date.parse(hoje + 'T12:00:00Z') - 2 * 86400000).toISOString().slice(0, 10);
+  banco.atividade = [
+    { user_id: 'acc-ana', dia: ontem, minis: 2, xp: 40 },
+    { user_id: 'acc-ana', dia: anteontem, minis: 0, xp: 0 },     // abriu e não praticou
+    { user_id: 'acc-bia', dia: hoje, minis: 1, xp: 10 },         // outra aluna
+  ];
+  const r = await chamar('GET', '/api/db?type=state');
+  assert.equal(r.status, 200);
+  assert.ok(r.json.diasPraticados.includes(ontem), 'o dia com prática vem da atividade_diaria');
+  assert.ok(!r.json.diasPraticados.includes(anteontem), 'dia sem prática não conta');
+  assert.ok(!r.json.diasPraticados.includes(hoje), 'dia de outra aluna não entra');
+  assert.ok(r.json.diasPraticados.includes('2025-01-08'));
+  banco.atividade = [];
+});
+
+test('store: praticar marca o dia, e os dias de dois aparelhos se juntam', async () => {
+  const loja = new Map([
+    ['capySession', JSON.stringify(ANA)],
+    ['capyYaraState', JSON.stringify({ xp: 100, streakDays: 2, lastPracticeDate: '2026-11-12', lastQuestDate: '2026-11-13', streakSchema: 1 })],
+    ['capyPlanSyncedAt', String(Date.parse('2026-11-13T14:59:00Z'))],
+  ]);
+  const servidor = { estado: { xp: 100, diasPraticados: ['2026-11-03', '2026-11-05'] }, posts: [] };
+  const Store = abrirPagina({ loja, servidor, auth: { usuario: ANA } });
+  Store.init();
+  await esperar();
+  const dias = [...Store.state.diasPraticados];
+  for (const d of ['2026-11-03', '2026-11-05', '2026-11-11', '2026-11-12']) assert.ok(dias.includes(d), `faltou ${d}`);
+  Store.addXP(10);                      // pratica hoje (13/11)
+  assert.ok(Store.state.diasPraticados.includes('2026-11-13'));
+  assert.ok(servidor.estado.diasPraticados.includes('2026-11-13'), 'o dia vai para o servidor');
 });

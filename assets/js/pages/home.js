@@ -24,10 +24,11 @@
         return nome.slice(0, 24);
     }
 
-    // Segunda a domingo da semana de hoje. "Feito" = dentro da sequência atual
-    // (streakDays dias terminando em lastPracticeDate): o app não guarda o
-    // histórico de dias, então um dia estudado antes de uma falha não aparece.
-    function semana(hoje, streak, ultimo) {
+    // Segunda a domingo da semana de hoje. "Feito" = dia em diasPraticados
+    // (a lista de dias com prática, sincronizada com a conta desde 12/dez) ou
+    // dentro da sequência atual (streakDays dias terminando em lastPracticeDate).
+    function semana(hoje, streak, ultimo, praticados) {
+        const feitos = new Set(Array.isArray(praticados) ? praticados : []);
         const dow = (new Date(hoje + 'T12:00:00Z').getUTCDay() + 6) % 7;
         const dias = [];
         for (let i = 0; i < 7; i++) {
@@ -35,7 +36,7 @@
             const gap = ultimo ? capyDiasEntre(dia, ultimo) : null;
             dias.push({
                 dia, n: Number(dia.slice(8)), letra: 'STQQSSD'[i],
-                feito: streak > 0 && gap !== null && gap >= 0 && gap < streak && dia <= hoje,
+                feito: dia <= hoje && (feitos.has(dia) || (streak > 0 && gap !== null && gap >= 0 && gap < streak)),
                 hoje: dia === hoje,
             });
         }
@@ -102,7 +103,7 @@
 
         const ol = $('home-semana');
         ol.textContent = '';
-        for (const d of semana(hojeBR(), s.streakDays || 0, s.lastPracticeDate || '')) {
+        for (const d of semana(hojeBR(), s.streakDays || 0, s.lastPracticeDate || '', s.diasPraticados)) {
             const li = document.createElement('li');
             li.className = 'dia text-center text-[10px] font-extrabold text-slate-500' + (d.feito ? ' feito' : '') + (d.hoje ? ' hoje' : '');
             li.textContent = d.letra;
