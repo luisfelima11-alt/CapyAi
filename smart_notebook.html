@@ -105,9 +105,13 @@
 
   <!-- Busca e filtros -->
   <section id="nb-ferramentas" class="flex flex-col gap-3">
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="text-lg font-black text-navy">Meu vocabulário</h2>
+      <button type="button" id="nb-limpar" class="hidden nb-btn text-sm text-pink-700 px-3 py-3">Limpar filtros</button>
+    </div>
     <label class="relative block">
       <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">search</span>
-      <input id="nb-busca" type="search" placeholder="Buscar palavra, tradução ou frase" autocomplete="off"
+      <input id="nb-busca" type="search" aria-label="Buscar por palavra, tradução, frase ou aula" placeholder="Buscar expressão, tradução ou aula" autocomplete="off"
              class="w-full rounded-full border-0 bg-white shadow-sm pl-12 pr-5 py-3 text-base font-semibold focus:ring-2 focus:ring-pink-400"/>
     </label>
     <div id="nb-status" class="flex flex-wrap gap-2">
@@ -120,10 +124,14 @@
       <select id="nb-idioma" class="rounded-full border-0 bg-white shadow-sm text-sm font-bold py-2 pl-4 pr-9"><option value="">Todos os idiomas</option></select>
       <select id="nb-origem" class="rounded-full border-0 bg-white shadow-sm text-sm font-bold py-2 pl-4 pr-9 max-w-[16rem]"><option value="">Todas as aulas</option></select>
     </div>
+    <div class="flex items-center justify-between flex-wrap gap-2">
+      <p id="nb-contagem" role="status" class="text-sm font-bold text-slate-600"></p>
+      <button type="button" id="nb-revisar-filtro" class="hidden nb-btn px-4 py-3 text-sm bg-navy text-white"></button>
+    </div>
   </section>
 
   <!-- Lista -->
-  <section id="nb-lista" class="flex flex-col gap-3" aria-live="polite"></section>
+  <section id="nb-lista" class="flex flex-col gap-3" aria-label="Palavras salvas"></section>
 
   <section id="nb-vazio" class="hidden rounded-[3rem] bg-white p-8 text-center shadow-sm">
     <div class="text-5xl">📒</div>
@@ -131,7 +139,7 @@
     <p class="text-slate-500 text-sm mt-2 max-w-sm mx-auto">Numa aula, toque em qualquer palavra para ver a tradução. No balão, toque em <b class="text-pink-500">＋ Smart Notebook</b> e ela aparece aqui.</p>
     <a href="classes.html" class="nb-btn inline-block mt-5 bg-pink-500 text-white px-6 py-3">Ir para as aulas</a>
   </section>
-  <p id="nb-sem-resultado" class="hidden text-center text-slate-500 font-semibold py-6">Nenhuma palavra com esse filtro.</p>
+  <p id="nb-sem-resultado" class="hidden text-center text-slate-500 font-semibold py-6">Nada encontrado. Tente menos termos ou limpe os filtros.</p>
   <p id="nb-carregando" class="text-center text-slate-400 font-semibold py-6">Abrindo seu caderno…</p>
 </main>
 
@@ -146,7 +154,7 @@
 <script src="components.js?v=seg6"></script>
 <script src="tts-fr.js?v=fr1"></script>
 <script src="tts-en.js?v=som2"></script>
-<script src="smart-notebook.js?v=nb1"></script>
+<script src="smart-notebook.js?v=nb2"></script>
 <script>
   Components.mount('top-nav-placeholder', Components.renderTopNav('notebook'));
   Components.mount('side-nav-placeholder', Components.renderSideNav('notebook'));
