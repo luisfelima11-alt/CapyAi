@@ -34,6 +34,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
 <script src="analytics.js?v=ga1" defer></script>
+<link rel="stylesheet" href="assets/css/pages/notebook-pages.css?v=np1"/>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen">
 <div id="top-nav-placeholder"></div>
@@ -41,6 +42,32 @@
 
 <main class="md:pl-32 pt-28 pb-32 md:pb-16 px-4 sm:px-6 max-w-3xl mx-auto flex flex-col gap-6">
 
+  <div id="np-tabs" hidden>
+    <button type="button" id="np-notes" aria-controls="np-editor">Meu caderno</button>
+    <button type="button" id="np-words" aria-controls="np-vocab">Vocabulário</button>
+  </div>
+  <section id="np-editor" hidden aria-label="Meu caderno">
+    <div class="np-row np-pages">
+      <select id="np-select" aria-label="Escolher página"></select>
+      <button type="button" id="np-add">＋ Nova página</button>
+    </div>
+    <div id="np-sheet">
+      <input id="np-title" maxlength="90" aria-label="Título da página" placeholder="Título da página" autocomplete="off"/>
+      <div id="np-blocks"></div>
+      <div id="np-tools" role="group" aria-label="Adicionar elemento">
+        <button type="button" data-add="text">＋ Texto</button>
+        <button type="button" data-add="note">Post-it</button>
+        <button type="button" data-add="task">☐ Tarefa</button>
+        <button type="button" data-add="draw">✎ Lousa</button>
+      </div>
+    </div>
+    <div class="np-row np-foot">
+      <span id="np-save" role="status"></span>
+      <button type="button" id="np-remove">Excluir página</button>
+    </div>
+    <p id="np-storage"></p>
+  </section>
+  <div id="np-vocab" class="flex flex-col gap-6">
   <!-- Hero -->
   <section class="relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-navy via-violet-950 to-pink-600 text-white p-7 sm:p-9">
     <div class="absolute -right-4 -top-4 text-7xl opacity-20 select-none" aria-hidden="true">📒</div>
@@ -141,6 +168,7 @@
   </section>
   <p id="nb-sem-resultado" class="hidden text-center text-slate-500 font-semibold py-6">Nada encontrado. Tente menos termos ou limpe os filtros.</p>
   <p id="nb-carregando" class="text-center text-slate-400 font-semibold py-6">Abrindo seu caderno…</p>
+  </div>
 </main>
 
 <div id="footer-placeholder"></div>
@@ -155,6 +183,7 @@
 <script src="tts-fr.js?v=fr1"></script>
 <script src="tts-en.js?v=som2"></script>
 <script src="smart-notebook.js?v=nb2"></script>
+<script src="assets/js/pages/notebook-pages.js?v=np1" defer></script>
 <script>
   Components.mount('top-nav-placeholder', Components.renderTopNav('notebook'));
   Components.mount('side-nav-placeholder', Components.renderSideNav('notebook'));
