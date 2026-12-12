@@ -426,6 +426,13 @@ function updateMasterySummary() {
     el.innerHTML = `<span class="text-emerald-300">✓ ${known} já sei</span><span class="text-amber-300">↻ ${learning} revisando</span><span class="text-pink-300">★ ${favoriteCount} favoritos</span>`;
     const reviewBtn = document.getElementById('review-learning-btn');
     if (reviewBtn) reviewBtn.disabled = learning === 0;
+    const reviewNow = document.getElementById('fc-review-now');
+    if (reviewNow) {
+        reviewNow.hidden = learning === 0;
+        document.getElementById('fc-review-now-label').textContent = learning === 1
+            ? 'Revisar 1 cartão difícil'
+            : `Revisar ${learning} cartões difíceis`;
+    }
     const favoriteBtn = document.getElementById('review-favorites-btn');
     if (favoriteBtn) favoriteBtn.disabled = favoriteCount === 0;
 }
