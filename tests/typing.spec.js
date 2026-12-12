@@ -63,3 +63,45 @@ test('o Typing termina depois dos cartões da tela (15), sem tentar um 16º', as
   await page.click('text=✓ Verificar');
   await expect(page.locator('#panel-typing')).toContainText('Typing Concluído!');
 });
+
+async function abrirNourriture(page, francesa) {
+  await page.route('**/api/**', route => route.fulfill({ status: 200, json: {} }));
+  await page.goto('/lessons.html?lesson=206&mini=2&guided=1');
+  await expect(page.locator('#type-input')).toBeVisible();
+  await page.evaluate(termo => {
+    shuffledVocab = currentLesson.vocab.filter(c => c.en.includes(termo));
+    typeIdx = 0; typeScore = 0; typeHints = 0; typeDone = false;
+    typeChecked = false; typeMode = 'pt-to-en'; renderTyping();
+  }, francesa);
+}
+
+test('La Nourriture aceita uma tradução PT para FR, sem exigir a barra', async ({page}) => {
+  await abrirNourriture(page, 'La baguette');
+  await page.locator('#type-input').fill('La baguette');
+  await page.locator('#type-input').press('Enter');
+  await expect(page.locator('#type-feedback-chars')).toHaveText('la baguette');
+  await expect(page.locator('#type-feedback-chars .miss')).toHaveCount(0);
+  await expect(page.locator('#panel-typing')).toContainText('Typing Concluído!');
+});
+
+test('La Nourriture aceita espaços e aspas em uma alternativa FR para PT', async ({page}) => {
+  await abrirNourriture(page, 'La baguette');
+  await page.getByRole('button', { name: /Modo:/ }).click();
+  await page.locator('#type-input').fill('«  A   baguete  »');
+  await page.locator('#type-input').press('Enter');
+  await expect(page.locator('#type-feedback-chars')).toHaveText('a baguete');
+  await expect(page.locator('#type-feedback-chars .miss')).toHaveCount(0);
+  await expect(page.locator('#panel-typing')).toContainText('Typing Concluído!');
+});
+
+test('La Nourriture exibe o apóstrofo original e não aprova outra palavra', async ({page}) => {
+  await abrirNourriture(page, 'jus d');
+  await page.locator('#type-input').fill('Le fromage');
+  await page.locator('#type-input').press('Enter');
+  await expect(page.locator('#type-feedback-chars .miss').first()).toBeVisible();
+  await expect(page.locator('#type-input')).toBeEnabled();
+  await page.locator('#type-input').fill('Le jus d ’ orange');
+  await page.locator('#type-input').press('Enter');
+  await expect(page.locator('#type-feedback-chars')).toHaveText("le jus d'orange");
+  await expect(page.locator('#type-feedback-chars .miss')).toHaveCount(0);
+});
