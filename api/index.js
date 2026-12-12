@@ -1408,6 +1408,19 @@ const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY2 || process.env.ELEVEN
 const ELEVENLABS_VOICE_ID = /^[A-Za-z0-9]{10,40}$/.test(process.env.ELEVENLABS_VOICE_ID || '')
     ? process.env.ELEVENLABS_VOICE_ID : '21m00Tcm4TlvDq8ikWAM';
 const ELEVENLABS_MODEL = process.env.ELEVENLABS_MODEL || 'eleven_flash_v2_5';
+// Dialogue characters keep their own voice in ElevenLabs. The lessons ask
+// /api/tts with the OpenAI voice name of each character (dialogo.json "vozes");
+// the two male ones map to two male ElevenLabs library voices, so a two-person
+// dialogue never sounds like one woman reading both parts. Anything else
+// (nova, Yara) stays on ELEVENLABS_VOICE_ID. Overridable per env var.
+const idVozElevenLabs = (v, padrao) => (/^[A-Za-z0-9]{10,40}$/.test(v || '') ? v : padrao);
+const VOZES_ELEVENLABS = {
+    onyx: idVozElevenLabs(process.env.ELEVENLABS_VOICE_ONYX, 'nPczCjzI2devNBz1zQrb'), // Brian: deep American male
+    echo: idVozElevenLabs(process.env.ELEVENLABS_VOICE_ECHO, 'iP95p4xoKVk53GoZ742B'), // Chris: casual American male
+};
+function vozElevenLabs(voice) {
+    return Object.prototype.hasOwnProperty.call(VOZES_ELEVENLABS, voice) ? VOZES_ELEVENLABS[voice] : ELEVENLABS_VOICE_ID;
+}
 const IDIOMAS_ELEVENLABS = new Set(['en', 'fr', 'es', 'it', 'tr', 'pt']);
 // Request body for ElevenLabs TTS: the lesson's language goes as language_code
 // so a French or Turkish line isn't read with an English accent.
@@ -8297,7 +8310,7 @@ Rules:
             };
             const elReq = https.request({
                 hostname: 'api.elevenlabs.io',
-                path: `/v1/text-to-speech/${encodeURIComponent(ELEVENLABS_VOICE_ID)}?output_format=mp3_44100_128`,
+                path: `/v1/text-to-speech/${encodeURIComponent(vozElevenLabs(voice))}?output_format=mp3_44100_128`,
                 method: 'POST',
                 timeout: 8000,
                 headers: {
@@ -8316,6 +8329,12 @@ Rules:
                 caiu = true;
                 res.setHeader('Content-Type', 'audio/mpeg');
                 res.setHeader('Cache-Control', 'public, max-age=86400');
+                // Same text + voice = same audio: Vercel's CDN keeps it for a year,
+                // so each lesson line costs ElevenLabs credits once, not on every play.
+                // Only on ElevenLabs success: an OpenAI fallback never gets stuck in cache.
+                // Never when this response carries cookies (a session refreshed on
+                // this request): the CDN would hand them to the next visitor.
+                if (!res.getHeader('Set-Cookie')) res.setHeader('Vercel-CDN-Cache-Control', 'max-age=31536000');
                 elRes.pipe(res);
             });
             elReq.on('timeout', () => elReq.destroy(new Error('timeout')));
@@ -8537,7 +8556,7 @@ Rules:
 
 // Pure helpers, exposed for tests only (tests/security.test.js and others).
 module.exports._internos = {
-    corpoElevenLabs,
+    corpoElevenLabs, vozElevenLabs,
     caminhoInterno, textoLivreParaPrompt, listaParaPrompt, limparCorpoIa, senhaVazada, rateLimitedResponse,
     buscarJsonExterno, checkRateLimit, icsDaAgenda,
 };
