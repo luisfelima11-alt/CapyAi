@@ -1381,7 +1381,8 @@ function icsDaAgenda(hora, agora = new Date()) {
 
 const API_KEY = process.env.OPENAI_API_KEY;
 // ElevenLabs (optional): Yara's voice in /api/tts. Server-only; OpenAI is the fallback.
-const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY || '';
+// The key Luis created in Dec/2026 is ELEVENLABS_API_KEY2 (an older ELEVENLABS_API_KEY also exists).
+const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY2 || process.env.ELEVENLABS_API_KEY || '';
 const ELEVENLABS_VOICE_ID = /^[A-Za-z0-9]{10,40}$/.test(process.env.ELEVENLABS_VOICE_ID || '')
     ? process.env.ELEVENLABS_VOICE_ID : '21m00Tcm4TlvDq8ikWAM';
 const ELEVENLABS_MODEL = process.env.ELEVENLABS_MODEL || 'eleven_flash_v2_5';

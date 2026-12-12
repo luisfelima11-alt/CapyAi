@@ -790,4 +790,5 @@ test('TTS: ElevenLabs key stays on the server and OpenAI remains the fallback', 
   for (const f of fs.readdirSync(ROOT).filter(n => /\.(html|js)$/.test(n))) {
     assert.doesNotMatch(fs.readFileSync(path.join(ROOT, f), 'utf8'), /ELEVENLABS_API_KEY|xi-api-key/, f);
   }
+  assert.match(api, /process\.env\.ELEVENLABS_API_KEY2 \|\| process\.env\.ELEVENLABS_API_KEY/);
 });
