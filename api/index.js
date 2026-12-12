@@ -8307,7 +8307,9 @@ Rules:
                 // Same text + voice = same audio: Vercel's CDN keeps it for a year,
                 // so each lesson line costs ElevenLabs credits once, not on every play.
                 // Only on ElevenLabs success: an OpenAI fallback never gets stuck in cache.
-                res.setHeader('Vercel-CDN-Cache-Control', 'max-age=31536000');
+                // Never when this response carries cookies (a session refreshed on
+                // this request): the CDN would hand them to the next visitor.
+                if (!res.getHeader('Set-Cookie')) res.setHeader('Vercel-CDN-Cache-Control', 'max-age=31536000');
                 elRes.pipe(res);
             });
             elReq.on('timeout', () => elReq.destroy(new Error('timeout')));

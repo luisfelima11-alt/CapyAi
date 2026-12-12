@@ -805,6 +805,8 @@ test('TTS: dialogue characters get their own ElevenLabs voice, and only ElevenLa
   // The long CDN cache sits inside the ElevenLabs success branch, never on the OpenAI fallback.
   const el = api.slice(api.indexOf('function doElevenLabsTts()'), api.indexOf('if (ELEVENLABS_API_KEY) doElevenLabsTts();'));
   assert.match(el, /Vercel-CDN-Cache-Control/);
+  // A response that refreshed the session carries Set-Cookie: it must never be CDN-cached.
+  assert.match(el, /if \(!res\.getHeader\('Set-Cookie'\)\) res\.setHeader\('Vercel-CDN-Cache-Control'/);
   const oa = api.slice(api.indexOf('function doOpenAiTts()'), api.indexOf('function doElevenLabsTts()'));
   assert.doesNotMatch(oa, /CDN-Cache-Control/);
 });
