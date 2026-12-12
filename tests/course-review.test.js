@@ -61,3 +61,5 @@ test('atalhos de trilha ficam na trilha e provas continuam nos cursos', () => {
     }
   }
 });
+
+require('./course-review-three-days.test');
