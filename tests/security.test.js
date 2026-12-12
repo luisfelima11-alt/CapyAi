@@ -776,3 +776,18 @@ test('the security headers reach the static pages: vercel.json routes carry ever
   }
   assert.throws(() => fonteParaRegex('/(.*)\\.js\\?v=:version'), /query string/);
 });
+
+test('TTS: ElevenLabs key stays on the server and OpenAI remains the fallback', () => {
+  const api = fs.readFileSync(path.join(ROOT, 'api', 'index.js'), 'utf8');
+  const { corpoElevenLabs } = require(path.join(ROOT, 'api', 'index.js'))._internos;
+  assert.deepEqual(Object.keys(corpoElevenLabs('Bonjour', 'fr')).sort(), ['language_code', 'model_id', 'text']);
+  assert.equal(corpoElevenLabs('Bonjour', 'fr').language_code, 'fr');
+  assert.equal(corpoElevenLabs('x'.repeat(900), 'xx').text.length, 500);
+  assert.equal(corpoElevenLabs('hi', 'xx').language_code, undefined);
+  assert.match(api, /'xi-api-key': ELEVENLABS_API_KEY/);
+  assert.match(api, /if \(ELEVENLABS_API_KEY\) doElevenLabsTts\(\);\s*else doOpenAiTts\(\);/);
+  // The key never reaches a page.
+  for (const f of fs.readdirSync(ROOT).filter(n => /\.(html|js)$/.test(n))) {
+    assert.doesNotMatch(fs.readFileSync(path.join(ROOT, f), 'utf8'), /ELEVENLABS_API_KEY|xi-api-key/, f);
+  }
+});

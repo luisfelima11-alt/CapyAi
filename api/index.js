@@ -1380,6 +1380,19 @@ function icsDaAgenda(hora, agora = new Date()) {
 }
 
 const API_KEY = process.env.OPENAI_API_KEY;
+// ElevenLabs (optional): Yara's voice in /api/tts. Server-only; OpenAI is the fallback.
+const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY || '';
+const ELEVENLABS_VOICE_ID = /^[A-Za-z0-9]{10,40}$/.test(process.env.ELEVENLABS_VOICE_ID || '')
+    ? process.env.ELEVENLABS_VOICE_ID : '21m00Tcm4TlvDq8ikWAM';
+const ELEVENLABS_MODEL = process.env.ELEVENLABS_MODEL || 'eleven_flash_v2_5';
+const IDIOMAS_ELEVENLABS = new Set(['en', 'fr', 'es', 'it', 'tr', 'pt']);
+// Request body for ElevenLabs TTS: the lesson's language goes as language_code
+// so a French or Turkish line isn't read with an English accent.
+function corpoElevenLabs(text, lang) {
+    const corpo = { text: String(text || '').slice(0, 500), model_id: ELEVENLABS_MODEL };
+    if (IDIOMAS_ELEVENLABS.has(lang)) corpo.language_code = lang;
+    return corpo;
+}
 const MODEL   = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 // Voz em tempo real. O "mini" custa ~1/3 do completo e, medido, sai quase igual
 // ao pipeline antigo de gravar→transcrever→falar. O gpt-realtime-mini sem
@@ -8167,8 +8180,10 @@ Rules:
     // ── OpenAI TTS ───────────────────────────────────────────────────────────
     // GET /api/tts?text=hello&voice=nova&lang=en  → streams MP3 from OpenAI TTS
     // lang=fr uses gpt-4o-mini-tts with native French accent instructions
+    // With ELEVENLABS_API_KEY set, ElevenLabs speaks first (Yara's voice);
+    // OpenAI stays as the fallback when ElevenLabs is missing or fails.
     if (req.method === 'GET' && url === '/api/tts') {
-        if (!API_KEY) { res.status(503).json({ error: 'OPENAI_API_KEY not set' }); return; }
+        if (!API_KEY && !ELEVENLABS_API_KEY) { res.status(503).json({ error: 'tts_not_configured' }); return; }
         const qs2 = new URL(req.url, 'http://localhost').searchParams;
         const text = (qs2.get('text') || '').slice(0, 500);
         if (!text.trim()) { res.status(400).json({ error: 'text required' }); return; }
@@ -8186,6 +8201,7 @@ Rules:
         const isIt = lang === 'it';
 
         function doOpenAiTts() {
+            if (!API_KEY) { res.status(502).json({ error: 'tts_unavailable' }); return; }
             const ttsModel = (isFr || isTr || isEs || isIt) ? 'gpt-4o-mini-tts' : 'tts-1';
             const bodyObj = { model: ttsModel, input: text, voice, response_format: 'mp3' };
             if (isFr) {
@@ -8227,7 +8243,49 @@ Rules:
             ttsReq.end();
         }
 
-        doOpenAiTts();
+        // ElevenLabs first. Anything other than a 200 before the audio starts
+        // (no credits, bad key, timeout) falls back to OpenAI, so the student
+        // always hears something. The key stays on the server (xi-api-key).
+        function doElevenLabsTts() {
+            const body = JSON.stringify(corpoElevenLabs(text, lang));
+            let caiu = false;
+            const reserva = motivo => {
+                if (caiu || res.headersSent) return;
+                caiu = true;
+                console.error('[tts] elevenlabs', motivo);
+                doOpenAiTts();
+            };
+            const elReq = https.request({
+                hostname: 'api.elevenlabs.io',
+                path: `/v1/text-to-speech/${encodeURIComponent(ELEVENLABS_VOICE_ID)}?output_format=mp3_44100_128`,
+                method: 'POST',
+                timeout: 8000,
+                headers: {
+                    'xi-api-key': ELEVENLABS_API_KEY,
+                    'Content-Type': 'application/json',
+                    'Accept': 'audio/mpeg',
+                    'Content-Length': Buffer.byteLength(body),
+                },
+            }, elRes => {
+                if (elRes.statusCode !== 200) {
+                    let d = '';
+                    elRes.on('data', c => d += c);
+                    elRes.on('end', () => reserva(elRes.statusCode + ' ' + String(d).slice(0, 300)));
+                    return;
+                }
+                caiu = true;
+                res.setHeader('Content-Type', 'audio/mpeg');
+                res.setHeader('Cache-Control', 'public, max-age=86400');
+                elRes.pipe(res);
+            });
+            elReq.on('timeout', () => elReq.destroy(new Error('timeout')));
+            elReq.on('error', e => reserva('request ' + e.message));
+            elReq.write(body);
+            elReq.end();
+        }
+
+        if (ELEVENLABS_API_KEY) doElevenLabsTts();
+        else doOpenAiTts();
         return;
     }
 
@@ -8439,6 +8497,7 @@ Rules:
 
 // Pure helpers, exposed for tests only (tests/security.test.js and others).
 module.exports._internos = {
+    corpoElevenLabs,
     caminhoInterno, textoLivreParaPrompt, listaParaPrompt, limparCorpoIa, senhaVazada, rateLimitedResponse,
     buscarJsonExterno, checkRateLimit, icsDaAgenda,
 };
