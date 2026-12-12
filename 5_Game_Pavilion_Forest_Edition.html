@@ -80,6 +80,42 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
         }
+
+/* Pavilhões: cartão de nível em fluxo normal, sem sobrepor o título. */
+.capy-games-header {
+    max-width: 80rem; margin-inline: auto;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+    gap: clamp(1rem, 3vw, 2rem); padding: clamp(1rem, 3.5vw, 2rem);
+    background: #241b40; border: 1px solid #594675; border-radius: 1.5rem;
+    box-shadow: inset 0 1px 0 #ffffff12;
+}
+.capy-games-header h1 { margin: 0; color: #fff5ff; font-size: clamp(1.55rem, 4vw, 2.55rem); line-height: 1.08; }
+.capy-games-header h1 span { color: #e3caff; }
+.capy-games-header p { margin: .55rem 0 0; color: #d8cbe7; }
+.capy-games-header .capy-games-badges {
+    display: inline-flex; align-items: center; gap: .4rem; margin-top: .95rem;
+    min-height: 44px; padding: .4rem .85rem; border: 1px solid #725b8d;
+    border-radius: .75rem; background: #33264c; color: #fff5ff;
+    text-decoration: none; font-size: .86rem; font-weight: 700;
+}
+.capy-games-header .capy-games-badges:hover { background: #433263; }
+.capy-games-header .capy-games-badges:focus-visible { outline: 2px solid #f6cafa; outline-offset: 3px; }
+.capy-games-header .capy-games-progress {
+    display: flex; align-items: center; gap: .85rem; min-width: 0;
+    border: 1px solid #725b8d; border-radius: 1rem; padding: .75rem .9rem;
+    background: #33264c;
+}
+.capy-games-header .capy-games-icon {
+    flex: 0 0 2.6rem; width: 2.6rem; height: 2.6rem;
+    display: grid; place-items: center; border-radius: .75rem; background: #4b3566; color: #f0dcff;
+}
+.capy-games-header .capy-games-progress > div:last-child { min-width: 0; }
+.capy-games-header .capy-games-progress span { display: block; color: #e1d5ec; font-size: .75rem; }
+.capy-games-header #stat-level-badge { display: block; color: #fff5ff; font-size: 1.05rem; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+    .capy-games-header { grid-template-columns: minmax(0, 1fr); }
+    .capy-games-header .capy-games-progress { width: 100%; box-sizing: border-box; }
+}
     </style>
 <link rel="icon" href="/favicon.ico" sizes="any"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
@@ -114,23 +150,15 @@
 <span class="material-symbols-outlined text-[100px] text-pink-brand" data-icon="local_florist">local_florist</span>
 </div>
 <!-- Hero Section -->
-<header class="max-w-7xl mx-auto mb-6 relative z-10">
-<div class="flex items-center gap-5">
-<div class="relative flex-shrink-0">
-<div class="bg-navy-light rounded-full p-2 relative z-10 shadow-[0_8px_20px_0px_rgba(0,0,0,0.4)]">
-<img alt="Yara the Capybara" class="w-16 h-16 rounded-full object-cover border-4 border-pink-brand" src="yara.png"/>
+<header class="max-w-7xl mx-auto mb-6 relative z-10 capy-games-header">
+<div>
+<h1 class="font-headline font-black tracking-tight">Pavilhão de Jogos: <span>Forest Edition</span></h1>
+<p class="font-body text-sm">Complete missões e ganhe medalhas raras!</p>
+<a href="#trophies" class="capy-games-badges"><svg aria-hidden="true" focusable="false" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="m8.5 13-2 8 5.5-3 5.5 3-2-8"/></svg> Ver medalhas</a>
 </div>
-<div id="stat-level-badge" class="absolute -bottom-2 -right-2 bg-green-brand text-white px-3 py-0.5 rounded-full font-label font-bold text-xs shadow-md">Level 12</div>
-</div>
-<div class="flex-1 min-w-0">
-<h1 class="font-headline text-2xl md:text-4xl font-black text-white leading-tight tracking-tight">Pavilhão de Jogos: <span class="text-pink-brand">Forest Edition</span></h1>
-<p class="font-body text-sm text-slate-400 mt-1">Complete missões e ganhe medalhas raras!</p>
-<div class="mt-3 flex flex-wrap gap-2">
-<a href="#trophies" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 px-4 py-1.5 rounded-full font-label font-bold text-xs hover:scale-105 transition-all">
-<span class="material-symbols-outlined text-green-brand text-sm" style="font-variation-settings:'FILL' 1;">military_tech</span>Badge Vault
-</a>
-</div>
-</div>
+<div class="capy-games-progress">
+<div class="capy-games-icon"><svg aria-hidden="true" focusable="false" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a3.5 3.5 0 0 1 3.4 2.8l1 4.8a2.5 2.5 0 0 1-4.3 2.2L15 15H9l-2.1 1.8a2.5 2.5 0 0 1-4.3-2.2l1-4.8A3.5 3.5 0 0 1 7 7Z"/><path d="M7 9.8v3.4M5.3 11.5h3.4m6.9.7h.1m2.1-1.9h.1"/></svg></div>
+<div><span>Seu progresso</span><strong id="stat-level-badge">Nível</strong></div>
 </div>
 </header>
 <!-- Daily Forest Mission -->
@@ -343,7 +371,7 @@
     ];
 
     function updateUI() {
-        document.getElementById('stat-level-badge').textContent = 'Level ' + Store.getLevel();
+        document.getElementById('stat-level-badge').textContent = 'Nível ' + Store.getLevel();
         const unlocked = Store.state.badges;
         document.getElementById('badge-vault').innerHTML = BADGE_CATALOG.map(b => {
             if (unlocked.includes(b.id)) {
