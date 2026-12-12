@@ -29,6 +29,7 @@
     $('select').replaceChildren();
     $('title').value = '';
     $('editor').hidden = $('vocab').hidden = true;
+    delete $('tabs').dataset.pane;
     $('tabs').textContent = 'A sessão mudou. Atualize a página para abrir o caderno.';
   }
   const key = 'capy:pages:v1:' + (owner ? 'user:' + owner : 'visitor');
@@ -101,6 +102,10 @@
   function resizeAll() { $('blocks').querySelectorAll('textarea').forEach(resize); }
   function openNotes(show) {
     if (locked) return;
+    const tabs = $('tabs');
+    // Position the lens immediately on first paint, including direct review links.
+    if (tabs.dataset.pane) tabs.dataset.motion = 'ready';
+    tabs.dataset.pane = show ? 'notes' : 'words';
     $('editor').hidden = !show;
     $('vocab').hidden = show;
     $('notes').setAttribute('aria-pressed',String(show));
@@ -282,6 +287,14 @@
   }
   $('notes').onclick = () => openNotes(true);
   $('words').onclick = () => openNotes(false);
+  $('tabs').addEventListener('keydown', e => {
+    if (locked || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+    e.preventDefault();
+    const show = e.key === 'Home' || (e.key !== 'End' && e.target === $('words'));
+    openNotes(show);
+    $(show ? 'notes' : 'words').focus();
+  });
   $('select').onchange = e => { book.index = Number(e.target.value); save(); render(); };
   $('title').oninput = e => {
     current().title = e.target.value;
