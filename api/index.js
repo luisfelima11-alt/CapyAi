@@ -1300,7 +1300,7 @@ function deltaAtividade(antes, depois) {
 // e o aluno perdia aulas e XP. O que só cresce (XP e listas de conquista) fica
 // com o MAIOR e com a UNIÃO; o resto continua "o último vale" (frutinhas são
 // saldo, a sequência pode zerar). Zerar de verdade só com `reset: true`.
-const LISTAS_QUE_SO_CRESCEM = ['completedLessons', 'completedMinis', 'badges', 'bossesBeaten', 'chestsOpened', 'purchasedItems'];
+const LISTAS_QUE_SO_CRESCEM = ['completedLessons', 'completedMinis', 'badges', 'bossesBeaten', 'chestsOpened', 'purchasedItems', 'diasPraticados'];
 function progressoQueSoSobe(antes, depois) {
     if (!antes || typeof antes !== 'object') return depois;
     const saida = { ...depois };
@@ -5749,7 +5749,24 @@ Respond ONLY with valid JSON, no markdown:
         const type = qs.get('type');
         if (type === 'state') {
             const rows = await sbUser(identity, `/user_state?user_id=eq.${encodeURIComponent(identity.appUserId)}&select=data`);
-            res.status(200).json(rows?.[0]?.data || null);
+            const estado = rows?.[0]?.data || null;
+            // O mini calendário da home (12/dez/2026): os dias com prática nos
+            // últimos 90 dias, da atividade_diaria (gravada desde 19/out), entram
+            // em diasPraticados. Quem estudou antes da lista existir vê os dias.
+            if (estado && typeof estado === 'object') {
+                try {
+                    const desde = new Date(Date.parse(diaBrasil() + 'T12:00:00Z') - 90 * 86400000).toISOString().slice(0, 10);
+                    const linhas = await sb(`/atividade_diaria?user_id=eq.${encodeURIComponent(identity.appUserId)}&dia=gte.${desde}&select=dia,minis,xp`);
+                    const doBanco = (Array.isArray(linhas) ? linhas : [])
+                        .filter(l => (Number(l.minis) > 0 || Number(l.xp) > 0) && /^\d{4}-\d{2}-\d{2}$/.test(String(l.dia || '')))
+                        .map(l => String(l.dia));
+                    if (doBanco.length) {
+                        const salvos = Array.isArray(estado.diasPraticados) ? estado.diasPraticados.filter(d => typeof d === 'string') : [];
+                        estado.diasPraticados = [...new Set([...salvos, ...doBanco])].sort().slice(-400);
+                    }
+                } catch (e) { /* sem a tabela: segue com o que tem */ }
+            }
+            res.status(200).json(estado);
         } else {
             res.status(200).json(null);
         }

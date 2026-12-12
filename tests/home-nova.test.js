@@ -32,6 +32,9 @@ test('week strip: Monday to Sunday, done days come from the current streak', () 
   s = puro(H.semana('2026-10-29', 2, '2026-10-28'));
   assert.deepEqual(s.map(d => d.feito), [false, true, true, false, false, false, false]);
   // Sem sequência: nada feito.
+  // Dias praticados antes de uma falha também aparecem (12/dez/2026).
+  const comDias = puro(H.semana('2026-10-29', 1, '2026-10-29', ['2026-10-27', '2026-10-30']));
+  assert.deepEqual(comDias.filter(d => d.feito).map(d => d.dia), ['2026-10-27', '2026-10-29'], 'dia praticado antes da falha aparece; dia futuro não');
   assert.ok(puro(H.semana('2026-10-29', 0, '2026-10-20')).every(d => !d.feito));
   // Domingo é o último dia da semana dele, não o primeiro da próxima.
   assert.deepEqual(puro(H.semana('2026-11-01', 1, '2026-11-01')).map(d => d.feito), [false, false, false, false, false, false, true]);
