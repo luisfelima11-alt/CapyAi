@@ -78,7 +78,9 @@ test('tocar uma fala só: uma chamada, na voz de quem fala', async ({ page }) =>
   expect(falas[0].voice).toBe(await page.evaluate(() => DIALOGO[1].voz));
 });
 
-for (const [pagina, pasta] of [['agro_aula_05.html', 'agro05'], ['agro_aula_12.html', 'agro12']]) {
+// Agro 11 a 15 deixaram o arquivo em 12/dez/2026: falam ao vivo pela ElevenLabs
+// ("audio": "elevenlabs" no dialogo.json). A 10 é a última com arquivo gravado.
+for (const [pagina, pasta] of [['agro_aula_05.html', 'agro05'], ['agro_aula_10.html', 'agro10']]) {
   test(`aula com arquivo gravado continua tocando o arquivo (${pagina})`, async ({ page }) => {
     await abrir(page, pagina);
     await page.evaluate(() => { dlgTocarUma(0); });
@@ -88,3 +90,16 @@ for (const [pagina, pasta] of [['agro_aula_05.html', 'agro05'], ['agro_aula_12.h
     expect(falas[0].mp3).toBe(`/assets/audio/${pasta}/s01.mp3`);
   });
 }
+
+test('Agro 11 a 15 (ElevenLabs ao vivo): cada fala na voz do personagem, sem pedir mp3', async ({ page }) => {
+  const pedidosMp3 = await abrir(page, 'agro_aula_12.html');
+  const esperadas = await page.evaluate(() => DIALOGO.filter(l => !l.extra).map(l => ({ t: l.en, voz: l.voz, mp3: l.mp3 })));
+  expect(esperadas.every(l => !l.mp3 && l.voz)).toBe(true);
+  await page.evaluate(() => { dlgTocarUma(0); });
+  await page.waitForTimeout(150);
+  const falas = await page.evaluate(() => window.__falas);
+  expect(falas.length).toBe(1);
+  expect(falas[0].voice).toBe(esperadas[0].voz);
+  expect(falas[0].mp3).toBeUndefined();
+  expect(pedidosMp3).toEqual([]);
+});
