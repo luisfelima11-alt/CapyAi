@@ -792,3 +792,19 @@ test('TTS: ElevenLabs key stays on the server and OpenAI remains the fallback', 
   }
   assert.match(api, /process\.env\.ELEVENLABS_API_KEY2 \|\| process\.env\.ELEVENLABS_API_KEY/);
 });
+
+test('TTS: dialogue characters get their own ElevenLabs voice, and only ElevenLabs audio is CDN-cached', () => {
+  const api = fs.readFileSync(path.join(ROOT, 'api', 'index.js'), 'utf8');
+  const { vozElevenLabs } = require(path.join(ROOT, 'api', 'index.js'))._internos;
+  const yara = vozElevenLabs('nova');
+  assert.notEqual(vozElevenLabs('onyx'), yara);
+  assert.notEqual(vozElevenLabs('echo'), yara);
+  assert.notEqual(vozElevenLabs('onyx'), vozElevenLabs('echo'));
+  for (const v of ['nova', 'alloy', 'shimmer', 'constructor', '__proto__', undefined]) assert.equal(vozElevenLabs(v), yara, String(v));
+  assert.match(api, /text-to-speech\/\$\{encodeURIComponent\(vozElevenLabs\(voice\)\)\}/);
+  // The long CDN cache sits inside the ElevenLabs success branch, never on the OpenAI fallback.
+  const el = api.slice(api.indexOf('function doElevenLabsTts()'), api.indexOf('if (ELEVENLABS_API_KEY) doElevenLabsTts();'));
+  assert.match(el, /Vercel-CDN-Cache-Control/);
+  const oa = api.slice(api.indexOf('function doOpenAiTts()'), api.indexOf('function doElevenLabsTts()'));
+  assert.doesNotMatch(oa, /CDN-Cache-Control/);
+});
