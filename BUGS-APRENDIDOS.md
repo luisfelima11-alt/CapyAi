@@ -1,5 +1,29 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-12 — Conta Super via "Limite diário do plano grátis atingido. Assine Pro" na fala da aula
+
+**Sintoma (produção):** o Luis (plano Super até 2036) fazia a aula 6 de francês no celular. Na 4ª fala, o
+microfone mostrou "⚠️ Não deu para ouvir — Limite diário do plano grátis atingido. Assine Pro". A página
+continuava mostrando a conta dele como logada.
+
+**Causa raiz:** duas coisas juntas.
+1. `signOut` (`api/security.js`) chamava `/auth/v1/logout` sem `scope`. O padrão do GoTrue é `global`: sair
+   da conta em um aparelho derrubava a sessão em **todos** (log do Supabase: logout às 18:13 UTC; às 19:04 a
+   renovação do celular voltou `refresh_token_not_found`).
+2. Com a sessão morta, o servidor trata o pedido como anônimo (`actor=anonymous` no log da Vercel; balde
+   `ip:…|transcribe`, 3 por dia), e o aviso de limite falava em "plano grátis / Assine Pro" para quem paga.
+
+**Correção:** `signOut` usa `?scope=local` (sai só deste aparelho). `getAuthenticatedSession` marca
+`req._capySessaoCaiu` quando havia cookie de sessão e ela não vale mais; `checkRateLimit` leva isso ao
+`rateLimitedResponse`, que responde "Sua sessão expirou. Entre de novo…" com `relogin: true`.
+
+**Como pegar isso de novo:**
+```bash
+node --test tests/sessao-caida.test.js
+```
+
+---
+
 ## 2026-12-11 — Cadastro com e-mail não entrava: a conta esperava uma confirmação que quase nunca chegava
 
 **Sintoma (produção):** 51 de 63 contas criadas pelo cadastro com e-mail nunca entraram. Quem repetia o cadastro

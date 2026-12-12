@@ -324,6 +324,8 @@ async function checkRateLimit(req, key, _untrustedUserId) {
     const effectiveKey = guestAi ? 'guest-ai' : key;
     const bucket = `${identityKey}|${effectiveKey}|${today}`;
     const plan = isGuest ? 'free' : await getUserPlan(appUserId);
+    // Logado no aparelho, mas a sessão caiu: o servidor o vê como anônimo.
+    const sessaoCaiu = !trusted && req._capySessaoCaiu === true;
     const limit = guestAi ? 3 : ((RATE_LIMITS[key] || RATE_LIMITS.chat)[plan] || 10);
     const minuteLimit = guestAi ? 2 : Math.max(3, Math.min(60, Math.ceil(limit / 10)));
 
@@ -347,7 +349,7 @@ async function checkRateLimit(req, key, _untrustedUserId) {
                 limit: minuteLimit,
                 used: Number(minuteResult.used) || minuteLimit,
                 plan,
-                guest: isGuest,
+                guest: isGuest, sessaoCaiu,
                 janela: 'minuto',
             };
             req._rateLimitResults[key] = info;
@@ -366,7 +368,7 @@ async function checkRateLimit(req, key, _untrustedUserId) {
             limit,
             used: Number(result.used) || 0,
             plan,
-            guest: isGuest,
+            guest: isGuest, sessaoCaiu,
         };
         req._rateLimitResults[key] = info;
         return info;
@@ -380,12 +382,12 @@ async function checkRateLimit(req, key, _untrustedUserId) {
             // Meia-noite de Brasília (UTC−3; sem horário de verão desde 2019).
             const amanha = new Date(Date.parse(today + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10);
             const virada = Date.parse(amanha + 'T00:00:00-03:00');
-            const info = { ok: false, retryAfter: Math.max(1, Math.ceil((virada - Date.now()) / 1000)), limit, used: entry.count, plan, guest: isGuest };
+            const info = { ok: false, retryAfter: Math.max(1, Math.ceil((virada - Date.now()) / 1000)), limit, used: entry.count, plan, guest: isGuest, sessaoCaiu };
             req._rateLimitResults[key] = info;
             return info;
         }
         entry.count += 1;
-        const info = { ok: true, limit, used: entry.count, plan, guest: isGuest };
+        const info = { ok: true, limit, used: entry.count, plan, guest: isGuest, sessaoCaiu };
         req._rateLimitResults[key] = info;
         return info;
     }
@@ -400,8 +402,13 @@ function rateLimitedResponse(res, info) {
     // cap is invited to a free account (it is what turns on streaks and saved
     // progress), not to Pro.
     const convite = Boolean(info.guest) && info.janela !== 'minuto';
+    // Quem paga e perdeu a sessão (saiu em outro aparelho, renovação recusada)
+    // caía no "Assine Pro": o plano está ativo, falta só entrar de novo.
+    const relogin = Boolean(info.sessaoCaiu) && info.janela !== 'minuto';
     const message = info.janela === 'minuto'
         ? 'Muitas mensagens seguidas. Espere um minuto e tente de novo.'
+        : relogin
+            ? 'Sua sessão expirou. Entre de novo na sua conta para continuar com o seu plano.'
         : convite
             ? `Você usou os ${info.limit} usos de IA de hoje como visitante. Crie sua conta grátis para continuar: leva 1 minuto e salva seu progresso.`
             : info.plan === 'free'
@@ -412,6 +419,7 @@ function rateLimitedResponse(res, info) {
         message,
         limit: info.limit, used: info.used, plan: info.plan, retryAfter: info.retryAfter,
         ...(convite ? { signup: true } : {}),
+        ...(relogin ? { relogin: true } : {}),
     });
 }
 

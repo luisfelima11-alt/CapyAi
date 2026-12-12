@@ -301,9 +301,12 @@ async function updatePassword(accessToken, password) {
   });
 }
 
+// Sair encerra só a sessão DESTE aparelho. Sem `scope`, o GoTrue usa
+// `global` e derruba a sessão em todos os aparelhos: sair no computador fazia o
+// celular virar "anônimo" (plano grátis) sem a página saber (12/dez/2026).
 async function signOut(accessToken) {
   if (!accessToken) return;
-  await authRequest('/auth/v1/logout', {
+  await authRequest('/auth/v1/logout?scope=local', {
     method: 'POST',
     headers: { Authorization: `Bearer ${accessToken}` },
   });
@@ -394,6 +397,10 @@ async function getAuthenticatedSession(req, res) {
     }
   }
   if (!user) {
+    // Havia cookie de sessão, mas ela morreu (renovação recusada, sessão
+    // encerrada em outro aparelho). A rota segue como anônima; o aviso de
+    // limite diz "entre de novo" em vez de "assine o Pro".
+    if (cookies[COOKIE_NAMES.access] || cookies[COOKIE_NAMES.refresh]) req._capySessaoCaiu = true;
     req._capyAuthSession = null;
     return null;
   }
