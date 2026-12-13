@@ -345,7 +345,7 @@ async function garantirLicao(id) {
   const custom = (window.Store && Store.state && Store.state.customLessons || []).find(l => l.id === id);
   if (custom) { LICOES_CARREGADAS.set(id, custom); return custom; }
   try {
-    const r = await fetch('data/lessons/' + id + '.json?v=fr1');
+    const r = await fetch('data/lessons/' + id + '.json?v=' + (Number(id) === 1 ? 'cloze1' : 'fr1'));
     if (!r.ok) return null;
     const licao = await r.json();
     LICOES_CARREGADAS.set(id, licao);
@@ -2849,13 +2849,28 @@ function renderListenFinish(concluiuAgora = false) {
 // checkTyping e o useTypeHint liam currentLesson.vocab na ordem original e
 // cobravam outra palavra ("Informação" na tela, "water" como resposta).
 function typingVocab() {
+  const clozes = currentLesson.typingCloze;
+  if (GUIDED_MODE && miniNum === 2 && _lessonLanguage() === 'en' && Array.isArray(clozes) && clozes.length) {
+    return clozes.map(({ prompt, answer, cue }) => ({
+      en: answer, pt: cue, cloze: prompt, vocabCard: currentLesson.vocab.find(v => v.en.toLowerCase() === answer.toLowerCase())
+    }));
+  }
   return shuffledVocab.length ? shuffledVocab : currentLesson.vocab;
+}
+
+function typingText(value) {
+  return String(value).replace(/[&<>]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[char]);
+}
+
+function simplifyClozeAnswer(value) {
+  return String(value).normalize('NFC').toLowerCase().replace(/[“”"]/g, '')
+    .trim().replace(/^[‘’']+|[’'.,!?;:]+$/g, '').trim().replace(/\s+/g, ' ');
 }
 function renderTyping() {
   const vocab = typingVocab();
   if (typeDone) { renderTypingFinish(); return; }
   const card = vocab[typeIdx];
-  const isEnToPt = typeMode === 'en-to-pt';
+  const isEnToPt = !card.cloze && typeMode === 'en-to-pt';
   const prompt = isEnToPt ? card.en : card.pt;
   const langCode = _lessonLanguage().toUpperCase();
   const answerLang = isEnToPt ? 'PT' : langCode;
@@ -2863,33 +2878,38 @@ function renderTyping() {
     <div class="space-y-4">
       <div class="flex items-center justify-between">
         <span class="text-xs font-bold text-slate-400">${typeIdx+1} / ${vocab.length}</span>
-        <button onclick="typeMode = typeMode==='pt-to-en'?'en-to-pt':'pt-to-en'; renderTyping()"
+        ${card.cloze ? '' : `<button onclick="typeMode = typeMode==='pt-to-en'?'en-to-pt':'pt-to-en'; renderTyping()"
                 class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1.5 rounded-full">
           Modo: ${isEnToPt ? langCode + ' → PT 🔄' : 'PT → ' + langCode + ' 🔄'}
-        </button>
+        </button>`}
       </div>
       <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
         <div class="h-full bg-gradient-to-r from-cyan-400 to-blue-400 rounded-full" style="width:${(typeIdx/vocab.length)*100}%"></div>
       </div>
 
       <div class="bg-gradient-to-br from-cyan-50 to-blue-50 rounded-3xl border border-cyan-100 p-6 text-center">
+        ${card.cloze ? `<p class="text-xs font-bold text-cyan-700 uppercase tracking-wide mb-2">Complete a frase em inglês</p>
+        <p lang="en" class="font-headline text-3xl font-extrabold text-navy mb-1">${typingText(card.cloze)}</p>
+        <p class="text-sm text-slate-600">${typingText(card.pt)}</p>` : `
         <p class="text-xs font-bold text-cyan-500 uppercase tracking-wide mb-2">Digite em ${answerLang}</p>
         <p class="font-headline text-3xl font-extrabold text-navy mb-1">${prompt}</p>
         <button onclick="speakWord('${prompt.replace(/'/g,"\\'")}','${isEnToPt?CUR_TTS_LANG:'pt-BR'}')"
                 class="inline-flex items-center gap-1 text-xs text-cyan-500 font-bold hover:text-cyan-700 mt-1">
           <span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1;">volume_up</span> Ouvir
-        </button>
+        </button>`}
       </div>
 
-      <div id="type-feedback-chars" class="text-center min-h-8 py-2"></div>
+      ${card.cloze ? '<p id="type-cloze-feedback" class="text-center text-sm font-bold" role="status"></p>' : ''}
+      <div id="type-feedback-chars" class="text-center min-h-8 py-2" ${card.cloze ? 'hidden' : ''}></div>
 
       <div class="flex gap-2">
-        <input id="type-input" type="text" placeholder="Digite aqui..."
-               class="flex-1 border-2 border-cyan-200 rounded-2xl px-4 py-3 font-bold text-navy text-sm focus:outline-none focus:border-cyan-400 bg-white"
+        <input id="type-input" type="text" placeholder="${card.cloze ? 'Digite apenas o trecho que falta' : 'Digite aqui...'}"
+               ${card.cloze ? 'aria-label="Trecho que falta" spellcheck="false" autocapitalize="none" autocomplete="off"' : ''}
+               class="flex-1 min-w-0 border-2 border-cyan-200 rounded-2xl px-4 py-3 font-bold text-navy text-sm focus:outline-none focus:border-cyan-400 bg-white"
                onkeydown="if(event.key==='Enter')checkTyping()"
                ${typeChecked ? 'disabled' : ''} />
         <button onclick="useTypeHint()" class="px-4 py-3 bg-amber-100 border-2 border-amber-200 text-amber-700 font-bold rounded-2xl text-sm hover:bg-amber-200 transition-all">
-          💡 Hint
+          💡 ${card.cloze ? 'Dica' : 'Hint'}
         </button>
       </div>
       <button onclick="checkTyping()" class="w-full py-3 bg-navy text-white font-bold rounded-2xl shadow-md hover:bg-navy/90 transition-all">
@@ -2932,7 +2952,7 @@ function checkTyping() {
   const typed  = _lessonLower(input.value.trim());
   const vocab  = typingVocab();
   const card   = vocab[typeIdx];
-  const isEnToPt = typeMode === 'en-to-pt';
+  const isEnToPt = !card.cloze && typeMode === 'en-to-pt';
   let correct = _lessonLower(isEnToPt ? card.pt : card.en);
   let compareTyped = typed;
   let frenchDisplay = '';
@@ -2945,12 +2965,23 @@ function checkTyping() {
   // Mantém a tolerância de digitação já usada pelo exercício.
   const maxErr = correct.length <= 5 ? 1 : correct.length <= 12 ? 2 : 3;
   const dist   = levenshtein(compareTyped, correct);
-  const ok     = (!frenchDisplay || Boolean(compareTyped)) && dist <= maxErr;
+  const ok     = card.cloze ? simplifyClozeAnswer(input.value) === simplifyClozeAnswer(card.en)
+    : (!frenchDisplay || Boolean(compareTyped)) && dist <= maxErr;
+  if (card.cloze && !simplifyClozeAnswer(input.value)) {
+    document.getElementById('type-cloze-feedback').textContent = 'Digite o trecho que falta.';
+    input.focus();
+    return;
+  }
+  if (card.cloze) {
+    document.getElementById('type-cloze-feedback').textContent = ok
+      ? card.cloze.replace('___', card.en)
+      : 'Ainda não. Confira o sentido em português e tente novamente.';
+  }
   typeChecked  = true;
   input.disabled = true;
   // Wordle-style char feedback
   const charDiv = document.getElementById('type-feedback-chars');
-  if (charDiv) {
+  if (charDiv && !card.cloze) {
     const targetChars = (frenchDisplay && ok ? frenchDisplay : correct).split('');
     const typedChars = compareTyped.split('');
     charDiv.replaceChildren(...targetChars.map((c, i) => {
@@ -2964,10 +2995,10 @@ function checkTyping() {
     typeScore++;
     if (typeHints === 0) addXPToProgress(currentLesson.id, 8);
     else addXPToProgress(currentLesson.id, 4);
-    removeWeakWord(currentLesson.id, card.en);
+    removeWeakWord(currentLesson.id, (card.vocabCard || card).en);
     setTimeout(() => { typeChecked=false; typeIdx++; if(typeIdx>=vocab.length){typeDone=true;renderTypingFinish();}else renderTyping(); }, 1500);
   } else {
-    recordWeakWord(currentLesson.id, card, 'typing');
+    recordWeakWord(currentLesson.id, card.vocabCard || card, 'typing');
     setTimeout(() => { typeChecked=false; renderTyping(); }, 2000);
   }
 }
@@ -2978,7 +3009,7 @@ function useTypeHint() {
   if (typeChecked) return;
   const vocab  = typingVocab();
   const card   = vocab[typeIdx];
-  const isEnToPt = typeMode === 'en-to-pt';
+  const isEnToPt = !card.cloze && typeMode === 'en-to-pt';
   const correct  = isEnToPt ? card.pt : card.en;
   const input    = document.getElementById('type-input');
   if (!input) return;
