@@ -20,6 +20,7 @@ import { FR_LESSONS_7_12 } from './fr-lessons-part2.mjs';
 import { semPronuncia } from './fr-sem-pronuncia.mjs';
 import { FR_PREPARACAO } from './fr-preparacao.mjs';
 import { AGRO_PREPARACAO } from './agro-preparacao.mjs';
+import { GUIAS, complementar, montarGuia } from './preparacao-guiada.mjs';
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SAIDA = path.join(RAIZ, 'data', 'preparacao');
@@ -52,22 +53,28 @@ function aulasFrances() {
 // principais (as `extra` ficam para a aula): 12 falas cabem nos 10 a 15 minutos.
 // Cada fala leva a voz do personagem; o mp3 gravado entra só se o arquivo existir
 // (gerou o áudio da aula? rode este script de novo).
-function aulasAgro() {
-  return Object.keys(AGRO_PREPARACAO).map(Number).sort((a, b) => a - b).map(num => {
+function aulasIngles(curso, sigla) {
+  const fontes = curso === 'agro' ? {...AGRO_PREPARACAO} : {};
+  for (const [id, g] of Object.entries(GUIAS)) {
+    if (id.startsWith(curso) && g.pessoal) fontes[Number(id.slice(curso.length))] = complementar(g);
+  }
+  return Object.keys(fontes).map(Number).sort((a, b) => a - b).map(num => {
     const nn = String(num).padStart(2, '0');
-    const d = lerJson(`scripts/agro${nn}-dialogo.json`);
-    const c = lerJson(`scripts/agro${nn}-conteudo.json`);
+    const id = curso + nn;
+    const d = lerJson(`scripts/${id}-dialogo.json`);
+    const c = lerJson(`scripts/${id}-conteudo.json`);
+    const guia = montarGuia(id,c);
     const nome = papel => String((c.personagens || {})[papel] || papel).replace(/^[^\p{L}]+/u, '').trim();
     const linhas = d.linhas.map((l, i) => ({ l, i })).filter(x => !x.l.extra).map(({ l, i }) => {
-      const mp3 = `assets/audio/agro${nn}/s${String(i + 1).padStart(2, '0')}.mp3`;
+      const mp3 = `assets/audio/${id}/s${String(i + 1).padStart(2, '0')}.mp3`;
       const linha = { quem: nome(l.who), txt: l.en, pt: l.pt, voz: (d.vozes || {})[l.who] || 'nova', doAluno: l.who === 'yara' };
       if (fs.existsSync(path.join(RAIZ, mp3))) linha.mp3 = '/' + mp3;
       return linha;
     });
-    const bruto = AGRO_PREPARACAO[num];
+    const bruto = fontes[num];
     const sub = String((c.seo.titulo || '').split(' — ')[1] || '').replace(/ em inglês$/, '');
     return {
-      aula: `agro_aula_${nn}`, curso: 'agro', idioma: 'en', idiomaNome: 'inglês', num,
+      aula: `${curso}_aula_${nn}`, curso, guia, idioma: 'en', idiomaNome: 'inglês', num,
       titulo: d.titulo, subtitulo: sub.charAt(0).toUpperCase() + sub.slice(1), emoji: c.hero.emoji,
       dialogoTitulo: d.titulo, contexto: String(c.dialogo.sub || '').replace(/\s*Ouça antes de ler a tradução\.\s*$/, ''),
       linhas,
@@ -79,14 +86,17 @@ function aulasAgro() {
         pergunta: { txt: bruto.pergunta.en, pt: bruto.pergunta.pt, exemplo: bruto.pergunta.exemplo },
       },
       // A aula tem o passo "🎯 Prepare": terminar aqui marca o passo lá, sem XP repetido.
-      aulaFeito: { chave: `capyAgro${nn}Done`, secao: 'prepare' },
+      aulaFeito: { chave: `capy${sigla}${nn}Done`, secao: 'prepare' },
     };
   });
 }
 
 const CURSOS = [
   { curso: { id: 'francais', nome: 'Francês', bandeira: '🇫🇷', idioma: 'fr', idiomaNome: 'francês', naFrase: 'de francês', concluidas: 'capyFrCompleted', pagina: 'classes_fr.html' }, aulas: aulasFrances },
-  { curso: { id: 'agro', nome: 'Agro English', bandeira: '🚜', idioma: 'en', idiomaNome: 'inglês', naFrase: 'do Agro English', concluidas: 'capyAgroCompleted', pagina: 'classes_agro.html' }, aulas: aulasAgro },
+  ...[['agro','Agro','Agro English','🚜'],['intermediate','Intermediate','Intermediate','🎧'],['diplomacy','Diplomacy','Diplomacia','🌎']].map(([id,sigla,nome,bandeira])=>({
+    curso:{id,nome,bandeira,idioma:'en',idiomaNome:'inglês',naFrase:id==='diplomacy'?'de Diplomacia':'do '+nome,concluidas:'capy'+sigla+'Completed',pagina:'classes_'+id+'.html'},
+    aulas:()=>aulasIngles(id,sigla)
+  })),
 ];
 
 // 8 palavras da aula, primeiro as que aparecem no diálogo (o aluno vai ouvi-las).
@@ -138,12 +148,16 @@ export function montarAula(n) {
       }),
     },
     compreensao: extra.compreensao.map(c => ({ q: c.q, opts: c.opts, a: c.opts[0] })),
-    palavras: escolherPalavras(n),
+    palavras: n.guia?.palavras || escolherPalavras(n),
     perceber: extra.perceber.map(p => ({ linha: p.linha, trecho: p.trecho, pergunta: p.pergunta, opts: p.opts, a: p.opts[0], explica: p.explica })),
     repetir: escolherFrases(n),
     pergunta: extra.pergunta,
   };
   if (n.aulaFeito) a.aulaFeito = n.aulaFeito;
+  if (n.guia) {
+    const { objetivo, capa, expressoes } = n.guia;
+    a.guia = { objetivo, capa, expressoes };
+  }
   return a;
 }
 
@@ -203,7 +217,7 @@ function main() {
   if (process.argv.includes('--check')) {
     const diferentes = Object.entries(arquivos).filter(([n, c]) => {
       const f = path.join(SAIDA, n);
-      return !fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== c;
+      return !fs.existsSync(f) || fs.readFileSync(f, 'utf8').replace(/\r\n/g,'\n') !== c;
     }).map(([n]) => n);
     if (diferentes.length) { console.error('✗ data/preparacao desatualizado: ' + diferentes.join(', ') + ' — rode node scripts/build-preparacao.mjs'); process.exit(1); }
     console.log(`✓ data/preparacao em dia (${Object.keys(arquivos).length} arquivos)`);

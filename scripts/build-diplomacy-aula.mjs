@@ -283,7 +283,7 @@ function construir(n) {
     //     novo, as 8 tarefas e o card para o teacher (scripts/lib/homework-plus.mjs).
     t = aplicarHomework(t, { c, d, n, pagina: `diplomacy_aula_${nn}`, raiz: RAIZ, curso: 'English for Diplomacy', cor: '#1e40af' });
     // 6c. 🎯 Prepare: a preparação antes da aula, no começo da rota (scripts/lib/preparacao.mjs).
-    t = aplicarPreparacao(t, { c, paginaNova: false });
+    t = aplicarPreparacao(t, { c, guiada: c.aula === 2 });
 
     // 7. Curso English for Diplomacy: hub, chave de conclusão e rótulo próprios.
     //    Sem isso a aula marcaria progresso na trilha do GPS Tronic.
@@ -383,7 +383,7 @@ function validar({ t, d, c, n, nn }) {
     // Gramática em slides de exemplos (regra do Luis, 05/out/2026): scripts/lib/gramatica-slides.mjs.
     checarSlides(c, ok, { teto: c.tetoPalavras || 14, slug: /^diplomacy\d{2}$/.test(c.patternArt || '') ? c.patternArt : `diplomacy${nn}`, raiz: RAIZ });
     checarHomework(c, t, ok);
-    checarPreparacao(c, t, ok, { paginaNova: false });
+    checarPreparacao(c, t, ok, { paginaNova: c.aula === 2 });
 
     let scripts = 0, quebrados = 0;
     for (const m of t.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {

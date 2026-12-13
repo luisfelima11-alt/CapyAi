@@ -1,0 +1,330 @@
+{
+ "aula": "intermediate_aula_24",
+ "curso": "intermediate",
+ "idioma": "en",
+ "idiomaNome": "inglês",
+ "num": 24,
+ "titulo": "Have You Packed Yet?",
+ "subtitulo": "Already e yet",
+ "emoji": "🧳",
+ "minutos": 12,
+ "dialogo": {
+  "titulo": "Have You Packed Yet?",
+  "contexto": "🧳 Véspera da primeira palestra do Rafael. A Carla liga de Lisboa para conferir a lista: o que ele já fez e o que ainda falta.",
+  "linhas": [
+   {
+    "quem": "Carla",
+    "txt": "Hi, Rafael! The conference is tomorrow, right? Have you packed yet?",
+    "pt": "Oi, Rafael! A conferência é amanhã, né? Você já fez a mala?",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate24/s01.mp3"
+   },
+   {
+    "quem": "Rafael",
+    "txt": "Not yet. I'm going to pack tonight, after dinner.",
+    "pt": "Ainda não. Vou fazer a mala hoje à noite, depois do jantar.",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate24/s02.mp3"
+   },
+   {
+    "quem": "Carla",
+    "txt": "Have you printed your slides yet?",
+    "pt": "Você já imprimiu os seus slides?",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate24/s03.mp3"
+   },
+   {
+    "quem": "Rafael",
+    "txt": "Yes, I've already printed them. They're in my bag.",
+    "pt": "Sim, já imprimi. Estão na minha bolsa.",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate24/s04.mp3"
+   },
+   {
+    "quem": "Carla",
+    "txt": "Perfect. Have you practised your talk?",
+    "pt": "Perfeito. Você já ensaiou a sua palestra?",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate24/s07.mp3"
+   },
+   {
+    "quem": "Rafael",
+    "txt": "I've already practised it three times, but I'm still nervous.",
+    "pt": "Já ensaiei três vezes, mas ainda estou nervoso.",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate24/s08.mp3"
+   },
+   {
+    "quem": "Carla",
+    "txt": "That's normal. What time does your talk start?",
+    "pt": "Isso é normal. A que horas começa a sua palestra?",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate24/s11.mp3"
+   },
+   {
+    "quem": "Rafael",
+    "txt": "It starts at ten. I'm the first speaker!",
+    "pt": "Começa às dez. Eu sou o primeiro a falar!",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate24/s12.mp3"
+   },
+   {
+    "quem": "Carla",
+    "txt": "Wow! Have you told your family yet?",
+    "pt": "Uau! Você já contou para a sua família?",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate24/s13.mp3"
+   },
+   {
+    "quem": "Rafael",
+    "txt": "Yes, I told them yesterday. My mom is very proud.",
+    "pt": "Já, contei ontem. A minha mãe está muito orgulhosa.",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate24/s14.mp3"
+   },
+   {
+    "quem": "Carla",
+    "txt": "Now go and pack! Good luck tomorrow!",
+    "pt": "Agora vai fazer a mala! Boa sorte amanhã!",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate24/s19.mp3"
+   },
+   {
+    "quem": "Rafael",
+    "txt": "Thanks, Carla! I'll call you after my talk.",
+    "pt": "Obrigado, Carla! Eu te ligo depois da palestra.",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate24/s20.mp3"
+   }
+  ]
+ },
+ "compreensao": [
+  {
+   "q": "Quando Rafael pretende arrumar a mala?",
+   "opts": [
+    "Depois do jantar",
+    "Antes do almoço",
+    "No aeroporto"
+   ],
+   "a": "Depois do jantar"
+  },
+  {
+   "q": "Quantas vezes ele ensaiou?",
+   "opts": [
+    "Três",
+    "Duas",
+    "Nenhuma"
+   ],
+   "a": "Três"
+  },
+  {
+   "q": "A que horas começa a palestra?",
+   "opts": [
+    "Às dez",
+    "Às oito",
+    "Ao meio-dia"
+   ],
+   "a": "Às dez"
+  }
+ ],
+ "palavras": [
+  {
+   "txt": "to pack",
+   "pt": "fazer a mala",
+   "emoji": "🧳",
+   "ex": "I'm going to pack tonight.",
+   "frase": "My suitcase is empty. I need to ___.",
+   "opts": [
+    "pack",
+    "print",
+    "speak"
+   ],
+   "a": "pack"
+  },
+  {
+   "txt": "conference",
+   "pt": "conferência / congresso",
+   "emoji": "🏛️",
+   "ex": "The conference is tomorrow.",
+   "frase": "Experts will give presentations at the ___.",
+   "opts": [
+    "conference",
+    "suitcase",
+    "printer"
+   ],
+   "a": "conference"
+  },
+  {
+   "txt": "to print",
+   "pt": "imprimir",
+   "emoji": "🖨️",
+   "ex": "I've already printed my slides.",
+   "frase": "We need paper copies. Can you ___ the slides?",
+   "opts": [
+    "print",
+    "pack",
+    "book"
+   ],
+   "a": "print"
+  },
+  {
+   "txt": "talk",
+   "pt": "palestra",
+   "emoji": "🎤",
+   "ex": "My talk starts at ten.",
+   "frase": "She’ll give a ten-minute ___ on tourism.",
+   "opts": [
+    "talk",
+    "ticket",
+    "speaker"
+   ],
+   "a": "talk"
+  },
+  {
+   "txt": "to practise",
+   "pt": "ensaiar / praticar",
+   "emoji": "🔁",
+   "ex": "I've practised my talk three times.",
+   "frase": "I rehearse every day. I ___ my talk at home.",
+   "opts": [
+    "practise",
+    "book",
+    "print"
+   ],
+   "a": "practise"
+  },
+  {
+   "txt": "nervous",
+   "pt": "nervoso(a)",
+   "emoji": "😬",
+   "ex": "I'm still nervous.",
+   "frase": "My hands are shaking. I feel ___.",
+   "opts": [
+    "nervous",
+    "printed",
+    "due"
+   ],
+   "a": "nervous"
+  },
+  {
+   "txt": "already",
+   "pt": "já",
+   "emoji": "✔️",
+   "ex": "I've already printed them.",
+   "frase": "It’s done! I’ve ___ booked the hotel.",
+   "opts": [
+    "already",
+    "yet",
+    "last night"
+   ],
+   "a": "already"
+  },
+  {
+   "txt": "yet",
+   "pt": "ainda (na negativa) / já (na pergunta)",
+   "emoji": "⏳",
+   "ex": "Have you packed yet? — Not yet.",
+   "frase": "I still need a ticket. I haven’t bought it ___.",
+   "opts": [
+    "yet",
+    "tomorrow",
+    "last week"
+   ],
+   "a": "yet"
+  }
+ ],
+ "perceber": [
+  {
+   "linha": 0,
+   "trecho": "packed yet",
+   "pergunta": "O que Carla quer saber?",
+   "opts": [
+    "Se a mala já está pronta",
+    "O preço da mala",
+    "Quem vai viajar"
+   ],
+   "a": "Se a mala já está pronta",
+   "explica": "Have you packed yet? pergunta se já aconteceu. Not yet indica que ainda não."
+  },
+  {
+   "linha": 3,
+   "trecho": "already printed",
+   "pergunta": "Onde estão os slides?",
+   "opts": [
+    "Já estão impressos, na bolsa.",
+    "Ainda na gráfica.",
+    "Só no computador."
+   ],
+   "a": "Já estão impressos, na bolsa.",
+   "explica": "Already fica entre have e o particípio para destacar algo já concluído."
+  }
+ ],
+ "repetir": [
+  {
+   "txt": "Not yet. I'm going to pack tonight, after dinner.",
+   "pt": "Ainda não. Vou fazer a mala hoje à noite, depois do jantar."
+  },
+  {
+   "txt": "I've already practised it three times, but I'm still nervous.",
+   "pt": "Já ensaiei três vezes, mas ainda estou nervoso."
+  },
+  {
+   "txt": "Thanks, Carla! I'll call you after my talk.",
+   "pt": "Obrigado, Carla! Eu te ligo depois da palestra."
+  }
+ ],
+ "pergunta": {
+  "txt": "What have you already done today? What haven’t you done yet?",
+  "pt": "O que já fez hoje? O que falta fazer?",
+  "exemplo": "I've already answered my emails. I haven't had lunch yet."
+ },
+ "aulaFeito": {
+  "chave": "capyIntermediate24Done",
+  "secao": "prepare"
+ },
+ "guia": {
+  "objetivo": "Confira os preparativos de uma viagem: pergunte o que já foi feito e diga o que falta.",
+  "capa": "assets/img/intermediate24-dialogue.jpg",
+  "expressoes": [
+   {
+    "txt": "Have you … yet?",
+    "pt": "Você já …?",
+    "emoji": "❓",
+    "ex": "Have you packed yet?",
+    "frase": "Have you ___ the tickets yet?",
+    "opts": [
+     "printed",
+     "print",
+     "printing"
+    ],
+    "a": "printed"
+   },
+   {
+    "txt": "Not yet.",
+    "pt": "Ainda não.",
+    "emoji": "⏳",
+    "ex": "Not yet.",
+    "frase": "Have you packed? Not ___. I’ll do it later.",
+    "opts": [
+     "yet",
+     "never",
+     "tomorrow"
+    ],
+    "a": "yet"
+   },
+   {
+    "txt": "I've already…",
+    "pt": "Eu já…",
+    "emoji": "✔️",
+    "ex": "I've already printed my slides.",
+    "frase": "I’ve ___ chosen my seat. It’s 12A.",
+    "opts": [
+     "already",
+     "yet",
+     "ago"
+    ],
+    "a": "already"
+   }
+  ]
+ }
+}

@@ -213,7 +213,7 @@ test('Agro: a lista do curso, o seletor de curso e a volta ao último curso aber
   await abrir(page, '/preparacao.html?curso=agro', { extra: { capyAgroCompleted: [9, 10, 11] } });
   await expect(page.locator('#proxima')).toContainText('Aula 12 · Yesterday We Harvested');
   await expect(page.locator('#comecar')).toHaveAttribute('href', 'preparacao.html?aula=agro_aula_12');
-  await expect(page.locator('ul > li')).toHaveCount(10);   // aulas 11 a 15 e 20 a 24
+  await expect(page.locator('ul > li')).toHaveCount(11);   // aulas 11 a 16 e 20 a 24
   await expect(page.locator('#cursos [aria-current="true"]')).toContainText('Agro English');
   // Sem curso na URL, volta para o último aberto (Agro); o seletor leva ao francês.
   await page.goto('/preparacao.html');
@@ -223,11 +223,77 @@ test('Agro: a lista do curso, o seletor de curso e a volta ao último curso aber
   await expect(page.locator('#cursos [aria-current="true"]')).toContainText('Francês');
 });
 
-test('Agro 15: a sessão inteira em inglês, com as duas vozes, e a aula abre com o Prepare feito', async ({ page }) => {
-  const enviadas = await abrir(page, '/preparacao.html?aula=agro_aula_15', { extra: { capyAgroCompleted: [11, 12, 13, 14] } });
+test('piloto: seis preparações, exercício imediato e retomada sem microfone', async ({page})=>{
+  test.setTimeout(150000);
+  const erros=[];
+  page.on('pageerror',e=>erros.push(e.message));
+  await page.setViewportSize({width:360,height:800});
+  const ids=['intermediate_aula_22','intermediate_aula_23','intermediate_aula_24','diplomacy_aula_02','agro_aula_16','agro_aula_15'];
+  const enviadas=await abrir(page,'/preparacao.html?curso=intermediate',{extra:{capyIntermediate22Done:['prepare']}});
+  for (const id of ids) {
+    const a=JSON.parse(fs.readFileSync(path.join(__dirname,'..','data','preparacao',id+'.json'),'utf8'));
+    await page.goto('/preparacao.html?aula='+id);
+    await expect(page.locator('.pg-capa')).toContainText(a.guia.objetivo);
+    await page.evaluate(()=>{window.CapyMic=null;});
+    for (const grupo of [a.palavras,a.guia.expressoes]) {
+      for(const p of grupo){
+        await expect(page.locator('.pg-ficha h2')).toHaveText(p.txt);
+        expect(await page.locator('.pg-ficha').evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBeTruthy();
+        await page.locator('.pg-opcoes [data-opcao="'+p.a+'"]').evaluate(b=>b.click());
+        await page.locator('.pg-avancar, #rodape:not([hidden]) #seguir').evaluate(b=>b.click());
+      }
+    }
+    await page.click('#tocar');
+    await expect(page.locator('#tocando')).toContainText('Ouviu tudo');
+    for(const [i,c] of a.compreensao.entries()) await page.locator('[data-pergunta="'+i+'"] [data-opcao="'+c.a+'"]').evaluate(b=>b.click());
+    await page.click('#seguir');
+    await page.click('#seguir');
+    for(const [i,c] of a.perceber.entries()) await page.locator('[data-repare="'+i+'"] [data-opcao="'+c.a+'"]').evaluate(b=>b.click());
+    await page.click('#seguir');
+    for(const [i,c] of a.repetir.entries()) {
+      const caixa=page.locator('[data-frase="'+i+'"] input');
+      await caixa.fill(c.txt);
+      await caixa.blur();
+    }
+    await page.fill('#resposta',a.pergunta.exemplo);
+    await page.click('#seguir');
+    for(let i=0;i<2;i++){
+      const pt=await page.locator('.pg-ficha h2').innerText();
+      const x=[...a.palavras,...a.guia.expressoes].find(p=>p.pt===pt);
+      await page.locator('.pg-opcoes [data-opcao="'+x.txt+'"]').click();
+      await page.click(i===0?'.pg-avancar':'#seguir');
+    }
+    await expect(page.locator('#envio')).toContainText('O seu teacher já sabe');
+    const ultima=enviadas.at(-1);
+    expect(ultima.lessonId).toBe(id+'-prep');
+    expect(ultima.xp).toBe(id===ids[0]?0:30);
+    expect(ultima.answers.placar).toContain('Total 100%');
+    expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),a.aulaFeito.chave)).toEqual(['prepare']);
+  }
+  expect(erros).toEqual([]);
+});
 
-  // 1. Ouvir: as 12 falas principais, cada uma na voz do personagem, sem texto na tela.
-  await expect(page.locator('#passo')).not.toContainText(AGRO15.dialogo.linhas[0].txt);
+test('Agro 15: a sessão inteira em inglês, com as duas vozes, e a aula abre com o Prepare feito', async ({ page }) => {
+  test.setTimeout(90000);
+  const enviadas = await abrir(page, '/preparacao.html?aula=agro_aula_15', { extra: { capyAgroCompleted: [11, 12, 13, 14] } });
+  await page.locator('[data-tocar="1"]').click();
+  await page.locator('[data-exemplo]').click();
+  expect(await page.evaluate(()=>window.__falasEn.splice(0).map(f=>f.t))).toEqual([AGRO15.palavras[0].txt,AGRO15.palavras[0].ex]);
+  for (const grupo of [AGRO15.palavras,AGRO15.guia.expressoes]) {
+    for (const [i,p] of grupo.entries()) {
+      const escolha = p === AGRO15.palavras[0] ? p.opts[1] : p.a;
+      await page.locator('.pg-opcoes [data-opcao="'+escolha+'"]').click();
+      await page.click(i===grupo.length-1?'#seguir':'.pg-avancar');
+    }
+  }
+
+  // Ouvir: as 12 falas principais, cada uma na voz do personagem, sem texto na tela.
+  const primeiraFala = page.locator('#passo details p').first();
+  await expect(primeiraFala).toBeHidden();
+  await page.click('#passo details summary');
+  await expect(primeiraFala).toBeVisible();
+  await expect(primeiraFala).toContainText(AGRO15.dialogo.linhas[0].txt);
+  await page.click('#passo details summary');
   await page.getByRole('button', { name: '▶ Ouvir a conversa' }).click();
   await expect(page.locator('#tocando')).toContainText('Ouviu tudo');
   const falas = await page.evaluate(() => window.__falasEn);
@@ -236,16 +302,6 @@ test('Agro 15: a sessão inteira em inglês, com as duas vozes, e a aula abre co
   expect(new Set(falas.map(f => f.voice)).size).toBe(2);
   expect(await page.evaluate(() => window.__falas.length)).toBe(0);      // nada pela voz do francês
   for (const [i, c] of AGRO15.compreensao.entries()) await page.locator(`[data-pergunta="${i}"] [data-opcao="${c.a}"]`).click();
-  await page.click('#seguir');
-
-  // 2. Palavras: a 1ª "ainda não", as outras "já sabia".
-  let vistas = 0;
-  while (await page.locator('[data-virar]').count()) {
-    await page.click('[data-virar]');
-    const repetindo = await page.getByText('De novo: esta você ainda não sabia').count();
-    await page.click(!repetindo && vistas < 1 ? '[data-sabia="0"]' : '[data-sabia="1"]');
-    if (!repetindo) vistas++;
-  }
   await page.click('#seguir');
 
   // 3. Ler: "to plant" fica sublinhado em "plant"/"planting"; "seed" em "seeds".
@@ -277,13 +333,19 @@ test('Agro 15: a sessão inteira em inglês, com as duas vozes, e a aula abre co
   expect(await page.evaluate(() => window.__usos.every(u => u.lang === 'en' && u.uso === 'preparacao'))).toBe(true);
   await page.click('#seguir');
 
-  // 6. Pronto: o teacher recebe, e o passo "prepare" fica feito na aula.
+  for (let i=0;i<2;i++) {
+    const pt = await page.locator('.pg-ficha h2').innerText();
+    const p = [...AGRO15.palavras,...AGRO15.guia.expressoes].find(x=>x.pt===pt);
+    await page.locator('.pg-opcoes [data-opcao="'+p.txt+'"]').click();
+    await page.click(i===0?'.pg-avancar':'#seguir');
+  }
+  // Pronto: o teacher recebe, e o passo "prepare" fica feito na aula.
   await expect(page.locator('#passo')).toContainText('Pronto para a aula 15!');
   await expect(page.locator('#envio')).toContainText('O seu teacher já sabe');
   expect(enviadas).toHaveLength(1);
   expect(enviadas[0].lessonId).toBe('agro_aula_15-prep');
   expect(enviadas[0].lessonTitle).toContain('Agro English — Aula 15');
-  expect(enviadas[0].answers.placar).toBe('Ouvir 3/3 · Palavras 7/8 · Reparar 2/2 · Falar 3/3 · Total 94%');
+  expect(enviadas[0].answers.placar).toContain('Palavras 7/8 · Expressões 3/3 · Ouvir 3/3 · Reparar 2/2 · Repetir 3/3 · De memória 2/2 · Total 95%');
   expect(enviadas[0].answers.resposta).toBe("Next season I'm going to plant corn.");
   const guardado = await page.evaluate(() => ({
     passos: JSON.parse(localStorage.getItem('capyAgro15Done')),
@@ -297,7 +359,7 @@ test('Agro 15: a sessão inteira em inglês, com as duas vozes, e a aula abre co
   // Na aula: o Prepare mostra "já se preparou", o passo está creditado e nada é enviado de novo.
   const xpAntes = await page.evaluate(() => window.Store.state.xp);
   await page.getByRole('link', { name: 'Abrir a aula 15' }).click();
-  await expect(page.locator('#prep-feita')).toContainText('Você já se preparou para esta aula (94%)');
+  await expect(page.locator('#prep-feita')).toContainText('Você já se preparou para esta aula (95%)');
   await expect(page.locator('#prep-abrir')).toHaveText('Refazer a preparação');
   expect(await page.evaluate(() => creditadas.has('prepare'))).toBe(true);
   expect(await page.evaluate(() => window.Store.state.xp)).toBe(xpAntes);

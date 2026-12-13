@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const RAIZ = path.join(__dirname, '..');
-const ler = f => fs.readFileSync(path.join(RAIZ, f), 'utf8');
+const ler = f => fs.readFileSync(path.join(RAIZ, f), 'utf8').replace(/\r\n/g,'\n');
 const geradas = fs.readdirSync(path.join(RAIZ, 'scripts')).map(f => {
   let m = f.match(/^aula(\d+)-conteudo\.json$/);
   if (m) return `gpstronic_aula_${m[1]}.html`;

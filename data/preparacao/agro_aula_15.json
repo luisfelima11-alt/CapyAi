@@ -117,52 +117,108 @@
  ],
  "palavras": [
   {
-   "txt": "next",
-   "pt": "próximo",
-   "ex": "Let's plan the next season.",
-   "emoji": "⏭️"
-  },
-  {
-   "txt": "tomorrow",
-   "pt": "amanhã",
-   "ex": "I'll call the supplier tomorrow.",
-   "emoji": "🌅"
-  },
-  {
-   "txt": "plan",
-   "pt": "plano",
-   "ex": "Will you send me the plan?",
-   "emoji": "📋"
-  },
-  {
-   "txt": "to send",
-   "pt": "enviar, mandar",
-   "ex": "I'll send it by email today.",
-   "emoji": "📧"
-  },
-  {
    "txt": "season",
    "pt": "safra, temporada",
+   "emoji": "📆",
    "ex": "This is going to be a great season!",
-   "emoji": "📆"
+   "frase": "After harvest, we plan the next ___.",
+   "opts": [
+    "season",
+    "supplier",
+    "planter"
+   ],
+   "a": "season"
   },
   {
    "txt": "to plant",
    "pt": "plantar",
+   "emoji": "🌱",
    "ex": "We're going to plant soy.",
-   "emoji": "🌱"
+   "frase": "We put seeds in the soil when we ___ corn.",
+   "opts": [
+    "plant",
+    "sell",
+    "send"
+   ],
+   "a": "plant"
   },
   {
    "txt": "seed",
    "pt": "semente",
+   "emoji": "🌰",
    "ex": "We need seeds and fertilizer.",
-   "emoji": "🌰"
+   "frase": "A new plant grows from a ___.",
+   "opts": [
+    "seed",
+    "tractor",
+    "forecast"
+   ],
+   "a": "seed"
   },
   {
    "txt": "fertilizer",
    "pt": "adubo, fertilizante",
+   "emoji": "🧪",
    "ex": "We're going to buy fertilizer.",
-   "emoji": "🧪"
+   "frase": "The soil needs nutrients. We’ll buy ___.",
+   "opts": [
+    "fertilizer",
+    "a forecast",
+    "a supplier"
+   ],
+   "a": "fertilizer"
+  },
+  {
+   "txt": "planter",
+   "pt": "plantadeira",
+   "emoji": "🚜",
+   "ex": "The new planter arrives next month.",
+   "frase": "Which machine puts seeds in rows? The ___.",
+   "opts": [
+    "planter",
+    "supplier",
+    "truck"
+   ],
+   "a": "planter"
+  },
+  {
+   "txt": "supplier",
+   "pt": "fornecedor",
+   "emoji": "🏭",
+   "ex": "I'll call the supplier tomorrow.",
+   "frase": "Who sells us the seeds? Our ___.",
+   "opts": [
+    "supplier",
+    "planter",
+    "field"
+   ],
+   "a": "supplier"
+  },
+  {
+   "txt": "tomorrow",
+   "pt": "amanhã",
+   "emoji": "🌅",
+   "ex": "I'll call the supplier tomorrow.",
+   "frase": "Today is Monday. Tuesday is ___.",
+   "opts": [
+    "tomorrow",
+    "yesterday",
+    "next week"
+   ],
+   "a": "tomorrow"
+  },
+  {
+   "txt": "to send",
+   "pt": "enviar, mandar",
+   "emoji": "📧",
+   "ex": "I'll send it by email today.",
+   "frase": "Please ___ me the plan by email.",
+   "opts": [
+    "send",
+    "plant",
+    "grow"
+   ],
+   "a": "send"
   }
  ],
  "perceber": [
@@ -213,5 +269,50 @@
  "aulaFeito": {
   "chave": "capyAgro15Done",
   "secao": "prepare"
+ },
+ "guia": {
+  "objetivo": "Planeje a próxima safra e diga o que vai plantar, comprar e combinar com o fornecedor.",
+  "capa": "assets/img/agro15-dialogue.jpg",
+  "expressoes": [
+   {
+    "txt": "We're going to plant…",
+    "pt": "Vamos plantar…",
+    "emoji": "🌱",
+    "ex": "We're going to plant soy.",
+    "frase": "We’re going to ___ corn in field B.",
+    "opts": [
+     "plant",
+     "planted",
+     "planting"
+    ],
+    "a": "plant"
+   },
+   {
+    "txt": "What are we going to…?",
+    "pt": "O que vamos…?",
+    "emoji": "❓",
+    "ex": "What are we going to plant?",
+    "frase": "What ___ we going to buy?",
+    "opts": [
+     "are",
+     "is",
+     "did"
+    ],
+    "a": "are"
+   },
+   {
+    "txt": "I'll call…",
+    "pt": "Eu ligo… / Vou ligar…",
+    "emoji": "📞",
+    "ex": "I'll call the supplier tomorrow.",
+    "frase": "We need a price. I’ll ___ the supplier.",
+    "opts": [
+     "call",
+     "called",
+     "calling"
+    ],
+    "a": "call"
+   }
+  ]
  }
 }

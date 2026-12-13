@@ -264,7 +264,7 @@ function construir(n) {
     t = aplicarHomework(t, { c, d, n, pagina: `agro_aula_${nn}`, raiz: RAIZ, curso: 'Agro English', cor: '#15803d' });
     // 6c. 🎯 Prepare: a preparação antes da aula, no começo da rota (scripts/lib/preparacao.mjs).
     // Aula com Preparação nova (scripts/agro-preparacao.mjs): o passo abre a página.
-    t = aplicarPreparacao(t, { c, paginaNova: !!AGRO_PREPARACAO[n] });
+    t = aplicarPreparacao(t, { c, paginaNova: !!AGRO_PREPARACAO[n], guiada: n === 15 || n === 16 });
 
     // 7. Curso Agro: hub, chave de conclusão e rótulo próprios.
     //    Sem isso a aula do Luan marcaria progresso na trilha do GPS Tronic.
@@ -371,7 +371,7 @@ function validar({ t, d, c, n, nn }) {
     // Gramática em slides de exemplos (regra do Luis, 05/out/2026): scripts/lib/gramatica-slides.mjs.
     checarSlides(c, ok, { teto: c.tetoPalavras || 14, slug: `agro${nn}`, raiz: RAIZ });
     checarHomework(c, t, ok);
-    checarPreparacao(c, t, ok, { paginaNova: !!AGRO_PREPARACAO[c.aula] });
+    checarPreparacao(c, t, ok, { paginaNova: !!AGRO_PREPARACAO[c.aula] || c.aula === 16 });
 
     let scripts = 0, quebrados = 0;
     for (const m of t.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {

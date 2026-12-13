@@ -1,0 +1,330 @@
+{
+ "aula": "agro_aula_16",
+ "curso": "agro",
+ "idioma": "en",
+ "idiomaNome": "inglês",
+ "num": 16,
+ "titulo": "I Went to the Field",
+ "subtitulo": "Contar o que você fez no passado",
+ "emoji": "🛻",
+ "minutos": 12,
+ "dialogo": {
+  "titulo": "I Went to the Field",
+  "contexto": "🛻 Na oficina, segunda de manhã: o Jack pergunta do fim de semana e você conta a viagem até a Fazenda Boa Vista.",
+  "linhas": [
+   {
+    "quem": "Jack",
+    "txt": "Good morning, Luan! How was your weekend?",
+    "pt": "Bom dia, Luan! Como foi seu fim de semana?",
+    "voz": "echo",
+    "mp3": "/assets/audio/agro16/s01.mp3"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Good morning, Jack! I went to a farm on Saturday.",
+    "pt": "Bom dia, Jack! Eu fui a uma fazenda no sábado.",
+    "voz": "onyx",
+    "mp3": "/assets/audio/agro16/s02.mp3"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Really? Which farm did you go to?",
+    "pt": "É mesmo? Em qual fazenda você foi?",
+    "voz": "echo",
+    "mp3": "/assets/audio/agro16/s03.mp3"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Boa Vista Farm. It's two hours from here.",
+    "pt": "A Fazenda Boa Vista. Fica a duas horas daqui.",
+    "voz": "onyx",
+    "mp3": "/assets/audio/agro16/s04.mp3"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Why did you go on a Saturday?",
+    "pt": "Por que você foi num sábado?",
+    "voz": "echo",
+    "mp3": "/assets/audio/agro16/s07.mp3"
+   },
+   {
+    "quem": "Luan",
+    "txt": "The farmer called. His tractor lost the GPS signal.",
+    "pt": "O fazendeiro ligou. O trator dele perdeu o sinal de GPS.",
+    "voz": "onyx",
+    "mp3": "/assets/audio/agro16/s08.mp3"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Oh no. Did you find the problem?",
+    "pt": "Ah, não. Você encontrou o problema?",
+    "voz": "echo",
+    "mp3": "/assets/audio/agro16/s09.mp3"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Yes, I found it. The antenna cable was broken.",
+    "pt": "Sim, encontrei. O cabo da antena estava quebrado.",
+    "voz": "onyx",
+    "mp3": "/assets/audio/agro16/s10.mp3"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Good job! Did you see the farm?",
+    "pt": "Bom trabalho! Você viu a fazenda?",
+    "voz": "echo",
+    "mp3": "/assets/audio/agro16/s13.mp3"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Yes, I saw a lot of sugarcane. It was beautiful.",
+    "pt": "Sim, vi muita cana. Era linda.",
+    "voz": "onyx",
+    "mp3": "/assets/audio/agro16/s14.mp3"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Nice! When did you come back?",
+    "pt": "Que legal! Quando você voltou?",
+    "voz": "echo",
+    "mp3": "/assets/audio/agro16/s17.mp3"
+   },
+   {
+    "quem": "Luan",
+    "txt": "I got home late, at nine at night.",
+    "pt": "Cheguei em casa tarde, às nove da noite.",
+    "voz": "onyx",
+    "mp3": "/assets/audio/agro16/s18.mp3"
+   }
+  ]
+ },
+ "compreensao": [
+  {
+   "q": "Quando Luan foi à fazenda?",
+   "opts": [
+    "No sábado",
+    "Na segunda",
+    "No domingo"
+   ],
+   "a": "No sábado"
+  },
+  {
+   "q": "O que estava quebrado?",
+   "opts": [
+    "O cabo da antena",
+    "O motor",
+    "O volante"
+   ],
+   "a": "O cabo da antena"
+  },
+  {
+   "q": "O que ele viu na fazenda?",
+   "opts": [
+    "Cana-de-açúcar",
+    "Arroz",
+    "Café"
+   ],
+   "a": "Cana-de-açúcar"
+  }
+ ],
+ "palavras": [
+  {
+   "txt": "to go",
+   "pt": "ir",
+   "emoji": "🚶",
+   "ex": "I went to a farm on Saturday.",
+   "frase": "I usually go on Monday. Last week I ___ on Friday.",
+   "opts": [
+    "went",
+    "go",
+    "going"
+   ],
+   "a": "went"
+  },
+  {
+   "txt": "farmer",
+   "pt": "fazendeiro, produtor rural",
+   "emoji": "👨‍🌾",
+   "ex": "The farmer called on Saturday.",
+   "frase": "The ___ called about his tractor.",
+   "opts": [
+    "farmer",
+    "cable",
+    "signal"
+   ],
+   "a": "farmer"
+  },
+  {
+   "txt": "signal",
+   "pt": "sinal",
+   "emoji": "📡",
+   "ex": "His tractor lost the GPS signal.",
+   "frase": "The GPS stopped working. It lost the ___.",
+   "opts": [
+    "signal",
+    "town",
+    "farm"
+   ],
+   "a": "signal"
+  },
+  {
+   "txt": "to find",
+   "pt": "encontrar, achar",
+   "emoji": "🔍",
+   "ex": "Did you find the problem?",
+   "frase": "I looked for the fault and ___ it yesterday.",
+   "opts": [
+    "found",
+    "find",
+    "finding"
+   ],
+   "a": "found"
+  },
+  {
+   "txt": "spare part",
+   "pt": "peça de reposição",
+   "emoji": "⚙️",
+   "ex": "Did he pay for the spare part?",
+   "frase": "The old cable broke. We need a ___.",
+   "opts": [
+    "spare part",
+    "signal",
+    "field"
+   ],
+   "a": "spare part"
+  },
+  {
+   "txt": "to buy",
+   "pt": "comprar",
+   "emoji": "🛒",
+   "ex": "I bought a new cable in town.",
+   "frase": "Yesterday I ___ a new cable at the store.",
+   "opts": [
+    "bought",
+    "buy",
+    "buying"
+   ],
+   "a": "bought"
+  },
+  {
+   "txt": "to see",
+   "pt": "ver",
+   "emoji": "👀",
+   "ex": "I saw a lot of sugarcane.",
+   "frase": "Yesterday I ___ the broken antenna.",
+   "opts": [
+    "saw",
+    "see",
+    "seeing"
+   ],
+   "a": "saw"
+  },
+  {
+   "txt": "sugarcane",
+   "pt": "cana-de-açúcar",
+   "emoji": "🌾",
+   "ex": "I saw a lot of sugarcane.",
+   "frase": "The mill makes sugar from ___.",
+   "opts": [
+    "sugarcane",
+    "corn",
+    "soy"
+   ],
+   "a": "sugarcane"
+  }
+ ],
+ "perceber": [
+  {
+   "linha": 1,
+   "trecho": "went to a farm",
+   "pergunta": "A visita já aconteceu?",
+   "opts": [
+    "Sim, no sábado.",
+    "Está acontecendo agora.",
+    "É um plano."
+   ],
+   "a": "Sim, no sábado.",
+   "explica": "Go vira went quando contamos o que aconteceu. I went to a farm."
+  },
+  {
+   "linha": 6,
+   "trecho": "Did you find",
+   "pergunta": "Qual é a resposta afirmativa completa?",
+   "opts": [
+    "I found the problem.",
+    "I finded the problem.",
+    "I finding the problem."
+   ],
+   "a": "I found the problem.",
+   "explica": "Did you find? usa find depois de did. Na resposta sem did, use found."
+  }
+ ],
+ "repetir": [
+  {
+   "txt": "Good morning, Jack! I went to a farm on Saturday.",
+   "pt": "Bom dia, Jack! Eu fui a uma fazenda no sábado."
+  },
+  {
+   "txt": "The farmer called. His tractor lost the GPS signal.",
+   "pt": "O fazendeiro ligou. O trator dele perdeu o sinal de GPS."
+  },
+  {
+   "txt": "I got home late, at nine at night.",
+   "pt": "Cheguei em casa tarde, às nove da noite."
+  }
+ ],
+ "pergunta": {
+  "txt": "Where did you go last weekend? What did you see?",
+  "pt": "Aonde você foi no fim de semana? O que viu?",
+  "exemplo": "I went to a farm. I saw a tractor and a lot of sugarcane."
+ },
+ "aulaFeito": {
+  "chave": "capyAgro16Done",
+  "secao": "prepare"
+ },
+ "guia": {
+  "objetivo": "Conte como foi a visita à fazenda, qual falha encontrou e o que viu no campo.",
+  "capa": "assets/img/agro16-dialogue.jpg",
+  "expressoes": [
+   {
+    "txt": "How was your weekend?",
+    "pt": "Como foi seu fim de semana?",
+    "emoji": "☀️",
+    "ex": "How was your weekend?",
+    "frase": "How ___ your visit to the farm?",
+    "opts": [
+     "was",
+     "were",
+     "did"
+    ],
+    "a": "was"
+   },
+   {
+    "txt": "I went to…",
+    "pt": "Eu fui a / para…",
+    "emoji": "🛻",
+    "ex": "I went to a farm.",
+    "frase": "Last Saturday I ___ to town.",
+    "opts": [
+     "went",
+     "go",
+     "going"
+    ],
+    "a": "went"
+   },
+   {
+    "txt": "Did you…?",
+    "pt": "Você … ? (no passado)",
+    "emoji": "❓",
+    "ex": "Did you find the problem?",
+    "frase": "Did you ___ the antenna?",
+    "opts": [
+     "see",
+     "saw",
+     "seen"
+    ],
+    "a": "see"
+   }
+  ]
+ }
+}

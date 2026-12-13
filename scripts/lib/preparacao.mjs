@@ -18,7 +18,7 @@ function trocar(t, de, para, rotulo) {
     return t.split(de).join(para);
 }
 
-export function aplicarPreparacao(t, { c, paginaNova = false }) {
+export function aplicarPreparacao(t, { c, paginaNova = false, guiada = false }) {
     t = trocar(t, "const ROTA=[\n  {id:'dialogue',", "const ROTA=[\n  {id:'prepare',     rotulo:'🎯 Prepare'},\n  {id:'dialogue',", 'a ROTA');
     t = trocar(t, '<div id="tab-dialogue" class="tab-content fade-in">',
         '<div id="tab-prepare" class="tab-content fade-in hidden"><div id="prep-raiz"></div></div>\n\n<div id="tab-dialogue" class="tab-content fade-in">',
@@ -27,9 +27,10 @@ export function aplicarPreparacao(t, { c, paginaNova = false }) {
     const dados = {};
     if (p.aquecimento) dados.aquecimento = p.aquecimento;
     if (p.exemplo) dados.exemplo = p.exemplo;
-    if (paginaNova) dados.paginaNova = true;
+    if (paginaNova || guiada) dados.paginaNova = true;
+    if (guiada) dados.guiada = true;
     if ((t.match(/<\/body>/g) || []).length !== 1) throw new Error('preparacao: </body> ambíguo');
-    return t.replace('</body>', `<script>window.PREP=${jsonNoScript(dados)};</script>\n<script src="preparacao.js?v=prep1"></script>\n</body>`);
+    return t.replace('</body>', `<script>window.PREP=${jsonNoScript(dados)};</script>\n<script src="preparacao.js?v=${guiada ? 'prep4' : 'prep1'}"></script>\n</body>`);
 }
 
 export function checarPreparacao(c, t, ok, { paginaNova = false } = {}) {

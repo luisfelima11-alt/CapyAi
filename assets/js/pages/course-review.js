@@ -11,6 +11,7 @@
     return;
   }
   const course = data[key];
+  const guided = number => key === 'intermediate' && number === 20 && window.CapyReview20;
   const storageKey = 'capy-course-review-v1:' + key;
   const lessonHref = n => 'course_review.html?course=' + encodeURIComponent(key) + '&lesson=' + n;
   const indexHref = 'course_review.html?course=' + encodeURIComponent(key);
@@ -47,6 +48,7 @@
       const a = link(item, '', lessonHref(lesson.n), 'cr-tile');
       element(a, 'span', 'AULA ' + String(lesson.n).padStart(2, '0'), 'cr-kicker');
       element(a, 'strong', lesson.title);
+      if (guided(lesson.n)) element(a, 'span', 'Podcast · Exercícios de 10 min', 'cr-guided-label');
       element(a, 'span', completed.includes(lesson.n) ? 'Revisada ✓' : 'Abrir revisão →', 'cr-tile-action');
     }
     return;
@@ -54,8 +56,13 @@
 
   const lesson = course.lessons[index];
   const sheet = element(content, 'article', '', 'cr-sheet');
-  element(sheet, 'p', 'AULA ' + String(lesson.n).padStart(2, '0') + ' / REVISÃO', 'cr-kicker');
-  element(sheet, 'h2', lesson.title, 'cr-section-title');
+  function completeReview() {
+    if (!completed.includes(lesson.n)) completed.push(lesson.n);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(completed));
+      status.textContent = 'Revisão marcada neste navegador. Sua Trilha diária não mudou.';
+    } catch { status.textContent = 'Revisão concluída, mas o navegador não salvou a marcação.'; }
+  }
   const lang = {en:'en-US',fr:'fr-FR',tr:'tr-TR',es:'es-ES',it:'it-IT'}[course.lang] || 'en-US';
 
   function addAudio(parent, value) {
@@ -80,6 +87,13 @@
     });
   }
 
+  if (guided(lesson.n)) {
+    window.CapyReview20({ sheet, element, link, addAudio, completeReview, reviewed: completed.includes(lesson.n) });
+    navigation(content);
+    return;
+  }
+  element(sheet, 'p', 'AULA ' + String(lesson.n).padStart(2, '0') + ' / REVISÃO', 'cr-kicker');
+  element(sheet, 'h2', lesson.title, 'cr-section-title');
   const recall = element(sheet, 'section', '', 'cr-block');
   element(recall, 'h3', '1. Relembre de cabeça');
   element(recall, 'p', 'Antes de revelar, tente lembrar duas expressões dessa aula. Depois compare com estas.');
@@ -103,18 +117,17 @@
   toggle.type = 'button';
   toggle.disabled = completed.includes(lesson.n);
   toggle.addEventListener('click', () => {
-    if (!completed.includes(lesson.n)) completed.push(lesson.n);
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(completed));
-      status.textContent = 'Revisão marcada neste navegador. Sua Trilha diária não mudou.';
-    } catch { status.textContent = 'Revisão concluída, mas o navegador não salvou a marcação.'; }
+    completeReview();
     toggle.textContent = 'Revisão concluída ✓';
     toggle.disabled = true;
   });
 
-  const nav = element(sheet, 'nav', '', 'cr-actions');
-  nav.setAttribute('aria-label', 'Navegação da revisão');
-  link(nav, 'Todas as revisões', indexHref, 'cr-button cr-button-quiet');
-  if (index > 0) link(nav, '← Revisão anterior', lessonHref(course.lessons[index - 1].n), 'cr-button cr-button-quiet');
-  if (index + 1 < course.lessons.length) link(nav, 'Próxima revisão →', lessonHref(course.lessons[index + 1].n), 'cr-button');
+  navigation(sheet);
+  function navigation(parent) {
+    const nav = element(parent, 'nav', '', 'cr-actions');
+    nav.setAttribute('aria-label', 'Navegação da revisão');
+    link(nav, 'Todas as revisões', indexHref, 'cr-button cr-button-quiet');
+    if (index > 0) link(nav, '← Revisão anterior', lessonHref(course.lessons[index - 1].n), 'cr-button cr-button-quiet');
+    if (index + 1 < course.lessons.length) link(nav, 'Próxima revisão →', lessonHref(course.lessons[index + 1].n), 'cr-button');
+  }
 })();

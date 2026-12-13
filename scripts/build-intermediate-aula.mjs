@@ -226,7 +226,7 @@ function construir(n) {
 
     // 6b. Homework de 8 tarefas e card para o teacher; 6c. 🎯 Prepare no começo da rota.
     t = aplicarHomework(t, { c, d, n, pagina: `intermediate_aula_${nn}`, raiz: RAIZ, curso: 'Intermediate', cor: '#e11d48' });
-    t = aplicarPreparacao(t, { c });
+    t = aplicarPreparacao(t, { c, guiada: [22,23,24].includes(c.aula) });
 
     // 6d. Fim do curso (aula 20): o cartão da revisão e da prova final, no fim do Homework.
     if (c.homeworkExtra) {
@@ -267,6 +267,11 @@ function construir(n) {
 
     // 11. Paleta do curso
     t = repintar(t);
+    if (c.hero.revisaoMinutos) {
+        const volta = '← Intermediate Course</a>';
+        t = trocar(t, volta, volta + '\n' +
+            `      <a href="course_review.html?course=intermediate&amp;lesson=${n}" class="inline-flex items-center bg-white text-rose-800 rounded-full px-4 py-2 text-sm font-extrabold hover:bg-rose-50">Revisar aula ${n} · ${c.hero.revisaoMinutos} min →</a>`, 'atalho da revisão guiada');
+    }
 
     const destino = path.join(RAIZ, `intermediate_aula_${nn}.html`);
     fs.writeFileSync(destino, t, 'utf8');
@@ -307,7 +312,7 @@ function validar({ t, d, c, n, nn, slug }) {
     if (!fs.existsSync(path.join(RAIZ, d.imagem.arquivo))) console.log(`    ⚠ imagem do diálogo ainda não existe: ${d.imagem.arquivo}`);
     checarSlides(c, ok, { teto: TETO_FALA, slug, raiz: RAIZ });
     checarHomework(c, t, ok);
-    checarPreparacao(c, t, ok);
+    checarPreparacao(c, t, ok, { paginaNova: [22,23,24].includes(c.aula) });
 
     let scripts = 0, quebrados = 0;
     for (const m of t.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {

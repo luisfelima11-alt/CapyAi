@@ -20,11 +20,20 @@ test('data/preparacao está em dia com as aulas e com fr-preparacao.mjs, e passa
   const { arquivos, erros } = gerar();
   assert.deepEqual(erros, []);
   for (const [nome, conteudo] of Object.entries(arquivos)) {
-    assert.equal(fs.readFileSync(path.join(RAIZ, 'data', 'preparacao', nome), 'utf8'), conteudo, `${nome} desatualizado: rode node scripts/build-preparacao.mjs`);
+    assert.equal(fs.readFileSync(path.join(RAIZ, 'data', 'preparacao', nome), 'utf8').replace(/\r\n/g,'\n'), conteudo, `${nome} desatualizado: rode node scripts/build-preparacao.mjs`);
   }
   const cursos = JSON.parse(arquivos['cursos.json']).cursos;
-  assert.deepEqual(cursos.map(c => [c.id, c.idioma, c.aulas.length]), [['francais', 'fr', 12], ['agro', 'en', 10]]);
-  assert.deepEqual(cursos[1].aulas.map(a => a.num), [11, 12, 13, 14, 15, 20, 21, 22, 23, 24]);
+  assert.deepEqual(cursos.map(c => [c.id, c.idioma, c.aulas.length]), [['francais', 'fr', 12], ['agro', 'en', 11], ['intermediate','en',3], ['diplomacy','en',1]]);
+  assert.deepEqual(cursos[1].aulas.map(a => a.num), [11, 12, 13, 14, 15, 16, 20, 21, 22, 23, 24]);
+  const guiadas = Object.values(arquivos).map(s=>JSON.parse(s)).filter(a=>a.guia);
+  assert.deepEqual(guiadas.map(a=>a.aula),['agro_aula_15','agro_aula_16','intermediate_aula_22','intermediate_aula_23','intermediate_aula_24','diplomacy_aula_02']);
+  for (const a of guiadas) {
+    assert.equal(a.guia.expressoes.length,3);
+    assert.ok(fs.existsSync(path.join(RAIZ,a.guia.capa)));
+    const html=fs.readFileSync(path.join(RAIZ,a.aula+'.html'),'utf8');
+    assert.ok(html.includes('"paginaNova":true,"guiada":true') && html.includes(a.aulaFeito.chave));
+    for(const p of [...a.palavras,...a.guia.expressoes]) assert.ok(p.opts.includes(p.a) && p.ex && p.frase.includes('___'));
+  }
 });
 
 test('Agro: só as falas principais, cada uma com a voz do personagem, e o passo da aula para marcar', async () => {

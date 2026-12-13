@@ -1,0 +1,318 @@
+{
+ "aula": "diplomacy_aula_02",
+ "curso": "diplomacy",
+ "idioma": "en",
+ "idiomaNome": "inglês",
+ "num": 2,
+ "titulo": "How Did the Meeting Go?",
+ "subtitulo": "",
+ "emoji": "💬",
+ "minutos": 12,
+ "dialogo": {
+  "titulo": "How Did the Meeting Go?",
+  "contexto": "Clara voltou de uma reunião em Bucareste. Na primeira escuta, descubra o tema. Na segunda, anote o que combinaram e o que ficou em aberto. Depois faça o papel da Clara.",
+  "linhas": [
+   {
+    "quem": "Andrei",
+    "txt": "Hey, Clara. How did the meeting go?",
+    "pt": "Oi, Clara. Como foi a reunião?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Clara",
+    "txt": "Pretty well. I met with Elena, the cultural officer.",
+    "pt": "Foi bem. Reuni-me com a Elena, a responsável pela área cultural.",
+    "voz": "nova"
+   },
+   {
+    "quem": "Andrei",
+    "txt": "The one you met at the reception?",
+    "pt": "Aquela que você conheceu na recepção?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Clara",
+    "txt": "Exactly. We talked about the student exchange program.",
+    "pt": "Isso. Conversamos sobre o programa de intercâmbio estudantil.",
+    "voz": "nova"
+   },
+   {
+    "quem": "Andrei",
+    "txt": "Did you settle on a date for the visit?",
+    "pt": "Vocês definiram uma data para a visita?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Clara",
+    "txt": "Not yet. We agreed to check our calendars first.",
+    "pt": "Ainda não. Combinamos de conferir nossas agendas primeiro.",
+    "voz": "nova"
+   },
+   {
+    "quem": "Andrei",
+    "txt": "What about the budget?",
+    "pt": "E o orçamento?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Clara",
+    "txt": "We didn't get a chance to discuss it.",
+    "pt": "A gente não teve oportunidade de discutir isso.",
+    "voz": "nova"
+   },
+   {
+    "quem": "Andrei",
+    "txt": "I see. So what’s the next step?",
+    "pt": "Entendi. Então qual é o próximo passo?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Clara",
+    "txt": "I'll follow up with Elena tomorrow and suggest two dates.",
+    "pt": "Vou retomar o contato com a Elena amanhã e sugerir duas datas.",
+    "voz": "nova"
+   },
+   {
+    "quem": "Andrei",
+    "txt": "Could you copy me in?",
+    "pt": "Pode me colocar em cópia?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Clara",
+    "txt": "Of course. I'll send you my notes this afternoon.",
+    "pt": "Claro. Mando minhas anotações ainda hoje à tarde.",
+    "voz": "nova"
+   }
+  ]
+ },
+ "compreensao": [
+  {
+   "q": "Com quem Clara se reuniu?",
+   "opts": [
+    "Elena",
+    "Andrei",
+    "Os estudantes"
+   ],
+   "a": "Elena"
+  },
+  {
+   "q": "Qual tema ficou de fora?",
+   "opts": [
+    "O orçamento",
+    "O intercâmbio",
+    "Os calendários"
+   ],
+   "a": "O orçamento"
+  },
+  {
+   "q": "Qual é o próximo passo com Elena?",
+   "opts": [
+    "Sugerir duas datas",
+    "Cancelar a visita",
+    "Pagar a viagem"
+   ],
+   "a": "Sugerir duas datas"
+  }
+ ],
+ "palavras": [
+  {
+   "txt": "meeting",
+   "pt": "reunião",
+   "emoji": "💬",
+   "ex": "The meeting went well.",
+   "frase": "Both teams are here. Let’s start the ___.",
+   "opts": [
+    "meeting",
+    "budget",
+    "officer"
+   ],
+   "a": "meeting"
+  },
+  {
+   "txt": "cultural officer",
+   "pt": "responsável pela área cultural",
+   "emoji": "🎭",
+   "ex": "I met with the cultural officer.",
+   "frase": "For arts and culture, speak to our ___.",
+   "opts": [
+    "cultural officer",
+    "exchange program",
+    "budget"
+   ],
+   "a": "cultural officer"
+  },
+  {
+   "txt": "exchange program",
+   "pt": "programa de intercâmbio",
+   "emoji": "🎓",
+   "ex": "We talked about a student exchange program.",
+   "frase": "Students study abroad through the ___.",
+   "opts": [
+    "exchange program",
+    "meeting room",
+    "calendar"
+   ],
+   "a": "exchange program"
+  },
+  {
+   "txt": "agenda",
+   "pt": "pauta da reunião",
+   "emoji": "📝",
+   "ex": "I sent the agenda this morning.",
+   "frase": "What topics are on today’s ___?",
+   "opts": [
+    "agenda",
+    "delegation",
+    "officer"
+   ],
+   "a": "agenda"
+  },
+  {
+   "txt": "budget",
+   "pt": "orçamento",
+   "emoji": "📊",
+   "ex": "We still need to discuss the budget.",
+   "frase": "How much can we spend? Let’s check the ___.",
+   "opts": [
+    "budget",
+    "date",
+    "invitation"
+   ],
+   "a": "budget"
+  },
+  {
+   "txt": "suggest",
+   "pt": "sugerir",
+   "emoji": "💡",
+   "ex": "I suggested two dates.",
+   "frase": "Neither day works. Could you ___ another date?",
+   "opts": [
+    "suggest",
+    "meet",
+    "attend"
+   ],
+   "a": "suggest"
+  },
+  {
+   "txt": "copy someone in",
+   "pt": "colocar alguém em cópia",
+   "emoji": "✉️",
+   "ex": "Could you copy me in?",
+   "frase": "Please ___ me in on the email.",
+   "opts": [
+    "copy",
+    "check",
+    "meet"
+   ],
+   "a": "copy"
+  },
+  {
+   "txt": "follow up with",
+   "pt": "retomar o contato com",
+   "emoji": "📨",
+   "ex": "I’ll follow up with our partner tomorrow.",
+   "frase": "After the meeting, I’ll ___ Elena by email.",
+   "opts": [
+    "follow up with",
+    "agree to",
+    "copy in with"
+   ],
+   "a": "follow up with"
+  }
+ ],
+ "perceber": [
+  {
+   "linha": 0,
+   "trecho": "did the meeting go",
+   "pergunta": "O que acontece com go depois de did?",
+   "opts": [
+    "Fica na forma básica.",
+    "Vira went.",
+    "Vira going."
+   ],
+   "a": "Fica na forma básica.",
+   "explica": "Did já indica passado. How did it go? — It went well."
+  },
+  {
+   "linha": 7,
+   "trecho": "didn't get a chance",
+   "pergunta": "O orçamento foi discutido?",
+   "opts": [
+    "Não houve oportunidade.",
+    "Sim, foi aprovado.",
+    "Sim, foi rejeitado."
+   ],
+   "a": "Não houve oportunidade.",
+   "explica": "Didn’t get a chance to é uma maneira de dizer que algo ficou pendente sem culpar ninguém."
+  }
+ ],
+ "repetir": [
+  {
+   "txt": "Pretty well. I met with Elena, the cultural officer.",
+   "pt": "Foi bem. Reuni-me com a Elena, a responsável pela área cultural."
+  },
+  {
+   "txt": "Not yet. We agreed to check our calendars first.",
+   "pt": "Ainda não. Combinamos de conferir nossas agendas primeiro."
+  },
+  {
+   "txt": "Of course. I'll send you my notes this afternoon.",
+   "pt": "Claro. Mando minhas anotações ainda hoje à tarde."
+  }
+ ],
+ "pergunta": {
+  "txt": "How did the meeting go? What’s the next step?",
+  "pt": "Como foi a reunião? Qual é o próximo passo?",
+  "exemplo": "We talked about the visit. I’ll follow up with Elena tomorrow."
+ },
+ "aulaFeito": {
+  "chave": "capyDiplomacy02Done",
+  "secao": "prepare"
+ },
+ "guia": {
+  "objetivo": "Relate uma reunião, diga o que ficou pendente e proponha o próximo contato.",
+  "capa": "assets/img/diplomacy02-dialogue.jpg",
+  "expressoes": [
+   {
+    "txt": "How did the meeting go?",
+    "pt": "Como foi a reunião?",
+    "emoji": "❓",
+    "ex": "How did the meeting go?",
+    "frase": "How did the visit ___?",
+    "opts": [
+     "go",
+     "went",
+     "going"
+    ],
+    "a": "go"
+   },
+   {
+    "txt": "We talked about…",
+    "pt": "Conversamos sobre…",
+    "emoji": "🗣️",
+    "ex": "We talked about the budget.",
+    "frase": "We talked ___ the new dates.",
+    "opts": [
+     "about",
+     "to",
+     "for"
+    ],
+    "a": "about"
+   },
+   {
+    "txt": "We agreed to…",
+    "pt": "Combinamos de…",
+    "emoji": "🤝",
+    "ex": "We agreed to check our calendars.",
+    "frase": "We agreed ___ send two dates.",
+    "opts": [
+     "to",
+     "for",
+     "about"
+    ],
+    "a": "to"
+   }
+  ]
+ }
+}

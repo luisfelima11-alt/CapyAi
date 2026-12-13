@@ -1,0 +1,330 @@
+{
+ "aula": "intermediate_aula_23",
+ "curso": "intermediate",
+ "idioma": "en",
+ "idiomaNome": "inglês",
+ "num": 23,
+ "titulo": "I've Just Arrived",
+ "subtitulo": "Have just e o particípio",
+ "emoji": "🛬",
+ "minutos": 12,
+ "dialogo": {
+  "titulo": "I've Just Arrived",
+  "contexto": "📱 A Carla acabou de chegar em Lisboa e liga para o Rafael do quarto do hotel. Os dois têm novidade fresquinha.",
+  "linhas": [
+   {
+    "quem": "Carla",
+    "txt": "Hi, Rafael! Guess where I am. I've just arrived in Lisbon!",
+    "pt": "Oi, Rafael! Adivinha onde eu estou. Acabei de chegar em Lisboa!",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate23/s01.mp3"
+   },
+   {
+    "quem": "Rafael",
+    "txt": "Welcome to Portugal! How was the flight?",
+    "pt": "Bem-vinda a Portugal! Como foi o voo?",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate23/s02.mp3"
+   },
+   {
+    "quem": "Carla",
+    "txt": "Long, but OK. We landed two hours ago.",
+    "pt": "Longo, mas tranquilo. A gente pousou duas horas atrás.",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate23/s03.mp3"
+   },
+   {
+    "quem": "Rafael",
+    "txt": "Two hours ago? Are you at the hotel now?",
+    "pt": "Duas horas atrás? Você já está no hotel?",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate23/s04.mp3"
+   },
+   {
+    "quem": "Carla",
+    "txt": "Yes, and I've just ordered a sandwich from room service.",
+    "pt": "Estou, e acabei de pedir um sanduíche no serviço de quarto.",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate23/s09.mp3"
+   },
+   {
+    "quem": "Rafael",
+    "txt": "Good idea. Did you sleep on the plane?",
+    "pt": "Boa ideia. Você dormiu no avião?",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate23/s10.mp3"
+   },
+   {
+    "quem": "Carla",
+    "txt": "A little. I watched two movies and slept for three hours.",
+    "pt": "Um pouco. Eu assisti dois filmes e dormi três horas.",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate23/s11.mp3"
+   },
+   {
+    "quem": "Rafael",
+    "txt": "And your colleague? Is she with you?",
+    "pt": "E a sua colega? Ela está com você?",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate23/s12.mp3"
+   },
+   {
+    "quem": "Carla",
+    "txt": "I'm going to rest. Tomorrow we're visiting the new office.",
+    "pt": "Vou descansar. Amanhã a gente vai visitar o escritório novo.",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate23/s15.mp3"
+   },
+   {
+    "quem": "Rafael",
+    "txt": "By the way, I've just finished the last video of my course!",
+    "pt": "Aliás, acabei de terminar o último vídeo do meu curso!",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate23/s16.mp3"
+   },
+   {
+    "quem": "Carla",
+    "txt": "Amazing news! Oh, someone has just knocked. It's my sandwich!",
+    "pt": "Que notícia boa! Ah, alguém acabou de bater na porta. É o meu sanduíche!",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate23/s19.mp3"
+   },
+   {
+    "quem": "Rafael",
+    "txt": "Go and eat! Call me tomorrow and tell me about the office.",
+    "pt": "Vai comer! Me liga amanhã e me conta do escritório.",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate23/s20.mp3"
+   }
+  ]
+ },
+ "compreensao": [
+  {
+   "q": "Onde Carla está?",
+   "opts": [
+    "Lisboa",
+    "Londres",
+    "Rio de Janeiro"
+   ],
+   "a": "Lisboa"
+  },
+  {
+   "q": "Quando o avião pousou?",
+   "opts": [
+    "Há duas horas",
+    "Há três horas",
+    "Ontem à noite"
+   ],
+   "a": "Há duas horas"
+  },
+  {
+   "q": "O que Carla pediu?",
+   "opts": [
+    "Um sanduíche",
+    "Um café",
+    "Uma salada"
+   ],
+   "a": "Um sanduíche"
+  }
+ ],
+ "palavras": [
+  {
+   "txt": "flight",
+   "pt": "voo",
+   "emoji": "✈️",
+   "ex": "How was the flight?",
+   "frase": "Our ___ from Lisbon was delayed at the airport.",
+   "opts": [
+    "flight",
+    "river",
+    "view"
+   ],
+   "a": "flight"
+  },
+  {
+   "txt": "to land",
+   "pt": "pousar / aterrissar",
+   "emoji": "🛩️",
+   "ex": "We landed two hours ago.",
+   "frase": "The plane is about to ___ on the runway.",
+   "opts": [
+    "land",
+    "order",
+    "knock"
+   ],
+   "a": "land"
+  },
+  {
+   "txt": "to arrive",
+   "pt": "chegar",
+   "emoji": "🛬",
+   "ex": "I've just arrived in Lisbon!",
+   "frase": "What time will you ___ at the hotel?",
+   "opts": [
+    "arrive",
+    "finish",
+    "order"
+   ],
+   "a": "arrive"
+  },
+  {
+   "txt": "to check in",
+   "pt": "fazer o check-in",
+   "emoji": "🏨",
+   "ex": "I've just checked in at the hotel.",
+   "frase": "Show your passport at reception to ___.",
+   "opts": [
+    "check in",
+    "knock",
+    "fly"
+   ],
+   "a": "check in"
+  },
+  {
+   "txt": "room service",
+   "pt": "serviço de quarto",
+   "emoji": "🛎️",
+   "ex": "I've just ordered a sandwich from room service.",
+   "frase": "I want dinner in my hotel room. I’ll call ___.",
+   "opts": [
+    "room service",
+    "the airport",
+    "the pilot"
+   ],
+   "a": "room service"
+  },
+  {
+   "txt": "to order",
+   "pt": "pedir (comida) / encomendar",
+   "emoji": "🥪",
+   "ex": "She's just ordered dinner.",
+   "frase": "Can I ___ a sandwich, please?",
+   "opts": [
+    "order",
+    "arrive",
+    "land"
+   ],
+   "a": "order"
+  },
+  {
+   "txt": "to knock",
+   "pt": "bater (na porta)",
+   "emoji": "🚪",
+   "ex": "Someone has just knocked on the door.",
+   "frase": "The doorbell is broken. Please ___.",
+   "opts": [
+    "knock",
+    "rest",
+    "order"
+   ],
+   "a": "knock"
+  },
+  {
+   "txt": "just",
+   "pt": "acabar de (com have)",
+   "emoji": "⚡",
+   "ex": "We've just landed.",
+   "frase": "I finished seconds ago. I’ve ___ finished.",
+   "opts": [
+    "just",
+    "tomorrow",
+    "yesterday"
+   ],
+   "a": "just"
+  }
+ ],
+ "perceber": [
+  {
+   "linha": 0,
+   "trecho": "I've just arrived",
+   "pergunta": "O que Carla anuncia?",
+   "opts": [
+    "Acabou de chegar",
+    "Ainda vai chegar",
+    "Viaja todo dia"
+   ],
+   "a": "Acabou de chegar",
+   "explica": "I’ve just + arrived apresenta uma novidade sem indicar a hora exata."
+  },
+  {
+   "linha": 2,
+   "trecho": "landed two hours ago",
+   "pergunta": "Por que ela diz landed?",
+   "opts": [
+    "O pouso ocorreu em um momento definido.",
+    "O avião ainda está no ar.",
+    "É um plano."
+   ],
+   "a": "O pouso ocorreu em um momento definido.",
+   "explica": "Two hours ago situa o pouso no passado. Compare: We’ve just landed."
+  }
+ ],
+ "repetir": [
+  {
+   "txt": "Welcome to Portugal! How was the flight?",
+   "pt": "Bem-vinda a Portugal! Como foi o voo?"
+  },
+  {
+   "txt": "Two hours ago? Are you at the hotel now?",
+   "pt": "Duas horas atrás? Você já está no hotel?"
+  },
+  {
+   "txt": "And your colleague? Is she with you?",
+   "pt": "E a sua colega? Ela está com você?"
+  }
+ ],
+ "pergunta": {
+  "txt": "What have you just done?",
+  "pt": "O que você acabou de fazer?",
+  "exemplo": "I've just finished a call. I started it ten minutes ago."
+ },
+ "aulaFeito": {
+  "chave": "capyIntermediate23Done",
+  "secao": "prepare"
+ },
+ "guia": {
+  "objetivo": "Conte que acabou de chegar e diferencie uma novidade de um fato com horário definido.",
+  "capa": "assets/img/intermediate23-dialogue.jpg",
+  "expressoes": [
+   {
+    "txt": "How was the flight?",
+    "pt": "Como foi o voo?",
+    "emoji": "✈️",
+    "ex": "How was the flight?",
+    "frase": "You’re back! How ___ the flight?",
+    "opts": [
+     "was",
+     "did",
+     "were"
+    ],
+    "a": "was"
+   },
+   {
+    "txt": "I've just…",
+    "pt": "Acabei de…",
+    "emoji": "⚡",
+    "ex": "I've just arrived in Lisbon.",
+    "frase": "I’ve just ___ my dinner.",
+    "opts": [
+     "ordered",
+     "order",
+     "ordering"
+    ],
+    "a": "ordered"
+   },
+   {
+    "txt": "By the way, …",
+    "pt": "Aliás, … / A propósito, …",
+    "emoji": "💡",
+    "ex": "By the way, I finished my course.",
+    "frase": "Para mudar de assunto: By the ___, how is Ana?",
+    "opts": [
+     "way",
+     "flight",
+     "door"
+    ],
+    "a": "way"
+   }
+  ]
+ }
+}

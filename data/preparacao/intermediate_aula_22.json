@@ -1,0 +1,330 @@
+{
+ "aula": "intermediate_aula_22",
+ "curso": "intermediate",
+ "idioma": "en",
+ "idiomaNome": "inglês",
+ "num": 22,
+ "titulo": "Last Weekend, Next Weekend",
+ "subtitulo": "Contar o fim de semana",
+ "emoji": "📅",
+ "minutos": 12,
+ "dialogo": {
+  "titulo": "Last Weekend, Next Weekend",
+  "contexto": "☕ Segunda de manhã, na copa do escritório. O Rafael e a Carla contam o fim de semana e combinam o próximo.",
+  "linhas": [
+   {
+    "quem": "Rafael",
+    "txt": "Morning, Carla! How was your weekend?",
+    "pt": "Bom dia, Carla! Como foi o seu fim de semana?",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate22/s01.mp3"
+   },
+   {
+    "quem": "Carla",
+    "txt": "Busy! On Saturday I was cleaning the house when my sister called.",
+    "pt": "Corrido! No sábado eu estava limpando a casa quando a minha irmã ligou.",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate22/s02.mp3"
+   },
+   {
+    "quem": "Rafael",
+    "txt": "Was everything OK?",
+    "pt": "Estava tudo bem?",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate22/s03.mp3"
+   },
+   {
+    "quem": "Carla",
+    "txt": "Yes. She wanted to borrow my car. And your weekend?",
+    "pt": "Sim. Ela queria o meu carro emprestado. E o seu fim de semana?",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate22/s04.mp3"
+   },
+   {
+    "quem": "Rafael",
+    "txt": "I went cycling with friends. While we were riding, it started to rain.",
+    "pt": "Eu fui pedalar com uns amigos. Enquanto a gente pedalava, começou a chover.",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate22/s09.mp3"
+   },
+   {
+    "quem": "Carla",
+    "txt": "Oh no! Did you get wet?",
+    "pt": "Ah, não! Vocês se molharam?",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate22/s10.mp3"
+   },
+   {
+    "quem": "Rafael",
+    "txt": "Completely! But we were laughing the whole time.",
+    "pt": "Inteiros! Mas a gente estava rindo o tempo todo.",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate22/s11.mp3"
+   },
+   {
+    "quem": "Carla",
+    "txt": "That sounds fun. Do you usually cycle on weekends?",
+    "pt": "Parece divertido. Você costuma pedalar nos fins de semana?",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate22/s12.mp3"
+   },
+   {
+    "quem": "Rafael",
+    "txt": "What are you doing next weekend?",
+    "pt": "O que você vai fazer no próximo fim de semana?",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate22/s15.mp3"
+   },
+   {
+    "quem": "Carla",
+    "txt": "I'm visiting my parents. My mom is cooking a big lunch.",
+    "pt": "Vou visitar os meus pais. A minha mãe vai fazer um almoço grande.",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate22/s16.mp3"
+   },
+   {
+    "quem": "Rafael",
+    "txt": "Tell him happy birthday from me!",
+    "pt": "Dá parabéns para ele por mim!",
+    "voz": "onyx",
+    "mp3": "/assets/audio/intermediate22/s19.mp3"
+   },
+   {
+    "quem": "Carla",
+    "txt": "I will! And next time it rains, take an umbrella!",
+    "pt": "Pode deixar! E da próxima vez que chover, leva um guarda-chuva!",
+    "voz": "nova",
+    "mp3": "/assets/audio/intermediate22/s20.mp3"
+   }
+  ]
+ },
+ "compreensao": [
+  {
+   "q": "Quem ligou para Carla?",
+   "opts": [
+    "A irmã",
+    "O pai",
+    "Rafael"
+   ],
+   "a": "A irmã"
+  },
+  {
+   "q": "O que começou durante o passeio?",
+   "opts": [
+    "Uma chuva",
+    "Uma competição",
+    "Uma festa"
+   ],
+   "a": "Uma chuva"
+  },
+  {
+   "q": "Quem Carla vai visitar?",
+   "opts": [
+    "Os pais",
+    "Os colegas",
+    "A irmã de Rafael"
+   ],
+   "a": "Os pais"
+  }
+ ],
+ "palavras": [
+  {
+   "txt": "busy",
+   "pt": "ocupado / corrido",
+   "emoji": "🏃",
+   "ex": "My weekend was busy!",
+   "frase": "I had six meetings. It was a ___ day.",
+   "opts": [
+    "busy",
+    "quiet",
+    "free"
+   ],
+   "a": "busy"
+  },
+  {
+   "txt": "to clean",
+   "pt": "limpar",
+   "emoji": "🧽",
+   "ex": "I was cleaning the house when she called.",
+   "frase": "The kitchen is dirty. I need to ___ it.",
+   "opts": [
+    "clean",
+    "call",
+    "cycle"
+   ],
+   "a": "clean"
+  },
+  {
+   "txt": "to borrow",
+   "pt": "pegar emprestado",
+   "emoji": "🤲",
+   "ex": "She wanted to borrow my car.",
+   "frase": "I forgot my pen. Can I ___ yours?",
+   "opts": [
+    "borrow",
+    "lend",
+    "ride"
+   ],
+   "a": "borrow"
+  },
+  {
+   "txt": "to lend",
+   "pt": "emprestar (para alguém)",
+   "emoji": "🚗",
+   "ex": "I lent my car to my sister.",
+   "frase": "You need a bike? I can ___ you mine.",
+   "opts": [
+    "lend",
+    "borrow",
+    "rain"
+   ],
+   "a": "lend"
+  },
+  {
+   "txt": "to cycle",
+   "pt": "pedalar / andar de bicicleta",
+   "emoji": "🚲",
+   "ex": "Do you usually cycle on weekends?",
+   "frase": "We use our bikes to ___ to work.",
+   "opts": [
+    "cycle",
+    "drive",
+    "swim"
+   ],
+   "a": "cycle"
+  },
+  {
+   "txt": "umbrella",
+   "pt": "guarda-chuva",
+   "emoji": "☂️",
+   "ex": "Next time, take an umbrella!",
+   "frase": "It might rain. Take an ___.",
+   "opts": [
+    "umbrella",
+    "invitation",
+    "occasion"
+   ],
+   "a": "umbrella"
+  },
+  {
+   "txt": "to get wet",
+   "pt": "se molhar",
+   "emoji": "💦",
+   "ex": "We got wet in the rain.",
+   "frase": "Stay under the roof or you’ll ___.",
+   "opts": [
+    "get wet",
+    "sleep late",
+    "get dry"
+   ],
+   "a": "get wet"
+  },
+  {
+   "txt": "while",
+   "pt": "enquanto",
+   "emoji": "⏱️",
+   "ex": "While we were riding, it started to rain.",
+   "frase": "I listened to music ___ I was cooking.",
+   "opts": [
+    "while",
+    "next",
+    "tomorrow"
+   ],
+   "a": "while"
+  }
+ ],
+ "perceber": [
+  {
+   "linha": 1,
+   "trecho": "was cleaning",
+   "pergunta": "O que já estava acontecendo quando o telefone tocou?",
+   "opts": [
+    "Carla estava limpando a casa.",
+    "Carla já tinha terminado.",
+    "Carla ia começar depois."
+   ],
+   "a": "Carla estava limpando a casa.",
+   "explica": "I was cleaning dá o cenário. My sister called é o que interrompeu a ação."
+  },
+  {
+   "linha": 9,
+   "trecho": "I'm visiting",
+   "pergunta": "Quando acontece essa visita?",
+   "opts": [
+    "No próximo fim de semana",
+    "No último sábado",
+    "Neste instante"
+   ],
+   "a": "No próximo fim de semana",
+   "explica": "A pergunta anterior situa o plano no futuro. Compare com I visited, uma visita passada."
+  }
+ ],
+ "repetir": [
+  {
+   "txt": "Morning, Carla! How was your weekend?",
+   "pt": "Bom dia, Carla! Como foi o seu fim de semana?"
+  },
+  {
+   "txt": "Completely! But we were laughing the whole time.",
+   "pt": "Inteiros! Mas a gente estava rindo o tempo todo."
+  },
+  {
+   "txt": "Tell him happy birthday from me!",
+   "pt": "Dá parabéns para ele por mim!"
+  }
+ ],
+ "pergunta": {
+  "txt": "What were you doing when your phone last rang?",
+  "pt": "O que você estava fazendo quando seu telefone tocou pela última vez?",
+  "exemplo": "I was making coffee when my phone rang."
+ },
+ "aulaFeito": {
+  "chave": "capyIntermediate22Done",
+  "secao": "prepare"
+ },
+ "guia": {
+  "objetivo": "Conte o que estava fazendo quando algo aconteceu e combine o próximo fim de semana.",
+  "capa": "assets/img/intermediate22-dialogue.jpg",
+  "expressoes": [
+   {
+    "txt": "How was your weekend?",
+    "pt": "Como foi o seu fim de semana?",
+    "emoji": "📅",
+    "ex": "How was your weekend?",
+    "frase": "It’s Monday. How ___ your weekend?",
+    "opts": [
+     "was",
+     "were",
+     "did"
+    ],
+    "a": "was"
+   },
+   {
+    "txt": "That sounds fun!",
+    "pt": "Parece divertido!",
+    "emoji": "😄",
+    "ex": "That sounds fun!",
+    "frase": "A picnic by the lake? That ___ fun!",
+    "opts": [
+     "sounds",
+     "sound",
+     "sounding"
+    ],
+    "a": "sounds"
+   },
+   {
+    "txt": "What are you doing next weekend?",
+    "pt": "O que você vai fazer no próximo fim de semana?",
+    "emoji": "🗓️",
+    "ex": "What are you doing next weekend?",
+    "frase": "What ___ you doing next Saturday?",
+    "opts": [
+     "are",
+     "did",
+     "do"
+    ],
+    "a": "are"
+   }
+  ]
+ }
+}

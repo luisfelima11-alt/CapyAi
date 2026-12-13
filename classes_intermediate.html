@@ -113,6 +113,14 @@
       </div>
     </a>
 
+    <section class="cr-banner" aria-label="Preparação antes da aula">
+      <div><p class="cr-kicker">ANTES DA AULA · 10 A 15 MIN</p><h2>Ouça e pratique</h2><p>Treine 8 palavras e 3 expressões antes da conversa.</p></div>
+      <div class="cr-actions">
+        <a class="cr-button" href="preparacao.html?aula=intermediate_aula_22">Preparar aula 22</a>
+        <a class="cr-button" href="preparacao.html?aula=intermediate_aula_23">Preparar aula 23</a>
+        <a class="cr-button" href="preparacao.html?aula=intermediate_aula_24">Preparar aula 24</a>
+      </div>
+    </section>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-10" id="lessons-grid"></div>
 
     <!-- Aula de Revisão Pré-Prova -->
@@ -302,7 +310,9 @@ LESSONS.forEach((l, i) => {
   const card = document.createElement('div');
   card.className = `card-in lesson-card rounded-2xl border-2 overflow-hidden ${isAvailable ? 'cursor-pointer available-card border-rose-300' : 'bg-slate-50 border-slate-200 opacity-70'}`;
   card.style.animationDelay = `${i * 0.06}s`;
-  if (isAvailable) card.onclick = () => window.location.href = l.href;
+  if (isAvailable) card.onclick = event => {
+    if (!event.target.closest('a')) window.location.href = l.href;
+  };
 
   const badge = !isAvailable
     ? `<div class="absolute top-3 right-3 flex items-center gap-1 bg-slate-200 text-slate-500 text-[10px] font-black px-2 py-0.5 rounded-full">🔜 Em breve</div>`
@@ -324,6 +334,7 @@ LESSONS.forEach((l, i) => {
       <button class="w-full ${isAvailable ? 'bg-gradient-to-r from-rose-600 to-orange-600 text-white hover:scale-105 active:scale-95' : 'bg-slate-200 text-slate-400 cursor-not-allowed'} font-black text-sm py-2.5 rounded-xl transition-all shadow-sm">
         ${!isAvailable ? '🔜 Em breve' : isDone ? 'Review Lesson →' : 'Start Lesson →'}
       </button>
+      ${l.n === 20 && isAvailable ? '<a href="course_review.html?course=intermediate&amp;lesson=20" class="block text-center mt-2 py-2 text-rose-800 text-sm font-bold underline underline-offset-4">Revisar aula 20 · 10 min</a>' : ''}
     </div>
     <div class="h-1 shine bg-gradient-to-r from-rose-400 via-orange-400 to-rose-400"></div>
   `;

@@ -23,7 +23,7 @@ test('todos os hubs do catálogo oferecem revisão no topo, com destino exclusiv
 
 test('o catálogo está atualizado e inclui prática para cada aula sem IDs ou links da Trilha', () => {
   const data = catalog(source, []);
-  const js = read('assets/js/pages/course-review-data.js');
+  const js = read('assets/js/pages/course-review-data.js').replace(/\r\n/g,'\n');
   assert.equal(js, serializar(source,read('classes.html')));
   assert.doesNotMatch(js,/trilha_\d+|lessons\.html|learn\.html|user_id/);
   for (const [id, c] of Object.entries(data)) {

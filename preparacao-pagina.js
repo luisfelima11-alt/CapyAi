@@ -18,7 +18,7 @@
   const contaPalavras = t => String(t || '').trim().split(/\s+/).filter(Boolean).length;
   const XP_PREPARACAO = 30;
 
-  const PASSOS = [
+  const PADRAO = [
     { id: 'ouvir', icone: '🎧', nome: 'Ouvir' },
     { id: 'palavras', icone: '🔤', nome: 'Palavras' },
     { id: 'ler', icone: '📖', nome: 'Ler' },
@@ -120,8 +120,8 @@
       <section class="rounded-[2rem] bg-gradient-to-br from-navy via-violet-950 to-pink-700 text-white p-6 md:p-8 entrar">
         <p class="text-xs font-extrabold uppercase tracking-widest text-pink-200">🎯 Preparação de aula</p>
         <h1 class="text-3xl md:text-4xl font-black mt-1 leading-tight">Chegue na aula sabendo o que vai acontecer</h1>
-        <p class="text-white/80 mt-2">10 a 15 minutos antes da aula ao vivo: você ouve a conversa, aprende as palavras, lê, repara no jeito de falar e fala em voz alta.</p>
-        <div class="flex flex-wrap gap-2 mt-4 text-xs font-extrabold">${PASSOS.slice(0, 5).map(p => `<span class="bg-white/15 rounded-full px-3 py-1">${p.icone} ${p.nome}</span>`).join('')}</div>
+        <p class="text-white/80 mt-2">Em 10 a 15 minutos, pratique palavras e expressões da aula, ouça a conversa e ensaie sua resposta em voz alta.</p>
+        <div class="flex flex-wrap gap-2 mt-4 text-xs font-extrabold">${PADRAO.slice(0, 5).map(p => `<span class="bg-white/15 rounded-full px-3 py-1">${p.icone} ${p.nome}</span>`).join('')}</div>
       </section>
       <div id="cursos" class="flex flex-wrap gap-2 mt-4">${cursos.map(c => c.id === curso.id
         ? `<span class="botao bg-navy text-white font-extrabold text-sm px-4 py-2" aria-current="true">${esc(c.bandeira)} ${esc(c.nome)}</span>`
@@ -203,6 +203,11 @@
       resposta: '',
       pulouPergunta: false,
     };
+    const guia = A.guia && window.CapyGuia({ A, R, P, esc, falar, pararFala, opcoesHtml, responder, liberar });
+    const PASSOS = guia ? [
+      PADRAO[1], {id:'expressoes',icone:'💬',nome:'Expressões'}, PADRAO[0], PADRAO[2],
+      PADRAO[3], PADRAO[4], {id:'retomar',icone:'🔁',nome:'Relembrar'}, PADRAO[5]
+    ] : PADRAO;
     let passo = 0;
     if (window.capyTrack) window.capyTrack('preparacao_iniciada', { aula: A.aula });
 
@@ -221,11 +226,11 @@
           <p id="dica" class="text-center text-xs font-bold text-slate-400 mt-2"></p>
         </div>`;
       document.getElementById('sair').addEventListener('click', ev => {
-        if (passo > 0 && passo < PASSOS.length - 1 && !confirm('Sair da preparação? O que você fez nesta aula não fica salvo.')) ev.preventDefault();
-        else pararFala();
+        if ((guia || passo > 0) && passo < PASSOS.length - 1 && !confirm('Sair da preparação? Ao voltar, você começará esta preparação do início.')) ev.preventDefault();
+        else { guia?.limpar(); pararFala(); }
       });
       const seguir = document.getElementById('seguir');
-      seguir.addEventListener('click', () => { pararFala(); passo++; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      seguir.addEventListener('click', () => { guia?.limpar(); pararFala(); passo++; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
       return document.getElementById('passo');
     }
     function liberar(ok, dica) {
@@ -241,7 +246,8 @@
         <section class="bg-white rounded-[2rem] p-5 shadow-sm entrar">
           <h2 class="text-xl font-black">🎧 Ouça a conversa, sem ler</h2>
           <p class="text-sm text-slate-600 mt-1">${esc(A.dialogo.contexto)}</p>
-          <p class="text-sm text-slate-500 mt-1">Ouça uma ou duas vezes e responda. O texto aparece no passo 3.</p>
+          <p class="text-sm text-slate-500 mt-1">Ouça uma ou duas vezes e responda. O texto aparece na etapa Ler.</p>
+          ${guia ? `<details class="mt-3"><summary>Precisa de apoio? Ler a conversa</summary>${A.dialogo.linhas.map(l=>`<p lang="en"><b>${esc(l.quem)}:</b> ${esc(l.txt)}</p>`).join('')}</details>` : ''}
           <div class="mt-4 flex flex-wrap items-center gap-3">
             <button type="button" id="tocar" class="botao bg-navy text-white font-black px-6 py-3">▶ Ouvir a conversa</button>
             <span id="tocando" class="text-sm font-bold text-slate-500"></span>
@@ -265,6 +271,7 @@
         for (let i = 0; i < linhas.length && tocandoAgora; i++) {
           status.textContent = `🔊 ${linhas[i].quem} (${i + 1} de ${linhas.length})`;
           const ok = await falar(linhas[i].txt, idioma, linhas[i]);
+          if (!alvo.isConnected) return;
           if (!ok && tocandoAgora) { falhou = true; break; }
         }
         status.textContent = falhou ? 'Não consegui tocar o áudio agora. Toque de novo; se não der, responda e siga.' : tocandoAgora ? '✓ Ouviu tudo. Quer ouvir de novo?' : '';
@@ -577,11 +584,10 @@
 
     // ── 6. Pronto ──────────────────────────────────────────────────────────
     async function passoPronto(alvo) {
-      const pl = P.placar({ ouvir: R.ouvir, palavras: R.palavras, perceber: R.perceber, falar: R.falar.map(Boolean) });
-      const primeira = P.marcarFeita(A.aula, pl.pct);
+      const pl = guia ? guia.placar() : P.placar({ ouvir: R.ouvir, palavras: R.palavras, perceber: R.perceber, falar: R.falar.map(Boolean) });
+      const passoNovo = !A.aulaFeito || P.marcarPassoDaAula(A.aulaFeito);
+      const primeira = P.marcarFeita(A.aula, pl.pct) && passoNovo;
       if (primeira && window.Store && typeof Store.addXP === 'function') Store.addXP(XP_PREPARACAO);
-      // Aula com o passo "🎯 Prepare" (Agro): fica feito lá, sem XP repetido.
-      if (A.aulaFeito) P.marcarPassoDaAula(A.aulaFeito);
       if (window.capyTrack) window.capyTrack('preparacao_concluida', { aula: A.aula, pct: pl.pct });
       const dificeis = R.dificeis.map(p => p.txt);
 
@@ -626,8 +632,12 @@
       }
     }
 
-    const PASSO_FN = [passoOuvir, passoPalavras, passoLer, passoReparar, passoFalar, passoPronto];
-    function render() { PASSO_FN[passo](moldura()); }
+    const etapas = {ouvir:passoOuvir, palavras:passoPalavras, ler:passoLer, reparar:passoReparar, falar:passoFalar, pronto:passoPronto};
+    function render() {
+      const alvo = moldura(), id = PASSOS[passo].id;
+      if (guia && ['palavras','expressoes','retomar'].includes(id)) guia.bloco(alvo,id);
+      else etapas[id](alvo);
+    }
     render();
   }
 

@@ -34,12 +34,12 @@
         <span class="text-4xl" aria-hidden="true">🎯</span>
         <div><h2 class="text-2xl font-black">Prepare-se para a aula</h2><p class="text-white/80 text-sm">${esc(W.lessonNum ? `Lesson ${W.lessonNum} — ` : '')}${esc(W.lessonTitle || '')}</p></div>
       </div>
-      <p class="text-white/80 text-sm">10 a 15 minutos, antes do encontro com o seu teacher. Você ouve a conversa sem ler, aprende as palavras, lê, repara no jeito de falar e fala no microfone.</p>
-      <div class="flex flex-wrap gap-2 mt-4 text-xs font-extrabold">${['🎧 Ouvir', '🔤 Palavras', '📖 Ler', '👀 Reparar', '🗣️ Falar'].map(x => `<span class="bg-white/15 rounded-full px-3 py-1">${x}</span>`).join('')}</div>
+      <p class="text-white/90 text-sm">${P.guiada ? 'Ouça, repita e resolva um exercício por vez. Pratique 8 palavras e 3 expressões antes de entrar na conversa.' : 'Você ouve a conversa sem ler, aprende as palavras, lê, repara no jeito de falar e fala no microfone.'}</p>
+      <div class="flex flex-wrap gap-2 mt-4 text-xs font-extrabold">${(P.guiada ? ['Palavras', 'Expressões', 'Ouvir', 'Ler', 'Reparar', 'Falar', 'Relembrar'] : ['🎧 Ouvir', '🔤 Palavras', '📖 Ler', '👀 Reparar', '🗣️ Falar']).map(x => `<span class="bg-white/15 rounded-full px-3 py-1">${x}</span>`).join('')}</div>
     </div>
     ${feita ? `<div id="prep-feita" class="bg-emerald-50 rounded-2xl p-5 mb-4 text-center">
       <p class="font-black text-emerald-700">✓ Você já se preparou para esta aula (${pct}%)</p>
-      <p class="text-sm text-slate-600 mt-1">O seu teacher já recebeu. Agora é seguir a aula.</p>
+      <p class="text-sm text-slate-600 mt-1">Preparação salva neste aparelho. Agora é seguir a aula.</p>
     </div>` : ''}
     <a id="prep-abrir" href="preparacao.html?aula=${encodeURIComponent(pagina)}" class="block text-center w-full ${feita ? 'bg-slate-100 text-navy' : 'bg-gradient-to-r from-pink-500 to-violet-600 text-white'} font-black px-6 py-3 rounded-2xl">${feita ? 'Refazer a preparação' : '🎯 Preparar esta aula · 10 a 15 min'}</a>`;
     return;
