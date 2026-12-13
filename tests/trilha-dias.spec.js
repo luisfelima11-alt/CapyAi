@@ -307,9 +307,27 @@ test('mapas da Trilha não mostram atalhos flutuantes; a lição mantém chat e 
   await expect(page.locator('#yw-board')).toHaveCount(1);
 });
 
-test('Dia 2: o erro no Scramble não some antes da tentativa seguinte', async ({ page }) => {
+test('Dia 2 da Aula 1: Typing usa frase com lacuna e aceita formatação decorativa', async ({ page }) => {
   await preparar(page);
   await page.goto('/lessons.html?lesson=1&mini=2&guided=1');
+  const painel = page.locator('#panel-typing');
+  const campo = painel.getByRole('textbox', { name: 'Trecho que falta' });
+  await expect(painel.getByText('I need ___ water.', { exact: true })).toBeVisible();
+  await expect(painel.getByText('Preciso de mais água.', { exact: true })).toBeVisible();
+  await campo.fill('some');
+  await campo.press('Enter');
+  await expect(painel.locator('#type-cloze-feedback')).toContainText('tente novamente');
+  await expect(campo).toBeEnabled();
+  await campo.fill('  “MORE.”  ');
+  await campo.press('Enter');
+  await expect(painel.getByText('I need more water.', { exact: true })).toBeVisible();
+  await expect(painel.getByText('2 / 15', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => getLessonProgress(1).xpEarned)).toBe(8);
+});
+
+test('Dia 2: o erro no Scramble não some antes da tentativa seguinte', async ({ page }) => {
+  await preparar(page);
+  await page.goto('/lessons.html?lesson=4&mini=2&guided=1');
   const painel = page.locator('#panel-scramble');
   const dica = painel.getByRole('button', { name: /Hint/ });
   await dica.click();
