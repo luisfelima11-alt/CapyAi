@@ -1603,7 +1603,7 @@ function showGameStep() {
   // currentLesson.vocab. O turco já fazia assim (startTurkishGame).
   // O id da lição escolhe qual, para o dia 2 não ser sempre igual.
   const JOGOS_DA_LICAO = ['speed', 'scramble', 'typing'];
-  let jogo = JOGOS_DA_LICAO[Number(currentLesson.id) % JOGOS_DA_LICAO.length];
+  let jogo = usesTypingCloze() ? 'typing' : JOGOS_DA_LICAO[Number(currentLesson.id) % JOGOS_DA_LICAO.length];
   // scramble precisa de palavras de uma só palavra e 3+ letras; se a lição
   // não tiver nenhuma, o painel ficaria vazio.
   if (jogo === 'scramble' && !getScrambleWords().length) jogo = 'speed';
@@ -2848,10 +2848,13 @@ function renderListenFinish(concluiuAgora = false) {
 // dar dica e saber quando acabou têm que olhar a MESMA lista: antes o
 // checkTyping e o useTypeHint liam currentLesson.vocab na ordem original e
 // cobravam outra palavra ("Informação" na tela, "water" como resposta).
+function usesTypingCloze() {
+  const clozes = currentLesson?.typingCloze;
+  return GUIDED_MODE && miniNum === 2 && _lessonLanguage() === 'en' && Array.isArray(clozes) && clozes.length > 0;
+}
 function typingVocab() {
-  const clozes = currentLesson.typingCloze;
-  if (GUIDED_MODE && miniNum === 2 && _lessonLanguage() === 'en' && Array.isArray(clozes) && clozes.length) {
-    return clozes.map(({ prompt, answer, cue }) => ({
+  if (usesTypingCloze()) {
+    return currentLesson.typingCloze.map(({ prompt, answer, cue }) => ({
       en: answer, pt: cue, cloze: prompt, vocabCard: currentLesson.vocab.find(v => v.en.toLowerCase() === answer.toLowerCase())
     }));
   }
