@@ -307,20 +307,20 @@ test('mapas da Trilha não mostram atalhos flutuantes; a lição mantém chat e 
   await expect(page.locator('#yw-board')).toHaveCount(1);
 });
 
-test('Dia 2 da Aula 1: Typing usa frase com lacuna e aceita formatação decorativa', async ({ page }) => {
+test('Dia 2 da Aula 1: completa as lacunas tocando nas opções, sem teclado', async ({ page }) => {
   await preparar(page);
   await page.goto('/lessons.html?lesson=1&mini=2&guided=1');
   const painel = page.locator('#panel-typing');
-  const campo = painel.getByRole('textbox', { name: 'Trecho que falta' });
+  const opcoes = painel.getByRole('group', { name: 'Opções de resposta' });
   await expect(painel.getByText('I need ___ water.', { exact: true })).toBeVisible();
   await expect(painel.getByText('Preciso de mais água.', { exact: true })).toBeVisible();
-  await campo.fill('some');
-  await campo.press('Enter');
-  await expect(painel.locator('#type-cloze-feedback')).toContainText('tente novamente');
-  await expect(campo).toBeEnabled();
-  await campo.fill('  “MORE.”  ');
-  await campo.press('Enter');
-  await expect(painel.getByText('I need more water.', { exact: true })).toBeVisible();
+  await expect(opcoes.getByRole('button')).toHaveCount(3);
+  await expect(painel.getByRole('textbox')).toHaveCount(0);
+  await opcoes.getByRole('button', { name: 'some', exact: true }).click();
+  await expect(painel.locator('#type-cloze-feedback')).toHaveText('Tente outra opção.');
+  expect(await page.evaluate(() => getLessonProgress(1).xpEarned)).toBe(0);
+  await opcoes.getByRole('button', { name: 'more', exact: true }).click();
+  await expect(painel.locator('#type-cloze-feedback')).toHaveText('I need more water.');
   await expect(painel.getByText('2 / 15', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => getLessonProgress(1).xpEarned)).toBe(8);
 });
