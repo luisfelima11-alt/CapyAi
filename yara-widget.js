@@ -563,7 +563,7 @@
       aoErro(mensagem, info) {
         const erro = info && info.erro;
         if (erro === 'plano_sem_voz' && info.teste === 'confirmar_email') {
-          addAviso('Confirme seu e-mail para usar a ligação de teste grátis (3 minutos).');
+          addAviso('Para a ligação grátis de 3 minutos, confirme seu e-mail. Leva um minuto.', { href: 'account.html#confirmar-email', texto: 'Confirmar meu e-mail' });
         } else if (erro === 'plano_sem_voz') {
           addAviso('Sua ligação de teste grátis já foi usada. Ligar sem limite faz parte do plano Super.', { href: 'account.html', texto: 'Ver planos' });
         } else if (erro === 'cota_de_voz') {

@@ -259,14 +259,24 @@ const DECKS = {
 };
 
 // ── Web Speech ────────────────────────────────────────────────────────────────
+let speechVersion = 0;
 function speakWord(word) {
-    if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const utt = new SpeechSynthesisUtterance(word);
-    utt.lang  = 'en-US';
-    utt.rate  = 0.85;
-    utt.pitch = 1.1;
-    window.speechSynthesis.speak(utt);
+    const version = ++speechVersion;
+    const status = document.getElementById('fc-audio-status');
+    const failed = () => {
+        if (status && version === speechVersion) status.textContent = 'Áudio indisponível. Tente ouvir de novo.';
+    };
+    try {
+        if (!window.speechSynthesis) return failed();
+        if (status) status.textContent = '';
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(word);
+        utt.lang = 'en-US';
+        utt.rate = 0.85;
+        utt.pitch = 1.1;
+        utt.onerror = failed;
+        window.speechSynthesis.speak(utt);
+    } catch (_) { failed(); }
 }
 
 // ── Active deck state ─────────────────────────────────────────────────────────
@@ -287,25 +297,34 @@ function switchDeck(deckId) {
 
 // ── Card display ──────────────────────────────────────────────────────────────
 function updateFlashcard() {
+    stopReviewEntry();
     const deck = getActiveDeck();
     const card = deck.cards[currentCardIndex];
 
+    if (typeof resetTranslation === 'function') resetTranslation();
+    speechVersion++;
+    const audioStatus = document.getElementById('fc-audio-status');
+    if (audioStatus) audioStatus.textContent = '';
     const imgEl = document.getElementById('card-image');
-    if (imgEl) {
+    const placeholder = document.getElementById('card-emoji-placeholder');
+    const fallback = () => {
+        imgEl.style.display = 'none';
+        placeholder.classList.toggle('material-symbols-outlined', !card.aiEmoji);
+        placeholder.textContent = card.aiEmoji || card.icon || 'style';
+        placeholder.style.display = '';
+    };
+    if (imgEl && placeholder) {
+        imgEl.onload = imgEl.onerror = null;
+        imgEl.removeAttribute('src');
+        fallback();
         if (card.image) {
+            imgEl.onerror = fallback;
+            imgEl.onload = () => {
+                imgEl.style.display = '';
+                placeholder.style.display = 'none';
+            };
             imgEl.src = card.image;
-            imgEl.style.display = '';
-        } else {
-            imgEl.src = '';
-            imgEl.style.display = 'none';
         }
-    }
-
-    // Show ai emoji as large placeholder when no image
-    const emojiPlaceholder = document.getElementById('card-emoji-placeholder');
-    if (emojiPlaceholder) {
-        emojiPlaceholder.textContent = card.aiEmoji || '';
-        emojiPlaceholder.style.display = card.image ? 'none' : (card.aiEmoji ? '' : 'none');
     }
 
     document.getElementById('card-icon').innerText  = card.icon  || 'style';
@@ -318,7 +337,7 @@ function updateFlashcard() {
 
     // Progress
     document.getElementById('progress-text').innerText =
-        `${currentCardIndex + 1} / ${deck.cards.length} Cards`;
+        `${currentCardIndex + 1} / ${deck.cards.length} ${deck.cards.length === 1 ? 'cartão' : 'cartões'}`;
     const progressPercent = ((currentCardIndex + 1) / deck.cards.length) * 100;
     document.getElementById('progress-bar-fill').style.width = `${progressPercent}%`;
 
@@ -382,7 +401,7 @@ function startQuickSession() {
     const source = getActiveDeck();
     const cards = [...source.cards].sort(() => Math.random() - .5).slice(0, 5);
     const id = `quick_${source.id}`;
-    DECKS[id] = { id, label:'Quick 5', emoji:'⚡', badgeId:'explorer', cards };
+    DECKS[id] = { id, label:'Sessão rápida', emoji:'⚡', badgeId:'explorer', cards };
     switchDeck(id);
 }
 
@@ -393,7 +412,7 @@ function reviewFavoriteCards() {
         if (favorites[`${deck.id}:${card.word}`] && !cards.some(item => item.word === card.word)) cards.push(card);
     }));
     if (!cards.length) return;
-    DECKS.favorites = { id:'favorites', label:'Favorites', emoji:'⭐', badgeId:'explorer', cards };
+    DECKS.favorites = { id:'favorites', label:'Favoritos', emoji:'⭐', badgeId:'explorer', cards };
     switchDeck('favorites');
 }
 
@@ -406,13 +425,61 @@ function rateCard(status) {
     nextCard();
 }
 
-function reviewLearningCards() {
+// A temporary, inert surface grows from the tapped button. The real card
+// never moves or loses its hit area, and changing cards cancels the effect.
+let stopReviewEntry = () => {};
+function enterReviewCard(from) {
+    const target = document.getElementById('card-container');
+    const flip = document.getElementById('fc-flip-button');
+    if (!target || !flip) return;
+    const bounds = target.getBoundingClientRect();
+    if (bounds.top < 75 || flip.getBoundingClientRect().bottom > innerHeight - 75) {
+        target.scrollIntoView({ block:'center', behavior:'instant' });
+    }
+    flip.focus({ preventScroll:true });
+    if (!from?.width || !from.height || !target.animate ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const to = target.getBoundingClientRect();
+    if (!to.width || !to.height) return;
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    const surface = document.createElement('span');
+    surface.className = 'fc-review-entry';
+    surface.setAttribute('aria-hidden', 'true');
+    target.appendChild(surface);
+    const motion = surface.animate([
+        { transform:`translate(${dx}px, ${dy}px) scale(${from.width/to.width}, ${from.height/to.height})`, opacity:1 },
+        { transform:'translate(0, 0) scale(1, 1)', opacity:0.88, offset:0.75 },
+        { transform:'translate(0, 0) scale(1, 1)', opacity:0 }
+    ], { duration:340, easing:'cubic-bezier(.22,.78,.32,1)' });
+    const reveal = target.querySelector('.card-flip-inner').animate(
+        [{ opacity:0 }, { opacity:0, offset:0.36 }, { opacity:1 }],
+        { duration:340, easing:'ease-out' }
+    );
+    const cleanup = () => {
+        if (stopReviewEntry !== cleanup) return;
+        stopReviewEntry = () => {};
+        motion.cancel();
+        reveal.cancel();
+        surface.remove();
+        target.removeEventListener('pointerdown', cleanup);
+        flip.removeEventListener('click', cleanup);
+    };
+    stopReviewEntry = cleanup;
+    target.addEventListener('pointerdown', cleanup);
+    flip.addEventListener('click', cleanup);
+    motion.onfinish = motion.oncancel = cleanup;
+}
+
+function reviewLearningCards(source) {
     const ratings = getFlashcardRatings();
     const cards = getActiveDeck().cards.filter(card => ratings[flashcardKey(card)] === 'learning');
     if (!cards.length) return;
+    const from = source?.getBoundingClientRect();
     const reviewId = `review_${activeDeckId}`;
-    DECKS[reviewId] = { id:reviewId, label:'Review Queue', emoji:'🧠', badgeId:'explorer', cards };
+    DECKS[reviewId] = { id:reviewId, label:'Revisão de difíceis', emoji:'🧠', badgeId:'explorer', cards };
     switchDeck(reviewId);
+    if (from) enterReviewCard(from);
 }
 
 function updateMasterySummary() {
@@ -423,9 +490,18 @@ function updateMasterySummary() {
     const known = deck.cards.filter(card => ratings[flashcardKey(card)] === 'known').length;
     const learning = deck.cards.filter(card => ratings[flashcardKey(card)] === 'learning').length;
     const favoriteCount = Object.keys(getFavoriteCards()).length;
-    el.innerHTML = `<span class="text-emerald-300">✓ ${known} já sei</span><span class="text-amber-300">↻ ${learning} revisando</span><span class="text-pink-300">★ ${favoriteCount} favoritos</span>`;
+    el.innerHTML = `<span><strong>${known}</strong>Já sei</span><span><strong>${learning}</strong>Revisando</span><span><strong>${favoriteCount}</strong>Favoritos</span>`;
+    const hint = document.getElementById('fc-review-hint');
+    if (hint) hint.hidden = learning > 0 || favoriteCount > 0;
     const reviewBtn = document.getElementById('review-learning-btn');
     if (reviewBtn) reviewBtn.disabled = learning === 0;
+    const reviewNow = document.getElementById('fc-review-now');
+    if (reviewNow) {
+        reviewNow.hidden = learning === 0;
+        document.getElementById('fc-review-now-label').textContent = learning === 1
+            ? 'Revisar 1 cartão difícil'
+            : `Revisar ${learning} cartões difíceis`;
+    }
     const favoriteBtn = document.getElementById('review-favorites-btn');
     if (favoriteBtn) favoriteBtn.disabled = favoriteCount === 0;
 }
@@ -450,54 +526,38 @@ function finishDeck() {
 
 function showDeckComplete() {
     const deck = getActiveDeck();
-    const overlay = document.createElement('div');
-    overlay.id = 'deck-complete-overlay';
-    overlay.className = 'fixed inset-0 z-[9000] flex items-center justify-center bg-black/60 backdrop-blur-sm';
-    overlay.innerHTML = `
-        <div class="bg-gradient-to-br from-[#001f3f] to-slate-900 border-2 border-emerald-500/60
-                    rounded-[3rem] px-12 py-12 flex flex-col items-center gap-6 shadow-2xl
-                    text-center max-w-sm mx-4 scale-0 opacity-0 transition-all duration-500"
-             id="deck-complete-card">
-            <div class="w-24 h-24 rounded-full bg-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-500/40">
-                <span class="material-symbols-outlined text-white text-6xl"
-                      style="font-variation-settings: 'FILL' 1;">check_circle</span>
-            </div>
-            <div>
-                <p class="font-label text-emerald-400 font-bold text-sm uppercase tracking-widest mb-1">Deck Complete!</p>
-                <h2 class="font-headline text-5xl font-black text-white mb-2">+50 XP</h2>
-                <p class="font-body text-slate-300">${deck.emoji} <strong>${deck.label}</strong><br/>All ${deck.cards.length} words learned!</p>
-            </div>
-            <div class="flex gap-1 mt-1">
-                <span class="material-symbols-outlined text-yellow-400 text-3xl" style="font-variation-settings: 'FILL' 1;">star</span>
-                <span class="material-symbols-outlined text-yellow-400 text-3xl" style="font-variation-settings: 'FILL' 1;">star</span>
-                <span class="material-symbols-outlined text-yellow-400 text-3xl" style="font-variation-settings: 'FILL' 1;">star</span>
-            </div>
-            <div class="flex gap-3 flex-wrap justify-center">
-                <button onclick="document.getElementById('deck-complete-overlay').remove(); currentCardIndex=0; updateFlashcard();"
-                        class="bg-white/10 hover:bg-white/20 text-white font-label font-bold
-                               px-8 py-3 rounded-full border border-white/20 active:scale-95 transition-all">
-                    Replay
+    const dialog = document.createElement('dialog');
+    dialog.id = 'deck-complete-overlay';
+    dialog.className = 'fc-done';
+    dialog.setAttribute('aria-labelledby', 'fc-done-title');
+    dialog.innerHTML = `
+        <div id="deck-complete-card">
+            <span class="material-symbols-outlined fc-award" aria-hidden="true">workspace_premium</span>
+            <h2 id="fc-done-title">Sessão concluída!</h2>
+            <p class="fc-xp">+50 XP</p>
+            <p class="fc-finished-deck"></p>
+            <div class="fc-finish-actions">
+                <button type="button" class="fc-button fc-button-primary" id="fc-again" autofocus>
+                    <span class="material-symbols-outlined fc-icon" aria-hidden="true">replay</span>Estudar de novo
                 </button>
-                <button onclick="launchAIQuiz()"
-                        class="bg-pink-500 hover:bg-pink-600 text-white font-label font-bold
-                               px-8 py-3 rounded-full active:scale-95 transition-all shadow-lg shadow-pink-500/30 flex items-center gap-2">
-                    <span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1;">auto_awesome</span>
-                    AI Quiz!
+                <button type="button" class="fc-button" id="fc-quiz">
+                    <span class="material-symbols-outlined fc-icon" aria-hidden="true">auto_awesome</span>Quiz com IA
                 </button>
-                <button onclick="window.location.href='6_Home_Forest_Expedition.html'"
-                        class="bg-emerald-500 hover:bg-emerald-600 text-white font-label font-bold
-                               px-8 py-3 rounded-full active:scale-95 transition-all shadow-lg shadow-emerald-500/30">
-                    Back to Forest 🌿
-                </button>
+                <a class="fc-button fc-next" href="6_Home_Forest_Expedition.html">Voltar ao início</a>
             </div>
-        </div>
-    `;
-    document.body.appendChild(overlay);
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-        const card = document.getElementById('deck-complete-card');
-        card.style.transform = 'scale(1)';
-        card.style.opacity   = '1';
-    }));
+        </div>`;
+    dialog.querySelector('.fc-finished-deck').textContent =
+        `${deck.label} · ${deck.cards.length} ${deck.cards.length === 1 ? 'cartão' : 'cartões'}`;
+    dialog.querySelector('#fc-again').onclick = () => dialog.close();
+    dialog.querySelector('#fc-quiz').onclick = launchAIQuiz;
+    dialog.addEventListener('close', () => {
+        dialog.remove();
+        currentCardIndex = 0;
+        updateFlashcard();
+        document.getElementById('fc-flip-button')?.focus();
+    }, { once:true });
+    document.body.appendChild(dialog);
+    dialog.showModal();
 }
 
 // ── Launch AI Quiz ────────────────────────────────────────────────────────────
@@ -509,23 +569,41 @@ function launchAIQuiz() {
 }
 
 // ── Deck picker renderer ──────────────────────────────────────────────────────
+function updatePaging() {
+    const picker = document.getElementById('deck-picker');
+    const back = document.getElementById('fc-back');
+    const next = document.getElementById('fc-next');
+    if (!picker || !back || !next) return;
+    back.disabled = picker.scrollLeft <= 1;
+    next.disabled = picker.scrollLeft + picker.clientWidth >= picker.scrollWidth - 1;
+}
+
 function updateDeckPicker() {
     const picker = document.getElementById('deck-picker');
     if (!picker) return;
-    picker.innerHTML = Object.values(DECKS).map(d => {
-        const active = d.id === activeDeckId;
-        return `<button onclick="switchDeck('${d.id}')"
-                        class="flex items-center gap-2 px-5 py-3 rounded-full font-label font-bold text-sm
-                               transition-all active:scale-95 whitespace-nowrap
-                               ${active
-                                   ? 'bg-pink-500 text-white shadow-lg shadow-pink-500/30'
-                                   : 'bg-white/10 text-white/70 hover:bg-white/20 border border-white/20'}">
-                    <span>${d.emoji}</span>
-                    <span>${d.label}</span>
-                    ${active ? '<span class="material-symbols-outlined text-sm" style="font-variation-settings:\'FILL\' 1;">check_circle</span>' : ''}
-                </button>`;
-    }).join('');
+    const restoreFocus = picker.contains(document.activeElement);
+    picker.replaceChildren();
+    Object.values(DECKS).forEach(deck => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'fc-chip';
+        chip.setAttribute('aria-pressed', String(deck.id === activeDeckId));
+        chip.textContent = deck.emoji + ' ' + deck.label;
+        chip.onclick = () => switchDeck(deck.id);
+        picker.appendChild(chip);
+    });
+    const active = picker.querySelector('[aria-pressed="true"]');
+    if (active) {
+        if (restoreFocus) active.focus({ preventScroll:true });
+        const box = active.getBoundingClientRect();
+        const bounds = picker.getBoundingClientRect();
+        if (box.left < bounds.left || box.right > bounds.right) {
+            picker.scrollLeft += box.left - bounds.left - 4;
+        }
+    }
+    updatePaging();
     updateMasterySummary();
+    syncAITopics();
 }
 
 // ── AI Topic Discovery ────────────────────────────────────────────────────────
@@ -552,92 +630,103 @@ const AI_TOPICS = [
     { id: 'insects',   label: 'Insects',   emoji: '🐞' },
 ];
 
+const topicNames = {
+    weather:'Clima', transport:'Transporte', space:'Espaço', clothes:'Roupas', sports:'Esportes',
+    school:'Escola', kitchen:'Cozinha', garden:'Jardim', ocean:'Oceano', music:'Música',
+    technology:'Tecnologia', travel:'Viagem', health:'Saúde', shopping:'Compras', birthday:'Aniversário',
+    camping:'Acampamento', farm:'Fazenda', restaurant:'Restaurante', toys:'Brinquedos', insects:'Insetos'
+};
 let aiDeckLoading = false;
-
+function syncAITopics() {
+    const container = document.getElementById('ai-topics-row');
+    if (!container) return;
+    container.querySelectorAll('[data-topic]').forEach(chip => {
+        chip.disabled = aiDeckLoading;
+        chip.setAttribute('aria-pressed', String('ai_' + chip.dataset.topic === activeDeckId));
+    });
+    const status = document.getElementById('ai-deck-status');
+    if (status?.dataset.state === 'ready' && status.dataset.deck !== activeDeckId) {
+        status.textContent = '';
+        status.dataset.state = '';
+        document.getElementById('fc-ai-start').hidden = true;
+    }
+}
 function renderAITopics() {
     const container = document.getElementById('ai-topics-row');
     if (!container) return;
     container.innerHTML = `
-        <div class="flex items-center gap-2 mb-2">
-            <span class="material-symbols-outlined text-pink-400 text-lg" style="font-variation-settings:'FILL' 1;">auto_awesome</span>
-            <span class="font-label font-bold text-pink-300 text-sm uppercase tracking-widest">AI Decks</span>
-            <span class="text-white/40 text-xs font-body">— new words every day!</span>
-        </div>
-        <div class="flex gap-3 overflow-x-auto pb-1 w-full" style="scrollbar-width:none;">
+        <div class="fc-topic-grid" role="group" aria-label="Temas dos baralhos com IA">
             ${AI_TOPICS.map(t => `
-                <button id="ai-chip-${t.id}" onclick="loadAIDeck('${t.id}')"
-                        class="flex items-center gap-2 px-5 py-3 rounded-full font-label font-bold text-sm
-                               bg-white/10 text-white/70 hover:bg-pink-500/30 hover:text-pink-200
-                               border border-white/20 hover:border-pink-400/50
-                               transition-all active:scale-95 whitespace-nowrap">
-                    <span>${t.emoji}</span>
-                    <span>${t.label}</span>
+                <button type="button" id="ai-chip-${t.id}" class="fc-chip" data-topic="${t.id}">
+                    <span aria-hidden="true">${t.emoji}</span>${topicNames[t.id]}
                 </button>`).join('')}
         </div>
-        <div id="ai-deck-status" class="text-xs text-white/40 font-body mt-1 h-4"></div>
-    `;
+        <div id="ai-deck-status" role="status"></div>
+        <button type="button" class="fc-button" id="fc-ai-retry" hidden>Tentar novamente</button>
+        <button type="button" class="fc-button fc-button-primary" id="fc-ai-start" hidden>Ir para o baralho</button>`;
+    container.querySelectorAll('[data-topic]').forEach(chip => {
+        chip.onclick = () => loadAIDeck(chip.dataset.topic);
+    });
+    document.getElementById('fc-ai-start').onclick = () => {
+        document.querySelector('.fc-study').scrollIntoView({ block:'center' });
+        document.getElementById('fc-flip-button').focus({ preventScroll:true });
+    };
+    syncAITopics();
 }
-
+function validAICards(cards) {
+    return Array.isArray(cards) && cards.length > 0 &&
+        cards.every(c => typeof c?.word === 'string' && c.word.trim());
+}
 async function loadAIDeck(topicId) {
     if (aiDeckLoading) return;
     const topic = AI_TOPICS.find(t => t.id === topicId);
     if (!topic) return;
-
-    const today    = capyHojeBR();
-    const cacheKey = `capyAIDeck_${topicId}_${today}`;
-    const statusEl = document.getElementById('ai-deck-status');
-
-    // Highlight the active chip
-    AI_TOPICS.forEach(t => {
-        const chip = document.getElementById(`ai-chip-${t.id}`);
-        if (chip) chip.className = chip.className
-            .replace('bg-pink-500 text-white shadow-lg shadow-pink-500/30', '')
-            .replace('bg-white/10 text-white/70', 'bg-white/10 text-white/70');
-    });
-    const activeChip = document.getElementById(`ai-chip-${topicId}`);
-    if (activeChip) {
-        activeChip.className = activeChip.className
-            .replace('bg-white/10 text-white/70', 'bg-pink-500 text-white shadow-lg shadow-pink-500/30');
+    const name = topicNames[topic.id];
+    const cacheKey = `capyAIDeck_${topicId}_${capyHojeBR()}`;
+    const status = document.getElementById('ai-deck-status');
+    const retry = document.getElementById('fc-ai-retry');
+    const start = document.getElementById('fc-ai-start');
+    function setState(state, message) {
+        status.dataset.state = state;
+        status.dataset.deck = 'ai_' + topicId;
+        status.textContent = message;
+        retry.hidden = state !== 'error' && state !== 'empty';
+        start.hidden = state !== 'ready';
+        retry.onclick = () => loadAIDeck(topicId);
+        if (state === 'loading') status.scrollIntoView({ block:'nearest' });
     }
-
-    // Check cache
-    const cached = localStorage.getItem(cacheKey);
-    if (cached) {
-        applyAIDeck(topic, JSON.parse(cached));
-        if (statusEl) statusEl.textContent = `${topic.emoji} ${topic.label} deck loaded!`;
-        return;
-    }
-
-    // Fetch from server
     aiDeckLoading = true;
-    if (statusEl) statusEl.textContent = `✨ Generating ${topic.label} deck…`;
-
+    syncAITopics();
+    setState('loading', `Preparando o baralho: ${name}…`);
     try {
-        const res  = await fetch('/api/flashcard-deck', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ topic: topic.label })
-        });
-        const json = await res.json();
-
-        if (json?.error) {
-            if (statusEl) statusEl.textContent = `⚠️ Could not load — try again!`;
-            aiDeckLoading = false;
-            return;
+        let cards;
+        try { cards = JSON.parse(localStorage.getItem(cacheKey) || 'null'); }
+        catch (_) { /* invalid cache: fetch a fresh deck below */ }
+        if (!validAICards(cards)) {
+            const res = await fetch('/api/flashcard-deck', {
+                method:'POST', headers:{ 'Content-Type':'application/json' },
+                body:JSON.stringify({ topic:topic.label })
+            });
+            if (!res.ok) throw new Error('deck');
+            const json = await res.json();
+            if (json?.error) throw new Error('deck');
+            const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+            cards = JSON.parse(raw.replace(/```json|```/gi, '').trim());
+            if (!validAICards(cards)) {
+                setState('empty', `Nenhum cartão disponível para ${name}. Escolha outro tema ou tente novamente.`);
+                return;
+            }
+            try { localStorage.setItem(cacheKey, JSON.stringify(cards)); }
+            catch (_) { /* keep this session usable without storage */ }
         }
-
-        const raw   = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-        const clean = raw.replace(/```json|```/g, '').trim();
-        const cards = JSON.parse(clean);
-
-        localStorage.setItem(cacheKey, JSON.stringify(cards));
         applyAIDeck(topic, cards);
-        if (statusEl) statusEl.textContent = `${topic.emoji} ${topic.label} deck ready!`;
-    } catch (e) {
-        if (statusEl) statusEl.textContent = `⚠️ Error loading deck — try again!`;
+        setState('ready', `${name} · ${cards.length} ${cards.length === 1 ? 'cartão pronto' : 'cartões prontos'}`);
+    } catch (_) {
+        setState('error', `Não foi possível carregar o baralho: ${name}.`);
+    } finally {
+        aiDeckLoading = false;
+        syncAITopics();
     }
-
-    aiDeckLoading = false;
 }
 
 function applyAIDeck(topic, cards) {
@@ -645,7 +734,7 @@ function applyAIDeck(topic, cards) {
     const deckId = `ai_${topic.id}`;
     DECKS[deckId] = {
         id:      deckId,
-        label:   `${topic.label} (AI)`,
+        label:   `${topicNames[topic.id]} (IA)`,
         emoji:   topic.emoji,
         badgeId: 'explorer',
         cards:   cards.map(c => ({
@@ -659,7 +748,6 @@ function applyAIDeck(topic, cards) {
         }))
     };
     switchDeck(deckId);
-    updateDeckPicker();
 }
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
@@ -667,4 +755,12 @@ document.addEventListener('DOMContentLoaded', () => {
     updateDeckPicker();
     updateFlashcard();
     renderAITopics();
+    const picker = document.getElementById('deck-picker');
+    if (!picker) return;
+    const page = dir => picker.scrollBy({ left:dir * picker.clientWidth * .8 });
+    document.getElementById('fc-back')?.addEventListener('click', () => page(-1));
+    document.getElementById('fc-next')?.addEventListener('click', () => page(1));
+    picker.addEventListener('scroll', updatePaging, { passive:true });
+    window.addEventListener('resize', updatePaging);
+    document.fonts?.ready.then(updatePaging);
 });

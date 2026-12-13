@@ -1,5 +1,67 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-12 — Conta Super via "Limite diário do plano grátis atingido. Assine Pro" na fala da aula
+
+**Sintoma (produção):** o Luis (plano Super até 2036) fazia a aula 6 de francês no celular. Na 4ª fala, o
+microfone mostrou "⚠️ Não deu para ouvir — Limite diário do plano grátis atingido. Assine Pro". A página
+continuava mostrando a conta dele como logada.
+
+**Causa raiz:** duas coisas juntas.
+1. `signOut` (`api/security.js`) chamava `/auth/v1/logout` sem `scope`. O padrão do GoTrue é `global`: sair
+   da conta em um aparelho derrubava a sessão em **todos** (log do Supabase: logout às 18:13 UTC; às 19:04 a
+   renovação do celular voltou `refresh_token_not_found`).
+2. Com a sessão morta, o servidor trata o pedido como anônimo (`actor=anonymous` no log da Vercel; balde
+   `ip:…|transcribe`, 3 por dia), e o aviso de limite falava em "plano grátis / Assine Pro" para quem paga.
+
+**Correção:** `signOut` usa `?scope=local` (sai só deste aparelho). `getAuthenticatedSession` marca
+`req._capySessaoCaiu` quando havia cookie de sessão e ela não vale mais; `checkRateLimit` leva isso ao
+`rateLimitedResponse`, que responde "Sua sessão expirou. Entre de novo…" com `relogin: true`.
+
+**Como pegar isso de novo:**
+```bash
+node --test tests/sessao-caida.test.js
+```
+
+---
+
+## 2026-12-11 — Cadastro com e-mail não entrava: a conta esperava uma confirmação que quase nunca chegava
+
+**Sintoma (produção):** 51 de 63 contas criadas pelo cadastro com e-mail nunca entraram. Quem repetia o cadastro
+com o mesmo e-mail recebia 202 "confira seu e-mail" e nenhum e-mail saía: beco sem saída.
+
+**Causa raiz:** o `POST /api/auth/signup` chamava o signup público do Supabase (`/auth/v1/signup`), e o projeto
+exige confirmar o e-mail antes de entrar (`mailer_autoconfirm: false`). A sessão só vinha depois do clique no
+e-mail de confirmação, que o Supabase quase nunca entregava. E-mail repetido também caía no 202 (o Supabase
+responde igual para não revelar contas).
+
+**Correção:**
+- a conta nasce pela API de admin (`POST /auth/v1/admin/users`, `email_confirm: true`) e o login com senha sai
+  na hora: `201` com cookies; e-mail já existente (no Auth ou numa conta antiga) dá `409 email_em_uso`;
+- como `email_confirmed_at` passou a valer para todos, a posse do e-mail é `emailComprovado(user)`
+  (`app_metadata.email_comprovado`, gravado pelo callback do link por e-mail/Google, ou conta Google). Ela
+  protege a ligação grátis de voz e a reivindicação de conta antiga por e-mail.
+- conta que nasce confirmada abre a porta para alguém cadastrar com senha o e-mail de outra pessoa. Por isso o
+  cadastro grava `senha_sem_prova`, e a primeira prova do e-mail troca a senha e derruba as outras sessões (`provarEmail`).
+
+**Como pegar isso de novo (5 s):**
+```bash
+grep -n "auth/v1/signup\|signUpWithPassword\|\.email_confirmed_at" api/index.js api/security.js   # tem que vir vazio
+node --test tests/cadastro-na-hora.test.js
+```
+
+**Lição:** fluxo que depende de um e-mail chegar precisa de um número medido na produção (quantas contas
+confirmaram). Um "confira seu e-mail" sem envio garantido é uma porta fechada.
+
+---
+
+## 2026-12-10 — Sair de um dia da Trilha diária de francês abria a navegação do curso
+
+**Sintoma:** a Trilha diária em `learn.html?lang=fr` abria a lição guiada compartilhada, mas o retorno caía na antiga prática francesa, com a aba Cursos ativa e botões levando ao curso e às aulas. O cartão de retomada também não aparecia na trilha diária de francês.
+
+**Correção:** lições francesas retornam à trilha diária pelo endereço canônico `learn.html?lang=fr`, tanto no cabeçalho como no resumo. A trilha diária mostra a retomada também em francês. O endereço antigo mantém os mesmos exercícios, chaves e progresso, mas não apresenta os links do curso. Na trilha concluída, o botão troca de idioma na própria trilha.
+
+**Como pegar isso de novo:** `tests/trilha-dias.spec.js` cobre entrar, voltar sem concluir, terminar o Dia 4, avançar e voltar, verificar o progresso no francês e conferir que o inglês não foi alterado. Um segundo teste cobre o endereço legado.
+
 ## 2026-12-08 — Quem entrava pelo link de acesso caía no teste de nível (e conta não ligada virava JSON)
 
 **Sintoma (achado na revisão antes de mandar o link ao Jadson):**

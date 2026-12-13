@@ -412,7 +412,7 @@ ${patternCardsHtml}
       <p class="font-black text-emerald-700 text-base">🎉 Félicitations ! Lição ${numStr} concluída com sucesso! (+75 XP)</p>
       <div class="flex flex-wrap justify-center gap-3 mt-3">
         <a href="classes_fr.html" class="bg-white border-2 border-slate-200 text-navy font-black text-xs px-4 py-2.5 rounded-xl hover:bg-slate-50 transition-all">← Voltar ao Curso de Francês</a>
-        ${nextSlug ? `<a href="${nextSlug}" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black text-xs px-5 py-2.5 rounded-xl hover:scale-105 transition-all">Próxima: Leçon ${String(l.num + 1).padStart(2, '0')} — ${escHtml(nextLesson.title)} →</a>` : `<a href="learn_fr.html" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black text-xs px-5 py-2.5 rounded-xl hover:scale-105 transition-all">Ir para a Prática Diária de Francês →</a>`}
+        ${nextSlug ? `<a href="${nextSlug}" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black text-xs px-5 py-2.5 rounded-xl hover:scale-105 transition-all">Próxima: Leçon ${String(l.num + 1).padStart(2, '0')} — ${escHtml(nextLesson.title)} →</a>` : `<a href="classes_fr.html#revisao-das-aulas" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black text-xs px-5 py-2.5 rounded-xl hover:scale-105 transition-all">Revisão das aulas →</a>`}
       </div>
     </div>
   </div>
@@ -423,13 +423,13 @@ ${patternCardsHtml}
 <div id="mobile-nav-placeholder"></div>
 
 <script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=seg3"></script>
-<script src="store.js?v=st6"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
 <script src="components.js?v=seg6"></script>
 <script>window.YARA_WIDGET={lang:'fr',lessonTitle:${JSON.stringify(l.title)},lessonNum:${l.num}};</script>
 <script src="tts-fr.js?v=fr1"></script>
-<script src="yara-widget.js?v=yw10"></script>
+<script src="yara-widget.js?v=yw11"></script>
 <script src="vocab-focus.js?v=vf2"></script>
 <script src="listening-lab.js?v=som1"></script>
 <script src="self-study.js?v=ss4"></script>

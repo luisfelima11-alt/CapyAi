@@ -41,7 +41,10 @@ const {
     signExtensao,
     signInWithPassword,
     signOut,
-    signUpWithPassword,
+    createConfirmedUser,
+    emailComprovado,
+    mergeAppMetadata,
+    signOutOthers,
     updatePassword,
     verifyEmailToken,
     verifyExtensao,
@@ -158,7 +161,9 @@ const VOZ_USD_POR_MIN_TETO = Math.max(VOZ_USD_POR_MIN_PISO, Number(process.env.V
 
 // Ligacao de teste (28/out/2026, decisao do Luis): quem nao e Super liga UMA vez,
 // com 3 minutos gratis. E o que vende o Super, entao so conta conta com e-mail
-// confirmado (senao cada e-mail inventado vira 3 minutos de graca).
+// comprovado (senao cada e-mail inventado vira 3 minutos de graca). Desde o
+// cadastro que entra na hora (11/dez) o `email_confirmed_at` vem preenchido
+// para todo mundo: a prova e `emailComprovado` (link por e-mail ou Google).
 //
 // A marca e uma linha `__vozteste_<aluno>` no user_state, gravada no PRIMEIRO
 // token: o teste vale 3 minutos de relogio a partir dali. Se a ligacao cair ou
@@ -171,7 +176,7 @@ const VOZ_TESTE_TOKENS = 3;
 async function liberarTesteDeVoz(identity, agora = Date.now()) {
     const alunoId = identity && identity.appUserId;
     if (!alunoId) return { ok: false, motivo: 'login' };
-    if (!identity.session?.user?.email_confirmed_at) return { ok: false, motivo: 'confirmar_email' };
+    if (!emailComprovado(identity.session?.user)) return { ok: false, motivo: 'confirmar_email' };
     const chave = `__vozteste_${alunoId}`;
     const iso = new Date(agora).toISOString();
     let linha = null;
@@ -238,7 +243,8 @@ const RATE_LIMITS = {
     'transcribe-prep': { free: 40, pro: 120, super: 200 },
     homework:     { free:  20, pro: 100, super: 200 },
     'auth-login': { free:  20, pro:  20, super:  20 },
-    'auth-signup':{ free:   5, pro:   5, super:   5 },
+    // Por rede (IP), por dia: uma sala de aula no mesmo Wi-Fi cria várias contas (11/dez).
+    'auth-signup':{ free:  25, pro:  25, super:  25 },
     mfa:          { free:  20, pro:  20, super:  20 },  // admin MFA enroll/verify attempts per day
     track:        { free: 200, pro: 200, super: 200 },  // per IP per day (analytics beacon)
     // Memoria da Yara: uma extracao curta por conversa livre. Balde proprio para
@@ -318,6 +324,8 @@ async function checkRateLimit(req, key, _untrustedUserId) {
     const effectiveKey = guestAi ? 'guest-ai' : key;
     const bucket = `${identityKey}|${effectiveKey}|${today}`;
     const plan = isGuest ? 'free' : await getUserPlan(appUserId);
+    // Logado no aparelho, mas a sessão caiu: o servidor o vê como anônimo.
+    const sessaoCaiu = !trusted && req._capySessaoCaiu === true;
     const limit = guestAi ? 3 : ((RATE_LIMITS[key] || RATE_LIMITS.chat)[plan] || 10);
     const minuteLimit = guestAi ? 2 : Math.max(3, Math.min(60, Math.ceil(limit / 10)));
 
@@ -341,7 +349,7 @@ async function checkRateLimit(req, key, _untrustedUserId) {
                 limit: minuteLimit,
                 used: Number(minuteResult.used) || minuteLimit,
                 plan,
-                guest: isGuest,
+                guest: isGuest, sessaoCaiu,
                 janela: 'minuto',
             };
             req._rateLimitResults[key] = info;
@@ -360,7 +368,7 @@ async function checkRateLimit(req, key, _untrustedUserId) {
             limit,
             used: Number(result.used) || 0,
             plan,
-            guest: isGuest,
+            guest: isGuest, sessaoCaiu,
         };
         req._rateLimitResults[key] = info;
         return info;
@@ -374,12 +382,12 @@ async function checkRateLimit(req, key, _untrustedUserId) {
             // Meia-noite de Brasília (UTC−3; sem horário de verão desde 2019).
             const amanha = new Date(Date.parse(today + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10);
             const virada = Date.parse(amanha + 'T00:00:00-03:00');
-            const info = { ok: false, retryAfter: Math.max(1, Math.ceil((virada - Date.now()) / 1000)), limit, used: entry.count, plan, guest: isGuest };
+            const info = { ok: false, retryAfter: Math.max(1, Math.ceil((virada - Date.now()) / 1000)), limit, used: entry.count, plan, guest: isGuest, sessaoCaiu };
             req._rateLimitResults[key] = info;
             return info;
         }
         entry.count += 1;
-        const info = { ok: true, limit, used: entry.count, plan, guest: isGuest };
+        const info = { ok: true, limit, used: entry.count, plan, guest: isGuest, sessaoCaiu };
         req._rateLimitResults[key] = info;
         return info;
     }
@@ -394,8 +402,13 @@ function rateLimitedResponse(res, info) {
     // cap is invited to a free account (it is what turns on streaks and saved
     // progress), not to Pro.
     const convite = Boolean(info.guest) && info.janela !== 'minuto';
+    // Quem paga e perdeu a sessão (saiu em outro aparelho, renovação recusada)
+    // caía no "Assine Pro": o plano está ativo, falta só entrar de novo.
+    const relogin = Boolean(info.sessaoCaiu) && info.janela !== 'minuto';
     const message = info.janela === 'minuto'
         ? 'Muitas mensagens seguidas. Espere um minuto e tente de novo.'
+        : relogin
+            ? 'Sua sessão expirou. Entre de novo na sua conta para continuar com o seu plano.'
         : convite
             ? `Você usou os ${info.limit} usos de IA de hoje como visitante. Crie sua conta grátis para continuar: leva 1 minuto e salva seu progresso.`
             : info.plan === 'free'
@@ -406,6 +419,7 @@ function rateLimitedResponse(res, info) {
         message,
         limit: info.limit, used: info.used, plan: info.plan, retryAfter: info.retryAfter,
         ...(convite ? { signup: true } : {}),
+        ...(relogin ? { relogin: true } : {}),
     });
 }
 
@@ -545,9 +559,10 @@ async function sbPublic(path, opts = {}) {
 
 // Claiming an unlinked account row by e-mail (legacy accounts, courtesy plans
 // granted to an address before signup) needs proof that this person owns the
-// inbox. Only the e-mailed-link callback gives that proof; anywhere else an
-// unconfirmed (or auto-confirmed) signup could take someone else's plan and
-// progress just by typing their address.
+// inbox. Only the e-mailed-link / social-login callback gives that proof
+// (`emailComprovado`: app_metadata.email_comprovado or Google); anywhere else an
+// auto-confirmed signup could take someone else's plan and progress just by
+// typing their address.
 async function accountForAuthUser(authUser, { podeReivindicarPorEmail = false } = {}) {
     if (!authUser?.id) return null;
     let rows = await sb(`/accounts?auth_user_id=eq.${encodeURIComponent(authUser.id)}&select=id,name,email,avatar,auth_user_id&limit=2`);
@@ -568,7 +583,7 @@ async function accountForAuthUser(authUser, { podeReivindicarPorEmail = false } 
     if (legacy.auth_user_id && legacy.auth_user_id !== authUser.id) {
         throw new HttpError(409, 'account_already_linked', 'This account is already linked to another identity.');
     }
-    if (!podeReivindicarPorEmail || !authUser.email_confirmed_at) {
+    if (!podeReivindicarPorEmail || !emailComprovado(authUser)) {
         throw new HttpError(409, 'email_claim_required', 'This account already exists. Open the link we e-mail you to recover it.');
     }
     await sb(`/accounts?id=eq.${encodeURIComponent(legacy.id)}`, {
@@ -598,6 +613,45 @@ async function ensureAppAccount(authUser, requested = {}, opcoes = {}) {
         body: JSON.stringify(row),
     });
     return Array.isArray(created) ? created[0] : row;
+}
+
+// O link por e-mail e o login social provam que a pessoa abre aquela caixa de
+// entrada: grava a marca `email_comprovado` (app_metadata, mesclado; role e plan
+// ficam). Devolve o usuario com a marca para o resto da requisicao, mesmo se a
+// gravacao falhar: a prova desta requisicao e real, e a falha so vai ao log.
+async function marcarEmailComprovado(user) {
+    if (!user?.id || emailComprovado(user)) return user;
+    const local = { ...user, app_metadata: { ...(user.app_metadata || {}), email_comprovado: true } };
+    try {
+        const atualizado = await mergeAppMetadata(user, { email_comprovado: true });
+        if (atualizado?.id === user.id && emailComprovado(atualizado)) return atualizado;
+    } catch (e) {
+        console.error('[auth] marca email_comprovado falhou:', e?.code || e?.status || 'erro');
+    }
+    return local;
+}
+
+// A prova do e-mail chegou (link ou login social). Se a senha da conta foi
+// escolhida sem prova (cadastro na hora), ela pode ser de quem cadastrou o
+// e-mail de outra pessoa: troca por uma aleatória, limpa `senha_sem_prova`,
+// marca `email_comprovado` (num PUT só, mesclado) e derruba as outras sessões.
+// A sessão desta requisição continua. Se a troca falhar, a conta segue sem
+// prova (sem a marca) e o login segue; tudo vai só ao log.
+async function provarEmail(session) {
+    const user = session?.user;
+    if (!user?.id || user.app_metadata?.senha_sem_prova !== true) return marcarEmailComprovado(user);
+    const marcas = { senha_sem_prova: false, email_comprovado: true };
+    let atualizado;
+    try {
+        atualizado = await mergeAppMetadata(user, marcas, { password: crypto.randomBytes(32).toString('base64url') });
+    } catch (e) {
+        console.error('[auth] troca da senha sem prova falhou:', e?.code || e?.status || 'erro');
+        return user;
+    }
+    try { await signOutOthers(session.access_token); }
+    catch (e) { console.error('[auth] desconectar outras sessoes falhou:', e?.code || e?.status || 'erro'); }
+    if (atualizado?.id === user.id && emailComprovado(atualizado)) return atualizado;
+    return { ...user, app_metadata: { ...(user.app_metadata || {}), ...marcas } };
 }
 
 async function resolveSecurityIdentity(req, res, options = {}) {
@@ -1254,7 +1308,7 @@ function deltaAtividade(antes, depois) {
 // e o aluno perdia aulas e XP. O que só cresce (XP e listas de conquista) fica
 // com o MAIOR e com a UNIÃO; o resto continua "o último vale" (frutinhas são
 // saldo, a sequência pode zerar). Zerar de verdade só com `reset: true`.
-const LISTAS_QUE_SO_CRESCEM = ['completedLessons', 'completedMinis', 'badges', 'bossesBeaten', 'chestsOpened', 'purchasedItems'];
+const LISTAS_QUE_SO_CRESCEM = ['completedLessons', 'completedMinis', 'badges', 'bossesBeaten', 'chestsOpened', 'purchasedItems', 'diasPraticados'];
 function progressoQueSoSobe(antes, depois) {
     if (!antes || typeof antes !== 'object') return depois;
     const saida = { ...depois };
@@ -1267,6 +1321,20 @@ function progressoQueSoSobe(antes, depois) {
         const faltam = antes[k].filter(v => !tem.has(JSON.stringify(v)));
         if (faltam.length) saida[k] = [...atual, ...faltam].slice(0, 5000);
     }
+    // A sequência (🔥) entra como PAR: streakDays vale junto com o dia em que
+    // foi contado (12/dez/2026). Um aparelho atrasado ou uma aba aberta há
+    // dias mandava streakDays 0 e uma data velha, e o servidor aceitava: o
+    // celular lia 0 enquanto o computador mostrava 3. Fica o par com o dia de
+    // prática mais recente; no mesmo dia, o maior número. Quem lê recalcula
+    // pela data (resolverStreak), então uma sequência quebrada não volta.
+    const dia = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
+    const diaAntes = dia(antes.lastPracticeDate), diaDepois = dia(saida.lastPracticeDate);
+    const nAntes = Math.max(0, Number(antes.streakDays) || 0), nDepois = Math.max(0, Number(saida.streakDays) || 0);
+    if (diaAntes > diaDepois || (diaAntes === diaDepois && nAntes > nDepois)) {
+        saida.streakDays = nAntes;
+        saida.lastPracticeDate = diaAntes;
+    }
+    if (dia(antes.streakCoveredThrough) > dia(saida.streakCoveredThrough)) saida.streakCoveredThrough = antes.streakCoveredThrough;
     return saida;
 }
 
@@ -1334,6 +1402,33 @@ function icsDaAgenda(hora, agora = new Date()) {
 }
 
 const API_KEY = process.env.OPENAI_API_KEY;
+// ElevenLabs (optional): Yara's voice in /api/tts. Server-only; OpenAI is the fallback.
+// The key Luis created in Dec/2026 is ELEVENLABS_API_KEY2 (an older ELEVENLABS_API_KEY also exists).
+const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY2 || process.env.ELEVENLABS_API_KEY || '';
+const ELEVENLABS_VOICE_ID = /^[A-Za-z0-9]{10,40}$/.test(process.env.ELEVENLABS_VOICE_ID || '')
+    ? process.env.ELEVENLABS_VOICE_ID : '21m00Tcm4TlvDq8ikWAM';
+const ELEVENLABS_MODEL = process.env.ELEVENLABS_MODEL || 'eleven_flash_v2_5';
+// Dialogue characters keep their own voice in ElevenLabs. The lessons ask
+// /api/tts with the OpenAI voice name of each character (dialogo.json "vozes");
+// the two male ones map to two male ElevenLabs library voices, so a two-person
+// dialogue never sounds like one woman reading both parts. Anything else
+// (nova, Yara) stays on ELEVENLABS_VOICE_ID. Overridable per env var.
+const idVozElevenLabs = (v, padrao) => (/^[A-Za-z0-9]{10,40}$/.test(v || '') ? v : padrao);
+const VOZES_ELEVENLABS = {
+    onyx: idVozElevenLabs(process.env.ELEVENLABS_VOICE_ONYX, 'nPczCjzI2devNBz1zQrb'), // Brian: deep American male
+    echo: idVozElevenLabs(process.env.ELEVENLABS_VOICE_ECHO, 'iP95p4xoKVk53GoZ742B'), // Chris: casual American male
+};
+function vozElevenLabs(voice) {
+    return Object.prototype.hasOwnProperty.call(VOZES_ELEVENLABS, voice) ? VOZES_ELEVENLABS[voice] : ELEVENLABS_VOICE_ID;
+}
+const IDIOMAS_ELEVENLABS = new Set(['en', 'fr', 'es', 'it', 'tr', 'pt']);
+// Request body for ElevenLabs TTS: the lesson's language goes as language_code
+// so a French or Turkish line isn't read with an English accent.
+function corpoElevenLabs(text, lang) {
+    const corpo = { text: String(text || '').slice(0, 500), model_id: ELEVENLABS_MODEL };
+    if (IDIOMAS_ELEVENLABS.has(lang)) corpo.language_code = lang;
+    return corpo;
+}
 const MODEL   = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 // Voz em tempo real. O "mini" custa ~1/3 do completo e, medido, sai quase igual
 // ao pipeline antigo de gravar→transcrever→falar. O gpt-realtime-mini sem
@@ -1799,7 +1894,7 @@ async function provedoresLigados() {
 // Para onde o aluno vai depois de entrar pelo Google. Lista FECHADA, igual à
 // DESTINOS_DEPOIS_DO_LOGIN da página de login: aceitar qualquer `next` seria
 // redirecionamento aberto.
-const DESTINOS_OAUTH = ['/learn.html', '/admin.html', '/extensao.html'];
+const DESTINOS_OAUTH = ['/learn.html', '/admin.html', '/extensao.html', '/classes_diplomacy.html'];
 function destinoOAuth(valor) {
     const bruto = String(valor || '').trim();
     const caminho = caminhoInterno(bruto.startsWith('/') ? bruto : '/' + bruto);
@@ -3794,22 +3889,46 @@ module.exports = async (req, res) => {
         const limited = await checkRateLimit(req, 'auth-signup', null);
         if (!limited.ok) { rateLimitedResponse(res, limited); return; }
         if (await senhaVazada(password)) throw new HttpError(400, 'pwned_password', MSG_SENHA_VAZADA);
-        const codeChallenge = createPkceChallenge(res);
-        const result = await signUpWithPassword(norm, password, { name: cleanName, avatar: String(avatar || '🐾').slice(0, 32) }, codeChallenge);
-        const authUser = result.user;
-        let reivindicarPorEmail = false;
-        if (authUser) {
-            try { await ensureAppAccount(authUser, { name: cleanName, avatar }); }
-            catch (e) { if (e && e.code === 'email_claim_required') reivindicarPorEmail = true; else throw e; }
+        const emailEmUso = () => res.status(409).json({ ok: false, error: 'email_em_uso', message: 'Esse e-mail já tem conta.' });
+        // Conta antiga (ou cortesia) com este e-mail: o cadastro nunca a
+        // reivindica (isso só com o link por e-mail). Responde antes de criar
+        // alguém no Auth, para não deixar um login que não abre conta nenhuma.
+        const antigas = await sb(`/accounts?email=eq.${encodeURIComponent(norm)}&select=id&limit=1`);
+        if (Array.isArray(antigas) && antigas.length) { emailEmUso(); return; }
+        const cleanAvatar = String(avatar || '🐾').slice(0, 32);
+        let authUser;
+        try {
+            authUser = await createConfirmedUser(norm, password, { name: cleanName, avatar: cleanAvatar });
+        } catch (e) {
+            if (!(e instanceof HttpError)) throw e;
+            const texto = String(e.message || '');
+            if (e.code === 'email_exists' || e.code === 'user_already_exists' || /already (been )?registered|already exists/i.test(texto)) {
+                emailEmUso(); return;
+            }
+            if (e.code === 'weak_password') throw new HttpError(400, 'weak_password', 'Password must contain at least 12 characters.');
+            // O texto do provedor fica no log, nunca na resposta.
+            console.error('[auth/signup] criar conta falhou:', e.code || e.status);
+            throw new HttpError(502, 'signup_failed', 'Não foi possível criar a conta agora.');
         }
-        if (result.access_token && result.refresh_token && !reivindicarPorEmail) {
-            clearPkceCookie(res);
-            const csrfToken = setSessionCookies(res, result);
-            const account = await accountForAuthUser(authUser);
-            res.status(201).json({ ok: true, verificationRequired: false, user: publicUser(authUser, account), csrfToken });
-        } else {
-            res.status(202).json({ ok: true, verificationRequired: true });
+        let session;
+        try { session = await signInWithPassword(norm, password); }
+        catch (e) {
+            if (!(e instanceof HttpError)) throw e;
+            console.error('[auth/signup] login depois do cadastro falhou:', e.code || e.status);
+            throw new HttpError(502, 'signup_login_failed', 'Sua conta foi criada. Entre com seu e-mail e senha.');
         }
+        const user = session.user || authUser;
+        let account;
+        try { account = await ensureAppAccount(user, { name: cleanName, avatar: cleanAvatar }); }
+        catch (e) {
+            // Corrida com uma conta antiga criada no meio do caminho: mesma
+            // resposta segura, sem sessão (nem de reivindicação).
+            if (e && e.code === 'email_claim_required') { emailEmUso(); return; }
+            throw e;
+        }
+        clearPkceCookie(res);
+        const csrfToken = setSessionCookies(res, session);
+        res.status(201).json({ ok: true, verificationRequired: false, user: publicUser(user, account), csrfToken });
         return;
     }
 
@@ -3893,8 +4012,12 @@ module.exports = async (req, res) => {
             try {
                 session = await exchangePkceCode(code, verifier);
                 // O Google confirma o e-mail: liga a conta antiga do mesmo
-                // endereço pela mesma regra do link por e-mail.
-                if (session.user) await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
+                // endereço pela mesma regra do link por e-mail. A marca vem
+                // antes da reivindicação, que a exige.
+                if (session.user) {
+                    session.user = await provarEmail(session);
+                    await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
+                }
             } catch (e) {
                 if (!(e instanceof HttpError)) throw e;
                 voltarAoLogin(res, e.status === 409 ? 'conta_em_revisao' : 'oauth_falhou');
@@ -3943,6 +4066,8 @@ module.exports = async (req, res) => {
         // ve uma pagina em portugues com o que fazer, em vez de um JSON, e nao
         // fica com meia sessao que o devolve ao login em toda pagina.
         if (session.user) {
+            // A marca vem antes da reivindicação, que a exige (11/dez).
+            session.user = await provarEmail(session);
             try {
                 await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
             } catch (error) {
@@ -4512,6 +4637,46 @@ module.exports = async (req, res) => {
             method: 'POST',
             headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
             body: JSON.stringify({ user_id: `__notas_${appUserId}`, data: { notas }, updated_at: new Date().toISOString() }),
+        });
+    }
+
+    // Alunos particulares (11/dez/2026): o Luis marca à mão, na ficha do admin,
+    // quem faz aula particular com ele, com o plano das aulas, o valor e o dia
+    // do pagamento. Uma linha sintética só do admin (`__` fica fora das
+    // varreduras de alunos); o aluno nunca vê.
+    const PARTICULARES_LINHA = '__admin_particulares';
+    function particularLimpo(v) {
+        if (!v || typeof v !== 'object') return null;
+        const plano = sanitizeStoredJson(String(v.plano || '').trim().slice(0, 60));
+        const valor = Number(v.valor);
+        const dia = Number(v.diaPagamento);
+        return {
+            plano,
+            valor: Number.isFinite(valor) && valor >= 0 && valor <= 100000 ? Math.round(valor * 100) / 100 : null,
+            diaPagamento: Number.isInteger(dia) && dia >= 1 && dia <= 31 ? dia : null,
+            desde: typeof v.desde === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.desde) ? v.desde : null,
+        };
+    }
+    async function lerParticulares() {
+        try {
+            const linhas = await sb(`/user_state?user_id=eq.${PARTICULARES_LINHA}&select=data`);
+            const mapa = linhas && linhas[0] && linhas[0].data && linhas[0].data.alunos;
+            const limpo = {};
+            if (mapa && typeof mapa === 'object') {
+                for (const [id, v] of Object.entries(mapa)) {
+                    if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) continue;
+                    const p = particularLimpo(v);
+                    if (p) limpo[id] = p;
+                }
+            }
+            return limpo;
+        } catch (e) { return {}; }
+    }
+    async function gravarParticulares(alunos) {
+        await sb('/user_state', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify({ user_id: PARTICULARES_LINHA, data: { alunos }, updated_at: new Date().toISOString() }),
         });
     }
 
@@ -5605,7 +5770,24 @@ Respond ONLY with valid JSON, no markdown:
         const type = qs.get('type');
         if (type === 'state') {
             const rows = await sbUser(identity, `/user_state?user_id=eq.${encodeURIComponent(identity.appUserId)}&select=data`);
-            res.status(200).json(rows?.[0]?.data || null);
+            const estado = rows?.[0]?.data || null;
+            // O mini calendário da home (12/dez/2026): os dias com prática nos
+            // últimos 90 dias, da atividade_diaria (gravada desde 19/out), entram
+            // em diasPraticados. Quem estudou antes da lista existir vê os dias.
+            if (estado && typeof estado === 'object') {
+                try {
+                    const desde = new Date(Date.parse(diaBrasil() + 'T12:00:00Z') - 90 * 86400000).toISOString().slice(0, 10);
+                    const linhas = await sb(`/atividade_diaria?user_id=eq.${encodeURIComponent(identity.appUserId)}&dia=gte.${desde}&select=dia,minis,xp`);
+                    const doBanco = (Array.isArray(linhas) ? linhas : [])
+                        .filter(l => (Number(l.minis) > 0 || Number(l.xp) > 0) && /^\d{4}-\d{2}-\d{2}$/.test(String(l.dia || '')))
+                        .map(l => String(l.dia));
+                    if (doBanco.length) {
+                        const salvos = Array.isArray(estado.diasPraticados) ? estado.diasPraticados.filter(d => typeof d === 'string') : [];
+                        estado.diasPraticados = [...new Set([...salvos, ...doBanco])].sort().slice(-400);
+                    }
+                } catch (e) { /* sem a tabela: segue com o que tem */ }
+            }
+            res.status(200).json(estado);
         } else {
             res.status(200).json(null);
         }
@@ -6011,6 +6193,7 @@ Respond ONLY with valid JSON, no markdown:
             plan: effectivePlan,
             planExpiresAt: row.plan_expires_at || null,
             vozTeste,
+            emailComprovado: emailComprovado(identity.session?.user),
         });
         return;
     }
@@ -6742,7 +6925,11 @@ Rules:
     // two always agree.
     if (req.method === 'GET' && url === '/api/admin/students') {
         if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
-        res.status(200).json(await buildStudentRoster());
+        const [roster, particulares] = await Promise.all([buildStudentRoster(), lerParticulares()]);
+        if (roster && Array.isArray(roster.students)) {
+            roster.students = roster.students.map(a => (particulares[a.id] ? { ...a, particular: particulares[a.id] } : a));
+        }
+        res.status(200).json(roster);
         return;
     }
 
@@ -6758,7 +6945,7 @@ Rules:
         const id = String(new URL(req.url, 'http://localhost').searchParams.get('id') || '');
         if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) { res.status(400).json({ error: 'aluno_invalido' }); return; }
         const enc = encodeURIComponent(id);
-        const [contas, estados, perfis, campanha, notas, fatos, voz] = await Promise.all([
+        const [contas, estados, perfis, campanha, notas, fatos, voz, particulares] = await Promise.all([
             sb(`/accounts?id=eq.${enc}&select=id,name,email,created_at`),
             sb(`/user_state?user_id=eq.${enc}&select=data,updated_at`),
             sb(`/user_profiles?id=eq.${enc}&select=plan,plan_expires_at,kiwify_subscription_id,english_level,goals,interests,interests_detail`),
@@ -6766,6 +6953,7 @@ Rules:
             lerNotas(id),
             memoriaDoAluno(id),
             consumoVozDoMes(id),
+            lerParticulares(),
         ]);
         const conta = contas && contas[0];
         if (!conta) { res.status(404).json({ error: 'aluno_nao_encontrado' }); return; }
@@ -6800,6 +6988,7 @@ Rules:
             voz: { minutos: voz ? Number(voz.minutos.toFixed(1)) : null, cota: VOZ_MINUTOS_MES[plano] || 0 },
             memoria: fatos.map(f => ({ id: f.id, texto: f.texto, tipo: f.tipo, em: f.em, canal: f.canal })),
             notas,
+            particular: particulares[id] || null,
         });
         return;
     }
@@ -7166,6 +7355,31 @@ Rules:
         }
 
         res.status(404).json({ error: 'not_found' });
+        return;
+    }
+
+    // POST /api/admin/particular {aluno, ativo, plano, valor, diaPagamento}
+    // → marca (ou desmarca, com ativo:false) um aluno particular.
+    if (req.method === 'POST' && url === '/api/admin/particular') {
+        assertCsrf(req);
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const body = (await readBody(req)) || {};
+        const aluno = String(body.aluno || '');
+        if (!/^[A-Za-z0-9_-]{1,80}$/.test(aluno)) { res.status(400).json({ error: 'aluno_invalido' }); return; }
+        const conta = await sb(`/accounts?id=eq.${encodeURIComponent(aluno)}&select=id&limit=1`);
+        if (!Array.isArray(conta) || !conta.length) { res.status(404).json({ error: 'aluno_nao_encontrado' }); return; }
+        const alunos = await lerParticulares();
+        if (body.ativo === false) {
+            delete alunos[aluno];
+        } else {
+            const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+            const p = particularLimpo({ ...body, desde: (alunos[aluno] && alunos[aluno].desde) || hoje });
+            if (body.valor !== undefined && body.valor !== '' && body.valor !== null && p.valor === null) { res.status(400).json({ error: 'valor_invalido' }); return; }
+            if (body.diaPagamento !== undefined && body.diaPagamento !== '' && body.diaPagamento !== null && p.diaPagamento === null) { res.status(400).json({ error: 'dia_invalido' }); return; }
+            alunos[aluno] = p;
+        }
+        await gravarParticulares(alunos);
+        res.status(200).json({ ok: true, particular: alunos[aluno] || null });
         return;
     }
 
@@ -8019,8 +8233,10 @@ Rules:
     // ── OpenAI TTS ───────────────────────────────────────────────────────────
     // GET /api/tts?text=hello&voice=nova&lang=en  → streams MP3 from OpenAI TTS
     // lang=fr uses gpt-4o-mini-tts with native French accent instructions
+    // With ELEVENLABS_API_KEY set, ElevenLabs speaks first (Yara's voice);
+    // OpenAI stays as the fallback when ElevenLabs is missing or fails.
     if (req.method === 'GET' && url === '/api/tts') {
-        if (!API_KEY) { res.status(503).json({ error: 'OPENAI_API_KEY not set' }); return; }
+        if (!API_KEY && !ELEVENLABS_API_KEY) { res.status(503).json({ error: 'tts_not_configured' }); return; }
         const qs2 = new URL(req.url, 'http://localhost').searchParams;
         const text = (qs2.get('text') || '').slice(0, 500);
         if (!text.trim()) { res.status(400).json({ error: 'text required' }); return; }
@@ -8038,6 +8254,7 @@ Rules:
         const isIt = lang === 'it';
 
         function doOpenAiTts() {
+            if (!API_KEY) { res.status(502).json({ error: 'tts_unavailable' }); return; }
             const ttsModel = (isFr || isTr || isEs || isIt) ? 'gpt-4o-mini-tts' : 'tts-1';
             const bodyObj = { model: ttsModel, input: text, voice, response_format: 'mp3' };
             if (isFr) {
@@ -8079,7 +8296,55 @@ Rules:
             ttsReq.end();
         }
 
-        doOpenAiTts();
+        // ElevenLabs first. Anything other than a 200 before the audio starts
+        // (no credits, bad key, timeout) falls back to OpenAI, so the student
+        // always hears something. The key stays on the server (xi-api-key).
+        function doElevenLabsTts() {
+            const body = JSON.stringify(corpoElevenLabs(text, lang));
+            let caiu = false;
+            const reserva = motivo => {
+                if (caiu || res.headersSent) return;
+                caiu = true;
+                console.error('[tts] elevenlabs', motivo);
+                doOpenAiTts();
+            };
+            const elReq = https.request({
+                hostname: 'api.elevenlabs.io',
+                path: `/v1/text-to-speech/${encodeURIComponent(vozElevenLabs(voice))}?output_format=mp3_44100_128`,
+                method: 'POST',
+                timeout: 8000,
+                headers: {
+                    'xi-api-key': ELEVENLABS_API_KEY,
+                    'Content-Type': 'application/json',
+                    'Accept': 'audio/mpeg',
+                    'Content-Length': Buffer.byteLength(body),
+                },
+            }, elRes => {
+                if (elRes.statusCode !== 200) {
+                    let d = '';
+                    elRes.on('data', c => d += c);
+                    elRes.on('end', () => reserva(elRes.statusCode + ' ' + String(d).slice(0, 300)));
+                    return;
+                }
+                caiu = true;
+                res.setHeader('Content-Type', 'audio/mpeg');
+                res.setHeader('Cache-Control', 'public, max-age=86400');
+                // Same text + voice = same audio: Vercel's CDN keeps it for a year,
+                // so each lesson line costs ElevenLabs credits once, not on every play.
+                // Only on ElevenLabs success: an OpenAI fallback never gets stuck in cache.
+                // Never when this response carries cookies (a session refreshed on
+                // this request): the CDN would hand them to the next visitor.
+                if (!res.getHeader('Set-Cookie')) res.setHeader('Vercel-CDN-Cache-Control', 'max-age=31536000');
+                elRes.pipe(res);
+            });
+            elReq.on('timeout', () => elReq.destroy(new Error('timeout')));
+            elReq.on('error', e => reserva('request ' + e.message));
+            elReq.write(body);
+            elReq.end();
+        }
+
+        if (ELEVENLABS_API_KEY) doElevenLabsTts();
+        else doOpenAiTts();
         return;
     }
 
@@ -8291,6 +8556,7 @@ Rules:
 
 // Pure helpers, exposed for tests only (tests/security.test.js and others).
 module.exports._internos = {
+    corpoElevenLabs, vozElevenLabs,
     caminhoInterno, textoLivreParaPrompt, listaParaPrompt, limparCorpoIa, senhaVazada, rateLimitedResponse,
     buscarJsonExterno, checkRateLimit, icsDaAgenda,
 };

@@ -61,7 +61,10 @@ const Store = {
         streakCoveredThrough: '',  // último dia coberto por um freeze
         streakSchema: 0,           // 1 = já migrado para datas de Brasília
         // ── Boss challenges ("Desafio da Yara") ─────────────────────
-        bossesBeaten: []
+        bossesBeaten: [],
+        // Os dias em que praticou (AAAA-MM-DD, até 400): o mini calendário da
+        // home. Só cresce, como uma medalha (12/dez/2026).
+        diasPraticados: []
     },
     
     init() {
@@ -78,11 +81,20 @@ const Store = {
         }
         this.migrarStreakBR();   // backfill de lastPracticeDate, antes do reset
         this.checkDailyReset();
+        if (this._diasDaSequencia()) this.save({ postar: false });
         // Background-sync plan from /api/me (fresh after Kiwify webhook updates it).
         // Forces immediate sync if URL has ?refresh=1 (used after Kiwify checkout return).
         const forceSync = new URLSearchParams(window.location.search).get('refresh') === '1';
         this.syncPlanFromServer({ force: forceSync });
         this.mergeFromServer();
+        // Aba que ficou aberta (ou celular que voltou do bolso): lê o servidor
+        // de novo antes de seguir, no máximo a cada 60 s. Sem isso ela salvava
+        // o estado de dias atrás por cima do que foi feito em outro aparelho.
+        try {
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && Date.now() - this._ultimoMerge > 60000) this.mergeFromServer();
+            });
+        } catch (e) { /* sem document */ }
     },
 
     // ── Mescla com o servidor, sempre para cima ───────────────────────────────
@@ -156,6 +168,13 @@ const Store = {
             }
             this._estadoNovo = false;
 
+            // Este aparelho à frente do servidor (12/dez/2026): um aparelho
+            // atrasado tinha apagado a sequência lá, e quem tinha o número certo
+            // não reenviava porque, para ele, nada mudou. Posta agora, e o outro
+            // aparelho já lê o certo.
+            if (this._diasDaSequencia()) mudou = true;
+            if (!mudou && this._aFrenteDoServidor(remoto)) mudou = true;
+
             // streakDays entrou por MAIOR. Sozinho, isso ressuscitaria a streak
             // de um aparelho parado há uma semana. Reavaliar contra a data
             // mesclada é o que impede: o número só sobrevive se a data justificar.
@@ -168,6 +187,44 @@ const Store = {
             this._remoteReady = true;
             if (mudou || antes !== depois || this._postPendente) this.save();
         } catch (e) { /* offline ou sem sessão: segue com o que tem local */ }
+    },
+
+    // O que este aparelho tem e o servidor não: XP, sequência, dia de
+    // prática ou itens de lista de conquista.
+    _aFrenteDoServidor(remoto) {
+        const s = this.state;
+        if (!remoto || typeof remoto !== 'object') return (Number(s.xp) || 0) > 0 || (Number(s.streakDays) || 0) > 0;
+        if ((Number(s.xp) || 0) > (Number(remoto.xp) || 0)) return true;
+        const diaLocal = s.lastPracticeDate || '', diaRemoto = typeof remoto.lastPracticeDate === 'string' ? remoto.lastPracticeDate : '';
+        if (diaLocal > diaRemoto) return true;
+        if (diaLocal === diaRemoto && (Number(s.streakDays) || 0) > (Number(remoto.streakDays) || 0)) return true;
+        for (const k of ['badges', 'completedLessons', 'completedMinis', 'bossesBeaten', 'chestsOpened', 'purchasedItems', 'diasPraticados']) {
+            const daqui = Array.isArray(s[k]) ? s[k] : [];
+            const de_la = new Set(Array.isArray(remoto[k]) ? remoto[k].map(v => JSON.stringify(v)) : []);
+            if (daqui.some(v => !de_la.has(JSON.stringify(v)))) return true;
+        }
+        return false;
+    },
+
+    // Acrescenta um dia (AAAA-MM-DD) à lista de dias praticados, em ordem e
+    // com no máximo 400. Devolve true se entrou.
+    _marcarDia(dia) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dia || ''))) return false;
+        const lista = Array.isArray(this.state.diasPraticados) ? this.state.diasPraticados : [];
+        if (lista.includes(dia)) return false;
+        this.state.diasPraticados = [...lista, dia].sort().slice(-400);
+        return true;
+    },
+
+    // Os dias da sequência atual são dias praticados de verdade: quem já
+    // estudava antes da lista existir ganha esses dias nela.
+    _diasDaSequencia() {
+        const fim = this.state.lastPracticeDate || '';
+        const n = Math.min(400, Math.max(0, Number(this.state.streakDays) || 0));
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(fim) || !n) return false;
+        let mudou = false;
+        for (let i = 0; i < n; i++) mudou = this._marcarDia(capyDiaBR(-i, fim)) || mudou;
+        return mudou;
     },
 
     // As regras do merge, campo a campo. Devolve true se algo mudou.
@@ -188,6 +245,10 @@ const Store = {
             const atual = Array.isArray(this.state[k]) ? this.state[k] : [];
             const juntos = [...new Set([...atual, ...remoto[k]])];
             if (juntos.length !== atual.length) { this.state[k] = juntos; mudou = true; }
+        }
+        // Dias praticados: união, em ordem, no máximo 400 (os mais recentes).
+        if (Array.isArray(remoto.diasPraticados)) {
+            for (const d of remoto.diasPraticados) mudou = this._marcarDia(d) || mudou;
         }
         // completedActivities é objeto de contadores: fica o maior de cada
         if (remoto.completedActivities && typeof remoto.completedActivities === 'object') {
@@ -527,7 +588,11 @@ const Store = {
     activateStreak() {
         const hoje = capyHojeBR();
         this.trazerDatasParaHoje(hoje);
-        if (this.state.lastPracticeDate === hoje) return;    // já contou hoje
+        const diaNovo = this._marcarDia(hoje);
+        if (this.state.lastPracticeDate === hoje) {          // já contou hoje
+            if (diaNovo) this.save();
+            return;
+        }
         // Página aberta desde antes da meia-noite: o checkDailyReset não rodou
         // hoje, então o freeze tem que ser conferido aqui também.
         this.resolverStreak();
