@@ -64,9 +64,8 @@ test.describe('celular', () => {
 
   test('página comum (Cursos): o menu continua navegando', async ({ page }) => {
     await abrir(page, 'classes.html');
-    await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Mais' }).tap();
-    await page.locator('#more-sheet').getByRole('button', { name: 'Jogos', exact: true }).tap();
-    await page.waitForURL(/\/5_Game_Pavilion_Forest_Edition\.html$/);
+    await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('button', { name: 'Chat com a Yara' }).tap();
+    await page.waitForURL(/\/ai_chat\.html$/);
   });
 });
 

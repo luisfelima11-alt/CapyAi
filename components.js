@@ -387,7 +387,7 @@ const Components = {
 
                 <!-- Feature grid -->
                 <div class="grid grid-cols-4 gap-3 mb-5">
-                    ${!mapa ? `<button data-capy-href="5_Game_Pavilion_Forest_Edition.html" class="flex flex-col items-center gap-2 bg-emerald-50 dark:bg-emerald-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'games' ? 'ring-2 ring-emerald-400' : ''}">
+                    ${!mapa ? `<button type="button" aria-label="Jogos" data-capy-href="5_Game_Pavilion_Forest_Edition.html" class="flex flex-col items-center gap-2 bg-emerald-50 dark:bg-emerald-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'games' ? 'ring-2 ring-emerald-400' : ''}">
                         <span class="material-symbols-outlined text-emerald-500 text-2xl" style="${ico}">sports_esports</span>
                         <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Jogos</span>
                     </button>` : ''}

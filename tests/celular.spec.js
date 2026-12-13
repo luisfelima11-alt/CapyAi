@@ -178,6 +178,8 @@ test('menu "Mais": os rótulos não repetem o ícone e cabem numa linha', async 
 
 test('Agro 24: Chat e Lousa ficam no menu, sem cobrir nenhum botão', async ({ page }) => {
   await entrar(page, '/agro_aula_24.html');
+  await page.getByRole('button', { name: 'Próxima seção' }).tap();
+  await expect(page.getByText(/Passo 2 de /)).toBeVisible();
   const menu = page.getByRole('navigation', { name: 'Menu principal' });
   await expect(menu.locator('button > span:last-child')).toHaveText(['Início', 'Trilha', 'Cursos', 'Chat', 'Lousa', 'Mais']);
   await expect(page.locator('#yw-fab')).toBeAttached();
