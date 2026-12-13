@@ -1,0 +1,62 @@
+#capy-expedition { color:#271443; min-width:0; scroll-margin-top:7rem; font-family:"Be Vietnam Pro",sans-serif; }
+#capy-expedition h2, #capy-expedition h3 { font:800 1.25rem/1.24 "Plus Jakarta Sans",sans-serif; }
+#capy-expedition p { font-size:.875rem; margin:.45rem 0 1rem; line-height:1.5; }
+#capy-expedition small { font-weight:700; font-size:.78rem; }
+#capy-expedition a { font-size:.82rem; font-weight:700; display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:4px; }
+.ce-hero { border-radius:28px; padding:clamp(18px,4vw,32px); background:radial-gradient(ellipse at 95% -5%,#714497,transparent 62%),#281540; color:#fff; margin-bottom:1.6rem; }
+.ce-top,.ce-line,.ce-hero nav,.ce-hero li { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.ce-top { justify-content:flex-start; }
+.ce-top small { color:#ffd0e9; }
+#capy-expedition .ce-top h2 { font-size:clamp(1.2rem,4vw,2rem); overflow-wrap:anywhere; }
+.ce-avatar { flex:none; width:clamp(54px,15vw,84px); aspect-ratio:1; border:3px solid #ffe1ea; border-radius:50%; }
+.ce-line { background:#fff1dc; color:#281540; padding:14px; border-radius:18px; font-size:.9rem; margin:20px 0 6px; }
+.ce-line div { flex:1; }
+.ce-silhouette { filter:brightness(0) opacity(.52); }
+.ce-line progress { display:block; width:100%; height:9px; margin-top:.7rem; accent-color:#b11568; }
+.ce-hero details { padding:10px 0; }
+.ce-hero summary { cursor:pointer; font-weight:700; padding:10px 0; }
+.ce-hero li { font-size:.86rem; padding:.5rem 0; border-top:1px solid #ffffff42; }
+.ce-hero li span { white-space:nowrap; }
+.ce-hero li[aria-current] { color:#97fce8; }
+.ce-hero nav { flex-wrap:wrap; gap:0 12px; justify-content:flex-start; }
+#capy-expedition nav a { padding:0 12px; border-radius:2rem; color:#fff; background:#ffffff18; text-decoration:none; margin:3px 0; }
+#capy-expedition nav a:hover { background:#ffffff32; }
+#marcos { scroll-margin-top:7rem; }
+.ce-marks,.ce-portraits { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr)); gap:10px; }
+.ce-marks div,.ce-portraits article { display:flex; flex-direction:column; padding:16px; background:#f4edff; border-radius:20px; font-size:.88rem; }
+.ce-marks span { font-size:.78rem; margin:.2rem 0 .6rem; }
+.ce-marks b { color:#943266; margin-top:auto; }
+#capy-expedition[data-view=wardrobe] { background:#faf7ff; border-radius:22px; margin-top:1.5rem; padding:18px; }
+.ce-portraits article { text-align:center; align-items:center; }
+.ce-portraits article:nth-child(2) { background:#fff1dc; }
+.ce-portraits img { border-radius:24px; margin-bottom:.65rem; }
+.ce-portraits strong { margin-top:.5rem; color:#70416f; }
+@media(max-width:540px) {
+  #badge-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  #badge-grid>div { padding:12px 6px; overflow-wrap:anywhere; }
+  #streak-calendar { gap:2px; }
+  #streak-calendar>div>div { width:26px; height:26px; }
+  #streak-calendar>div>div span { overflow:hidden; }
+  .ce-week { padding:18px 10px; }
+  .ce-marks { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ce-marks div { padding:12px; overflow-wrap:anywhere; }
+}
+.dark #capy-expedition[data-view=progress] { color:#fff; }
+.dark .ce-marks div { color:#271443; }
+
+#capy-progress .material-symbols-outlined { max-width:1.2em; overflow:hidden; white-space:nowrap; }
+.ce-line progress { appearance:none; background:#e7d1c7; border:0; border-radius:10px; overflow:hidden; }
+.ce-line progress::-webkit-progress-bar { background:#e7d1c7; }
+.ce-line progress::-webkit-progress-value { background:#b11568; }
+.ce-line progress::-moz-progress-bar { background:#b11568; }
+@media(max-width:540px) {
+  #capy-expedition nav { gap:4px; }
+  #capy-expedition nav a { flex:1; font-size:.75rem; padding:0 4px; justify-content:center; }
+  #capy-expedition .ce-top h2 { font-size:1.1rem; }
+  #capy-expedition .ce-top small { font-size:.72rem; }
+  #capy-expedition[data-view=wardrobe] { padding:16px 12px; }
+  .ce-portraits { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .ce-portraits article { padding:10px 4px; overflow-wrap:anywhere; }
+  .ce-portraits article img { width:min(100%,108px); aspect-ratio:1; height:auto; }
+  .ce-portraits strong { margin-top:auto; padding-top:.5rem; font-size:.8rem; }
+}
