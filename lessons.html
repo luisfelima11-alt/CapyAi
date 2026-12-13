@@ -315,6 +315,7 @@
 <script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
 <script src="components.js?v=seg6"></script>
+<script src="assets/audio/trilha-en/aula-01/clips-v1.js"></script>
 <script src="celebration.js?v=cel3"></script>
 <script src="yara-widget.js?v=yw11"></script>
 <script>
@@ -2040,8 +2041,39 @@ function vocabGoTo(i) {
   vocabIdx = i;
   renderVocab();
 }
+let lessonAudioTurn = 0;
+let fixedLessonAudioActive = false;
 function speakWord(text, lang) {
-  if (window.CapyTTS) { CapyTTS.speak(text, lang); return; }
+  const turn = ++lessonAudioTurn;
+  if (fixedLessonAudioActive) CapyAudio.stop();
+  fixedLessonAudioActive = false;
+  if (window.CapyTTS) {
+    const fixedClip = currentLesson?.id === 1 && /^en(?:-|$)/i.test(lang) &&
+      window.CapyTrailEnglishLesson1Audio?.get(String(text).trim());
+    if (!fixedClip || !window.CapyAudio) { CapyTTS.speak(text, lang); return; }
+
+    // Cancel any earlier dynamic request before using the shared audio element.
+    const ttsTurn = ++CapyTTS._speakId;
+    CapyTTS._stop();
+    fixedLessonAudioActive = true;
+    const fallback = error => {
+      if (turn !== lessonAudioTurn || !fixedLessonAudioActive ||
+          ttsTurn !== CapyTTS._speakId) return;
+      if (error?.name === 'AbortError' || CapyAudio.element().getAttribute('src') !== fixedClip) {
+        fixedLessonAudioActive = false;
+        return;
+      }
+      fixedLessonAudioActive = false;
+      CapyTTS.speak(text, lang);
+    };
+    try {
+      CapyAudio.play(fixedClip, {
+        onended: () => { if (turn === lessonAudioTurn) fixedLessonAudioActive = false; },
+        onerror: fallback,
+      }).catch(fallback);
+    } catch (e) { fallback(e); }
+    return;
+  }
   if (!window.speechSynthesis) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang; u.rate = 0.85;
