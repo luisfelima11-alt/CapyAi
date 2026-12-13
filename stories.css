@@ -1,0 +1,59 @@
+:root { color-scheme: dark; --navy: #001f3f; --deep: #092944; --line: #34506b; --paper: #fff4ef; --rose: #ffb5cb; --muted: #bbd0df; font: 16px 'Plus Jakarta Sans', system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--navy); color: var(--paper); }
+[hidden] { display: none !important; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #ef699e; outline-offset: 5px; }
+.top { min-height: 64px; padding: 0 max(16px, calc((100vw - 1150px) / 2)); display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); }
+.top a, .back { text-decoration: none; font-weight: 700; }
+.top a:first-child { color: var(--rose); }
+main { width: min(1150px, calc(100% - 32px)); margin: 0 auto; padding: clamp(28px, 6vw, 68px) 0; }
+.intro { border-bottom: 1px solid var(--line); margin-bottom: 24px; padding-bottom: 22px; }
+h1 { margin: 0; line-height: 1.07; letter-spacing: -.055em; font-size: clamp(2rem, 5vw, 4.25rem); font-weight: 800; overflow-wrap: anywhere; }
+.intro p { color: var(--muted); margin: 14px 0 0; line-height: 1.5; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 18px; }
+.book { display: grid; overflow: hidden; text-decoration: none; border-radius: 20px; border: 1px solid var(--line); background: var(--deep); }
+.book:hover { border-color: var(--rose); }
+.book img { display: block; width: 100%; aspect-ratio: 3/2; height: auto; object-fit: cover; }
+.book span { padding: 18px; display: grid; gap: 8px; }
+.book small { font-size: .8rem; color: var(--rose); }
+.book strong { font-size: 1.2rem; }
+.back { color: var(--rose); display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 14px; }
+.reader-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.reader-heading h1 { font-size: clamp(1.9rem, 4.4vw, 3.6rem); }
+label { display: grid; gap: 6px; color: var(--muted); font-size: .8rem; font-weight: 700; }
+select { min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--deep); color: var(--paper); font: inherit; }
+.spread { display: grid; overflow: hidden; border-radius: 24px; box-shadow: 0 6px 0 #bf7b9f, 0 12px 0 #63375b; background: var(--paper); color: var(--navy); min-width: 0; }
+.spread img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; background: var(--deep); }
+.page-copy { display: flex; flex-direction: column; justify-content: center; padding: clamp(18px, 4vw, 40px); min-width: 0; }
+#page-number { font-weight: 800; font-size: .8rem; color: #822344; margin: 0; }
+#word-help { color: #664153; font-size: .8rem; line-height: 1.4; margin: 7px 0 0; }
+#page-text { font: 400 clamp(1.17rem, 2.2vw, 1.57rem)/1.55 'Literata', Georgia, serif; overflow-wrap: anywhere; }
+#page-text p { margin: 1em 0; }
+.spread--long .page-copy { justify-content: start; }
+.spread--long #page-text { font-size: clamp(1.1rem, 1.65vw, 1.33rem); line-height: 1.7; }
+#page-text .capy-t-word:focus-visible { outline-offset: 1px; }
+#page-text .capy-t-word:hover, #page-text .capy-t-word:focus-visible { background: #ffd2e4; }
+#capy-translate-tooltip { position: fixed; z-index: 999; max-width: min(240px, calc(100vw - 16px)); padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--navy); color: var(--paper); box-shadow: 0 5px 22px #00112666; font-size: .85rem; overflow-wrap: anywhere; }
+#capy-translate-tooltip p { margin: 0; }
+#capy-translate-tooltip p + p { margin-top: 4px; color: var(--rose); }
+details { border-top: 1px solid #d4b3c0; padding-top: 12px; }
+summary { cursor: pointer; font-size: .89rem; font-weight: 800; }
+details p { line-height: 1.55; margin-bottom: 0; }
+#story-vocabulary { margin-top: 18px; }
+#vocabulary-heading { color: #822344; }
+#vocabulary-list { margin: 14px 0 0; }
+#vocabulary-list > div { border-bottom: 1px solid #ead6df; padding: 13px 0; }
+#vocabulary-list dt { font-size: 1rem; font-weight: 800; line-height: 1.45; }
+#vocabulary-list dd { margin: 4px 0 0; }
+#vocabulary-list p { margin: 0; font-size: .91rem; overflow-wrap: anywhere; }
+#vocabulary-list .vocabulary-example { margin-top: 7px; color: #664153; font-family: 'Literata', Georgia, serif; font-style: italic; }
+.vocabulary-note { color: #664153; font-size: .76rem; }
+.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 30px; }
+.pager a { min-height: 44px; padding: 10px 16px; border-radius: 999px; display: inline-flex; align-items: center; text-decoration: none; font-weight: 800; background: var(--deep); border: 1px solid var(--line); }
+.pager a:last-child { color: var(--navy); background: var(--rose); border-color: var(--rose); margin-left: auto; }
+@media (min-width: 760px) { .spread { grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr); } .spread img { height: 100%; min-height: 350px; } }
+@media (min-width: 760px) {
+  .spread--long { grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); overflow: clip; }
+  .spread--long img { position: sticky; top: 16px; align-self: start; height: auto; min-height: 0; aspect-ratio: auto; object-fit: contain; }
+}
