@@ -254,6 +254,7 @@
             <p data-fb class="text-sm font-bold mt-2"></p>
           </section>`).join('')}</div>`;
 
+      window.CapyPrepFrases?.montar(alvo, A.aula);
       let tocandoAgora = false;
       const botao = alvo.querySelector('#tocar'), status = alvo.querySelector('#tocando');
       botao.addEventListener('click', async () => {
