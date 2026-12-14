@@ -1,8 +1,9 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById('dg-' + id);
-  const frame = $('frame'), start = $('call'), pause = $('pause'), stop = $('stop');
+  const frame = $('frame'), start = $('call'), pause = $('pause'), stop = $('stop'), login = $('login');
   const tabs = [...document.querySelectorAll('[data-view]')];
+  let authState = 'checking';
   const paths = Object.freeze({
     curso:['/classes_diplomacy.html','Visão geral do curso','Apresente as aulas disponíveis e ajude o aluno a escolher.'],
     aula1:['/diplomacy_aula_01.html','Aula 1 · Nice to Meet You','Pratique apresentação profissional, cumprimentos e conversas iniciais. Use expressões naturais, sem exigir que o aluno memorize regras.'],
@@ -68,8 +69,9 @@
   }
   function refresh() {
     const on = Boolean(engine?.ligado());
-    start.hidden = busy();
-    start.disabled = !loaded || typeof engine?.atualizarContexto !== 'function';
+    login.hidden = authState !== 'required';
+    start.hidden = busy() || authState === 'required';
+    start.disabled = authState !== 'signed-in' || !loaded || typeof engine?.atualizarContexto !== 'function';
     pause.hidden = !on;
     pause.textContent = paused ? 'Retomar ligação' : 'Pausar';
     stop.hidden = !busy();
@@ -168,14 +170,20 @@
       if (!paused && msg[state]) say(msg[state]);
       refresh();
     },
-    aoErro(msg) { say(msg); refresh(); },
+    aoErro(msg, meta) {
+      if (meta?.status === 401) {
+        authState = 'required';
+        say('Sua sessão Capy não está ativa nesta prévia. Entre para voltar ao guia.');
+      } else say(msg);
+      refresh();
+    },
     aoDesligar(reason,data) {
       usage(data);
       if (reason === 'piloto') say('O piloto chegou a 5 minutos. Você pode seguir sem voz.');
     }
   });
   start.addEventListener('click', () => {
-    if (!loaded || busy() || !context || typeof engine?.atualizarContexto !== 'function') return;
+    if (authState !== 'signed-in' || !loaded || busy() || !context || typeof engine?.atualizarContexto !== 'function') return;
     paused = false;
     void engine.ligar({});
     refresh();
@@ -190,5 +198,20 @@
   $('exit').addEventListener('click',() => engine?.desligar('saida'));
   document.addEventListener('visibilitychange',() => { if (document.hidden && busy()) engine.desligar('oculta'); });
   tabs.forEach(t => t.addEventListener('click', () => { if (!loaded || t.dataset.view !== key) open(asUrl(t.dataset.view)); }));
+  login.addEventListener('click', () => {
+    engine?.desligar('saida');
+    try { sessionStorage.setItem('capy.diplomacy.guia.retorno', String(Date.now())); } catch (_) {}
+  });
+  say('Conferindo sua sessão Capy nesta prévia…');
   open(asUrl('curso'));
+  Promise.resolve().then(() => window.Auth?.ready?.()).then(user => {
+    authState = user && user.role !== 'guest' ? 'signed-in' : 'required';
+    say(authState === 'signed-in' ? 'Microfone desligado. Ligue quando estiver pronto.' :
+      'Para ligar, entre na sua conta Capy nesta prévia. O login da Vercel só libera a página.');
+    refresh();
+  }).catch(() => {
+    authState = 'required';
+    say('Não consegui confirmar sua sessão Capy. Entre na conta para tentar novamente.');
+    refresh();
+  });
 })();
