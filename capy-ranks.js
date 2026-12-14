@@ -43,7 +43,11 @@
     for (const key of Array.isArray(state.completedMinis) ? state.completedMinis : []) {
       const match = typeof key === 'string' && /^(?:([a-z]{2}):)?([1-9]\d*)_([1-4])$/.exec(key);
       if (!match) continue;
-      const id = (match[1] || 'en') + ':' + match[2];
+      // Store.isMiniDone aceita chaves francesas antigas sem prefixo.
+      // A faixa 201–242 é reservada ao francês no catálogo legado da Trilha.
+      const lessonNumber = Number(match[2]);
+      const language = match[1] || (lessonNumber >= 201 && lessonNumber <= 242 ? 'fr' : 'en');
+      const id = language + ':' + match[2];
       if (!byLesson.has(id)) byLesson.set(id, new Set());
       const steps = byLesson.get(id);
       if (!steps.has(match[3])) { steps.add(match[3]); distinctSteps++; }

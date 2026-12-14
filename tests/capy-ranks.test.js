@@ -43,3 +43,13 @@ test('medalhas iniciais dependem da prática, não do XP nem de flags antigas', 
   assert.deepEqual(badge({completedMinis:['1_1','2_2','3_3','4_4'],diasPraticados:['2026-12-12','2026-12-12','2026-02-30','2026-12-14']}), [[1,true],[2,true],[3,true],[1,false]]);
   assert.deepEqual(badge({completedMinis:['fr:206_1','fr:206_2','fr:206_3','fr:206_4']}).at(-1), [4,true]);
 });
+
+test('medalhas reconhecem chaves antigas e atuais do francês como a mesma etapa', () => {
+  const mixed = Object.freeze(['206_1','fr:206_2','206_3','fr:206_4','fr:206_1','206_4']);
+  assert.deepEqual(starterBadges({completedMinis:mixed}).at(-1),
+    {id:'first-lesson',title:'Primeira Aula',hint:'Conclua as quatro etapas de uma mesma lição.',icon:'emoji_events',current:4,goal:4,earned:true});
+  const partial = starterBadges({completedMinis:['201_1','fr:201_1','242_1','fr:242_1']});
+  assert.equal(partial.find(b=>b.id==='momentum').current,2);
+  assert.equal(partial.find(b=>b.id==='first-lesson').current,1);
+  assert.equal(starterBadges({completedMinis:['301_1','tr:301_1']}).find(b=>b.id==='momentum').current,2);
+});
