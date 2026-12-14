@@ -94,3 +94,48 @@ test('jogo: a fala sai pelo /api/tts (voz da Capy), e cai na voz do navegador se
   expect(pedidosTts).toEqual(['?text=apple&voice=nova']);
   expect(await page.evaluate(() => window.__navegador)).toEqual(['apple']);
 });
+
+// Curso de francês (14/dez/2026): o mesmo botão nas aulas fr_aula_XX, falando pela
+// voz francesa (speakFrEnd do tts-fr.js), e o 🔊 de cada palavra pede o áudio no
+// endereço novo da voz francesa nativa (vz=fr2).
+async function vozDubleFr(page, ms) {
+  await page.evaluate(ms => {
+    window.__falas = [];
+    window.speakFrStop = () => { (window.__encerra || []).forEach(f => f(false)); window.__encerra = []; };
+    window.speakFrEnd = t => new Promise(fim => {
+      const f = { t: String(t), de: performance.now(), ate: null };
+      window.__falas.push(f);
+      (window.__encerra = window.__encerra || []).push(fim);
+      setTimeout(() => { f.ate = performance.now(); fim(true); }, ms);
+    });
+  }, ms);
+}
+
+test('francês: ouvir todas as palavras e todos os verbos na voz francesa', async ({ page }) => {
+  await abrir(page, 'fr_aula_01.html');
+  const vocab = page.locator('.vf-todas[data-tipo="vocab"]');
+  const verbos = page.locator('.vf-todas[data-tipo="verbos"]');
+  await expect(vocab).toHaveText('🔊 Ouvir todas as palavras');
+  await expect(verbos).toHaveText('🔊 Ouvir todos os verbos');
+  await vozDubleFr(page, 20);
+  const n = await page.evaluate(() => VOCAB_DATA.length);
+  expect(n).toBeGreaterThan(5);
+  await vocab.evaluate(b => b.click());
+  await page.waitForFunction(n => window.__falas.length === n && window.__falas[n - 1].ate, n, { timeout: 20000 });
+  await expect(vocab).toHaveText('🔊 Ouvir todas as palavras');
+
+  const esperadas = await page.evaluate(() => VERBS_DATA.map(v =>
+    [String(v.verb).replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(), ...v.forms.map(f => f.form)].join('. ') + '.'));
+  await page.evaluate(() => { window.__falas = []; });
+  await verbos.evaluate(b => b.click());
+  await page.waitForFunction(n => window.__falas.length === n && window.__falas[n - 1].ate, esperadas.length, { timeout: 20000 });
+  expect(await page.evaluate(() => window.__falas.map(f => f.t))).toEqual(esperadas);
+});
+
+test('francês: o 🔊 da palavra pede a voz francesa no endereço novo', async ({ page }) => {
+  const pedidos = await abrir(page, 'fr_aula_01.html');
+  await page.locator('#vocab-grid button[title="Ouvir pronúncia"]').first().evaluate(b => b.click());
+  await expect.poll(() => pedidos.length).toBeGreaterThan(0);
+  expect(pedidos[0]).toContain('lang=fr');
+  expect(pedidos[0]).toContain('vz=fr2');
+});

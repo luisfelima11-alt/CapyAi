@@ -47,7 +47,7 @@ test('fala pelo /api/tts, no mesmo endereço das aulas (inglês sem lang, outros
   const { CapyVoz, pedidos } = carregar();
   assert.equal(await CapyVoz.falar('Good morning!'), true);
   assert.equal(await CapyVoz.falar('Bonjour', { lang: 'fr-FR' }), true);
-  assert.deepEqual(pedidos, ['/api/tts?text=Good%20morning!&voice=nova', '/api/tts?text=Bonjour&voice=nova&lang=fr']);
+  assert.deepEqual(pedidos, ['/api/tts?text=Good%20morning!&voice=nova', '/api/tts?text=Bonjour&voice=nova&lang=fr&vz=fr2']);
 });
 
 test('texto longo vira frases de até 280 caracteres, faladas em ordem, sem perder palavra', async () => {

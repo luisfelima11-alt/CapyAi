@@ -124,11 +124,12 @@
   // O mesmo endereço que as aulas usam (tts-en.js): a frase que a aula já pediu
   // vem pronta do CDN, sem gastar crédito de novo.
   function endereco(texto, lang, voice) {
-    return '/api/tts?text=' + encodeURIComponent(texto) + '&voice=' + voice + (lang === 'en' ? '' : '&lang=' + lang);
+    // Francês: o mesmo endereço novo (vz=fr2) das aulas, com a voz francesa nativa.
+    return '/api/tts?text=' + encodeURIComponent(texto) + '&voice=' + voice + (lang === 'en' ? '' : '&lang=' + lang) + (lang === 'fr' ? '&vz=fr2' : '');
   }
 
   async function baixar(texto, lang, voice) {
-    const chave = '/__capy-tts-cache/' + lang + '-' + voice + '/' + encodeURIComponent(texto.toLowerCase());
+    const chave = '/__capy-tts-cache/' + (lang === 'fr' ? 'fr2' : lang) + '-' + voice + '/' + encodeURIComponent(texto.toLowerCase());
     let cache = null, blob = null;
     try {
       if (window.caches) {

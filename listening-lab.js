@@ -22,6 +22,10 @@
     const CFG = (typeof window !== 'undefined' && window.YARA_WIDGET) || {};
     const FR = CFG.lang === 'fr';
     const API_LANG = FR ? 'fr' : 'en';
+    // Francês: voz francesa nativa desde 14/dez; endereço e chave novos (fr2),
+    // os mesmos do tts-fr.js e do CapyTTS, para não tocar o áudio antigo guardado.
+    const VZ = FR ? '&vz=fr2' : '';
+    const CHAVE_LANG = FR ? 'fr2' : 'en';
     const BCP47 = FR ? 'fr-FR' : 'en-US';
     const MIN_ITENS = 4;
 
@@ -135,7 +139,7 @@
         if (!limpo) return;
         pararAudio();
         const vez = ++vezDoAudio;
-        const chave = `/__capy-tts-cache/${API_LANG}/${encodeURIComponent(limpo.toLowerCase())}`;
+        const chave = `/__capy-tts-cache/${CHAVE_LANG}/${encodeURIComponent(limpo.toLowerCase())}`;
         try {
             let blob = null;
             if (window.caches) {
@@ -144,7 +148,7 @@
                 if (hit) blob = await hit.blob();
             }
             if (!blob) {
-                const url = '/api/tts?text=' + encodeURIComponent(limpo) + '&voice=nova&lang=' + API_LANG;
+                const url = '/api/tts?text=' + encodeURIComponent(limpo) + '&voice=nova&lang=' + API_LANG + VZ;
                 const r = await fetch(url);
                 if (!r.ok) throw new Error('tts ' + r.status);
                 blob = await r.blob();

@@ -1418,7 +1418,14 @@ const VOZES_ELEVENLABS = {
     onyx: idVozElevenLabs(process.env.ELEVENLABS_VOICE_ONYX, 'nPczCjzI2devNBz1zQrb'), // Brian: deep American male
     echo: idVozElevenLabs(process.env.ELEVENLABS_VOICE_ECHO, 'iP95p4xoKVk53GoZ742B'), // Chris: casual American male
 };
-function vozElevenLabs(voice) {
+// French course (14/dez/2026): a native Parisian voice from the ElevenLabs
+// library ("Jeanne"), not Yara's American voice reading French. Every French
+// line asks for it, whatever OpenAI voice name the page sent. Overridable with
+// ELEVENLABS_VOICE_FR. If the account can't use it (not added in ElevenLabs,
+// for example), /api/tts falls back to ELEVENLABS_VOICE_ID for that request.
+const ELEVENLABS_VOICE_FR = idVozElevenLabs(process.env.ELEVENLABS_VOICE_FR, 'txtf1EDouKke753vN8SL');
+function vozElevenLabs(voice, lang) {
+    if (lang === 'fr') return ELEVENLABS_VOICE_FR;
     return Object.prototype.hasOwnProperty.call(VOZES_ELEVENLABS, voice) ? VOZES_ELEVENLABS[voice] : ELEVENLABS_VOICE_ID;
 }
 const IDIOMAS_ELEVENLABS = new Set(['en', 'fr', 'es', 'it', 'tr', 'pt']);
@@ -8299,18 +8306,22 @@ Rules:
         // ElevenLabs first. Anything other than a 200 before the audio starts
         // (no credits, bad key, timeout) falls back to OpenAI, so the student
         // always hears something. The key stays on the server (xi-api-key).
-        function doElevenLabsTts() {
+        // A voice of its own (the French one) that fails first tries Yara's
+        // ElevenLabs voice; that stand-in is CDN-cached for a day only, so the
+        // right voice takes over as soon as it works.
+        function doElevenLabsTts(vozId = vozElevenLabs(voice, lang), substituta = false) {
             const body = JSON.stringify(corpoElevenLabs(text, lang));
             let caiu = false;
             const reserva = motivo => {
                 if (caiu || res.headersSent) return;
                 caiu = true;
                 console.error('[tts] elevenlabs', motivo);
-                doOpenAiTts();
+                if (!substituta && vozId !== ELEVENLABS_VOICE_ID) doElevenLabsTts(ELEVENLABS_VOICE_ID, true);
+                else doOpenAiTts();
             };
             const elReq = https.request({
                 hostname: 'api.elevenlabs.io',
-                path: `/v1/text-to-speech/${encodeURIComponent(vozElevenLabs(voice))}?output_format=mp3_44100_128`,
+                path: `/v1/text-to-speech/${encodeURIComponent(vozId)}?output_format=mp3_44100_128`,
                 method: 'POST',
                 timeout: 8000,
                 headers: {
@@ -8334,7 +8345,7 @@ Rules:
                 // Only on ElevenLabs success: an OpenAI fallback never gets stuck in cache.
                 // Never when this response carries cookies (a session refreshed on
                 // this request): the CDN would hand them to the next visitor.
-                if (!res.getHeader('Set-Cookie')) res.setHeader('Vercel-CDN-Cache-Control', 'max-age=31536000');
+                if (!res.getHeader('Set-Cookie')) res.setHeader('Vercel-CDN-Cache-Control', substituta ? 'max-age=86400' : 'max-age=31536000');
                 elRes.pipe(res);
             });
             elReq.on('timeout', () => elReq.destroy(new Error('timeout')));
