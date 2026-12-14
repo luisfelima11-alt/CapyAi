@@ -126,6 +126,9 @@
     if (finalizada || telefone?.ligado() || telefone?.pendente()) return;
     if (typeof window.CapyChamada !== 'function') {status('O motor de voz não carregou. Recarregue a página.');return;}
     telefone ||= criarTelefone();
+    if (typeof telefone.atualizarContexto !== 'function' || typeof telefone.pausar !== 'function') {
+      status('O motor da aula guiada precisa ser atualizado. Recarregue a página para tentar.'); return;
+    }
     pausada = false;
     void telefone.ligar({aula:'diplomacy_aula_02'});
     atualizarControles();
