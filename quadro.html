@@ -1763,6 +1763,7 @@ function saveCardEditor() {
 }
 
 function speakCardText(seg) {
+  if (window.CapyVoz && seg && seg.texto) { CapyVoz.falar(String(seg.texto).replace(/[💬🧩✨🟨🔊]/g, '').trim(), { lang: SALA === 'frances' ? 'fr' : (SALA === 'turkish' ? 'tr' : 'en'), rate: 0.94 }); return; }
   if (!seg || !seg.texto || !('speechSynthesis' in window)) return;
   try {
     window.speechSynthesis.cancel();
@@ -3641,5 +3642,6 @@ async function boot() {
 
 boot();
 </script>
+<script src="voz-capy.js?v=vc1"></script>
 </body>
 </html>

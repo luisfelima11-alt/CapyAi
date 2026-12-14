@@ -310,6 +310,7 @@
 <script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
 <script src="components.js?v=seg6"></script>
+<script src="voz-capy.js?v=vc1"></script>
 <script>
 Components.mount('top-nav-placeholder', Components.renderTopNav('classes'));
 Components.mount('side-nav-placeholder', Components.renderSideNav('classes'));
@@ -355,6 +356,7 @@ function markSectionBtn(btn, section) {
 const LISTEN_TEXT = `Hi, I'm Diogo. When I was 32, I left a well-paid marketing job to become a UX designer. Most people thought I was crazy. My parents were worried. My friends said I was throwing everything away. But the truth was — I had been unhappy for years, and I was the only one who knew it. The switch wasn't easy. I took a big pay cut. I studied at night while working full time. There were tough months. But two years later, I lead a team of eight people, I earn more than before, and most importantly — I love what I do. The hardest part was not learning the new skills. The hardest part was giving myself permission to start.`;
 
 function playListening() {
+  if (window.CapyVoz) { CapyVoz.falar(LISTEN_TEXT, { rate: 0.85 }); document.getElementById('listen-field').classList.remove('hidden'); return; }
   const u = new SpeechSynthesisUtterance(LISTEN_TEXT);
   u.lang = 'en-US'; u.rate = 0.85;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
@@ -468,6 +470,7 @@ function buildSpeaking() {
 }
 
 function speakModelAnswer(i) {
+  if (window.CapyVoz) { CapyVoz.falar(SPEAKING_PROMPTS[i].modelAnswer, { rate: 0.88 }); return; }
   if(!window.speechSynthesis) return;
   const u = new SpeechSynthesisUtterance(SPEAKING_PROMPTS[i].modelAnswer);
   u.lang = 'en-US'; u.rate = 0.88;
@@ -645,7 +648,7 @@ async function convMicToggle(i,btn){if(!window.CapyMic){btn.textContent='🎤 In
 buildConversation();
 </script>
 <script src="yara-widget.js?v=yw11"></script>
-<script src="vocab-focus.js?v=vf2"></script>
+<script src="vocab-focus.js?v=vf3"></script>
 <script src="listening-lab.js?v=som2"></script>
 <script src="self-study.js?v=ss4"></script>
 <script src="folha-da-aula.js?v=fa1" data-pdf="assets/pdf/intermediate_aula_10-folha.pdf"></script>

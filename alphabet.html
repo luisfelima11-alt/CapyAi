@@ -429,6 +429,7 @@ function speakLetter() {
 }
 
 function speakWord(word) {
+  if (window.CapyVoz) { CapyVoz.falar(word, { rate: 0.8 }); return; }
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(word);
   utter.rate = 0.8; utter.pitch = 1.0;
@@ -537,6 +538,7 @@ function showSpeakWord() {
 }
 
 function speakWordTTS() {
+  if (window.CapyVoz) { CapyVoz.falar(speakWords[speakIdx].w, { rate: 0.75 }); return; }
   const w = speakWords[speakIdx];
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(w.w);
@@ -610,9 +612,10 @@ function gradeSpeak(transcript) {
     document.getElementById('feedback-msg').textContent  = ['Muito bem!','Excellent!','Perfect!','Spot on!','Amazing!'][Math.floor(Math.random()*5)];
     document.getElementById('feedback-sub').textContent  = `You said "${transcript}" — that's correct! 🎤`;
     fb.classList.add('bg-emerald-500/15', 'border', 'border-emerald-500/30', 'rounded-2xl', 'px-6', 'py-5');
-    window.speechSynthesis.cancel();
+    if (window.CapyVoz) CapyVoz.falar('Correct! ' + speakWords[speakIdx].w);
+    else { window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance('Correct! ' + speakWords[speakIdx].w);
-    u.rate = 0.9; window.speechSynthesis.speak(u);
+    u.rate = 0.9; window.speechSynthesis.speak(u); }
   } else {
     document.getElementById('feedback-emoji').textContent = '🤔';
     document.getElementById('feedback-msg').textContent  = 'Tente de novo na próxima!';
@@ -751,9 +754,10 @@ function answerQuiz(chosen, correct, btn) {
   if (chosen === correct) {
     btn.classList.add('bg-emerald-500/40','border-emerald-400');
     quizScoreQ += 10;
-    window.speechSynthesis.cancel();
+    if (window.CapyVoz) CapyVoz.falar('Correct!');
+    else { window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance('Correct!');
-    u.rate=1.1; window.speechSynthesis.speak(u);
+    u.rate=1.1; window.speechSynthesis.speak(u); }
   } else {
     btn.classList.add('bg-red-500/30','border-red-400');
     // Highlight correct
@@ -827,5 +831,6 @@ function showComplete() {
   }));
 }
 </script>
+<script src="voz-capy.js?v=vc1"></script>
 </body>
 </html>

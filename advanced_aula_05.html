@@ -298,6 +298,7 @@
 <script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
 <script src="components.js?v=seg6"></script>
+<script src="voz-capy.js?v=vc1"></script>
 <script>
 Components.mount('top-nav-placeholder', Components.renderTopNav('classes'));
 Components.mount('side-nav-placeholder', Components.renderSideNav('classes'));
@@ -343,6 +344,7 @@ function markSectionBtn(btn, section) {
 const LISTEN_TEXT = "Honestly, I am not sure social media helped my real friendships at all. For a while, it felt great. I could see what everyone was doing, and I always knew about every party and every trip. But here is the strange thing: the more I scrolled, the less I actually called anyone. I knew the headlines of their lives, but not the real story underneath. Then one day I deleted two of the apps, and within a month I had met three of my closest friends for coffee, properly, face to face. We talked for hours, with no phones on the table. It made me wonder whether all that scrolling had been replacing connection rather than building it. So let me ask you: has social media truly brought you closer to the people you love, or has it quietly pushed you apart?";
 
 function playListening() {
+  if (window.CapyVoz) { CapyVoz.falar(LISTEN_TEXT, { rate: 0.85 }); document.getElementById('listen-field').classList.remove('hidden'); return; }
   const u = new SpeechSynthesisUtterance(LISTEN_TEXT);
   u.lang = 'en-US'; u.rate = 0.85;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
@@ -456,6 +458,7 @@ function buildSpeaking() {
 }
 
 function speakModelAnswer(i) {
+  if (window.CapyVoz) { CapyVoz.falar(SPEAKING_PROMPTS[i].modelAnswer, { rate: 0.88 }); return; }
   if(!window.speechSynthesis) return;
   const u = new SpeechSynthesisUtterance(SPEAKING_PROMPTS[i].modelAnswer);
   u.lang = 'en-US'; u.rate = 0.88;
@@ -605,7 +608,7 @@ function submitHomeworkAd5(){ markSection('homework'); if(typeof Store!=='undefi
 <script src="tts-en.js?v=som2"></script>
 <script>window.YARA_WIDGET = {lang:'en', lessonTitle:'Conversation: Debate & Opinion', lessonNum:5, course:'advanced'};</script>
 <script src="yara-widget.js?v=yw11"></script>
-<script src="vocab-focus.js?v=vf2"></script>
+<script src="vocab-focus.js?v=vf3"></script>
 <script src="listening-lab.js?v=som2"></script>
 </body>
 </html>

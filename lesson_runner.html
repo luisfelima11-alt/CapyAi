@@ -175,6 +175,7 @@
     }
 
     function speak(text) {
+      if (window.CapyVoz) { CapyVoz.falar(text, { rate: 0.85 }); return; }
       if (!window.speechSynthesis) return;
       const utt = new SpeechSynthesisUtterance(text);
       utt.lang = 'en-US';
@@ -633,5 +634,6 @@
       goToStep(1);
     }
   </script>
+<script src="voz-capy.js?v=vc1"></script>
 </body>
 </html>

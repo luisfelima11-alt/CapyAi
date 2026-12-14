@@ -335,17 +335,23 @@ function showStory(data) {
 
 // ── Read aloud ─────────────────────────────────────────────────────────────────
 function readAloud() {
-  if (!storyData || !window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
+  if (!storyData) return;
   const fullText = [storyData.title, ...(storyData.sentences || []), storyData.moral].join('. ');
+  const btn = document.getElementById('read-btn');
+  const lendo = '<span class="material-symbols-outlined text-sm animate-pulse" style="font-variation-settings:\'FILL\' 1;">graphic_eq</span> Reading…';
+  const parado = '<span class="material-symbols-outlined text-sm" style="font-variation-settings:\'FILL\' 1;">volume_up</span> Read Aloud';
+  // Voz da Capy (ElevenLabs, voz-capy.js); o botão volta quando a leitura termina ou é interrompida.
+  if (window.CapyVoz) {
+    btn.innerHTML = lendo;
+    CapyVoz.falar(fullText, { rate: 0.8 }).then(() => { btn.innerHTML = parado; });
+    return;
+  }
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
   const utt = new SpeechSynthesisUtterance(fullText);
   utt.lang = 'en-US'; utt.rate = 0.8; utt.pitch = 1.05;
-
-  const btn = document.getElementById('read-btn');
-  btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-pulse" style="font-variation-settings:\'FILL\' 1;">graphic_eq</span> Reading…';
-  utt.onend = () => {
-    btn.innerHTML = '<span class="material-symbols-outlined text-sm" style="font-variation-settings:\'FILL\' 1;">volume_up</span> Read Aloud';
-  };
+  btn.innerHTML = lendo;
+  utt.onend = () => { btn.innerHTML = parado; };
   window.speechSynthesis.speak(utt);
 }
 
@@ -364,5 +370,6 @@ function show(id) {
   });
 }
 </script>
+<script src="voz-capy.js?v=vc1"></script>
 </body>
 </html>
