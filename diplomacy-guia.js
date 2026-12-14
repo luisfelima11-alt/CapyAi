@@ -198,20 +198,56 @@
   $('exit').addEventListener('click',() => engine?.desligar('saida'));
   document.addEventListener('visibilitychange',() => { if (document.hidden && busy()) engine.desligar('oculta'); });
   tabs.forEach(t => t.addEventListener('click', () => { if (!loaded || t.dataset.view !== key) open(asUrl(t.dataset.view)); }));
-  login.addEventListener('click', () => {
-    engine?.desligar('saida');
-    try { sessionStorage.setItem('capy.diplomacy.guia.retorno', String(Date.now())); } catch (_) {}
+  const submit = $('login-submit'), password = $('password'), loginError = $('login-error');
+  let signing = false;
+  const isMember = user => Boolean(user && user.role !== 'guest');
+  function authResult(user) {
+    authState = isMember(user) ? 'signed-in' : 'required';
+    say(authState === 'signed-in' ? 'Você entrou na Capy. Toque em Ligar com a Yara.' :
+      'A ligação precisa da sua conta Capy. Preencha o e-mail e a senha aqui mesmo.');
+    refresh();
+  }
+  const inlineError = text => {
+    loginError.textContent = text;
+    loginError.hidden = !text;
+  };
+  login.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (signing || authState !== 'required') return;
+    signing = true;
+    submit.disabled = true;
+    login.setAttribute('aria-busy','true');
+    inlineError('');
+    say('Entrando na sua conta Capy…');
+    try {
+      if (typeof window.Auth?.login !== 'function' || typeof window.Auth?.refreshSession !== 'function') {
+        throw new Error('session unavailable');
+      }
+      const result = await window.Auth.login($('email').value.trim(), password.value);
+      if (!result?.ok || !isMember(result.user)) {
+        inlineError('Não consegui entrar. Confira o e-mail e a senha da sua conta Capy.');
+        return;
+      }
+      const verified = await window.Auth.refreshSession();
+      if (!isMember(verified)) {
+        inlineError('A Capy aceitou o login, mas não consegui confirmar a sessão nesta aba. Abra o guia direto no Safari e permita cookies.');
+        return;
+      }
+      login.reset();
+      authResult(verified);
+      if (!start.disabled) start.focus();
+      else { $('status').tabIndex = -1; $('status').focus(); }
+    } catch (_) {
+      inlineError('Não consegui confirmar o acesso. Recarregue esta página e tente de novo.');
+    } finally {
+      password.value = '';
+      signing = false;
+      submit.disabled = false;
+      login.removeAttribute('aria-busy');
+      if (authState === 'required') say('Você ainda não entrou na sua conta Capy.');
+    }
   });
   say('Conferindo sua sessão Capy nesta prévia…');
   open(asUrl('curso'));
-  Promise.resolve().then(() => window.Auth?.ready?.()).then(user => {
-    authState = user && user.role !== 'guest' ? 'signed-in' : 'required';
-    say(authState === 'signed-in' ? 'Microfone desligado. Ligue quando estiver pronto.' :
-      'Para ligar, entre na sua conta Capy nesta prévia. O login da Vercel só libera a página.');
-    refresh();
-  }).catch(() => {
-    authState = 'required';
-    say('Não consegui confirmar sua sessão Capy. Entre na conta para tentar novamente.');
-    refresh();
-  });
+  Promise.resolve().then(() => window.Auth?.ready?.()).then(authResult).catch(() => authResult(null));
 })();
