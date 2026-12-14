@@ -160,7 +160,7 @@
       ]
     },
     {
-      "source": "/:page(classes_diplomacy\\.html|diplomacy_aula_0[12]\\.html)",
+      "source": "/:page(classes_diplomacy.html|diplomacy_aula_01.html|diplomacy_aula_02.html)",
       "has": [
         {
           "type": "query",
@@ -184,7 +184,7 @@
       ]
     },
     {
-      "source": "/:page(course_review\\.html)",
+      "source": "/course_review.html",
       "has": [
         {
           "type": "query",
@@ -213,7 +213,7 @@
       ]
     },
     {
-      "source": "/:page(preparacao\\.html)",
+      "source": "/preparacao.html",
       "has": [
         {
           "type": "query",
@@ -246,7 +246,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://api.openai.com; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; script-src-attr 'none'; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.openai.com; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests"
         }
       ]
     },
@@ -309,7 +309,7 @@
       "continue": true
     },
     {
-      "src": "^/(?:classes_diplomacy|diplomacy_aula_0[12])\\.html$",
+      "src": "^/(?:classes_diplomacy\\.html|diplomacy_aula_01\\.html|diplomacy_aula_02\\.html)$",
       "has": [
         {
           "type": "query",
@@ -325,7 +325,7 @@
       "continue": true
     },
     {
-      "src": "^/(?:course_review)\\.html$",
+      "src": "^/course_review\\.html$",
       "has": [
         {
           "type": "query",
@@ -346,7 +346,7 @@
       "continue": true
     },
     {
-      "src": "^/(?:preparacao)\\.html$",
+      "src": "^/preparacao\\.html$",
       "has": [
         {
           "type": "query",
@@ -369,7 +369,7 @@
     {
       "src": "^/diplomacy-guia\\.html$",
       "headers": {
-        "Content-Security-Policy": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://api.openai.com; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests"
+        "Content-Security-Policy": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; script-src-attr 'none'; style-src-elem 'self' https://fonts.googleapis.com; style-src-attr 'unsafe-inline'; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.openai.com; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests"
       },
       "continue": true
     },
