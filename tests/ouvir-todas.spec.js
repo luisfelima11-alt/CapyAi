@@ -85,9 +85,12 @@ test('jogo: a fala sai pelo /api/tts (voz da Capy), e cai na voz do navegador se
   await page.evaluate(() => {
     window.__navegador = [];
     speechSynthesis.speak = u => { window.__navegador.push(u.text); setTimeout(() => u.onend && u.onend(), 5); };
-    speakEnglish('apple');
   });
-  await page.waitForFunction(() => window.__navegador.length === 1);
+  // O jogo já fala a primeira carta ao abrir: espera ela passar e zera as listas.
+  await page.waitForTimeout(800);
+  pedidosTts.length = 0;
+  await page.evaluate(() => { window.__navegador = []; speakEnglish('apple'); });
+  await page.waitForFunction(() => window.__navegador.includes('apple'));
   expect(pedidosTts).toEqual(['?text=apple&voice=nova']);
   expect(await page.evaluate(() => window.__navegador)).toEqual(['apple']);
 });
