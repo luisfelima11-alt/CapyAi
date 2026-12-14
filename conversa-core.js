@@ -67,7 +67,9 @@ function CapyChamada(opcoes) {
     if (!active(s)) return;
     let m; try { m=JSON.parse(event.data); } catch (_) { return; }
     if (!m || typeof m !== 'object') return;
+    if (m.type === 'response.created' && op.contextoInicial) { s.respostaAtiva = true; return; }
     if (m.type === 'response.done') {
+      if (op.contextoInicial) s.respostaAtiva = false;
       const r=m.response || {};
       if (r.id && s.responses.has(r.id)) return;
       if (r.id) s.responses.add(r.id);
@@ -120,10 +122,16 @@ function CapyChamada(opcoes) {
       // Minutos que o servidor liberou (cota do mes ou ligacao de teste) cortam
       // antes dos 15 min: a tela dizia "encerra sozinha" e nada encerrava.
       if(s.quiet>=180000) end(s,'silencio');
-      else if(now-s.started>=(s.limite||900000)) end(s,s.limite&&s.limite<900000?(s.ehTeste?'teste':'cota'):'tempo');
+      else if(now-s.started>=(s.limite||900000)) end(s,s.limite===op.limitePilotoMs?'piloto':s.limite&&s.limite<900000?(s.ehTeste?'teste':'cota'):'tempo');
     },250);
     emit('aoEstado','ouvindo');
-    try { s.channel.send(JSON.stringify({type:'response.create'})); }
+    try {
+      if (typeof op.contextoInicial === 'function') {
+        enviarContexto(s, op.contextoInicial());
+        // The first reply is brief and tied to the active exercise even before the learner speaks.
+        s.channel.send(JSON.stringify({type:'response.create',response:{instructions:'Cumprimente em uma frase curta e convide a pessoa a começar o exercício atual, seguindo o contexto mais recente sem revelar a resposta.'}}));
+      } else s.channel.send(JSON.stringify({type:'response.create'}));
+    }
     catch(_) { fail(s,'A conexão de voz foi interrompida. Tente novamente.'); return; }
     s.resolve(true);
   }
@@ -152,6 +160,8 @@ function CapyChamada(opcoes) {
       }
       const minutos = typeof cred.minutosRestantes === 'number' ? cred.minutosRestantes : null;
       s.limite = minutos == null ? 900000 : Math.min(900000, Math.max(0, minutos * 60000));
+      if (typeof op.contextoInicial === 'function' && Number.isFinite(op.limitePilotoMs) && op.limitePilotoMs > 0)
+        s.limite = Math.min(s.limite, op.limitePilotoMs);
       s.ehTeste = cred.teste === true;
       emit('aoCota', minutos, { teste: s.ehTeste });
       s.pc=new RTCPeerConnection();
@@ -217,9 +227,35 @@ function CapyChamada(opcoes) {
     current.muted=Boolean(value);if(current.muted) current.student=false;
     current.stream.getTracks().forEach(t=>{t.enabled=!current.muted;});return current.muted;
   }
+  function enviarContexto(s, texto) {
+    const valor = typeof texto === 'string' ? texto.trim().slice(0,1800) : '';
+    if (!valor || !s.channel || s.channel.readyState !== 'open') throw Error('contexto indisponível');
+    s.channel.send(JSON.stringify({type:'conversation.item.create',item:{type:'message',role:'system',content:[{type:'input_text',text:valor}]}}));
+  }
+  function pararFala(s) {
+    if (s.respostaAtiva) s.channel.send(JSON.stringify({type:'response.cancel'}));
+    if (s.buffer || s.ai) s.channel.send(JSON.stringify({type:'output_audio_buffer.clear'}));
+  }
+  function atualizarContexto(texto, interromper) {
+    const s=current;
+    if(typeof op.contextoInicial!=='function'||!s||!s.connected) return false;
+    try { if(interromper) pararFala(s); enviarContexto(s,texto); return true; }
+    catch (_) { fail(s,'A ligação perdeu o contexto da atividade. Tente ligar de novo.'); return false; }
+  }
+  function pausar(value) {
+    const s=current;
+    if(typeof op.contextoInicial!=='function'||!s||!s.connected) return false;
+    const mudo=Boolean(value);
+    try {
+      silenciar(mudo);
+      if(s.audio) s.audio.muted=mudo;
+      if(mudo) pararFala(s);
+      return true;
+    } catch (_) { fail(s,'A ligação foi encerrada para desligar o microfone.'); return false; }
+  }
   window.addEventListener('pagehide',()=>desligar('saida'));
   window.addEventListener('beforeunload',()=>desligar('saida'));
-  return {ligar,desligar,silenciar,mudo:()=>Boolean(current&&current.muted),
+  return {ligar,desligar,silenciar,atualizarContexto,pausar,mudo:()=>Boolean(current&&current.muted),
     fluxo:()=>current&&current.connected?current.stream:null,
     ligado:()=>Boolean(current&&current.connected),pendente:()=>Boolean(current&&!current.connected),
     uso:()=>({...usage}),transcricao:()=>transcript.map(t=>({...t})),
