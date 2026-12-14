@@ -48,7 +48,10 @@
       section = sections[active] || '';
       if (active === 'practice' && doc) prompt = text(doc,'#practice-area > div > p:first-of-type');
     } else if ((key === 'revisao' || key === 'preparacao') && doc) {
-      section = text(doc,key === 'revisao' ? '#cr-content h3' : 'main h2');
+      const params = new URL(doc.URL).searchParams;
+      const lesson = key === 'revisao' ? params.get('lesson') :
+        ({diplomacy_aula_01:'1', diplomacy_aula_02:'2'})[params.get('aula')];
+      section = ({'1': paths.aula1[1], '2': paths.aula2[1]})[lesson] || '';
     }
     const title = data[1] + (section ? ' · ' + section : '');
     $('location').textContent = title;
