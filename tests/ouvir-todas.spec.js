@@ -125,7 +125,7 @@ test('francês: ouvir todas as palavras e todos os verbos na voz francesa', asyn
   await expect(vocab).toHaveText('🔊 Ouvir todas as palavras');
 
   const esperadas = await page.evaluate(() => VERBS_DATA.map(v =>
-    [String(v.verb).replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(), ...v.forms.map(f => f.form)].join('. ') + '.'));
+    [String(v.verb).replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(), ...v.forms.map(f => f.form.replace(/\s*\/\s*/g, ', '))].join('. ') + '.'));
   await page.evaluate(() => { window.__falas = []; });
   await verbos.evaluate(b => b.click());
   await page.waitForFunction(n => window.__falas.length === n && window.__falas[n - 1].ate, esperadas.length, { timeout: 20000 });
