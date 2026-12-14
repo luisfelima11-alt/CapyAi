@@ -89,7 +89,8 @@
 .ce-badge strong { font-size:.76rem; color:var(--lg-texto); text-align:right; font-variant-numeric:tabular-nums; }
 .ce-badge[data-earned=true] strong { color:#a7f3d0; }
 #capy-expedition .ce-badge-action {
-  color:var(--lg-texto); text-decoration:none; margin-top:16px; font-size:.875rem; font-weight:800;
+  color:#001f3f; text-decoration:none; margin-top:16px; font-size:.875rem; font-weight:800;
+  background:linear-gradient(135deg,var(--lg-rosa,#f9a8d4),#f472b6,#ec4899);
 }
 @media(max-width:380px) {
   .ce-badge { grid-template-columns:auto minmax(0,1fr); row-gap:3px; }

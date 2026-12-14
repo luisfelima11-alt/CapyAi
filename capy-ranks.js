@@ -148,7 +148,7 @@
             <div><h3>${b.title}</h3><p>${b.hint}</p></div>
             <strong>${b.earned ? '✓ Conquistada' : b.current + ' / ' + b.goal}</strong>
           </li>`).join('')}</ul>
-        <a class="lg-botao lg-claro ce-badge-action" href="learn.html?lang=en">Praticar na Trilha de inglês →</a>
+        <a class="lg-botao lg-rosa ce-badge-action" href="learn.html?lang=en">Praticar na Trilha de inglês →</a>
       </section>
       <h2 id="marcos">Marcos da jornada</h2>
       <p>Acompanhe a Trilha e sua sequência atual. As medalhas clássicas continuam na coleção abaixo.</p>
