@@ -336,6 +336,7 @@ function renderStory() {
 }
 
 function readAloud() {
+  if (window.CapyVoz) { CapyVoz.falar((storyData.sentences || []).join(' '), { rate: 0.85 }); return; }
   window.speechSynthesis.cancel();
   const text = (storyData.sentences || []).join(' ');
   const u = new SpeechSynthesisUtterance(text);
@@ -488,5 +489,6 @@ function launchConfetti() {
 // Init difficulty button state
 setDiff(document.querySelector('.diff-btn.selected'), 'easy');
 </script>
+<script src="voz-capy.js?v=vc1"></script>
 </body>
 </html>

@@ -296,6 +296,7 @@
 <script src="auth-secure.js?v=cad1"></script>
 <script src="store.js?v=st8"></script>
 <script src="components.js?v=seg6"></script>
+<script src="voz-capy.js?v=vc1"></script>
 <script>
 Components.mount('top-nav-placeholder', Components.renderTopNav('games'));
 Components.mount('side-nav-placeholder', Components.renderSideNav('games'));
@@ -526,6 +527,7 @@ const summaryCardEl  = document.getElementById('summary-card');
 
 // ── Áudio Web Speech API ─────────────────────────────────────────────────────
 function speak(rate = 0.94) {
+  if (window.CapyVoz && order[step]) { listenBtn.classList.add('speaking-pulse'); CapyVoz.falar(order[step].en, { rate }).then(() => listenBtn.classList.remove('speaking-pulse')); return; }
   const current = order[step];
   if (!current || !('speechSynthesis' in window)) return;
   try {
@@ -543,6 +545,7 @@ function speak(rate = 0.94) {
 }
 
 function speakText(text, rate = 0.94) {
+  if (window.CapyVoz && text) { CapyVoz.falar(text, { rate }); return; }
   if (!('speechSynthesis' in window) || !text) return;
   try {
     window.speechSynthesis.cancel();

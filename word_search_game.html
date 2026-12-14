@@ -256,6 +256,7 @@
 <script src="auth-secure.js?v=cad1"></script>
 <script src="store.js?v=st8"></script>
 <script src="components.js?v=seg6"></script>
+<script src="voz-capy.js?v=vc1"></script>
 <script>
 Components.mount('top-nav-placeholder', Components.renderTopNav('games'));
 Components.mount('side-nav-placeholder', Components.renderSideNav('games'));
@@ -449,6 +450,7 @@ function updateMasteredBadge() {
 
 // ── Áudio Web Speech API ─────────────────────────────────────────────────────
 function speakWord(w) {
+  if (window.CapyVoz && w) { CapyVoz.falar(String(w).toLowerCase(), { rate: 0.88 }); return; }
   if (!('speechSynthesis' in window) || !w) return;
   try {
     window.speechSynthesis.cancel();

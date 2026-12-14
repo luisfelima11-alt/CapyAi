@@ -1166,6 +1166,7 @@
         // LISTENING (TTS) & SPEAKING (WEB SPEECH API)
         // ============================================================================
         function speakText(text, rate = 1.0) {
+          if (window.CapyVoz && text) { CapyVoz.falar(text, { rate }); return; }
             if (!('speechSynthesis' in window)) {
                 alert('Seu navegador não suporta síntese de voz.');
                 return;
@@ -1392,6 +1393,7 @@
             startExam();
         }
     </script>
+<script src="voz-capy.js?v=vc1"></script>
 </body>
 
 </html>

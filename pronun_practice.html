@@ -238,6 +238,7 @@ function renderWord() {
 
 // ── Hear the word ──────────────────────────────────────────────────────────────
 function speakWord() {
+  if (window.CapyVoz) { CapyVoz.falar(WORDS[currentIdx].word, { rate: 0.8 }); return; }
   if (!window.speechSynthesis) return;
   const utt = new SpeechSynthesisUtterance(WORDS[currentIdx].word);
   utt.lang = 'en-US'; utt.rate = 0.8; utt.pitch = 1.1;
@@ -460,5 +461,6 @@ function launchSparks() {
   }
 }
 </script>
+<script src="voz-capy.js?v=vc1"></script>
 </body>
 </html>

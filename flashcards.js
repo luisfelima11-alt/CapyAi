@@ -266,6 +266,12 @@ function speakWord(word) {
     const failed = () => {
         if (status && version === speechVersion) status.textContent = 'Áudio indisponível. Tente ouvir de novo.';
     };
+    // Voz da Capy (ElevenLabs, voz-capy.js); a do navegador fica de reserva lá dentro.
+    if (window.CapyVoz) {
+        if (status) status.textContent = '';
+        CapyVoz.falar(word, { rate: 0.85 });
+        return;
+    }
     try {
         if (!window.speechSynthesis) return failed();
         if (status) status.textContent = '';
