@@ -62,3 +62,20 @@
   .ce-portraits { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
   .ce-portraits article { border-radius:20px; padding:12px 5px; overflow-wrap:anywhere; }
 }
+
+.ce-badges { scroll-margin-top:7rem; margin-bottom:1.65rem; }
+.ce-badge-header { display:flex; align-items:baseline; gap:.6rem 1rem; flex-wrap:wrap; justify-content:space-between; }
+.ce-badge-header span { font-size:.8rem; font-weight:800; padding:.35rem .65rem; border-radius:999px; background:#e2e8f0; color:#001f3f; }
+.dark .ce-badge-header span { color:#fff; background:#ffffff20; }
+.ce-badge-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr)); gap:12px; list-style:none; margin:0; padding:0; }
+.ce-badge { display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:16px; min-width:0; }
+.ce-badge-icon { display:grid; place-items:center; width:40px; height:40px; border-radius:50%; border:1px solid #ffffff4a; background:#ffffff17; color:#e2e8f0; font-size:22px; }
+.ce-badge[data-earned=true] .ce-badge-icon { color:#fef3c7; border-color:#fde68a88; background:#fbbf2430; }
+#capy-expedition .ce-badge h3 { font-size:.99rem; }
+#capy-expedition .ce-badge p { margin:0 0 4px; font-size:.79rem; color:#dbe5f2; }
+.ce-badge strong { margin-top:auto; font-size:.77rem; color:#e2e8f0; }
+.ce-badge[data-earned=true] strong { color:#a7f3d0; }
+@media(max-width:540px) {
+  .ce-badge-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .ce-badge { border-radius:20px; padding:12px; }
+}

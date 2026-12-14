@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { journey, ranks } = require('../capy-ranks');
+const { journey, ranks, starterBadges } = require('../capy-ranks');
 const skins = require('../capy-skins');
 
 test('patentes usam XP total e não o nível do idioma', () => {
@@ -34,4 +34,12 @@ test('prévia não inclui os retratos no catálogo que autoriza equipar', () => 
     assert.ok(!skins.valid(r.image));
     assert.ok(!skins.items.some(s => s.src === r.image));
   }
+});
+
+test('medalhas iniciais dependem da prática, não do XP nem de flags antigas', () => {
+  assert.ok(starterBadges({xp:10000,badges:['legend']}).every(b => !b.earned));
+  const badge = state => starterBadges(state).map(b=>[b.current,b.earned]);
+  assert.deepEqual(badge({completedMinis:['1_1','en:1_1','bad','1_5']}), [[1,true],[0,false],[1,false],[1,false]]);
+  assert.deepEqual(badge({completedMinis:['1_1','2_2','3_3','4_4'],diasPraticados:['2026-12-12','2026-12-12','2026-02-30','2026-12-14']}), [[1,true],[2,true],[3,true],[1,false]]);
+  assert.deepEqual(badge({completedMinis:['fr:206_1','fr:206_2','fr:206_3','fr:206_4']}).at(-1), [4,true]);
 });
