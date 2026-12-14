@@ -138,17 +138,17 @@
         </details>
         <nav aria-label="Expedição"><a class="lg-chip" href="#medalhas">Medalhas</a><a class="lg-chip" href="settings.html#capy-expedition">Personagens</a><a class="lg-chip" href="leaderboard.html">Ranking</a></nav>
       </div>
-      <section class="ce-badges" id="medalhas" aria-labelledby="ce-badges-title">
+      <section class="lg-cartao ce-badges" id="medalhas" aria-labelledby="ce-badges-title">
         <div class="ce-badge-header"><h2 id="ce-badges-title">Primeiras medalhas</h2>
-          <span aria-live="polite">${badges.filter(b => b.earned).length}/${badges.length} conquistadas</span></div>
+          <span class="lg-chip" aria-live="polite">${badges.filter(b => b.earned).length}/${badges.length} conquistadas</span></div>
         <p>Ganhe medalhas praticando. A primeira vem ao concluir uma etapa, sem meta de XP.</p>
         <ul class="ce-badge-grid">${badges.map(b => `
-          <li class="lg-cartao ce-badge" data-badge="${b.id}" data-earned="${b.earned}">
+          <li class="ce-badge" data-badge="${b.id}" data-earned="${b.earned}">
             <span class="ce-badge-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${badgeIcons[b.icon]}"/></svg></span>
-            <h3>${b.title}</h3><p>${b.hint}</p>
+            <div><h3>${b.title}</h3><p>${b.hint}</p></div>
             <strong>${b.earned ? '✓ Conquistada' : b.current + ' / ' + b.goal}</strong>
           </li>`).join('')}</ul>
-        <a href="learn.html?lang=en">Praticar na Trilha de inglês →</a>
+        <a class="lg-botao lg-claro ce-badge-action" href="learn.html?lang=en">Praticar na Trilha de inglês →</a>
       </section>
       <h2 id="marcos">Marcos da jornada</h2>
       <p>Acompanhe a Trilha e sua sequência atual. As medalhas clássicas continuam na coleção abaixo.</p>

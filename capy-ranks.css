@@ -6,7 +6,7 @@
 #capy-expedition small { font-weight:700; font-size:.78rem; }
 #capy-expedition a { font-size:.82rem; font-weight:700; display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:4px; }
 #capy-expedition :is(a,summary):focus-visible { outline:2px solid currentColor; outline-offset:4px; }
-#capy-expedition .lg-cartao { color:var(--lg-texto,#fff); background:var(--lg-vidro,linear-gradient(135deg,#1e2952,#080f28)) var(--lg-solido,#0b1736); }
+#capy-expedition .lg-cartao:not(.ce-badges) { color:var(--lg-texto,#fff); background:var(--lg-vidro,linear-gradient(135deg,#1e2952,#080f28)) var(--lg-solido,#0b1736); }
 .ce-hero { padding:clamp(18px,4vw,32px); margin-bottom:1.6rem; }
 .ce-top,.ce-line,.ce-hero nav,.ce-hero li { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .ce-top { justify-content:flex-start; }
@@ -63,19 +63,36 @@
   .ce-portraits article { border-radius:20px; padding:12px 5px; overflow-wrap:anywhere; }
 }
 
-.ce-badges { scroll-margin-top:7rem; margin-bottom:1.65rem; }
-.ce-badge-header { display:flex; align-items:baseline; gap:.6rem 1rem; flex-wrap:wrap; justify-content:space-between; }
-.ce-badge-header span { font-size:.8rem; font-weight:800; padding:.35rem .65rem; border-radius:999px; background:#e2e8f0; color:#001f3f; }
-.dark .ce-badge-header span { color:#fff; background:#ffffff20; }
-.ce-badge-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr)); gap:12px; list-style:none; margin:0; padding:0; }
-.ce-badge { display:flex; flex-direction:column; align-items:flex-start; gap:8px; padding:16px; min-width:0; }
-.ce-badge-icon { display:grid; place-items:center; width:40px; height:40px; border-radius:50%; border:1px solid #ffffff4a; background:#ffffff17; color:#e2e8f0; font-size:22px; }
-.ce-badge[data-earned=true] .ce-badge-icon { color:#fef3c7; border-color:#fde68a88; background:#fbbf2430; }
-#capy-expedition .ce-badge h3 { font-size:.99rem; }
-#capy-expedition .ce-badge p { margin:0 0 4px; font-size:.79rem; color:#dbe5f2; }
-.ce-badge strong { margin-top:auto; font-size:.77rem; color:#e2e8f0; }
+.ce-badges { scroll-margin-top:7rem; margin-bottom:1.65rem; padding:clamp(16px,4vw,28px); }
+#capy-expedition .ce-badges {
+  font-family:"Plus Jakarta Sans",sans-serif;
+  color:var(--lg-texto);
+  /* The shared deeper translucent glass keeps white text legible over the light page. */
+  background:var(--lg-vidro-menu);
+}
+.ce-badge-header { display:flex; align-items:center; gap:.5rem 1rem; flex-wrap:wrap; justify-content:space-between; }
+#capy-expedition .ce-badge-header h2 { font-size:clamp(1.2rem,3.5vw,1.55rem); margin:0; }
+.ce-badge-header .lg-chip { color:var(--lg-texto); }
+#capy-expedition .ce-badges p { color:var(--lg-suave); margin:.4rem 0 1rem; }
+.ce-badge-grid { list-style:none; margin:0; padding:0; border-top:1px solid rgb(255 255 255 / 18%); }
+.ce-badge {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
+  gap:clamp(8px,2vw,16px); padding:14px 0; border-bottom:1px solid rgb(255 255 255 / 18%);
+}
+.ce-badge-icon {
+  display:grid; place-items:center; width:36px; height:36px; border-radius:50%;
+  background:rgb(255 255 255 / 10%); color:var(--lg-texto);
+}
+.ce-badge[data-earned=true] .ce-badge-icon { color:#fde68a; background:rgb(251 191 36 / 16%); }
+#capy-expedition .ce-badge h3 { font-size:.95rem; margin:0; }
+#capy-expedition .ce-badge p { margin:.16rem 0 0; font-size:.81rem; line-height:1.45; }
+.ce-badge strong { font-size:.76rem; color:var(--lg-texto); text-align:right; font-variant-numeric:tabular-nums; }
 .ce-badge[data-earned=true] strong { color:#a7f3d0; }
-@media(max-width:540px) {
-  .ce-badge-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-  .ce-badge { border-radius:20px; padding:12px; }
+#capy-expedition .ce-badge-action {
+  color:var(--lg-texto); text-decoration:none; margin-top:16px; font-size:.875rem; font-weight:800;
+}
+@media(max-width:380px) {
+  .ce-badge { grid-template-columns:auto minmax(0,1fr); row-gap:3px; }
+  .ce-badge-icon { grid-row:span 2; }
+  .ce-badge strong { grid-column:2; text-align:left; }
 }
