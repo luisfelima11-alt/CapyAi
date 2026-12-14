@@ -69,8 +69,8 @@
         <p>Prévia · Atinja a meta para revelar o retrato. Ainda não é possível usar estes personagens no perfil.</p>
         <div class="ce-portraits">${characters.map(r => {
           const locked = xp < r.xp;
-          return `<article>
-            <img src="${r.image}" alt="" width="108" height="108" class="${locked ? 'ce-silhouette' : ''}">
+          return `<article class="lg-cartao" data-locked="${locked}">
+            <div class="ce-portrait-art"><img src="${r.image}" alt="" width="108" height="108" class="${locked ? 'ce-silhouette' : ''}"></div>
             <h3>${r.name}</h3><p>${r.role}</p>
             <small>${r.title} · ${fmt(r.xp)} XP</small>
             <strong>${locked ? 'Falta' + (r.xp - xp === 1 ? '' : 'm') + ' ' + fmt(r.xp - xp) + ' XP' : 'Retrato revelado'}</strong>
@@ -84,7 +84,7 @@
     const goal = next ? `Falta${remaining === 1 ? '' : 'm'} ${fmt(remaining)} XP para ${target}.` : 'Você chegou à última patente!';
     const expanded = host.querySelector('details')?.open;
     host.innerHTML = `
-      <div class="ce-hero">
+      <div class="ce-hero lg-cartao">
         <div class="ce-top"><div class="ce-avatar">${CapySkins.image(avatar, 84)}</div>
           <div><small>Minha patente · ${fmt(xp)} XP</small><h2>${rank.title}</h2></div>
         </div>
@@ -98,12 +98,12 @@
           <p>Seu XP total define a patente. Ela não mede seu nível de inglês nem depende da sua posição no ranking.</p>
           <ol>${ranks.map(r => `<li ${r === rank ? 'aria-current="step"' : ''}><b>${r.title}</b><span>${fmt(r.xp)} XP</span></li>`).join('')}</ol>
         </details>
-        <nav aria-label="Expedição"><a href="#marcos">Conquistas</a><a href="settings.html#capy-expedition">Personagens</a><a href="leaderboard.html">Ranking</a></nav>
+        <nav aria-label="Expedição"><a class="lg-chip" href="#marcos">Conquistas</a><a class="lg-chip" href="settings.html#capy-expedition">Personagens</a><a class="lg-chip" href="leaderboard.html">Ranking</a></nav>
       </div>
       <h2 id="marcos">Marcos da jornada</h2>
       <p>Acompanhe a Trilha e sua sequência atual. Suas medalhas ficam na coleção abaixo.</p>
       <div class="ce-marks">${milestones.map(([title, label, n, max]) => `
-        <div><strong>${title}</strong><span>${label}</span>
+        <div class="lg-cartao"><strong>${title}</strong><span>${label}</span>
           <b>${n >= max ? '✓ ' : ''}${Math.min(n, max)}/${max}</b>
         </div>`).join('')}</div>`;
   }
