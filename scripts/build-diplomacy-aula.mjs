@@ -237,9 +237,6 @@ function construir(n) {
         const dia = '  <div class="space-y-3 mb-6" id="dialogue-lines"';
         t = trocar(t, dia, shortcut + dia, 'atalho oral junto ao diálogo');
     }
-    if (nn === '02' && c.speakingLab) {
-        t = trocar(t, '</body>', '<script src="diplomacy-yara-piloto.js?v=dy1" defer></script>\n</body>', 'o piloto opcional de voz');
-    }
     if (temPadraoNovo(c)) {
         t = trocar(t, '<!-- CONVERSATION', SECAO_TRADUCAO + '<!-- CONVERSATION', 'a âncora da Conversation');
         t = trocar(t, '<!-- SPEAK', SECAO_LACUNAS + '<!-- SPEAK', 'a âncora do Speak');
