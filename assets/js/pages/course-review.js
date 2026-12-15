@@ -300,6 +300,7 @@
           pick.lang = course.lang;
           pick.addEventListener('click', () => {
             pick.disabled = true;
+            pick.dataset.result = choice === card.answer ? 'ok' : 'retry';
             if (choice !== card.answer) {
               show('Tente outra opção. Confira a dica em português.', false);
               return;

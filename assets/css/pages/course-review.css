@@ -93,3 +93,6 @@
 .cr-block-status{color:#001f3f;font-weight:800}
 .cr-feedback[data-result=ok]{color:#2e8b57}.cr-feedback[data-result=retry]{color:#ba1a1a}
 .cr-page :focus-visible,.cr-banner :focus-visible{outline:3px solid #f9a8d4;outline-offset:3px}
+.cr-question .cr-button-quiet:disabled{background:#eeedf1;color:#74777f!important}
+.cr-question .cr-token[data-result=retry]{background:#ffdad6;color:#93000a!important;text-decoration:line-through}
+.cr-question .cr-token[data-result=ok]{background:#2e8b57;color:#fff!important}
