@@ -2873,7 +2873,7 @@ function renderClozeChoices() {
         <p class="text-sm text-slate-500 leading-relaxed">${clozeText(card.cue)}</p>
       </div>
       <div id="cloze-choices" class="grid gap-2.5" aria-label="Opções de resposta" role="group">
-        ${card.choices.map((choice, i) => `<button type="button" lang="en" onclick="chooseCloze(${i},this)" class="cloze-opt w-full min-h-[52px] px-5 py-3 rounded-full bg-[#f4f3f6] text-navy font-bold transition-all hover:bg-pink-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 disabled:cursor-default disabled:opacity-60">${clozeText(choice)}</button>`).join('')}
+        ${card.choices.map((choice, i) => `<button type="button" lang="en" onclick="chooseCloze(${i},this)" class="cloze-opt w-full min-h-[52px] px-5 py-3 rounded-full bg-white shadow-[0_8px_24px_-14px_rgba(0,31,63,0.25)] text-navy font-bold transition-all hover:bg-pink-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 disabled:cursor-default disabled:opacity-60">${clozeText(choice)}</button>`).join('')}
       </div>
       <p id="type-cloze-feedback" class="min-h-8 text-center text-sm font-bold text-navy" role="status"></p>
     </div>`;
@@ -2889,7 +2889,7 @@ function chooseCloze(index, button) {
   const vocabCard = lesson.vocab.find(v => v.en.toLowerCase() === card.answer.toLowerCase()) || { en: card.answer, pt: card.cue };
   if (choice !== card.answer) {
     button.disabled = true;
-    button.classList.remove('bg-[#f4f3f6]', 'hover:bg-pink-50');
+    button.classList.remove('bg-white', 'hover:bg-pink-50');
     button.classList.add('bg-[#ffdad6]', 'text-[#93000a]', 'line-through');
     feedback.className = 'min-h-8 text-center text-sm font-bold text-[#ba1a1a]';
     feedback.textContent = 'Tente outra opção.';
@@ -2901,7 +2901,7 @@ function chooseCloze(index, button) {
   addXPToProgress(lesson.id, 8);
   removeWeakWord(lesson.id, vocabCard.en);
   document.querySelectorAll('#cloze-choices button').forEach(el => { el.disabled = true; });
-  button.classList.remove('bg-[#f4f3f6]', 'hover:bg-pink-50', 'disabled:opacity-60');
+  button.classList.remove('bg-white', 'hover:bg-pink-50', 'disabled:opacity-60');
   button.classList.add('bg-[#2E8B57]', 'text-white');
   feedback.className = 'min-h-8 text-center text-base font-extrabold text-[#2E8B57]';
   feedback.lang = 'en';
