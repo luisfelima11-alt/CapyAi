@@ -51,3 +51,45 @@
 .cr-question audio~.cr-button,.cr-question button+.cr-button{margin-inline-end:.35rem}
 .cr-sentence{border-left:3px solid var(--cr-violet);background:var(--cr-card);padding:.45rem .65rem;overflow-wrap:anywhere}
 .cr-token{padding-inline:.65rem}
+
+/* ── Design system da Capy (15/dez/2026) ─────────────────────────────────────────
+   A Revisão das aulas nasceu lilás, com fonte do sistema e bordas de 1px. Esta camada
+   leva a página (e o cartão "Revisão das aulas" dos cursos) ao padrão do site:
+   navy #001F3F como âncora, rosa #EC4899 como ação, Plus Jakarta Sans, superfícies
+   em camadas sem linha de borda e botões em pílula que encolhem a 0.98 no toque. */
+.cr-banner,.cr-shell{--cr-ink:#1a1c1e;--cr-violet:#001f3f;--cr-text:#43474e;--cr-border:transparent;--cr-card:#f4f3f6;--cr-lilac:#fdf2f8}
+.cr-page{background:#faf9fc;color:#1a1c1e;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.cr-page .cr-top{background:#001f3f;color:rgba(255,255,255,.72);border-radius:0 0 24px 24px}
+.cr-back{color:#001f3f;text-decoration:none}.cr-back:hover{color:#ec4899}
+.cr-kicker{color:#ec4899;letter-spacing:.08em}
+.cr-hero{background:linear-gradient(135deg,#001f3f,#0b3a66);border-radius:2rem;box-shadow:0 24px 48px -28px rgba(0,31,63,.6)}
+.cr-hero .cr-kicker{color:#f9a8d4}.cr-hero p:last-child{color:rgba(255,255,255,.78)}
+.cr-button{border:0;border-radius:9999px;background:#ec4899;font-weight:800;transition:transform .1s,background-color .15s}
+.cr-button:hover{background:#db2777}.cr-button:active:not(:disabled){transform:scale(.98)}
+.cr-button:disabled{background:#c4c6cf;color:#fff!important}
+.cr-button-quiet{background:#f4f3f6;color:#001f3f!important;border:0}
+.cr-button-quiet:hover{background:#fce7f3}
+.cr-banner{border:0;border-radius:2rem;background:#fff;box-shadow:0 18px 40px -24px rgba(0,31,63,.35)}
+.cr-sheet{border:0;border-radius:2rem;background:#fff;box-shadow:0 18px 40px -28px rgba(0,31,63,.3)}
+.cr-tile{border:0;border-radius:1.5rem;background:#fff;box-shadow:0 12px 32px -22px rgba(0,31,63,.35);transition:transform .1s,background-color .15s}
+.cr-tile:hover{background:#fdf2f8}.cr-tile:active{transform:scale(.98)}.cr-tile-action{color:#ec4899}
+.cr-block{border-top:0;margin-top:2.2rem;padding-top:0}
+.cr-reveal{border:0;border-radius:1.5rem;background:#f4f3f6}.cr-reveal summary{color:#001f3f}
+.cr-day-progress{color:#ec4899}
+.cr-day-card{border:0;border-radius:1.5rem;background:#f4f3f6;transition:background-color .15s,transform .1s}
+.cr-day-card:hover{background:#fdf2f8}.cr-day-card:active{transform:scale(.98)}
+.cr-day-card[aria-current=step]{background:#001f3f;color:#fff;box-shadow:0 14px 32px -18px rgba(0,31,63,.7)}
+.cr-day-card[aria-current=step] .cr-day-state,.cr-day-card[aria-current=step] .cr-kicker{color:rgba(255,255,255,.75)}
+.cr-day-note{border-left:0;border-radius:1.5rem;background:#fdf2f8}
+.cr-question{border:0;border-radius:1.5rem;background:#f4f3f6;padding:1rem 1.1rem}
+.cr-question legend{float:left;width:100%;padding:0;margin-bottom:.35rem;font-size:.75rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ec4899}
+.cr-question legend+*{clear:both}
+.cr-question .cr-button-quiet{background:#fff}
+.cr-question .cr-button-quiet:hover{background:#fce7f3}
+.cr-option input{accent-color:#ec4899}
+.cr-entry{border:0!important;border-radius:9999px!important;background:#fff;padding-inline:1rem!important}
+.cr-entry:focus{outline:none;box-shadow:0 0 0 3px rgba(236,72,153,.35)}
+.cr-sentence{border-left:0;border-radius:1rem;background:#fff;padding:.6rem .9rem}
+.cr-block-status{color:#001f3f;font-weight:800}
+.cr-feedback[data-result=ok]{color:#2e8b57}.cr-feedback[data-result=retry]{color:#ba1a1a}
+.cr-page :focus-visible,.cr-banner :focus-visible{outline:3px solid #f9a8d4;outline-offset:3px}
