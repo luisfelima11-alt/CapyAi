@@ -125,8 +125,13 @@
       background:#001f3f;color:#fff;font:800 11px/1 system-ui,sans-serif;white-space:nowrap;
       padding:7px 10px;border-radius:9px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;}
     #yw-board:hover .yw-board-tip{opacity:1;transform:translateY(-50%) scale(1);}
-    @media (max-width:640px){#yw-board .yw-board-tip{display:none}}
-    @media (max-width:640px){
+    @media (max-width:767px){
+      #yw-board .yw-board-tip{display:none}
+      /* A barra compartilhada já expõe as duas ações; não duplicá-las. */
+      body:has(nav[data-capy-dock-tools]) #yw-fab,
+      body:has(nav[data-capy-dock-tools]) #yw-board{display:none}
+      nav[data-capy-dock-tools] [data-capy-acao="chat-mobile"][data-yw-chamada]{color:#fda4af!important}
+
       .yw-guided-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:16px 24px 32px;}
       .yw-guided-actions #yw-fab,.yw-guided-actions #yw-board{position:relative;inset:auto!important;}
     }
@@ -208,9 +213,8 @@
   const ICONE_TELEFONE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>';
 
   const container = document.createElement('div');
-  if (location.pathname.endsWith('/lessons.html') && new URLSearchParams(location.search).get('guided') === '1') {
-    container.classList.add('yw-guided-actions');
-  }
+  // As lições em modo foco não têm menu compartilhado: ações em linha no celular.
+  if (NA_TRILHA) container.classList.add('yw-guided-actions');
   container.innerHTML = `
     <button id="yw-fab" type="button" title="Falar com a Yara" aria-label="Falar com a Yara">
       <img src="${avatarSrc}" alt=""/>
@@ -288,7 +292,16 @@
   // O menu de baixo do celular (~82px) e MEDIDO, nao chutado: continua certo se
   // ele mudar, e onde nao ha menu os botoes voltam ao canto de sempre.
   const FOLGA = 16;
-  const ESTREITO = () => innerWidth <= 640;
+  const ESTREITO = () => innerWidth < 768;
+
+  function atualizarAtalhoDoMenu() {
+    const chat = document.querySelector('nav[data-capy-dock-tools] [data-capy-acao="chat-mobile"]');
+    if (!chat) return;
+    chat.toggleAttribute('data-yw-chamada', emChamada());
+    chat.setAttribute('aria-controls', 'yw-panel');
+    chat.setAttribute('aria-expanded', String(isOpen));
+    chat.setAttribute('aria-label', emChamada() ? 'Chat com a Yara (ligação em andamento)' : 'Chat com a Yara');
+  }
 
   function alturaDoMenuDeBaixo() {
     let maior = 0;
@@ -299,9 +312,10 @@
       if (s.position !== 'fixed' || s.display === 'none' || s.visibility === 'hidden') continue;
       const r = el.getBoundingClientRect();
       if (r.height < 30 || r.width < innerWidth * 0.7) continue;
-      if (innerHeight - r.bottom > 4) continue;
+      // A cápsula pode estar acima da margem inferior / safe area do iPhone.
+      if (!el.hasAttribute('data-capy-dock-tools') && innerHeight - r.bottom > 4) continue;
       if (r.height > innerHeight * 0.4) continue;
-      if (r.height > maior) maior = r.height;
+      maior = Math.max(maior, innerHeight - r.top);
     }
     return maior;
   }
@@ -329,7 +343,7 @@
       panel.style.right = '8px';
       panel.style.width = 'auto';
       panel.style.bottom = baixo + 'px';
-      panel.style.maxHeight = Math.max(260, Math.min(560, altura - baixo - 64)) + 'px';
+      panel.style.maxHeight = Math.max(120, Math.min(560, altura - baixo - 24)) + 'px';
     } else {
       const fBottom = parseFloat(fab.style.bottom) || parseFloat(getComputedStyle(fab).bottom) || 24;
       const baixo = fBottom + (fab.offsetHeight || 58) + 14;
@@ -346,6 +360,7 @@
     fab.style.bottom = (FOLGA + alturaDoMenuDeBaixo()) + 'px';
     posicionarAtalho();
     posicionarPainel();
+    atualizarAtalhoDoMenu();
     sincronizarVisibilidade();
   }
 
@@ -511,6 +526,7 @@
       fab.classList.remove('yw-emchamada');
       fab.setAttribute('aria-label', 'Falar com a Yara');
     }
+    atualizarAtalhoDoMenu();
   }
 
   // Uma linha por fala, chaveada pelo id do item: os deltas vao crescendo a
@@ -626,6 +642,7 @@
     if (msgArea.children.length === 0) addGreeting();
     const pulse = fab.querySelector('.yw-pulse');
     if (pulse) pulse.style.display = 'none';
+    atualizarAtalhoDoMenu();
     sincronizarVisibilidade();
     if (!emChamada() && !ESTREITO()) setTimeout(() => input.focus(), 300);
   }
@@ -640,6 +657,7 @@
       fab.classList.add('yw-emchamada');
       fab.setAttribute('aria-label', 'Em ligação com a Yara — abrir');
     }
+    atualizarAtalhoDoMenu();
     sincronizarVisibilidade();
   }
 
@@ -664,7 +682,8 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen) fecharPainel(); });
   // Clique fora fecha — mas na chamada o painel e o controle dela, entao fica.
   document.addEventListener('click', e => {
-    if (isOpen && !emChamada() && !panel.contains(e.target) && !fab.contains(e.target)) fecharPainel();
+    const veioDoMenu = e.target.closest && e.target.closest('[data-capy-acao="chat-mobile"]');
+    if (isOpen && !emChamada() && !panel.contains(e.target) && !fab.contains(e.target) && !veioDoMenu) fecharPainel();
   });
 
   posicionarFlutuantes();

@@ -2060,3 +2060,13 @@ node -e "console.log(require('./vercel.json').builds.map(b=>b.src).join('\n'))"
 - **Causa raiz:** as telas finais (`renderQuizFinish`, `renderListenFinish`, `renderTypingFinish`, `renderSpeedFinish`, `renderScrambleFinish` e o fim do Build) tinham `switchTool(...)` fixo; `Store.completeMini` só rodava em `guidedLessonComplete`.
 - **Correção:** `botaoSeguir(atual, proxima, rotulo)` mostra "Continuar na trilha →" quando a atividade é o passo atual da trilha (fora dela, o botão de antes); `markToolDone` marca o dia ao terminar o último passo (o XP do dia continua no Continue; `completeMini` é idempotente).
 - **Denuncia:** `tests/trilha-dias.spec.js` ("último passo do dia…" e "fora da trilha…").
+
+## 2026-12-13 — Chat e Lousa cobriam o menu móvel nas aulas
+
+**Sintoma:** na Aula 24 do Agro, em celular, os dois botões circulares ficavam por cima da cápsula de baixo e interceptavam o toque em "Mais".
+
+**Causa raiz:** o widget só reconhecia barras coladas na última linha da tela. A cápsula do Liquid Glass tem margem inferior e respeita a área segura do iPhone, por isso não era contada.
+
+**Correção:** o menu compartilhado oferece Chat e Lousa na própria barra móvel e o widget não repete esses atalhos. Em aula, o Chat abre ali mesmo com o contexto e as regras existentes. Jogos fica no Mais; os mapas da trilha continuam sem os atalhos principais, e nas lições individuais sem menu as ações ficam no fluxo da página. O desktop mantém os atalhos antigos.
+
+**Como pegar de novo:** `npx playwright test tests/celular.spec.js -g 'Agro 24|mapa da Trilha'`. O teste confirma alvos tocáveis após rolar, abertura do Chat sem sair da aula, Lousa, Jogos e o mapa sem sobreposição.

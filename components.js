@@ -80,8 +80,11 @@ globalThis.capyDiasEntre = globalThis.capyDiasEntre || function (a, b) {
         let ultimo = scrollY;
         window.addEventListener('scroll', () => {
             const y = scrollY;
-            if (y > ultimo + 8 && y > 80) barra.classList.add('lg-encolhe');
-            else if (y < ultimo - 8) barra.classList.remove('lg-encolhe');
+            // Seis alvos no celular precisam da largura e dos rótulos completos.
+            if (!barra.hasAttribute('data-capy-dock-tools')) {
+                if (y > ultimo + 8 && y > 80) barra.classList.add('lg-encolhe');
+                else if (y < ultimo - 8) barra.classList.remove('lg-encolhe');
+            }
             ultimo = y;
             requestAnimationFrame(() => moverGota(barra, barra.querySelector('button.lg-ativo')));
         }, { passive: true });
@@ -334,37 +337,42 @@ const Components = {
     },
 
     renderMobileNav(activeTab) {
-        // Largura travada em 1em nos ícones: enquanto a fonte Material Symbols
-        // não chega (ou se o Google Fonts falhar) o span mostra o NOME do ícone
-        // em texto ("calendar_month" ≈ 170px) e as abas saíam da tela. Com a
-        // fonte, o glifo mede exatamente 1em — nada muda. Atributo style (e não
-        // <style>) porque a CSP estrita de account.html/login bloqueia <style>.
+        // Não traz de volta os atalhos principais na seleção de lições da trilha.
+        // O mapa continua enxuto e os atalhos continuam disponíveis no Mais.
+        const mapa = /^\/learn(?:_[a-z]+)?(?:\.html)?\/?$/.test(location.pathname);
+        const abaMais = !['home','lessons','classes','ai','quadro'].includes(activeTab) && !(mapa && activeTab === 'games');
+        // O ícone não aumenta o botão se a fonte Material Symbols demorar.
         const ico = 'display:inline-block;width:1em;overflow:hidden;white-space:nowrap;flex-shrink:0;';
         const cheio = on => on ? "font-variation-settings:'FILL' 1;" : '';
+        // Ícones da barra independem da fonte do Google (inclusive offline).
+        const icones = {
+            home: '<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
+            route: '<circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v10a3 3 0 0 0 6 0V7a3 3 0 0 1 6 0v10"/>',
+            menu_book: '<path d="M12 6c-3-3-7-3-10-2v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-3-1-7-1-10 2zm0 0v15M5 8h4m-4 4h4m6-4h4m-4 4h4"/>',
+            sports_esports: '<path d="M7 6h10c3 0 4 3 5 8 .5 3-2 5-4 3l-3-3H9l-3 3c-2 2-4.5 0-4-3 1-5 2-8 5-8zm0 3v4m-2-2h4m7-1h.1m3 2h.1"/>',
+            chat_bubble: '<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-3.9A8.5 8.5 0 1 1 21 11.5zM8 12h.1m3.9 0h.1m3.9 0h.1"/>',
+            stylus: '<path d="m14 5 5 5M5 14l-2 7 7-2L21 8a2 2 0 0 0 0-3l-2-2a2 2 0 0 0-3 0z"/>',
+            grid_view: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+        };
+        const tab = (key, label, icon, attr, acessivel = label, ativa = activeTab === key) => `
+            <button type="button" ${attr} aria-label="${acessivel}" ${ativa && key !== 'mais' ? 'aria-current="page"' : ''}
+                    style="flex:1 1 0;min-width:0;min-height:44px;padding-inline:0"
+                    class="${ativa ? 'text-pink-500 lg-ativo' : 'text-slate-400'} flex flex-col items-center justify-center gap-0.5 py-1 rounded-2xl">
+                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icones[icon]}</svg>
+                <span class="text-[10px] font-black">${label}</span>
+            </button>`;
         return `
-            <!-- Bottom Nav (5 tabs): Início · Trilha · Cursos · Jogos · Mais (home nova, 29/out/2026).
-                 A Yara tem o cartão de ligação na home, o widget em toda página e o Mais. -->
-            <nav class="lg-barra md:hidden fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-2 py-3 flex justify-around items-center z-50 border-t border-slate-100 dark:border-slate-800">
-                <button data-capy-href="6_Home_Forest_Expedition.html" class="${activeTab === 'home' ? 'text-pink-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'home' ? 'bg-pink-50' : ''} ${activeTab === 'home' ? 'lg-ativo' : ''}">
-                    <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'home')}">home</span>
-                    <span class="text-[10px] font-black">Início</span>
-                </button>
-                <button data-capy-href="learn.html" class="${activeTab === 'lessons' ? 'text-amber-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'lessons' ? 'bg-amber-50' : ''} ${activeTab === 'lessons' ? 'lg-ativo' : ''}">
-                    <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'lessons')}">route</span>
-                    <span class="text-[10px] font-black">Trilha</span>
-                </button>
-                <button data-capy-href="classes.html" class="${activeTab === 'classes' ? 'text-violet-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'classes' ? 'bg-violet-50' : ''} ${activeTab === 'classes' ? 'lg-ativo' : ''}">
-                    <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'classes')}">menu_book</span>
-                    <span class="text-[10px] font-black">Cursos</span>
-                </button>
-                <button data-capy-href="5_Game_Pavilion_Forest_Edition.html" class="${activeTab === 'games' ? 'text-emerald-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'games' ? 'bg-emerald-50' : ''} ${activeTab === 'games' ? 'lg-ativo' : ''}">
-                    <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'games')}">sports_esports</span>
-                    <span class="text-[10px] font-black">Jogos</span>
-                </button>
-                <button data-capy-acao="mais-abrir" class="${['ai','youtube','music','studyplan','flashcards','quadro','leaderboard','notebook','reading','challenge','progress','settings'].includes(activeTab) ? 'text-slate-700' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl">
-                    <span class="material-symbols-outlined text-2xl" style="${ico}">grid_view</span>
-                    <span class="text-[10px] font-black">Mais</span>
-                </button>
+            <nav ${mapa ? '' : 'data-capy-dock-tools'} aria-label="Menu principal"
+                 class="lg-barra md:hidden fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-2 py-3 flex justify-around items-center z-50 border-t border-slate-100 dark:border-slate-800">
+                ${tab('home', 'Início', 'home', 'data-capy-href="6_Home_Forest_Expedition.html"')}
+                ${tab('lessons', 'Trilha', 'route', 'data-capy-href="learn.html"')}
+                ${tab('classes', 'Cursos', 'menu_book', 'data-capy-href="classes.html"')}
+                ${mapa
+                    ? tab('games', 'Jogos', 'sports_esports', 'data-capy-href="5_Game_Pavilion_Forest_Edition.html"')
+                    : tab('ai', 'Chat', 'chat_bubble', 'data-capy-acao="chat-mobile"', 'Chat com a Yara')
+                      + tab('quadro', 'Lousa', 'stylus', 'data-capy-href="quadro.html"')}
+                ${tab('mais', 'Mais', 'grid_view', 'data-capy-acao="mais-abrir" aria-controls="more-sheet" aria-expanded="false"', 'Mais', abaMais)}
             </nav>
 
             <!-- More Sheet Overlay -->
@@ -372,13 +380,17 @@ const Components = {
 
             <!-- More Sheet Panel -->
             <div id="more-sheet" class="lg-folha md:hidden fixed bottom-0 left-0 right-0 z-[70] bg-white dark:bg-slate-900 rounded-t-3xl pb-10 pt-4 px-5 shadow-2xl"
-                 style="transform:translateY(100%);transition:transform .3s cubic-bezier(.32,0,.67,0)">
+                 style="transform:translateY(100%);transition:transform .3s cubic-bezier(.32,0,.67,0);max-height:85vh;max-height:85dvh;overflow-y:auto;overscroll-behavior:contain">
                 <!-- Handle -->
                 <div class="w-10 h-1 bg-slate-200 dark:bg-slate-700 rounded-full mx-auto mb-5"></div>
                 <p class="font-black text-navy dark:text-white text-xs mb-4 uppercase tracking-widest opacity-50">Explorar</p>
 
                 <!-- Feature grid -->
                 <div class="grid grid-cols-4 gap-3 mb-5">
+                    ${!mapa ? `<button type="button" aria-label="Jogos" data-capy-href="5_Game_Pavilion_Forest_Edition.html" class="flex flex-col items-center gap-2 bg-emerald-50 dark:bg-emerald-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'games' ? 'ring-2 ring-emerald-400' : ''}">
+                        <span class="material-symbols-outlined text-emerald-500 text-2xl" style="${ico}">sports_esports</span>
+                        <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Jogos</span>
+                    </button>` : ''}
                     <button data-capy-href="ai_chat.html" class="flex flex-col items-center gap-2 bg-pink-50 dark:bg-pink-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'ai' ? 'ring-2 ring-pink-400' : ''}">
                         <span class="material-symbols-outlined text-pink-500 text-2xl" style="${ico}${cheio(true)}">auto_awesome</span>
                         <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Yara AI</span>
@@ -401,7 +413,7 @@ const Components = {
                     </button>
                     <button data-capy-href="quadro.html" class="flex flex-col items-center gap-2 bg-lime-50 dark:bg-lime-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'quadro' ? 'ring-2 ring-lime-400' : ''}">
                         <span class="material-symbols-outlined text-lime-500 text-2xl" style="${ico}${cheio(true)}">stylus</span>
-                        <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Quadro</span>
+                        <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Lousa</span>
                     </button>
                     <button data-capy-href="entrevista.html" class="flex flex-col items-center gap-2 bg-violet-50 dark:bg-violet-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all">
                         <span class="material-symbols-outlined text-violet-500 text-2xl" style="${ico}${cheio(true)}">work</span>
@@ -461,6 +473,7 @@ const Components = {
             const sheet   = document.getElementById('more-sheet');
             if (!overlay || !sheet) return;
             overlay.classList.remove('hidden');
+            document.querySelector('[data-capy-acao="mais-abrir"]')?.setAttribute('aria-expanded', 'true');
             requestAnimationFrame(() => {
                 sheet.style.transform  = 'translateY(0)';
                 sheet.style.transition = 'transform .3s cubic-bezier(.16,1,.3,1)';
@@ -470,6 +483,7 @@ const Components = {
             const overlay = document.getElementById('more-sheet-overlay');
             const sheet   = document.getElementById('more-sheet');
             if (!overlay || !sheet) return;
+            document.querySelector('[data-capy-acao="mais-abrir"]')?.setAttribute('aria-expanded', 'false');
             sheet.style.transform  = 'translateY(100%)';
             sheet.style.transition = 'transform .3s cubic-bezier(.32,0,.67,0)';
             setTimeout(() => overlay.classList.add('hidden'), 300);
@@ -2462,7 +2476,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const destino = el.getAttribute('data-capy-href');
         if (destino) { window.location.href = destino; return; }
         const acao = el.getAttribute('data-capy-acao');
-        if (acao === 'subir' && window.sideNavScroll) window.sideNavScroll(-1);
+        if (acao === 'chat-mobile') {
+            const atalhoDaAula = document.getElementById('yw-fab');
+            if (atalhoDaAula) atalhoDaAula.click();
+            else if (!location.pathname.endsWith('/ai_chat.html')) window.location.href = 'ai_chat.html';
+        } else if (acao === 'subir' && window.sideNavScroll) window.sideNavScroll(-1);
         else if (acao === 'descer' && window.sideNavScroll) window.sideNavScroll(1);
         else if (acao === 'mais-abrir' && window.openMoreSheet) window.openMoreSheet();
         else if (acao === 'mais-fechar' && window.closeMoreSheet) window.closeMoreSheet();

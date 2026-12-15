@@ -175,3 +175,49 @@ test('menu "Mais": os rótulos não repetem o ícone e cabem numa linha', async 
   for (const t of textos) expect(t.trim(), t).not.toMatch(/^\p{Extended_Pictographic}/u);
   expect(textos.map(t => t.trim())).toEqual(expect.arrayContaining(['Flashcards', 'Quadro']));
 });
+
+test('Agro 24: Chat e Lousa ficam no menu, sem cobrir nenhum botão', async ({ page }) => {
+  await entrar(page, '/agro_aula_24.html');
+  await page.getByRole('button', { name: 'Próxima seção' }).tap();
+  await expect(page.getByText(/Passo 2 de /)).toBeVisible();
+  const menu = page.getByRole('navigation', { name: 'Menu principal' });
+  await expect(menu.locator('button > span:last-child')).toHaveText(['Início', 'Trilha', 'Cursos', 'Chat', 'Lousa', 'Mais']);
+  await expect(page.locator('#yw-fab')).toBeAttached();
+  await expect(page.locator('#yw-fab')).toBeHidden();
+  await expect(page.locator('#yw-board')).toBeHidden();
+  await page.evaluate(() => scrollTo(0, 500));
+  await expect.poll(() => menu.getByRole('button').evaluateAll(botoes => botoes.every(btn => {
+    const r = btn.getBoundingClientRect();
+    return r.width >= 44 && r.height >= 44 && btn.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  }))).toBe(true);
+  await page.evaluate(() => { Store.state.planType = 'super'; }); // fixture local: não altera conta
+  const chat = menu.getByRole('button', { name: 'Chat com a Yara' });
+  await chat.tap();
+  await expect(chat).toHaveAttribute('aria-expanded', 'true');
+  const painel = page.locator('#yw-panel');
+  await expect(painel).toHaveClass(/\bopen\b/);
+  await expect(page.locator('#yw-input')).toHaveAttribute('placeholder', /sobre esta aula/);
+  await expect.poll(async () => {
+    const dock = await menu.boundingBox();
+    const panel = await painel.boundingBox();
+    return panel.y + panel.height <= dock.y;
+  }).toBe(true);
+  await page.locator('#yw-close').tap();
+  await expect(chat).toHaveAttribute('aria-expanded', 'false');
+  await menu.getByRole('button', { name: 'Mais' }).tap();
+  await page.locator('#more-sheet').getByRole('button', {name: 'Jogos', exact: true}).tap();
+  await expect(page).toHaveURL(/5_Game_Pavilion_Forest_Edition\.html/);
+  await page.goto('/agro_aula_24.html');
+  await menu.getByRole('button', { name: 'Lousa' }).tap();
+  await expect(page).toHaveURL(/quadro\.html/);
+});
+
+test('mapa da Trilha: continua sem Chat ou Lousa cobrindo a seleção de lição', async ({ page }) => {
+  await entrar(page, '/learn.html?lang=en');
+  const menu = page.getByRole('navigation', { name: 'Menu principal' });
+  await expect(menu.locator('button > span:last-child')).toHaveText(['Início', 'Trilha', 'Cursos', 'Jogos', 'Mais']);
+  await expect(page.locator('#yw-fab, #yw-board')).toHaveCount(0);
+  await menu.getByRole('button', { name: 'Mais' }).tap();
+  await expect(page.locator('#more-sheet').getByRole('button', { name: 'Yara AI' })).toBeVisible();
+  await expect(page.locator('#more-sheet').getByRole('button', { name: 'Lousa' })).toBeVisible();
+});
