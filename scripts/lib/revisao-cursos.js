@@ -28,6 +28,10 @@ const custom = {
     prompt: 'Você voltou de uma reunião. Conte com quem se reuniu, o assunto e o que combinaram. Termine dizendo o próximo passo.',
     model: 'I met with Elena. We talked about the visit. We agreed to check our calendars. I’ll follow up tomorrow.',
   },
+  diplomacy_aula_03: {
+    prompt: 'Conte uma viagem ou um evento de trabalho: aonde você foi, o que fez e uma coisa que não deu tempo de fazer. Use o passado.',
+    model: 'Last week, I went to Brussels. I attended a conference. I didn’t have much free time.',
+  },
   fr_aula_01: {
     prompt: 'Em francês, cumprimente a pessoa, apresente-se e pergunte o nome dela. Depois, diga de onde você é.',
     model: 'Bonjour ! Je m’appelle Camille. Comment vous appelez-vous ? Je viens du Brésil.',
