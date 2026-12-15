@@ -128,8 +128,9 @@ function CapyChamada(opcoes) {
     try {
       if (typeof op.contextoInicial === 'function') {
         enviarContexto(s, op.contextoInicial());
+        const abertura = typeof op.aberturaGuia === 'function' ? op.aberturaGuia() : '';
         // The first reply is brief and tied to the active exercise even before the learner speaks.
-        s.channel.send(JSON.stringify({type:'response.create',response:{instructions:'Cumprimente em uma frase curta e convide a pessoa a começar o exercício atual, seguindo o contexto mais recente sem revelar a resposta.'}}));
+        s.channel.send(JSON.stringify({type:'response.create',response:{instructions: abertura ? 'Diga somente esta orientação em uma frase e espere: ' + abertura.slice(0,450) : 'Cumprimente em uma frase curta e convide a pessoa a começar o exercício atual, seguindo o contexto mais recente sem revelar a resposta.'}}));
       } else s.channel.send(JSON.stringify({type:'response.create'}));
     }
     catch(_) { fail(s,'A conexão de voz foi interrompida. Tente novamente.'); return; }
@@ -253,9 +254,19 @@ function CapyChamada(opcoes) {
       return true;
     } catch (_) { fail(s,'A ligação foi encerrada para desligar o microfone.'); return false; }
   }
+  function orientarEtapa(texto) {
+    const s=current;
+    if (typeof op.aberturaGuia!=='function'||!s||!s.connected||s.muted||s.student||s.respostaAtiva||s.buffer||s.channel.readyState!=='open') return false;
+    const passo = String(texto || '').trim().slice(0,450);
+    if (!passo) return false;
+    try {
+      s.channel.send(JSON.stringify({type:'response.create',response:{instructions:'Oriente só este passo em até duas frases e espere o aluno: ' + passo}}));
+      return true;
+    } catch (_) { return false; }
+  }
   window.addEventListener('pagehide',()=>desligar('saida'));
   window.addEventListener('beforeunload',()=>desligar('saida'));
-  return {ligar,desligar,silenciar,atualizarContexto,pausar,mudo:()=>Boolean(current&&current.muted),
+  return {ligar,desligar,silenciar,atualizarContexto,pausar,orientarEtapa,mudo:()=>Boolean(current&&current.muted),
     fluxo:()=>current&&current.connected?current.stream:null,
     ligado:()=>Boolean(current&&current.connected),pendente:()=>Boolean(current&&!current.connected),
     uso:()=>({...usage}),transcricao:()=>transcript.map(t=>({...t})),
