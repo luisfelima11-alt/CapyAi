@@ -184,6 +184,14 @@
     clear();
     key = next;
     loaded = true;
+    // Tela limpa: dentro do guia, a página do curso não mostra o menu de baixo, o
+    // rodapé nem os botões flutuantes da Yara (o guia já é a ligação). Só aparência.
+    if (!doc.getElementById('dg-tela-limpa')) {
+      const limpa = doc.createElement('style');
+      limpa.id = 'dg-tela-limpa';
+      limpa.textContent = '#mobile-nav-placeholder,#footer-placeholder,.lg-barra,#more-sheet,#more-sheet-overlay,#yw-fab,#yw-board{display:none!important}body{padding-bottom:16px!important}';
+      doc.head.appendChild(limpa);
+    }
     const onLink = e => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       const a = e.target.closest?.('a[href]');
