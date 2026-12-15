@@ -1839,7 +1839,10 @@ window.CapyTTS = {
         };
 
         const { bcp47, apiLang } = this._mapLang(lang);
-        const cacheKey = `/__capy-tts-cache/${apiLang}/${encodeURIComponent(clean.toLowerCase())}`;
+        // Francês: voz francesa nativa desde 14/dez (vz=fr2). O endereço e a chave
+        // mudaram para não tocar o áudio antigo guardado no CDN e no aparelho.
+        const vz = apiLang === 'fr' ? '&vz=fr2' : '';
+        const cacheKey = `/__capy-tts-cache/${apiLang === 'fr' ? 'fr2' : apiLang}/${encodeURIComponent(clean.toLowerCase())}`;
 
         try {
             let blob = null;
@@ -1849,7 +1852,7 @@ window.CapyTTS = {
                     const hit = await cache.match(cacheKey);
                     if (hit) blob = await hit.blob();
                     if (!blob) {
-                        const url = '/api/tts?text=' + encodeURIComponent(clean) + '&voice=nova&lang=' + apiLang;
+                        const url = '/api/tts?text=' + encodeURIComponent(clean) + '&voice=nova&lang=' + apiLang + vz;
                         const resp = await fetch(url);
                         if (!resp.ok) throw new Error('tts_http_' + resp.status);
                         blob = await resp.blob();
@@ -1858,13 +1861,13 @@ window.CapyTTS = {
                         }
                     }
                 } catch (e) {
-                    const url = '/api/tts?text=' + encodeURIComponent(clean) + '&voice=nova&lang=' + apiLang;
+                    const url = '/api/tts?text=' + encodeURIComponent(clean) + '&voice=nova&lang=' + apiLang + vz;
                     const resp = await fetch(url);
                     if (!resp.ok) throw new Error('tts_http_' + resp.status);
                     blob = await resp.blob();
                 }
             } else {
-                const url = '/api/tts?text=' + encodeURIComponent(clean) + '&voice=nova&lang=' + apiLang;
+                const url = '/api/tts?text=' + encodeURIComponent(clean) + '&voice=nova&lang=' + apiLang + vz;
                 const resp = await fetch(url);
                 if (!resp.ok) throw new Error('tts_http_' + resp.status);
                 blob = await resp.blob();
