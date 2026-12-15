@@ -2060,3 +2060,9 @@ node -e "console.log(require('./vercel.json').builds.map(b=>b.src).join('\n'))"
 - **Causa raiz:** as telas finais (`renderQuizFinish`, `renderListenFinish`, `renderTypingFinish`, `renderSpeedFinish`, `renderScrambleFinish` e o fim do Build) tinham `switchTool(...)` fixo; `Store.completeMini` só rodava em `guidedLessonComplete`.
 - **Correção:** `botaoSeguir(atual, proxima, rotulo)` mostra "Continuar na trilha →" quando a atividade é o passo atual da trilha (fora dela, o botão de antes); `markToolDone` marca o dia ao terminar o último passo (o XP do dia continua no Continue; `completeMini` é idempotente).
 - **Denuncia:** `tests/trilha-dias.spec.js` ("último passo do dia…" e "fora da trilha…").
+
+## Admin: a aba anterior ainda pede o código após validar em outra aba (13/dez/2026)
+
+- **Causa:** o formulário continuava no estado inicial mesmo após outra aba do mesmo navegador validar a sessão.
+- **Correção:** ao voltar a uma aba aguardando código, consultar o estado no servidor. Apenas com aal2 e o mesmo fator verificado, recarregar o Admin para refazer todas as verificações normais. Não há confiança local, exceção para novos acessos nem mudança na duração das sessões.
+- **Denuncia:** `node --test tests/admin-retorno-mfa.test.js` com Chromium disponível (duas abas, API fictícia).

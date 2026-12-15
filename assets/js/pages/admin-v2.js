@@ -266,6 +266,31 @@ function pedirCodigoMfa(factorId) {
   $('mfa-code').focus();
 }
 
+// A aba pode ter ficado no código enquanto outra confirmou a mesma sessão.
+// Só o servidor decide: sem aal2 e o mesmo fator verificado, nada muda.
+// Recarregar repete o boot inteiro (conta, CSRF, status e overview).
+let conferindoRetornoMfa = false;
+function aguardandoCodigoMfa() {
+  return !appAberto && !$('mfa-code-form').classList.contains('hidden') &&
+    !$('mfa-code-btn').disabled && Boolean(mfaFatorPendente);
+}
+async function reverCodigoAoVoltar() {
+  if (document.hidden || conferindoRetornoMfa || !aguardandoCodigoMfa()) return;
+  conferindoRetornoMfa = true;
+  const fator = mfaFatorPendente;
+  try {
+    const st = await mfaStatus();
+    if (st && st.aal === 'aal2' && Array.isArray(st.factors) &&
+        st.factors.some(f => f && f.id === fator && f.status === 'verified') &&
+        fator === mfaFatorPendente && aguardandoCodigoMfa()) {
+      window.location.reload();
+    }
+  } catch (e) { /* Sem rede: não apaga nem envia o código digitado. */ }
+  finally { conferindoRetornoMfa = false; }
+}
+window.addEventListener('focus', reverCodigoAoVoltar);
+document.addEventListener('visibilitychange', reverCodigoAoVoltar);
+
 async function confirmarCodigoMfa(code) {
   const dados = await mfaPost('/api/auth/mfa/verify', { factorId: mfaFatorPendente, code });
   if (dados.csrfToken && Auth._setCsrf) Auth._setCsrf(dados.csrfToken);
