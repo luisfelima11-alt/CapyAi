@@ -1,0 +1,759 @@
+{
+  "aula": 3,
+  "sufixo": "diplomacy3",
+  "tetoPalavras": 12,
+  "personagens": {
+    "yara": "💼 Clara",
+    "client": "🎻 Andrei"
+  },
+  "seo": {
+    "titulo": "How Was Your Trip? | Aula 3 de English for Diplomacy",
+    "descricao": "Conte uma viagem de trabalho em inglês: aonde foi, o que fez e o que não deu tempo de fazer. Aula 3 de English for Diplomacy da Capy English, com muitos exemplos no passado."
+  },
+  "hero": {
+    "badge": "Lesson 03 · English for Diplomacy",
+    "emoji": "✈️",
+    "titulo1": "How Was",
+    "titulo2": "Your Trip?",
+    "sub": "Na Aula 2 você contou como foi uma reunião. Agora vai contar uma viagem de trabalho inteira: aonde foi, o que fez, o que não fez e como foi. Muitos verbos no passado, com calma e com exemplos.",
+    "tags": [
+      "Passado sem medo",
+      "Viagens e eventos",
+      "A2"
+    ],
+    "flutuantes": [
+      "✈️",
+      "🎤",
+      "🎻",
+      "🗒️"
+    ]
+  },
+  "dialogo": {
+    "h2": "How Was Your Trip?",
+    "sub": "Clara voltou de uma conferência em Bruxelas. Na primeira escuta, descubra o que ela fez lá. Na segunda, anote o que ela não fez. Depois faça o papel da Clara.",
+    "achar": [
+      "How was your trip?",
+      "I got back…",
+      "Did you…? Yes, I did.",
+      "I didn’t have…"
+    ]
+  },
+  "expressoesSub": "Seis frases para falar do que já aconteceu. Ouça, repita e troque um detalhe.",
+  "vocab": [
+    {
+      "en": "trip",
+      "pt": "viagem",
+      "ex": "How was your trip to Brussels?",
+      "emoji": "✈️",
+      "tema": "geral"
+    },
+    {
+      "en": "leave",
+      "pt": "sair, partir",
+      "ex": "I left on Monday morning.",
+      "emoji": "🧳",
+      "tema": "geral",
+      "verb": true,
+      "forms": "leave · left · left"
+    },
+    {
+      "en": "get back",
+      "pt": "voltar",
+      "ex": "I got back last night.",
+      "emoji": "🏠",
+      "tema": "geral",
+      "verb": true,
+      "forms": "get back · got back · got back"
+    },
+    {
+      "en": "go",
+      "pt": "ir",
+      "ex": "On Tuesday, I went to a concert.",
+      "emoji": "🚶",
+      "tema": "geral",
+      "verb": true,
+      "forms": "go · went · gone",
+      "revisao": true
+    },
+    {
+      "en": "have",
+      "pt": "ter",
+      "ex": "I didn’t have much free time.",
+      "emoji": "⏰",
+      "tema": "geral",
+      "verb": true,
+      "forms": "have · had · had"
+    },
+    {
+      "en": "see",
+      "pt": "ver",
+      "ex": "Did you see the city?",
+      "emoji": "👀",
+      "tema": "geral",
+      "verb": true,
+      "forms": "see · saw · seen"
+    },
+    {
+      "en": "write",
+      "pt": "escrever",
+      "ex": "I wrote a summary on the plane.",
+      "emoji": "✍️",
+      "tema": "geral",
+      "verb": true,
+      "forms": "write · wrote · written"
+    },
+    {
+      "en": "last week",
+      "pt": "semana passada",
+      "ex": "Last week, I went to Brussels.",
+      "emoji": "📅",
+      "tema": "geral"
+    },
+    {
+      "en": "ago",
+      "pt": "atrás (tempo)",
+      "ex": "I got back two days ago.",
+      "emoji": "⏳",
+      "tema": "geral"
+    },
+    {
+      "en": "conference",
+      "pt": "conferência",
+      "ex": "I attended a conference on culture.",
+      "emoji": "🏛️",
+      "tema": "area"
+    },
+    {
+      "en": "attend",
+      "pt": "participar de",
+      "ex": "We attended a panel on education.",
+      "emoji": "🪪",
+      "tema": "area",
+      "verb": true,
+      "forms": "attend · attended · attended"
+    },
+    {
+      "en": "give a presentation",
+      "pt": "fazer uma apresentação",
+      "ex": "I gave a short presentation.",
+      "emoji": "🎤",
+      "tema": "area",
+      "verb": true,
+      "forms": "give · gave · given"
+    },
+    {
+      "en": "delegate",
+      "pt": "delegado, delegada",
+      "ex": "I had dinner with two delegates.",
+      "emoji": "🌍",
+      "tema": "area"
+    },
+    {
+      "en": "summary",
+      "pt": "resumo",
+      "ex": "I wrote a summary for the report.",
+      "emoji": "🗒️",
+      "tema": "area"
+    }
+  ],
+  "expressoes": [
+    {
+      "expr": "How was your trip?",
+      "pt": "Como foi a viagem?",
+      "emoji": "✈️",
+      "usage": "Pergunte isso para quem acabou de voltar de uma viagem.",
+      "example": "How was your trip? It was great, thanks."
+    },
+    {
+      "expr": "I got back…",
+      "pt": "Eu voltei…",
+      "emoji": "🏠",
+      "usage": "Diga quando você voltou. O tempo vem no fim.",
+      "example": "I got back last night."
+    },
+    {
+      "expr": "What did you do there?",
+      "pt": "O que você fez lá?",
+      "emoji": "❓",
+      "usage": "Peça os detalhes da viagem ou do evento.",
+      "example": "What did you do there? I attended a conference."
+    },
+    {
+      "expr": "Yes, I did. / No, I didn’t.",
+      "pt": "Sim. / Não.",
+      "emoji": "👍",
+      "usage": "Responda rápido a uma pergunta com Did you…?",
+      "example": "Did you see the city? No, I didn’t."
+    },
+    {
+      "expr": "I didn’t have much time.",
+      "pt": "Não tive muito tempo.",
+      "emoji": "⏰",
+      "usage": "Explique, sem drama, por que não deu para fazer algo.",
+      "example": "I didn’t have much time, so I didn’t see the city."
+    },
+    {
+      "expr": "What was it like?",
+      "pt": "Como foi? Como era?",
+      "emoji": "🎻",
+      "usage": "Peça a opinião da pessoa sobre um lugar ou um evento.",
+      "example": "You went to a concert? What was it like?"
+    }
+  ],
+  "gramatica": {
+    "titulo": "Patterns: contar o que aconteceu",
+    "personagens": {
+      "CLARA": "a Brazilian woman (early thirties, light brown skin, shoulder-length wavy dark hair, navy blazer over a white blouse, small badge on a lanyard)",
+      "ANDREI": "a Romanian man (late thirties, light skin, short brown hair, neat beard, grey suit, light blue shirt)"
+    },
+    "cenaAbertura": "In an elegant reception hall with tall windows, {CLARA} and {ANDREI} shake hands and smile. Other guests talk in small groups in the background. No signs.",
+    "slides": [
+      {
+        "padrao": "Last week, I **went…** · I **attended…**",
+        "cena": "{CLARA} stands by a tall window with a view of a classic European city with old buildings and a wide boulevard, smiling. No signs.",
+        "frases": [
+          {
+            "en": "Last week, I **went** to Brussels.",
+            "pt": "Semana passada, eu fui a Bruxelas."
+          },
+          {
+            "en": "I **attended** a conference on culture.",
+            "pt": "Participei de uma conferência sobre cultura."
+          },
+          {
+            "en": "I **gave** a short presentation on Tuesday.",
+            "pt": "Fiz uma apresentação curta na terça."
+          },
+          {
+            "en": "I **had** dinner with two delegates.",
+            "pt": "Jantei com dois delegados."
+          },
+          {
+            "en": "I **got back** two days ago.",
+            "pt": "Voltei faz dois dias."
+          }
+        ]
+      },
+      {
+        "padrao": "I **didn’t have…** · I **didn’t see…**",
+        "cena": "{CLARA} works at a desk with a laptop and documents in a bright modern office, a small plant beside her. No text on the screen.",
+        "frases": [
+          {
+            "en": "I **didn’t have** much free time.",
+            "pt": "Não tive muito tempo livre."
+          },
+          {
+            "en": "I **didn’t see** the city.",
+            "pt": "Não vi a cidade."
+          },
+          {
+            "en": "We **didn’t go** to the museum.",
+            "pt": "Não fomos ao museu."
+          },
+          {
+            "en": "She **didn’t come** to the dinner.",
+            "pt": "Ela não veio ao jantar."
+          },
+          {
+            "en": "I **didn’t go**. (not: I didn’t went)",
+            "pt": "Eu não fui. (e não: I didn’t went)"
+          }
+        ]
+      },
+      {
+        "padrao": "**Did you…?** · Yes, I **did**. / No, I **didn’t**.",
+        "cena": "{CLARA} remembers her graduation: she wears a graduation gown and cap and holds a diploma, smiling, on a university lawn. No text.",
+        "frases": [
+          {
+            "en": "**Did you give** your presentation? Yes, I **did**.",
+            "pt": "Você fez a sua apresentação? Sim, fiz."
+          },
+          {
+            "en": "**Did you see** the city? No, I **didn’t**.",
+            "pt": "Você viu a cidade? Não, não vi."
+          },
+          {
+            "en": "**Did you meet** any delegates?",
+            "pt": "Você conheceu algum delegado?"
+          },
+          {
+            "en": "**Did you take** notes? Yes, I **did**.",
+            "pt": "Você fez anotações? Sim, fiz."
+          },
+          {
+            "en": "**Did the meeting start** on time?",
+            "pt": "A reunião começou na hora?"
+          }
+        ]
+      },
+      {
+        "padrao": "**What did you do…?** · **Where did you go?**",
+        "cena": "{ANDREI} and {CLARA} sit at a meeting table with folders and coffee cups, the man explaining something with his hands. No text on papers.",
+        "frases": [
+          {
+            "en": "**What did you do** there?",
+            "pt": "O que você fez lá?"
+          },
+          {
+            "en": "**Where did you go** in the evening?",
+            "pt": "Aonde você foi à noite?"
+          },
+          {
+            "en": "**Who did you have** dinner with?",
+            "pt": "Com quem você jantou?"
+          },
+          {
+            "en": "**When did you get** back?",
+            "pt": "Quando você voltou?"
+          },
+          {
+            "en": "**What did you think** of the concert?",
+            "pt": "O que você achou do concerto?"
+          }
+        ]
+      }
+    ],
+    "revisao": [
+      {
+        "padrao": 0,
+        "en": "Yesterday, I **wrote** the summary.",
+        "pt": "Ontem eu escrevi o resumo."
+      },
+      {
+        "padrao": 1,
+        "en": "We **didn’t take** a taxi.",
+        "pt": "Não pegamos táxi."
+      },
+      {
+        "padrao": 2,
+        "en": "**Did you like** the hotel? Yes, I **did**.",
+        "pt": "Você gostou do hotel? Sim, gostei."
+      },
+      {
+        "padrao": 3,
+        "en": "**How long did you stay** in Brussels?",
+        "pt": "Quanto tempo você ficou em Bruxelas?"
+      }
+    ],
+    "cenaRevisao": "{CLARA} and {ANDREI} sit at a small café table near an old concert hall with columns and a round dome, holding coffee cups and laughing. No signs."
+  },
+  "conversation": [
+    {
+      "q": "Where did you go last weekend? Responda com uma frase completa.",
+      "starters": [
+        "Last weekend, I went to…",
+        "I stayed at home and…"
+      ],
+      "words": [
+        "a concert",
+        "the park",
+        "a friend’s house"
+      ]
+    },
+    {
+      "q": "What did you do at work yesterday? Diga duas coisas.",
+      "starters": [
+        "Yesterday, I…",
+        "I also…"
+      ],
+      "words": [
+        "wrote",
+        "had a meeting",
+        "read a report"
+      ]
+    },
+    {
+      "q": "Did you travel for work this year? Responda com Yes, I did ou No, I didn’t e dê um detalhe.",
+      "starters": [
+        "Yes, I did. I went to…",
+        "No, I didn’t, but…"
+      ],
+      "words": [
+        "Cluj",
+        "a conference",
+        "last month"
+      ]
+    },
+    {
+      "q": "What didn’t you have time to do last week? Use I didn’t…",
+      "starters": [
+        "I didn’t have time to…",
+        "I didn’t…"
+      ],
+      "words": [
+        "read",
+        "call",
+        "finish"
+      ]
+    },
+    {
+      "q": "When did you last go to a concert? What was it like?",
+      "starters": [
+        "I went to a concert… ago.",
+        "It was…"
+      ],
+      "words": [
+        "last month",
+        "two weeks ago",
+        "amazing"
+      ]
+    },
+    {
+      "q": "Troque os papéis. Pergunte ao colega sobre a última viagem dele: aonde foi, o que fez e como foi.",
+      "starters": [
+        "Where did you go?",
+        "What did you do there?",
+        "What was it like?"
+      ],
+      "words": [
+        "ask",
+        "listen",
+        "react"
+      ]
+    },
+    {
+      "q": "O colega disse “I didn’t went to the meeting.” Diga a frase certa, com calma.",
+      "starters": [
+        "You mean: I didn’t go…",
+        "I didn’t go to the meeting."
+      ],
+      "words": [
+        "didn’t",
+        "go"
+      ]
+    },
+    {
+      "q": "Agora um resumo de 45 segundos de uma viagem ou evento real: onde, quando, o que fez e o que não deu tempo de fazer.",
+      "starters": [
+        "Last…, I went to…",
+        "I didn’t have time to…",
+        "It was…"
+      ],
+      "words": [
+        "where",
+        "when",
+        "what",
+        "what not"
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Where did Clara go?",
+      "opts": [
+        "To Brussels.",
+        "To Bucharest.",
+        "To Cluj.",
+        "To Brazil."
+      ],
+      "a": "To Brussels.",
+      "rule": "Andrei pergunta: How was your trip to Brussels?"
+    },
+    {
+      "q": "When did Clara get back?",
+      "opts": [
+        "Last night.",
+        "Two weeks ago.",
+        "On Monday morning.",
+        "This afternoon."
+      ],
+      "a": "Last night.",
+      "rule": "Clara diz: I got back last night."
+    },
+    {
+      "q": "What did Clara do there?",
+      "opts": [
+        "She attended a conference.",
+        "She visited a school.",
+        "She went on vacation.",
+        "She met Elena."
+      ],
+      "a": "She attended a conference.",
+      "rule": "I attended a conference on cultural cooperation."
+    },
+    {
+      "q": "Did she give her presentation?",
+      "opts": [
+        "Yes, she did.",
+        "No, she didn’t.",
+        "Yes, she does.",
+        "No, she wasn’t."
+      ],
+      "a": "Yes, she did.",
+      "rule": "Pergunta com Did, resposta com did."
+    },
+    {
+      "q": "Why didn’t she see the city?",
+      "opts": [
+        "She didn’t have much free time.",
+        "It rained every day.",
+        "She was sick.",
+        "The flight was late."
+      ],
+      "a": "She didn’t have much free time.",
+      "rule": "Clara diz: I didn’t have much free time."
+    },
+    {
+      "q": "Where did she go on Tuesday evening?",
+      "opts": [
+        "To a concert.",
+        "To the embassy.",
+        "To a museum.",
+        "To the airport."
+      ],
+      "a": "To a concert.",
+      "rule": "On Tuesday, I went to a concert with two delegates."
+    },
+    {
+      "q": "Escolha a frase certa.",
+      "opts": [
+        "I didn’t went to the museum.",
+        "I didn’t go to the museum.",
+        "I not went to the museum.",
+        "I don’t went to the museum."
+      ],
+      "a": "I didn’t go to the museum.",
+      "rule": "Depois de didn’t, o verbo volta para a forma básica: didn’t go."
+    },
+    {
+      "q": "Você quer saber o que a pessoa fez na viagem. O que você pergunta?",
+      "opts": [
+        "What did you do there?",
+        "What do you did there?",
+        "What you did there?",
+        "What are you do there?"
+      ],
+      "a": "What did you do there?",
+      "rule": "No passado: What did you + verbo na forma básica?"
+    }
+  ],
+  "verbsQuiz": [
+    {
+      "q": "I ___ to Brussels last week. (fui)",
+      "ans": "went"
+    },
+    {
+      "q": "I didn’t ___ much free time. (tive)",
+      "ans": "have"
+    },
+    {
+      "q": "___ you see the city? (pergunta no passado)",
+      "ans": "Did"
+    }
+  ],
+  "speak": [
+    "<b>How was your trip?</b>",
+    "<b>I got back</b> last night.",
+    "Last week, <b>I went</b> to Brussels.",
+    "<b>I gave</b> a short presentation.",
+    "<b>I didn’t have</b> much free time.",
+    "<b>Did you see</b> the city? No, <b>I didn’t</b>.",
+    "<b>What did you do</b> there?",
+    "<b>What was it like?</b>"
+  ],
+  "traducao": [
+    {
+      "pt": "Como foi a viagem?",
+      "en": "How was your trip?",
+      "aceitas": [
+        "How was the trip?"
+      ]
+    },
+    {
+      "pt": "Voltei ontem à noite.",
+      "en": "I got back last night.",
+      "aceitas": [
+        "I came back last night.",
+        "I returned last night."
+      ]
+    },
+    {
+      "pt": "Semana passada, eu fui a Bruxelas.",
+      "en": "Last week, I went to Brussels.",
+      "aceitas": [
+        "I went to Brussels last week."
+      ]
+    },
+    {
+      "pt": "Não tive muito tempo livre.",
+      "en": "I didn’t have much free time.",
+      "aceitas": [
+        "I did not have much free time.",
+        "I didn't have a lot of free time."
+      ]
+    },
+    {
+      "pt": "Você viu a cidade?",
+      "en": "Did you see the city?",
+      "aceitas": [
+        "Did you visit the city?"
+      ]
+    },
+    {
+      "pt": "O que você fez lá?",
+      "en": "What did you do there?",
+      "aceitas": [
+        "What did you do over there?"
+      ]
+    }
+  ],
+  "lacunas": {
+    "titulo": "Clara’s trip to Brussels",
+    "texto": "Last week, Clara [[went]] to Brussels for a conference on cultural cooperation. On Tuesday, she [[gave]] a short presentation, and the delegates [[asked]] good questions. She [[didn’t have]] much free time, so she didn’t [[see]] the city. But one evening she [[had]] dinner near the Grand Place and went to a concert with two delegates. On the plane back, she [[wrote]] a summary for the report. She [[got back]] last night, tired but happy.",
+    "extras": [
+      "didn’t went",
+      "goes"
+    ]
+  },
+  "homework": {
+    "ordem": {
+      "s": "I didn’t have much free time in Brussels",
+      "w": [
+        "I",
+        "didn’t",
+        "have",
+        "much",
+        "free",
+        "time",
+        "in",
+        "Brussels"
+      ]
+    },
+    "pares": [
+      {
+        "l": "conference",
+        "r": "conferência"
+      },
+      {
+        "l": "delegate",
+        "r": "delegado"
+      },
+      {
+        "l": "summary",
+        "r": "resumo"
+      },
+      {
+        "l": "trip",
+        "r": "viagem"
+      },
+      {
+        "l": "get back",
+        "r": "voltar"
+      }
+    ],
+    "erro": {
+      "enunciado": "Corrija a frase: <em>“I didn’t saw the city.”</em>",
+      "aceitas": [
+        "i didn't see the city",
+        "i did not see the city"
+      ],
+      "dica": "Depois de didn’t, o verbo fica na forma básica: see."
+    },
+    "completar": [
+      {
+        "f": "I ___ to Brussels last week.",
+        "r": [
+          "went"
+        ],
+        "dica": "fui"
+      },
+      {
+        "f": "I didn’t ___ much free time.",
+        "r": [
+          "have"
+        ],
+        "dica": "tive (depois de didn’t)"
+      },
+      {
+        "f": "___ you see the city?",
+        "r": [
+          "Did",
+          "did"
+        ],
+        "dica": "pergunta no passado"
+      },
+      {
+        "f": "I ___ a summary on the plane.",
+        "r": [
+          "wrote"
+        ],
+        "dica": "escrevi"
+      }
+    ],
+    "compreensao": [
+      {
+        "q": "What did Clara do there?",
+        "opts": [
+          "She attended a conference.",
+          "She visited a school.",
+          "She went on vacation.",
+          "She met Elena."
+        ],
+        "a": "She attended a conference."
+      },
+      {
+        "q": "Why didn’t she see the city?",
+        "opts": [
+          "She didn’t have much free time.",
+          "It rained every day.",
+          "She was sick.",
+          "The flight was late."
+        ],
+        "a": "She didn’t have much free time."
+      }
+    ],
+    "voz": [
+      "Last week, I went to Brussels.",
+      "I didn’t have much free time."
+    ],
+    "livre": {
+      "pedido": "Em voz alta: conte em 30–45 segundos a sua última viagem ou um evento de trabalho. Diga aonde foi, o que fez e uma coisa que não deu tempo de fazer. Depois conte de novo sem ler. Para enviar por escrito, deixe só as pistas que usou.",
+      "exemplo": "Where: Cluj. When: last month. What: a workshop. Not: the old town."
+    },
+    "escrita": {
+      "titulo": "A minha última viagem (ou evento) em 5 frases",
+      "dica": "Escreva 5 frases no passado: aonde foi, quando, o que fez, uma coisa que não fez (I didn’t…) e como foi. Depois leia em voz alta.",
+      "exemplo": "Last month, I went to Cluj.\nI attended a workshop on education.\nI gave a short talk.\nI didn’t see the old town.\nIt was a great trip."
+    }
+  },
+  "preparacao": {
+    "aquecimento": "Pense numa viagem ou num evento recente. Aonde você foi? O que fez lá? Escolha três palavras em inglês; não escreva um roteiro.",
+    "exemplo": "Last month · Cluj · a workshop. Now say it: Last month, I went to Cluj."
+  },
+  "patternArt": "diplomacy01",
+  "speakingLab": {
+    "title": "Speaking Lab · Conte o que aconteceu",
+    "intro": "Responda com uma frase no passado. Acrescente um detalhe. Devolva uma pergunta com Did you…? Se travar, diga “Let me think for a second.” e continue.",
+    "rounds": [
+      {
+        "label": "1 · Sim ou não, e um detalhe · 5 min",
+        "text": "O colega pergunta: Did you travel last month? Did you go to a concert this year? Did you read the news yesterday? Responda Yes, I did ou No, I didn’t e acrescente um detalhe no passado. Na segunda rodada, o colega pergunta mais rápido."
+      },
+      {
+        "label": "2 · Descubra a viagem · 7 min",
+        "text": "Quem viajou lê o cartão em segredo. O colega descobre tudo com perguntas: Where did you go? When did you get back? What did you do? What didn’t you do? Depois troquem os papéis.",
+        "cards": [
+          {
+            "label": "Só para quem viajou",
+            "text": "Last week · Geneva · a UN meeting · gave a short talk · didn’t see the lake."
+          },
+          {
+            "label": "Novo cartão para trocar os papéis",
+            "text": "Two weeks ago · Vienna · a conference on energy · had dinner with delegates · didn’t visit the museum."
+          }
+        ]
+      },
+      {
+        "label": "3 · A minha viagem em 45 segundos · 8 min",
+        "text": "Conte uma viagem ou um evento real. Use pelo menos 4 verbos diferentes no passado e uma frase com I didn’t… Na segunda rodada, o colega interrompe com uma pergunta surpresa.",
+        "cards": [
+          {
+            "label": "Só para quem faz a pergunta surpresa",
+            "text": "Sorry, did you say Tuesday or Thursday? And what did you think of the food?"
+          }
+        ]
+      }
+    ],
+    "outro": "Meta da rodada final: 4 verbos no passado, 1 frase com I didn’t… e 1 resposta a uma pergunta com Did you…? Não precisa falar perfeito; precisa fazer a conversa continuar."
+  }
+}
