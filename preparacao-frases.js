@@ -80,9 +80,9 @@
     const bloco = document.createElement('details');
     bloco.className = 'mb-4 bg-white rounded-[2rem] p-5 shadow-sm';
     bloco.innerHTML = `
-      <summary class="cursor-pointer font-extrabold text-violet-800 py-2">Aquecimento · Complete ${lista.length} frases</summary>
+      <summary class="cursor-pointer py-2 list-none [&::-webkit-details-marker]:hidden"><span class="block text-[11px] font-extrabold uppercase tracking-[0.08em] text-pink-500">Aquecimento opcional</span><span class="block mt-1 text-lg font-extrabold text-navy">Complete ${lista.length} frases ›</span></summary>
       <p class="text-sm text-slate-600">Toque na opção que combina com a dica. Este treino é opcional.</p>
-      <p class="mt-4 text-xs font-extrabold uppercase text-pink-700" data-contador></p>
+      <p class="mt-4 text-[11px] font-extrabold uppercase tracking-[0.08em] text-pink-500" data-contador></p>
       <p class="mt-1 font-bold" data-pista></p>
       <p class="my-3 text-xl font-black" lang="en" tabindex="-1" data-frase></p>
       <div class="grid gap-2" lang="en" data-escolhas></div>
