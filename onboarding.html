@@ -317,12 +317,18 @@
             </button>
           </div>
           <section id="daily-reminder" hidden aria-label="Lembrete de prática"
-                   class="mt-4 rounded-2xl border border-emerald-300/30 bg-emerald-900/40 p-4 text-white">
-            <h3 class="font-bold">Quer um lembrete para praticar?</h3>
-            <p id="reminder-status" role="status" class="mt-1 text-sm text-emerald-50">É opcional. Você pode continuar sem ativar.</p>
-            <div id="reminder-actions" hidden class="mt-3">
-              <button type="button" id="reminder-enable" class="w-full rounded-xl bg-emerald-300 py-3 text-sm font-bold text-emerald-950 hover:bg-emerald-200">Ativar lembretes</button>
-              <button type="button" id="reminder-later" class="w-full pt-3 pb-2 text-sm font-bold text-white hover:underline">Agora não</button>
+                   class="mt-4 rounded-[1.5rem] bg-white/10 p-5 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
+            <div class="flex items-start gap-3">
+              <span class="text-2xl leading-none" aria-hidden="true">🔔</span>
+              <div class="flex-1 min-w-0">
+                <p class="text-[11px] font-extrabold uppercase tracking-[0.08em] text-emerald-300">Opcional</p>
+                <h3 class="mt-0.5 font-extrabold text-white">Quer um lembrete para praticar?</h3>
+                <p id="reminder-status" role="status" class="mt-1 text-sm leading-relaxed text-white/70">É opcional. Você pode continuar sem ativar.</p>
+              </div>
+            </div>
+            <div id="reminder-actions" hidden class="mt-4 flex flex-col gap-1">
+              <button type="button" id="reminder-enable" class="w-full rounded-full bg-white py-3 text-sm font-extrabold text-navy transition-transform hover:bg-emerald-50 active:scale-[0.98]">Ativar lembretes</button>
+              <button type="button" id="reminder-later" class="w-full rounded-full py-2.5 text-sm font-bold text-white/80 hover:text-white">Agora não</button>
             </div>
           </section>
         </div>
