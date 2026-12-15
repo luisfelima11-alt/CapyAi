@@ -26,17 +26,22 @@
   .nb-chip.ativo{background:#ec4899;color:#fff}
   .nb-btn{border-radius:9999px;font-weight:900;transition:transform .1s}
   .nb-ctx mark{background:#fce7f3;color:#be185d;border-radius:.35rem;padding:0 .15rem}
-  #nb-add,#nb-new button{min-height:46px;border-radius:99px;font-weight:800;padding:10px 18px}
-  #nb-add{background:#fff;color:#361844;margin-top:18px}
-  #nb-new:not([hidden]){display:grid;gap:14px;background:#fff;color:#28163e;border-radius:24px;padding:20px;margin-top:16px}
-  #nb-new label{display:grid;gap:6px;min-width:0;font-size:14px;font-weight:800}
-  #nb-new input,#nb-new select{width:100%;min-width:0;min-height:46px;background-color:#faf8ff;border:1px solid #c9bfdb;border-radius:14px;padding:10px 12px;color:#251339;font-size:16px;font-weight:500}
-  #nb-new select{padding-right:34px}
-  #nb-new input::placeholder{color:#70657f}
-  #nb-new :focus-visible{outline:3px solid #7c3aed;outline-offset:1px}
+  /* Formulário no padrão da Capy: pílulas, campos preenchidos sem linha de borda,
+     foco com brilho rosa e o rosa oficial (#EC4899) na ação principal. */
+  #nb-add,#nb-new button{min-height:48px;border-radius:9999px;font-weight:800;padding:10px 20px;transition:transform .1s,background-color .15s}
+  #nb-add:active,#nb-new button:active{transform:scale(.98)}
+  #nb-add{background:#fff;color:#001f3f;margin-top:18px;box-shadow:0 10px 32px -14px rgba(0,0,0,.45)}
+  #nb-new:not([hidden]){display:grid;gap:14px;background:#fff;color:#1a1c1e;border-radius:2rem;padding:22px;margin-top:16px;box-shadow:0 18px 40px -18px rgba(0,0,0,.4)}
+  #nb-new label{display:grid;gap:6px;min-width:0;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#43474e}
+  #nb-new input,#nb-new select{width:100%;min-width:0;min-height:48px;background-color:#f4f3f6;border:0;border-radius:1.25rem;padding:10px 16px;color:#1a1c1e;font-size:16px;font-weight:600;letter-spacing:0;text-transform:none;transition:background-color .15s,box-shadow .15s}
+  #nb-new select{padding-right:36px}
+  #nb-new input::placeholder{color:#74777f;font-weight:500}
+  #nb-new input:focus,#nb-new select:focus{outline:none;background-color:#fff;box-shadow:0 0 0 3px rgba(236,72,153,.35)}
+  #nb-new button:focus-visible,#nb-add:focus-visible{outline:3px solid #f9a8d4;outline-offset:2px}
   #nb-new-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-  #nb-cancel{background:#f3eff9}
-  #nb-submit{background:#a51459;color:white}
+  #nb-cancel{background:#f4f3f6;color:#001f3f}
+  #nb-submit{background:#ec4899;color:#fff}
+  #nb-submit:hover{background:#db2777}
   #nb-new[aria-busy=true]{opacity:.75}
   #nb-result:not(:empty){margin-top:12px;font-size:15px;font-weight:700}
   #nb-result,.nb-palavra,#nb-cartao{overflow-wrap:anywhere}
