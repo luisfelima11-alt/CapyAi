@@ -3,16 +3,6 @@
 const { test, expect } = require('playwright/test');
 
 const ALUNA = { id: 'aluna-teste', name: 'Ana Souza', email: 'ana@example.test', role: 'student' };
-const HISTORIA = {
-  title: 'First Day at Work', emoji: '💼',
-  sentences: ['Ana starts a <b>new</b> job.', 'She meets her team.', 'They have coffee.', 'Her boss is kind.', 'She goes home happy.'],
-  moral: 'New places get easier.',
-  questions: [
-    { q: 'Who starts a job?', options: ['Ana', 'Yara', 'Bob', 'Lia'], correct: 'Ana', explanation: 'A primeira frase diz.' },
-    { q: 'What do they drink?', options: ['Tea', 'Coffee', 'Juice', 'Water'], correct: 'Coffee', explanation: 'Eles tomam café.' },
-    { q: 'How is the boss?', options: ['Kind', 'Angry', 'Late', 'Tired'], correct: 'Kind', explanation: 'O chefe é gentil.' },
-  ],
-};
 const envelope = obj => ({ candidates: [{ content: { parts: [{ text: typeof obj === 'string' ? obj : JSON.stringify(obj) }] } }] });
 
 async function preparar(page, rotas) {
