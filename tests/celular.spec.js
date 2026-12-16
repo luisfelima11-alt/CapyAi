@@ -65,9 +65,11 @@ test('lessons.html: a última opção do Quiz não fica embaixo da Yara', async 
 test('celular: o menu "Explorar" leva à Minha conta', async ({ page }) => {
   await entrar(page, '/classes.html');
   await page.tap('nav.md\\:hidden >> text=Explorar');
-  const link = page.locator('#more-sheet a[href="account.html"]');
+  await page.waitForURL(/\/explorar\.html$/);
+  const link = page.locator('.ex-conta a[href="account.html"]');
   await expect(link).toBeVisible();
-  await page.waitForTimeout(400);   // a folha sobe com animação
+  await link.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
   const tocavel = await link.evaluate(el => {
     const r = el.getBoundingClientRect();
     return r.bottom <= innerHeight && el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
@@ -151,10 +153,7 @@ test('Pavilhão de Jogos: o "Explorar" do menu de baixo abre no toque', async ({
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   });
   await page.touchscreen.tap(centro.x, centro.y);   // o dedo cai no meio do botão
-  await expect.poll(() => page.evaluate(() => {
-    const r = document.getElementById('more-sheet').getBoundingClientRect();
-    return r.top < innerHeight - 100;
-  })).toBe(true);
+  await page.waitForURL(/\/explorar\.html$/);
 });
 
 // Teste "como aluno no iPhone" (7/dez): a página do curso Agro rolava 1 px
