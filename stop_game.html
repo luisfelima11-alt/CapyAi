@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html class="dark" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta http-equiv="Pragma" content="no-cache"/>
+<meta http-equiv="Expires" content="0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>STOP! em Inglês — Roleta &amp; Placar · Capy English</title>
+<meta name="description" content="Jogo STOP! (Adedonha) em inglês para jogar em grupo ou na aula: roleta animada com som, 52 temas sem repetição, sorteador de letra, cronômetro, placar por rodada e ranking ao vivo."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+  body {
+    background: radial-gradient(circle at top left, #0a2a54 0%, #001f3f 55%, #021126 100%);
+    color: #f8fafc;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    overflow-x: hidden;
+  }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+  }
+  .cat-chip {
+    transition: all 0.16s ease;
+  }
+  .cat-chip.active {
+    background: rgba(236, 72, 153, 0.28);
+    border-color: #f472b6;
+    color: #fdf2f8;
+    box-shadow: 0 0 16px rgba(236, 72, 153, 0.25);
+  }
+  .audience-btn {
+    transition: all 0.2s ease;
+  }
+  .audience-btn.active-adult {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(236, 72, 153, 0.25));
+    border-color: #fbbf24;
+    color: #fff;
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.25);
+  }
+  .audience-btn.active-kids {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(244, 114, 182, 0.35), rgba(250, 204, 21, 0.3));
+    border-color: #38bdf8;
+    color: #fff;
+    box-shadow: 0 0 26px rgba(56, 189, 248, 0.35);
+  }
+  .roulette-viewport.kids-theme {
+    background: linear-gradient(180deg, rgba(14, 34, 72, 0.92) 0%, rgba(56, 189, 248, 0.22) 50%, rgba(14, 34, 72, 0.92) 100%);
+    border-color: rgba(56, 189, 248, 0.65);
+  }
+  /* Roulette Drum Window */
+  .roulette-viewport {
+    position: relative;
+    overflow: hidden;
+    height: 186px;
+    border-radius: 1.5rem;
+    background: linear-gradient(180deg, rgba(2, 12, 27, 0.92) 0%, rgba(15, 23, 58, 0.65) 50%, rgba(2, 12, 27, 0.92) 100%);
+    border: 2px solid rgba(251, 191, 36, 0.35);
+    box-shadow: inset 0 18px 28px rgba(0, 0, 0, 0.7), inset 0 -18px 28px rgba(0, 0, 0, 0.7), 0 12px 40px rgba(0, 0, 0, 0.45);
+  }
+  .roulette-viewport.spinning {
+    border-color: rgba(244, 114, 182, 0.85);
+    box-shadow: inset 0 18px 28px rgba(0, 0, 0, 0.7), inset 0 -18px 28px rgba(0, 0, 0, 0.7), 0 0 34px rgba(236, 72, 153, 0.35);
+  }
+  .roulette-viewport.winner-glow {
+    border-color: #fbbf24;
+    box-shadow: inset 0 12px 24px rgba(0, 0, 0, 0.55), inset 0 -12px 24px rgba(0, 0, 0, 0.55), 0 0 42px rgba(251, 191, 36, 0.42);
+  }
+  .roulette-center-band {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 76px;
+    transform: translateY(-50%);
+    background: linear-gradient(90deg, rgba(251, 191, 36, 0.14), rgba(236, 72, 153, 0.16), rgba(251, 191, 36, 0.14));
+    border-top: 2px solid rgba(251, 191, 36, 0.65);
+    border-bottom: 2px solid rgba(251, 191, 36, 0.65);
+    pointer-events: none;
+    z-index: 5;
+  }
+  .roulette-pointer-left, .roulette-pointer-right {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .roulette-pointer-left {
+    left: 6px;
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    border-left: 14px solid #fbbf24;
+    filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.8));
+  }
+  .roulette-pointer-right {
+    right: 6px;
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    border-right: 14px solid #fbbf24;
+    filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.8));
+  }
+  .roulette-slot {
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 32px;
+    transition: transform 0.08s ease, opacity 0.08s ease;
+  }
+  .roulette-slot.center-slot {
+    height: 62px;
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  .roulette-slot.side-slot {
+    opacity: 0.34;
+    transform: scale(0.9);
+  }
+  @keyframes winnerPop {
+    0% { transform: scale(0.92); }
+    45% { transform: scale(1.08); }
+    100% { transform: scale(1.03); }
+  }
+  .winner-pop {
+    animation: winnerPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes letterSpinPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+  .letter-spinning {
+    animation: letterSpinPulse 0.16s ease infinite;
+  }
+  button:focus-visible, input:focus-visible {
+    outline: 3px solid #f472b6;
+    outline-offset: 2px;
+  }
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
+<script src="analytics.js?v=ga1" defer></script>
+</head>
+<body class="min-h-screen pb-20">
+
+<!-- Top Floating Controls -->
+<div class="sticky top-0 z-40 bg-[#001a35]/85 backdrop-blur-xl border-b border-white/10">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button type="button" onclick="capyVoltar()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-white transition">
+        <span>←</span><span>Jogos</span>
+      </button>
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🛑</span>
+        <div>
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-white leading-none">STOP! em Inglês</h1>
+          <p class="text-[11px] text-slate-300 font-semibold">Roleta de Temas · Placar &amp; Ranking Multiplayer</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <span id="round-header-pill" class="px-3.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 font-black text-xs">
+        🎯 Rodada 1
+      </span>
+      <span id="remaining-topics-pill" class="px-3 py-1.5 rounded-full bg-white/8 border border-white/15 text-slate-200 font-bold text-xs">
+        52 / 52 temas
+      </span>
+      <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-white transition" title="Ligar ou silenciar efeitos sonoros">
+        🔊 Som ON
+      </button>
+      <button type="button" onclick="openPodiumModal()" class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-xs transition shadow">
+        🏆 Ver Pódio
+      </button>
+      <button type="button" onclick="confirmResetMatch()" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-rose-500/20 border border-white/15 hover:border-rose-400/40 text-slate-300 hover:text-rose-200 font-bold text-xs transition">
+        🔄 Nova Partida
+      </button>
+    </div>
+  </div>
+</div>
+
+<main class="max-w-6xl mx-auto px-4 pt-6 flex flex-col gap-6">
+
+  <!-- Audience Mode Switcher: Adultos & Jovens vs STOP para Crianças -->
+  <section class="glass-card rounded-3xl p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <button id="btn-mode-adult" type="button" onclick="setAudienceMode('adult')"
+            class="audience-btn active-adult rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-left flex items-center gap-3.5">
+      <span class="text-3xl shrink-0">🎓</span>
+      <div class="min-w-0">
+        <p class="font-black text-sm sm:text-base text-white leading-tight">STOP Jovens &amp; Adultos</p>
+        <p class="text-[11px] sm:text-xs text-slate-300 font-semibold mt-0.5">52 temas (Cotidiano, Viagem, Trabalho, Agro &amp; Tech) · Letras A–Z</p>
+      </div>
+    </button>
+    <button id="btn-mode-kids" type="button" onclick="setAudienceMode('kids')"
+            class="audience-btn rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-left flex items-center gap-3.5 hover:border-sky-400/50">
+      <span class="text-3xl shrink-0">🎈</span>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <p class="font-black text-sm sm:text-base text-white leading-tight">STOP para Crianças</p>
+          <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-sky-400 text-slate-950">KIDS</span>
+        </div>
+        <p class="text-[11px] sm:text-xs text-sky-200/90 font-semibold mt-0.5">36 temas divertidos (Animais, Cores, Desenhos, Doces, Heróis) · Letras fáceis!</p>
+      </div>
+    </button>
+  </section>
+
+  <!-- Participantes Quick Bar / Add Players -->
+  <section class="glass-card rounded-3xl p-5 flex flex-col gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
+          <span>👥</span>
+          <span>Participantes da Partida</span>
+          <span id="players-count-badge" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-200 border border-pink-400/30">0 jogadores</span>
+        </h2>
+        <p class="text-xs text-slate-400 mt-0.5">Adicione quem vai jogar (2 a 16 pessoas) — você pode incluir novos participantes a qualquer momento.</p>
+      </div>
+      <div class="flex gap-2 w-full sm:w-auto">
+        <input id="new-player-input" type="text" maxlength="24" placeholder="Nome do participante..."
+               class="flex-1 sm:w-56 rounded-2xl bg-slate-950/60 border border-white/20 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:border-pink-400 focus:ring-0"/>
+        <button id="btn-add-player" type="button" onclick="addPlayerFromInput()"
+                class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-violet-600 hover:from-pink-400 hover:to-violet-500 text-white font-black text-sm shadow-lg shadow-pink-500/25 transition active:scale-95 shrink-0">
+          + Adicionar
+        </button>
+      </div>
+    </div>
+
+    <div id="players-chip-row" class="flex flex-wrap gap-2"></div>
+  </section>
+
+  <!-- Main Two-Column Arena: Left = Roulette + Letter + Timer | Right = Round Scoring + Live Ranking -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT COLUMN: ROULETTE & ROUND CONTROLS (7 cols) -->
+    <section class="lg:col-span-7 flex flex-col gap-5">
+
+      <!-- Topic Filter & Custom Topic -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span id="roulette-mode-eyebrow" class="text-[11px] font-black uppercase tracking-wider text-amber-300">Roleta de Temas (Sem Repetição)</span>
+            <h2 class="text-xl font-black text-white mt-0.5">Sorteie o Tema da <span id="roulette-round-num" class="text-amber-300">Rodada 1</span></h2>
+          </div>
+          <button type="button" onclick="resetUsedTopics()" class="text-xs font-bold px-3 py-1.5 rounded-full bg-white/8 hover:bg-white/15 border border-white/15 text-slate-200 transition">
+            ♻️ Embaralhar usados
+          </button>
+        </div>
+
+        <!-- Category Chips (renderizadas dinamicamente conforme Modo Adulto ou Kids) -->
+        <div id="category-chips" class="flex flex-wrap gap-1.5"></div>
+
+        <!-- Animated Roulette Drum -->
+        <div id="roulette-viewport" class="roulette-viewport">
+          <div class="roulette-center-band"></div>
+          <div class="roulette-pointer-left"></div>
+          <div class="roulette-pointer-right"></div>
+          <div class="h-full flex flex-col justify-center">
+            <div id="slot-top" class="roulette-slot side-slot text-slate-300 text-sm sm:text-base font-bold truncate"></div>
+            <div id="slot-center" class="roulette-slot center-slot text-white text-lg sm:text-2xl font-black text-center">
+              <span>🎰 Clique em “Girar Roleta” para sortear!</span>
+            </div>
+            <div id="slot-bottom" class="roulette-slot side-slot text-slate-300 text-sm sm:text-base font-bold truncate"></div>
+          </div>
+        </div>
+
+        <!-- Active Topic Details Card (shown after spin stops) -->
+        <div id="topic-detail-card" class="hidden rounded-2xl bg-gradient-to-br from-amber-500/15 via-pink-500/10 to-violet-500/15 border border-amber-400/35 p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span id="detail-cat-pill" class="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/35"></span>
+                <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">✓ Marcado como sorteado</span>
+              </div>
+              <h3 id="detail-en" class="text-xl sm:text-2xl font-black text-white"></h3>
+              <p id="detail-pt" class="text-xs sm:text-sm text-amber-200 font-bold mt-0.5"></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="speakCurrentTopic()" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-sky-200 text-xs font-extrabold flex items-center gap-1 transition">
+                <span>🔊</span><span>Ouvir</span>
+              </button>
+              <button id="btn-toggle-examples" type="button" onclick="toggleExamples()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-100 text-xs font-extrabold transition">
+                💡 Exemplos
+              </button>
+            </div>
+          </div>
+          <div id="detail-examples-box" class="hidden rounded-xl bg-slate-950/50 border border-white/10 px-3.5 py-2.5 text-xs text-emerald-200 font-semibold"></div>
+        </div>
+
+        <!-- Spin Action Buttons -->
+        <div class="grid sm:grid-cols-2 gap-3">
+          <button id="btn-spin-topic" type="button" onclick="spinTopicRoulette(false)"
+                  class="py-4 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-pink-500 hover:from-amber-300 hover:to-pink-400 text-slate-950 font-black text-base shadow-xl shadow-orange-500/25 transition active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50">
+            <span class="text-xl">🎰</span>
+            <span>Girar Roleta de Tema</span>
+          </button>
+          <button id="btn-spin-both" type="button" onclick="spinTopicRoulette(true)"
+                  class="py-4 px-5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-black text-sm sm:text-base transition active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50">
+            <span class="text-xl">⚡</span>
+            <span>Sortear Tema + Letra</span>
+          </button>
+        </div>
+
+        <!-- Add Custom Topic Inline -->
+        <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row gap-2">
+          <input id="custom-topic-input" type="text" maxlength="60" placeholder="Adicionar tema próprio à roleta (ex.: Things in a Backpack)..."
+                 class="flex-1 rounded-xl bg-slate-950/50 border border-white/15 px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-400 focus:border-amber-400 focus:ring-0"/>
+          <button type="button" onclick="addCustomTopic()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-amber-200 transition shrink-0">
+            + Incluir Tema
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Letter Roulette & Round Timer (Classic STOP!) -->
+      <div class="grid sm:grid-cols-2 gap-4">
+        <!-- Letter Spinner -->
+        <div class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-black uppercase tracking-wider text-violet-300">Letra da Rodada (Opcional)</span>
+            <button type="button" onclick="resetUsedLetters()" class="text-[11px] font-bold text-slate-400 hover:text-white">Resetar A–Z</button>
+          </div>
+          <div class="flex items-center justify-between gap-4">
+            <div id="letter-display" class="w-20 h-20 rounded-2xl bg-gradient-to-br from-violet-600/35 to-pink-600/35 border-2 border-violet-400/50 flex items-center justify-center text-5xl font-black text-white shadow-lg">
+              ?
+            </div>
+            <div class="flex-1 flex flex-col gap-2">
+              <button id="btn-spin-letter" type="button" onclick="spinLetterRoulette()"
+                      class="w-full py-2.5 px-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-black text-xs sm:text-sm transition active:scale-95">
+                🔤 Sortear Letra
+              </button>
+              <p id="letters-left-label" class="text-[11px] text-slate-400 font-semibold text-center">26 letras disponíveis</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Round Timer + Big STOP! Button -->
+        <div class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-black uppercase tracking-wider text-rose-300">Cronômetro da Rodada</span>
+            <div class="flex gap-1" id="timer-presets">
+              <button type="button" onclick="setTimerDuration(30)" data-sec="30" class="timer-preset text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">30s</button>
+              <button type="button" onclick="setTimerDuration(60)" data-sec="60" class="timer-preset text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-pink-500 text-white">60s</button>
+              <button type="button" onclick="setTimerDuration(90)" data-sec="90" class="timer-preset text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">90s</button>
+              <button type="button" onclick="setTimerDuration(120)" data-sec="120" class="timer-preset text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">2m</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <div id="timer-display" class="text-4xl font-black tracking-tight text-white tabular-nums">01:00</div>
+            <div class="flex gap-2">
+              <button id="btn-timer-start" type="button" onclick="toggleTimer()" class="px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition">
+                ▶ Iniciar
+              </button>
+              <button type="button" onclick="triggerStopHorn()" class="px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs shadow-lg shadow-rose-600/30 transition active:scale-95">
+                🛑 STOP!
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Round History -->
+      <div class="glass-card rounded-3xl p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black text-white flex items-center gap-2">
+            <span>📜</span>
+            <span>Histórico de Rodadas</span>
+          </h3>
+          <span id="history-count-label" class="text-xs font-bold text-slate-400">0 concluídas</span>
+        </div>
+        <div id="round-history-list" class="flex flex-col gap-2 max-h-60 overflow-y-auto pr-1"></div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN: ROUND SCORING + LIVE RANKING (5 cols) -->
+    <section class="lg:col-span-5 flex flex-col gap-5">
+
+      <!-- Manual Round Scoring Panel -->
+      <div class="glass-card rounded-3xl p-5 flex flex-col gap-4 border-amber-400/25">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-black uppercase tracking-wider text-emerald-300">Pontuação Manual</span>
+            <h2 class="text-lg font-black text-white">Pontos da <span id="scoring-round-label" class="text-amber-300">Rodada 1</span></h2>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/8 text-slate-300">Anote e feche a rodada</span>
+        </div>
+
+        <div id="round-scoring-list" class="flex flex-col gap-2.5"></div>
+
+        <button id="btn-commit-round" type="button" onclick="commitCurrentRound()"
+                class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-emerald-500/25 transition active:scale-[0.98]">
+          ✅ Salvar Pontos &amp; Ir para Rodada 2 →
+        </button>
+      </div>
+
+      <!-- Live Leaderboard / Ranking -->
+      <div class="glass-card rounded-3xl p-5 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-black uppercase tracking-wider text-amber-300">Classificação Atualizada</span>
+            <h2 class="text-lg font-black text-white flex items-center gap-2">
+              <span>🏆</span>
+              <span>Ranking Geral</span>
+            </h2>
+          </div>
+          <span id="ranking-round-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">Rodada 1</span>
+        </div>
+
+        <div id="ranking-list" class="flex flex-col gap-2.5"></div>
+      </div>
+
+    </section>
+
+  </div>
+</main>
+
+<!-- Podium / Winner Celebration Modal -->
+<div id="podium-modal" class="hidden fixed inset-0 z-[120] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="bg-[#061c38] border-2 border-amber-400/45 rounded-[2rem] w-full max-w-lg p-6 sm:p-8 text-center shadow-2xl flex flex-col gap-5">
+    <div class="text-5xl">🏆</div>
+    <div>
+      <p class="text-xs font-black uppercase tracking-widest text-amber-300">Resultado do STOP! em Inglês</p>
+      <h2 id="podium-title" class="text-2xl sm:text-3xl font-black text-white mt-1">Pódio da Partida</h2>
+      <p id="podium-sub" class="text-xs sm:text-sm text-slate-300 mt-1"></p>
+    </div>
+    <div id="podium-list" class="flex flex-col gap-2.5 text-left"></div>
+    <div class="flex flex-wrap justify-center gap-3 pt-2">
+      <button type="button" onclick="closePodiumModal()" class="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 font-extrabold text-sm text-white">
+        Continuar Jogando
+      </button>
+      <button type="button" onclick="closePodiumModal(); confirmResetMatch();" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950 font-black text-sm">
+        🔄 Nova Partida
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="capy-skins.js?v=skins1"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
+<script src="streak-overlay.js?v=land1"></script>
+<script src="components.js?v=seg7"></script>
+<script src="celebration.js?v=cel3"></script>
+<script>
+// ── Banco com 52 Temas Reais em Inglês (sem repetição) ───────────────────────
+const BASE_TOPICS = [
+  // Starter A1-A2 (14)
+  { id: 't01', cat: 'starter', emoji: '🍎', en: 'Fruits & Food', pt: 'Frutas e comidas', ex: 'Apple, Avocado, Bread, Cheese, Strawberry' },
+  { id: 't02', cat: 'starter', emoji: '🦁', en: 'Animals', pt: 'Animais', ex: 'Bear, Capybara, Dolphin, Eagle, Fox' },
+  { id: 't03', cat: 'starter', emoji: '🎨', en: 'Colors & Shapes', pt: 'Cores e formas', ex: 'Blue, Crimson, Circle, Square, Yellow' },
+  { id: 't04', cat: 'starter', emoji: '👕', en: 'Clothes & Accessories', pt: 'Roupas e acessórios', ex: 'Jacket, Sneakers, Watch, Hat, Scarf' },
+  { id: 't05', cat: 'starter', emoji: '🖐️', en: 'Parts of the Body', pt: 'Partes do corpo', ex: 'Shoulder, Knee, Elbow, Wrist, Finger' },
+  { id: 't06', cat: 'starter', emoji: '👨‍👩‍👧', en: 'Family & People', pt: 'Família e pessoas', ex: 'Cousin, Neighbor, Nephew, Boss, Friend' },
+  { id: 't07', cat: 'starter', emoji: '🍳', en: 'Things in a Kitchen', pt: 'Coisas na cozinha', ex: 'Blender, Knife, Kettle, Spoon, Frying pan' },
+  { id: 't08', cat: 'starter', emoji: '🎒', en: 'School & Desk Items', pt: 'Objetos de estudo / mesa', ex: 'Notebook, Highlighter, Eraser, Folder, Charger' },
+  { id: 't09', cat: 'starter', emoji: '⛈️', en: 'Weather & Nature', pt: 'Clima e natureza', ex: 'Thunderstorm, Rainbow, Breeze, Fog, Mountain' },
+  { id: 't10', cat: 'starter', emoji: '🥤', en: 'Drinks & Beverages', pt: 'Bebidas', ex: 'Coffee, Orange juice, Sparkling water, Iced tea, Smoothie' },
+  { id: 't11', cat: 'starter', emoji: '⚽', en: 'Sports & Hobbies', pt: 'Esportes e passatempos', ex: 'Swimming, Cycling, Chess, Photography, Hiking' },
+  { id: 't12', cat: 'starter', emoji: '🛋️', en: 'Rooms & Furniture', pt: 'Cômodos e móveis', ex: 'Wardrobe, Balcony, Armchair, Bookshelf, Rug' },
+  { id: 't13', cat: 'starter', emoji: '🎉', en: 'Holidays & Celebrations', pt: 'Feriados e comemorações', ex: 'Birthday, Barbecue, Fireworks, Toast, Gift' },
+  { id: 't14', cat: 'starter', emoji: '🏃', en: 'Everyday Action Verbs', pt: 'Verbos de ação do dia a dia', ex: 'Wake up, Drive, Cook, Listen, Build' },
+
+  // Intermediate B1-B2 (14)
+  { id: 't15', cat: 'intermediate', emoji: '👩‍⚕️', en: 'Jobs & Professions', pt: 'Profissões e cargos', ex: 'Architect, Engineer, Nurse, Accountant, Developer' },
+  { id: 't16', cat: 'intermediate', emoji: '🌍', en: 'Countries & Famous Cities', pt: 'Países e cidades famosas', ex: 'Canada, Lisbon, Tokyo, Argentina, Switzerland' },
+  { id: 't17', cat: 'intermediate', emoji: '✨', en: 'Personality Adjectives', pt: 'Características de personalidade', ex: 'Reliable, Stubborn, Outgoing, Creative, Humble' },
+  { id: 't18', cat: 'intermediate', emoji: '😊', en: 'Emotions & Moods', pt: 'Emoções e estados de espírito', ex: 'Relieved, Overwhelmed, Grateful, Anxious, Proud' },
+  { id: 't19', cat: 'intermediate', emoji: '🎬', en: 'Movies, Series & Music Genres', pt: 'Filmes, séries e estilos musicais', ex: 'Thriller, Documentary, Jazz, Soundtrack, Episode' },
+  { id: 't20', cat: 'intermediate', emoji: '🧹', en: 'Household Chores', pt: 'Tarefas de casa', ex: 'Do the laundry, Vacuum, Wash the dishes, Iron, Sweep' },
+  { id: 't21', cat: 'intermediate', emoji: '🥗', en: 'Healthy Habits', pt: 'Hábitos saudáveis', ex: 'Stretch, Hydrate, Meditate, Jogging, Sleep well' },
+  { id: 't22', cat: 'intermediate', emoji: '😅', en: 'Common Excuses & Problems', pt: 'Desculpas e imprevistos comuns', ex: 'Traffic jam, Dead battery, Overslept, Forgot my keys, Flat tire' },
+  { id: 't23', cat: 'intermediate', emoji: '📱', en: 'Apps, Brands & Tech', pt: 'Apps, marcas e tecnologia', ex: 'Podcast, Browser, Notification, Cloud, Password' },
+  { id: 't24', cat: 'intermediate', emoji: '🏕️', en: 'Weekend Activities', pt: 'Atividades de fim de semana', ex: 'Road trip, Brunch, Hang out, Gardening, Concert' },
+  { id: 't25', cat: 'intermediate', emoji: '⏪', en: 'Past Tense Irregular Verbs', pt: 'Verbos irregulares no passado', ex: 'Bought, Spoke, Driven, Caught, Thought' },
+  { id: 't26', cat: 'intermediate', emoji: '🛒', en: 'Supermarket & Shopping', pt: 'Supermercado e compras', ex: 'Receipt, Discount, Aisle, Checkout, Cart' },
+  { id: 't27', cat: 'intermediate', emoji: '🏙️', en: 'Places in a City', pt: 'Lugares na cidade', ex: 'Pharmacy, Bakery, Library, Stadium, Crossroads' },
+  { id: 't28', cat: 'intermediate', emoji: '💡', en: 'Things You Cannot Live Without', pt: 'Coisas sem as quais você não vive', ex: 'Wi-Fi, Sunglasses, Coffee maker, Headphones, Passport' },
+
+  // Work & Travel (12)
+  { id: 't29', cat: 'work_travel', emoji: '✈️', en: 'Things at an Airport', pt: 'Coisas em um aeroporto', ex: 'Boarding pass, Customs, Gate, Layover, Baggage claim' },
+  { id: 't30', cat: 'work_travel', emoji: '🧳', en: 'Items Inside a Suitcase', pt: 'Itens dentro de uma mala', ex: 'Adapter, Toothbrush, Sunscreen, Sneakers, Documents' },
+  { id: 't31', cat: 'work_travel', emoji: '🏨', en: 'Hotel & Restaurant Words', pt: 'Vocabulário de hotel e restaurante', ex: 'Reservation, Tip, Menu, Front desk, Check-out' },
+  { id: 't32', cat: 'work_travel', emoji: '💼', en: 'Office & Online Meetings', pt: 'Escritório e reuniões online', ex: 'Deadline, On mute, Share screen, Agenda, Follow-up' },
+  { id: 't33', cat: 'work_travel', emoji: '🎤', en: 'Job Interview Words', pt: 'Palavras para entrevista de emprego', ex: 'Strengths, Leadership, Teamwork, Experience, Salary' },
+  { id: 't34', cat: 'work_travel', emoji: '📊', en: 'Business & Finance', pt: 'Negócios e finanças', ex: 'Budget, Profit, Invoice, Strategy, Negotiation' },
+  { id: 't35', cat: 'work_travel', emoji: '🚆', en: 'Transportation & Directions', pt: 'Transportes e direções', ex: 'Subway, Roundabout, Shuttle, Ferry, Detour' },
+  { id: 't36', cat: 'work_travel', emoji: '🗽', en: 'Tourist Attractions', pt: 'Pontos turísticos e passeios', ex: 'Museum, Viewpoint, Cathedral, Souvenir, Guided tour' },
+  { id: 't37', cat: 'work_travel', emoji: '✉️', en: 'Email & Phone Expressions', pt: 'Expressões de e-mail e ligações', ex: 'Attachment, Reschedule, Regarding, Voicemail, Confirm' },
+  { id: 't38', cat: 'work_travel', emoji: '💻', en: 'Remote Work Tools', pt: 'Ferramentas de trabalho remoto', ex: 'Spreadsheet, Calendar, Headset, Webcam, Workspace' },
+  { id: 't39', cat: 'work_travel', emoji: '🆘', en: 'Travel Emergencies', pt: 'Emergências em viagem', ex: 'Lost luggage, Embassy, Insurance, Delayed flight, First aid' },
+  { id: 't40', cat: 'work_travel', emoji: '🤝', en: 'Professional Soft Skills', pt: 'Habilidades profissionais', ex: 'Adaptability, Empathy, Problem-solving, Time management, Clarity' },
+
+  // Agro, Tech & Saúde (12)
+  { id: 't41', cat: 'pro_tech', emoji: '🚜', en: 'Farm & Crop Vocabulary', pt: 'Vocabulário de fazenda e lavoura', ex: 'Soybean, Harvest, Soil moisture, Planter, Silo' },
+  { id: 't42', cat: 'pro_tech', emoji: '🛠️', en: 'Tools & Workshop Parts', pt: 'Ferramentas e peças de oficina', ex: 'Wrench, Multimeter, Bolt, Hose, Compressor' },
+  { id: 't43', cat: 'pro_tech', emoji: '🛰️', en: 'Precision Tech & Sensors', pt: 'Tecnologia de precisão e sensores', ex: 'Antenna, Signal, Wiring harness, Firmware, Calibration' },
+  { id: 't44', cat: 'pro_tech', emoji: '🩺', en: 'Health & Clinic Symptoms', pt: 'Sintomas e atendimento médico', ex: 'Fever, Headache, Allergy, Blood pressure, Swelling' },
+  { id: 't45', cat: 'pro_tech', emoji: '🏥', en: 'Hospital & Medicine', pt: 'Hospital e medicamentos', ex: 'Prescription, Stitches, Discharge, Pharmacy, X-ray' },
+  { id: 't46', cat: 'pro_tech', emoji: '🌱', en: 'Environment & Sustainability', pt: 'Meio ambiente e sustentabilidade', ex: 'Irrigation, Solar energy, Recycling, Drought, Conservation' },
+  { id: 't47', cat: 'pro_tech', emoji: '🚗', en: 'Vehicles & Engine Parts', pt: 'Veículos e partes do motor', ex: 'Steering wheel, Battery, Brake, Exhaust, Filter' },
+  { id: 't48', cat: 'pro_tech', emoji: '🦺', en: 'Safety & Protective Gear', pt: 'Segurança e EPIs', ex: 'Helmet, Gloves, Goggles, Harness, Warning sign' },
+  { id: 't49', cat: 'pro_tech', emoji: '🔬', en: 'Science & Innovation', pt: 'Ciência e inovação', ex: 'Algorithm, Experiment, Satellite, Robotics, Discovery' },
+  { id: 't50', cat: 'pro_tech', emoji: '📐', en: 'Measurements & Units', pt: 'Medidas e unidades', ex: 'Kilometer, Hectare, Voltage, Percentage, Millimeter' },
+  { id: 't51', cat: 'pro_tech', emoji: '🌧️', en: 'Field Conditions & Wind', pt: 'Condições de campo e vento', ex: 'Humidity, Gust, Muddy, Dry spell, Forecast' },
+  { id: 't52', cat: 'pro_tech', emoji: '🥑', en: 'Nutrition & Ingredients', pt: 'Nutrição e ingredientes', ex: 'Protein, Fiber, Olive oil, Garlic, Cinnamon' }
+];
+
+const KIDS_TOPICS = [
+  // Clássicos do STOP Infantil (10)
+  { id: 'k01', cat: 'kids_classic', emoji: '🐶', en: 'Animals', pt: 'Animais', ex: 'Cat, Dog, Lion, Monkey, Elephant' },
+  { id: 'k02', cat: 'kids_classic', emoji: '🎨', en: 'Colors', pt: 'Cores', ex: 'Blue, Red, Yellow, Green, Pink, Purple' },
+  { id: 'k03', cat: 'kids_classic', emoji: '🍓', en: 'Fruits', pt: 'Frutas', ex: 'Apple, Banana, Strawberry, Grape, Orange' },
+  { id: 'k04', cat: 'kids_classic', emoji: '🌎', en: 'Cities & Countries', pt: 'Cidades e Países', ex: 'Brazil, Paris, London, Japan, Orlando' },
+  { id: 'k05', cat: 'kids_classic', emoji: '👧', en: "Boys' & Girls' Names", pt: 'Nomes de Meninos e Meninas', ex: 'Alice, Lucas, Sofia, Leo, Pedro, Maya' },
+  { id: 'k06', cat: 'kids_classic', emoji: '🏠', en: 'Objects at Home', pt: 'Objetos de Casa', ex: 'Ball, Book, Chair, Clock, Lamp, Cup' },
+  { id: 'k07', cat: 'kids_classic', emoji: '👕', en: 'Clothes', pt: 'Roupas', ex: 'T-shirt, Dress, Hat, Shoes, Socks, Jacket' },
+  { id: 'k08', cat: 'kids_classic', emoji: '🖐️', en: 'Parts of the Body', pt: 'Partes do Corpo', ex: 'Hand, Foot, Nose, Eyes, Hair, Mouth' },
+  { id: 'k09', cat: 'kids_classic', emoji: '⚽', en: 'Sports', pt: 'Esportes', ex: 'Soccer, Swimming, Basketball, Tennis, Cycling' },
+  { id: 'k10', cat: 'kids_classic', emoji: '👩‍🚒', en: 'Jobs & Professions', pt: 'Profissões', ex: 'Doctor, Teacher, Firefighter, Pilot, Chef' },
+
+  // Desenhos, Heróis & Diversão (9)
+  { id: 'k11', cat: 'kids_fun', emoji: '📺', en: 'Cartoon & Movie Characters', pt: 'Personagens de Desenho e Filme', ex: 'Elsa, Pikachu, Sonic, Mario, Bluey, Mickey' },
+  { id: 'k12', cat: 'kids_fun', emoji: '🦸', en: 'Superheroes & Villains', pt: 'Super-heróis e Vilões', ex: 'Spider-Man, Batman, Wonder Woman, Hulk, Flash' },
+  { id: 'k13', cat: 'kids_fun', emoji: '🧸', en: 'Toys & Games', pt: 'Brinquedos e Jogos', ex: 'Lego, Doll, Kite, Puzzle, Ball, Robot' },
+  { id: 'k14', cat: 'kids_fun', emoji: '🎮', en: 'Video Games & Fun Apps', pt: 'Videogames e Jogos Favoritos', ex: 'Minecraft, Roblox, Mario Kart, Pokémon, Sonic' },
+  { id: 'k15', cat: 'kids_fun', emoji: '🏰', en: 'Princesses, Kings & Magic', pt: 'Princesas, Reis e Mundo Mágico', ex: 'Castle, Dragon, Fairy, Crown, Wizard, Unicorn' },
+  { id: 'k16', cat: 'kids_fun', emoji: '🎸', en: 'Musical Instruments', pt: 'Instrumentos Musicais', ex: 'Guitar, Piano, Drums, Flute, Violin' },
+  { id: 'k17', cat: 'kids_fun', emoji: '🎂', en: 'Things at a Birthday Party', pt: 'Coisas de Festa de Aniversário', ex: 'Cake, Balloon, Candle, Gift, Candy, Music' },
+  { id: 'k18', cat: 'kids_fun', emoji: '🎢', en: 'Places to Have Fun', pt: 'Lugares para Passear', ex: 'Beach, Park, Zoo, Cinema, Pool, Mall' },
+  { id: 'k19', cat: 'kids_fun', emoji: '🚀', en: 'Vehicles & Things with Wheels', pt: 'Veículos e Coisas com Rodas', ex: 'Car, Bus, Bike, Train, Rocket, Skateboard' },
+
+  // Bichos & Natureza (8)
+  { id: 'k20', cat: 'kids_nature', emoji: '🐄', en: 'Farm Animals', pt: 'Animais da Fazenda', ex: 'Cow, Horse, Pig, Chicken, Duck, Sheep' },
+  { id: 'k21', cat: 'kids_nature', emoji: '🦒', en: 'Zoo & Wild Animals', pt: 'Animais do Zoológico', ex: 'Giraffe, Tiger, Zebra, Bear, Panda, Hippo' },
+  { id: 'k22', cat: 'kids_nature', emoji: '🐬', en: 'Sea Animals', pt: 'Animais do Fundo do Mar', ex: 'Shark, Dolphin, Whale, Octopus, Turtle, Fish' },
+  { id: 'k23', cat: 'kids_nature', emoji: '🦋', en: 'Animals That Fly', pt: 'Bichos que Voam', ex: 'Bird, Butterfly, Bee, Owl, Eagle, Bat' },
+  { id: 'k24', cat: 'kids_nature', emoji: '🐹', en: 'Pets', pt: 'Animais de Estimação', ex: 'Dog, Cat, Hamster, Rabbit, Fish, Parrot' },
+  { id: 'k25', cat: 'kids_nature', emoji: '🦖', en: 'Dinosaurs & Monsters', pt: 'Dinossauros e Monstros', ex: 'T-Rex, Dragon, Alien, Ghost, Giant, Dino' },
+  { id: 'k26', cat: 'kids_nature', emoji: '🌻', en: 'Plants, Flowers & Nature', pt: 'Plantas, Flores e Natureza', ex: 'Tree, Rose, Sun, Rainbow, Mountain, River' },
+  { id: 'k27', cat: 'kids_nature', emoji: '☀️', en: 'Weather & Seasons', pt: 'Clima e Estações do Ano', ex: 'Sunny, Rainy, Snow, Wind, Summer, Winter' },
+
+  // Comidas, Escola & Criativos (9)
+  { id: 'k28', cat: 'kids_tasty', emoji: '🍫', en: 'Sweets, Candy & Desserts', pt: 'Doces, Balas e Sobremesas', ex: 'Chocolate, Cookie, Donut, Cake, Lollipop' },
+  { id: 'k29', cat: 'kids_tasty', emoji: '🍦', en: 'Ice Cream & Pizza Flavors', pt: 'Sabores de Sorvete e Pizza', ex: 'Vanilla, Strawberry, Chocolate, Cheese, Mint' },
+  { id: 'k30', cat: 'kids_tasty', emoji: '🎒', en: 'Things in a Backpack', pt: 'Coisas na Mochila e na Escola', ex: 'Pencil, Eraser, Ruler, Notebook, Lunchbox' },
+  { id: 'k31', cat: 'kids_tasty', emoji: '🛏️', en: 'Things in My Bedroom', pt: 'Coisas no Meu Quarto', ex: 'Bed, Pillow, Teddy bear, Lamp, Blanket, Toy' },
+  { id: 'k32', cat: 'kids_tasty', emoji: '🧃', en: 'Drinks & Juices', pt: 'Bebidas e Sucos', ex: 'Water, Milk, Orange juice, Lemonade, Cocoa' },
+  { id: 'k33', cat: 'kids_tasty', emoji: '🥕', en: 'Vegetables', pt: 'Legumes e Verduras', ex: 'Carrot, Potato, Tomato, Corn, Broccoli' },
+  { id: 'k34', cat: 'kids_tasty', emoji: '⚪', en: 'Something Round', pt: 'Coisa Redonda', ex: 'Ball, Sun, Pizza, Coin, Wheel, Orange' },
+  { id: 'k35', cat: 'kids_tasty', emoji: '🔔', en: 'Something That Makes Noise', pt: 'Algo que Faz Barulho', ex: 'Bell, Dog, Car, Drum, Thunder, Duck' },
+  { id: 'k36', cat: 'kids_tasty', emoji: '☁️', en: 'Something Soft or Fluffy', pt: 'Algo Macio ou Fofinho', ex: 'Cloud, Pillow, Cat, Rabbit, Cotton, Bear' }
+];
+
+const ADULT_CAT_LIST = [
+  { id: 'all',          label: '🌟 Todos (52)' },
+  { id: 'starter',      label: '🌱 Iniciante A1–A2' },
+  { id: 'intermediate', label: '📘 Intermediário B1–B2' },
+  { id: 'work_travel',  label: '✈️ Trabalho & Viagem' },
+  { id: 'pro_tech',     label: '🚜 Agro, Tech & Saúde' },
+  { id: 'custom',       label: '✨ Personalizados' }
+];
+
+const KIDS_CAT_LIST = [
+  { id: 'all',          label: '🌈 Todos Kids (36)' },
+  { id: 'kids_classic', label: '⭐ Clássicos do STOP' },
+  { id: 'kids_fun',     label: '🎮 Desenhos & Diversão' },
+  { id: 'kids_nature',  label: '🐾 Bichos & Natureza' },
+  { id: 'kids_tasty',   label: '🍕 Comidas & Criativos' },
+  { id: 'custom',       label: '✨ Personalizados' }
+];
+
+const CAT_LABELS = {
+  all: 'Todos',
+  starter: '🌱 Iniciante A1–A2',
+  intermediate: '📘 Intermediário B1–B2',
+  work_travel: '✈️ Trabalho & Viagem',
+  pro_tech: '🚜 Agro, Tech & Saúde',
+  kids_classic: '🎈 Kids · Clássicos',
+  kids_fun: '🎈 Kids · Desenhos & Diversão',
+  kids_nature: '🎈 Kids · Bichos & Natureza',
+  kids_tasty: '🎈 Kids · Comidas & Criativos',
+  custom: '✨ Personalizado'
+};
+
+const PLAYER_AVATARS = ['🦊','🐼','🦁','🐸','🐙','🦄','🐯','🐨','🦉','🐝','🐧','🦋','🐺','🦖','🐳','🦝'];
+const ALPHABET_ADULT = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+// Letras fáceis com muitas palavras infantis em inglês (sem Q, X, Z, K, Y, U, V, J)
+const ALPHABET_KIDS  = 'ABCDEFGHLMNOPRSTW'.split('');
+const STORAGE_KEY = 'capyStopGame_v1';
+
+// ── State ────────────────────────────────────────────────────────────────────
+let state = {
+  audience: 'adult',    // 'adult' | 'kids'
+  players: [
+    { id: 'p1', name: 'Jogador 1', avatar: '🦊', score: 0 },
+    { id: 'p2', name: 'Jogador 2', avatar: '🐼', score: 0 }
+  ],
+  round: 1,
+  activeCat: 'all',
+  customTopics: [],
+  usedTopicIds: [],
+  usedLetters: [],
+  usedKidsLetters: [],
+  currentTopic: null,
+  currentLetter: null,
+  roundDraftPoints: {}, // playerId -> number
+  history: []           // [{ round, topicEn, topicPt, letter, scores: [{name, delta}] }]
+};
+
+let soundEnabled = true;
+let isSpinningTopic = false;
+let isSpinningLetter = false;
+let audioCtx = null;
+
+// Timer state
+let timerDuration = 60;
+let timerRemaining = 60;
+let timerInterval = null;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+// ── Web Audio Sound Engine (Roleta + Vitória + STOP Horn) ────────────────────
+function getAudioCtx() {
+  if (!soundEnabled) return null;
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playRouletteTick(progress = 0) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    // Wooden/mechanical peg click sound — pitch shifts slightly as wheel slows down
+    osc.type = 'triangle';
+    const baseFreq = 680 - progress * 190 + (Math.random() * 45 - 22);
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(170, now + 0.045);
+
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.055);
+  } catch (_) {}
+}
+
+function playWinFanfare() {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  try {
+    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+    notes.forEach((freq, idx) => {
+      const now = ctx.currentTime + idx * 0.085;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.18, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.38);
+    });
+  } catch (_) {}
+}
+
+function playStopBuzzer() {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    [440, 554.37].forEach(freq => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.linearRampToValueAtTime(freq * 0.88, now + 0.45);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.5);
+    });
+  } catch (_) {}
+}
+
+function playPointDing() {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, now);
+    osc.frequency.exponentialRampToValueAtTime(1174.66, now + 0.09);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.15);
+  } catch (_) {}
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('btn-sound-toggle');
+  btn.textContent = soundEnabled ? '🔊 Som ON' : '🔇 Som OFF';
+}
+
+// ── Persistence ──────────────────────────────────────────────────────────────
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved && typeof saved === 'object') {
+      state = { ...state, ...saved };
+      if (!Array.isArray(state.players) || !state.players.length) {
+        state.players = [
+          { id: 'p1', name: 'Jogador 1', avatar: '🦊', score: 0 },
+          { id: 'p2', name: 'Jogador 2', avatar: '🐼', score: 0 }
+        ];
+      }
+    }
+  } catch (_) {}
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+}
+
+// ── Topics Pool Helpers ──────────────────────────────────────────────────────
+function isKidsMode() {
+  return state.audience === 'kids';
+}
+
+function getActiveAlphabet() {
+  return isKidsMode() ? ALPHABET_KIDS : ALPHABET_ADULT;
+}
+
+function getActiveUsedLetters() {
+  if (isKidsMode()) {
+    if (!Array.isArray(state.usedKidsLetters)) state.usedKidsLetters = [];
+    return state.usedKidsLetters;
+  }
+  if (!Array.isArray(state.usedLetters)) state.usedLetters = [];
+  return state.usedLetters;
+}
+
+function getAllTopics() {
+  const base = isKidsMode() ? KIDS_TOPICS : BASE_TOPICS;
+  return [...base, ...(state.customTopics || [])];
+}
+
+function getFilteredTopics() {
+  const all = getAllTopics();
+  if (state.activeCat === 'all') return all;
+  return all.filter(t => t.cat === state.activeCat);
+}
+
+function getAvailableTopics() {
+  const used = new Set(state.usedTopicIds || []);
+  return getFilteredTopics().filter(t => !used.has(t.id));
+}
+
+function setAudienceMode(mode) {
+  if (isSpinningTopic || isSpinningLetter) return;
+  state.audience = mode === 'kids' ? 'kids' : 'adult';
+  state.activeCat = 'all';
+  state.currentTopic = null;
+  state.currentLetter = null;
+  document.getElementById('roulette-viewport').classList.remove('winner-glow');
+  setRouletteSlots(null, null, null, false);
+  playPointDing();
+  saveState();
+  renderAll();
+}
+
+function renderAudienceUI() {
+  const kids = isKidsMode();
+  const btnAdult = document.getElementById('btn-mode-adult');
+  const btnKids  = document.getElementById('btn-mode-kids');
+  btnAdult.classList.toggle('active-adult', !kids);
+  btnKids.classList.toggle('active-kids', kids);
+
+  const vp = document.getElementById('roulette-viewport');
+  vp.classList.toggle('kids-theme', kids);
+
+  const eyebrow = document.getElementById('roulette-mode-eyebrow');
+  eyebrow.textContent = kids
+    ? '🎈 Roleta Kids — Temas Divertidos para Crianças (Sem Repetição)'
+    : 'Roleta de Temas — Jovens & Adultos (Sem Repetição)';
+  eyebrow.className = kids
+    ? 'text-[11px] font-black uppercase tracking-wider text-sky-300'
+    : 'text-[11px] font-black uppercase tracking-wider text-amber-300';
+
+  const catList = kids ? KIDS_CAT_LIST : ADULT_CAT_LIST;
+  if (!catList.some(c => c.id === state.activeCat)) state.activeCat = 'all';
+
+  const chipsEl = document.getElementById('category-chips');
+  chipsEl.innerHTML = catList.map(c => `
+    <button type="button" data-cat="${c.id}" class="cat-chip ${c.id === state.activeCat ? 'active' : ''} px-3 py-1.5 rounded-full text-xs font-extrabold border border-white/15 bg-white/5">${c.label}</button>
+  `).join('');
+
+  chipsEl.querySelectorAll('button').forEach(btn => {
+    btn.onclick = () => {
+      state.activeCat = btn.dataset.cat;
+      saveState();
+      renderAudienceUI();
+      renderCounters();
+    };
+  });
+}
+
+// ── Players Management ───────────────────────────────────────────────────────
+function addPlayerFromInput() {
+  const input = document.getElementById('new-player-input');
+  const name = (input.value || '').trim();
+  if (!name) { input.focus(); return; }
+  if (state.players.length >= 16) {
+    alert('Máximo de 16 participantes por partida.');
+    return;
+  }
+  const id = 'p' + Date.now() + Math.floor(Math.random() * 100);
+  const avatar = PLAYER_AVATARS[state.players.length % PLAYER_AVATARS.length];
+  state.players.push({ id, name, avatar, score: 0 });
+  state.roundDraftPoints[id] = 0;
+  input.value = '';
+  playPointDing();
+  saveState();
+  renderAll();
+  input.focus();
+}
+
+function removePlayer(playerId) {
+  if (state.players.length <= 1) {
+    alert('Mantenha pelo menos 1 participante na partida.');
+    return;
+  }
+  state.players = state.players.filter(p => p.id !== playerId);
+  delete state.roundDraftPoints[playerId];
+  saveState();
+  renderAll();
+}
+
+function renamePlayer(playerId) {
+  const p = state.players.find(x => x.id === playerId);
+  if (!p) return;
+  const next = prompt('Novo nome do participante:', p.name);
+  if (next && next.trim()) {
+    p.name = next.trim().slice(0, 24);
+    saveState();
+    renderAll();
+  }
+}
+
+// ── Roulette Animation (Topics) ──────────────────────────────────────────────
+function setRouletteSlots(prevItem, centerItem, nextItem, isWinner = false) {
+  const topEl = document.getElementById('slot-top');
+  const centerEl = document.getElementById('slot-center');
+  const botEl = document.getElementById('slot-bottom');
+
+  topEl.innerHTML = prevItem ? `<span>${prevItem.emoji}</span><span class="truncate">${esc(prevItem.en)}</span>` : '';
+  centerEl.innerHTML = centerItem
+    ? `<span class="text-2xl sm:text-3xl">${centerItem.emoji}</span><span class="truncate">${esc(centerItem.en)}</span>`
+    : '<span>🎰 Clique em “Girar Roleta” para sortear!</span>';
+  botEl.innerHTML = nextItem ? `<span>${nextItem.emoji}</span><span class="truncate">${esc(nextItem.en)}</span>` : '';
+
+  centerEl.classList.remove('winner-pop');
+  if (isWinner) {
+    void centerEl.offsetWidth;
+    centerEl.classList.add('winner-pop');
+  }
+}
+
+function spinTopicRoulette(alsoSpinLetter = false) {
+  if (isSpinningTopic) return;
+  const available = getAvailableTopics();
+  if (!available.length) {
+    if (confirm('Todos os temas desta categoria já foram sorteados! Deseja embaralhar os temas novamente?')) {
+      resetUsedTopics();
+      spinTopicRoulette(alsoSpinLetter);
+    }
+    return;
+  }
+
+  isSpinningTopic = true;
+  document.getElementById('btn-spin-topic').disabled = true;
+  document.getElementById('btn-spin-both').disabled = true;
+  document.getElementById('topic-detail-card').classList.add('hidden');
+  document.getElementById('detail-examples-box').classList.add('hidden');
+
+  const viewport = document.getElementById('roulette-viewport');
+  viewport.classList.remove('winner-glow');
+  viewport.classList.add('spinning');
+
+  if (alsoSpinLetter) spinLetterRoulette();
+
+  // Pick final winner strictly from unused available topics
+  const winner = available[Math.floor(Math.random() * available.length)];
+  const visualPool = getFilteredTopics().length >= 3 ? getFilteredTopics() : getAllTopics();
+
+  // Build 28 dramatic decelerating steps ending exactly on winner (~3.5 seconds total)
+  const totalSteps = 28;
+  const reel = [];
+  for (let i = 0; i < totalSteps - 1; i++) {
+    reel.push(visualPool[Math.floor(Math.random() * visualPool.length)]);
+  }
+  reel.push(winner);
+
+  let step = 0;
+  function tick() {
+    const progress = step / (totalSteps - 1); // 0 -> 1
+    const curr = reel[step];
+    const prev = reel[(step - 1 + reel.length) % reel.length];
+    const next = reel[(step + 1) % reel.length];
+
+    const isLast = step === totalSteps - 1;
+    setRouletteSlots(prev, curr, next, isLast);
+    playRouletteTick(progress);
+
+    if (isLast) {
+      isSpinningTopic = false;
+      viewport.classList.remove('spinning');
+      viewport.classList.add('winner-glow');
+      document.getElementById('btn-spin-topic').disabled = false;
+      document.getElementById('btn-spin-both').disabled = false;
+
+      if (!state.usedTopicIds.includes(winner.id)) {
+        state.usedTopicIds.push(winner.id);
+      }
+      state.currentTopic = winner;
+      saveState();
+
+      playWinFanfare();
+      renderTopicDetail();
+      renderCounters();
+      return;
+    }
+
+    step++;
+    // Smooth cubic ease-out delay: 50ms at start -> ~380ms on final dramatic clicks
+    const delay = Math.round(52 + Math.pow(progress, 2.7) * 340);
+    setTimeout(tick, delay);
+  }
+
+  tick();
+}
+
+function renderTopicDetail() {
+  const card = document.getElementById('topic-detail-card');
+  const t = state.currentTopic;
+  if (!t) {
+    card.classList.add('hidden');
+    return;
+  }
+  document.getElementById('detail-cat-pill').textContent = CAT_LABELS[t.cat] || 'Tema';
+  document.getElementById('detail-en').textContent = `${t.emoji} ${t.en}`;
+  document.getElementById('detail-pt').textContent = t.pt ? `🇧🇷 ${t.pt}` : 'Tema personalizado da turma';
+  document.getElementById('detail-examples-box').textContent = t.ex ? `💡 Exemplos: ${t.ex}` : '💡 Dica: vale qualquer palavra válida em inglês dentro deste tema!';
+  card.classList.remove('hidden');
+}
+
+function toggleExamples() {
+  document.getElementById('detail-examples-box').classList.toggle('hidden');
+}
+
+function speakCurrentTopic() {
+  if (!state.currentTopic) return;
+  const text = state.currentTopic.en;
+  if (window.CapyTTS && typeof window.CapyTTS.speak === 'function') {
+    window.CapyTTS.speak(text, 'en');
+  } else if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+}
+
+function addCustomTopic() {
+  const input = document.getElementById('custom-topic-input');
+  const text = (input.value || '').trim();
+  if (!text) return;
+  const id = 'cust-' + Date.now();
+  state.customTopics.push({ id, cat: 'custom', emoji: '✨', en: text, pt: 'Tema personalizado', ex: '' });
+  input.value = '';
+  playPointDing();
+  saveState();
+  renderCounters();
+}
+
+function resetUsedTopics() {
+  const filteredIds = new Set(getFilteredTopics().map(t => t.id));
+  state.usedTopicIds = state.usedTopicIds.filter(id => !filteredIds.has(id));
+  saveState();
+  renderCounters();
+}
+
+// ── Letter Roulette (A–Z no modo Adulto | 17 letras fáceis no modo Kids) ─────
+function spinLetterRoulette() {
+  if (isSpinningLetter) return;
+  const alphabet = getActiveAlphabet();
+  const usedArr = getActiveUsedLetters();
+  const used = new Set(usedArr);
+  let avail = alphabet.filter(l => !used.has(l));
+  if (!avail.length) {
+    if (isKidsMode()) state.usedKidsLetters = [];
+    else state.usedLetters = [];
+    avail = [...alphabet];
+  }
+
+  isSpinningLetter = true;
+  const btn = document.getElementById('btn-spin-letter');
+  const disp = document.getElementById('letter-display');
+  btn.disabled = true;
+  disp.classList.add('letter-spinning');
+
+  const winner = avail[Math.floor(Math.random() * avail.length)];
+  const totalSteps = 18;
+  let step = 0;
+
+  function stepLetter() {
+    const isLast = step === totalSteps - 1;
+    const ch = isLast ? winner : alphabet[Math.floor(Math.random() * alphabet.length)];
+    disp.textContent = ch;
+    if (!isSpinningTopic) playRouletteTick(step / totalSteps);
+
+    if (isLast) {
+      isSpinningLetter = false;
+      btn.disabled = false;
+      disp.classList.remove('letter-spinning');
+      getActiveUsedLetters().push(winner);
+      state.currentLetter = winner;
+      saveState();
+      renderCounters();
+      if (!isSpinningTopic) playWinFanfare();
+      return;
+    }
+    step++;
+    const delay = Math.round(45 + Math.pow(step / totalSteps, 2.3) * 210);
+    setTimeout(stepLetter, delay);
+  }
+  stepLetter();
+}
+
+function resetUsedLetters() {
+  if (isKidsMode()) state.usedKidsLetters = [];
+  else state.usedLetters = [];
+  state.currentLetter = null;
+  document.getElementById('letter-display').textContent = '?';
+  saveState();
+  renderCounters();
+}
+
+// ── Round Timer & STOP Horn ──────────────────────────────────────────────────
+function formatTime(sec) {
+  const s = Math.max(0, sec);
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+function setTimerDuration(sec) {
+  stopTimer();
+  timerDuration = sec;
+  timerRemaining = sec;
+  document.getElementById('timer-display').textContent = formatTime(timerRemaining);
+  document.querySelectorAll('.timer-preset').forEach(b => {
+    const active = Number(b.dataset.sec) === sec;
+    b.className = active
+      ? 'timer-preset text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-pink-500 text-white'
+      : 'timer-preset text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/10 text-slate-200';
+  });
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  document.getElementById('btn-timer-start').textContent = '▶ Iniciar';
+}
+
+function toggleTimer() {
+  if (timerInterval) {
+    stopTimer();
+    return;
+  }
+  if (timerRemaining <= 0) timerRemaining = timerDuration;
+  document.getElementById('btn-timer-start').textContent = '⏸ Pausar';
+  timerInterval = setInterval(() => {
+    timerRemaining--;
+    document.getElementById('timer-display').textContent = formatTime(timerRemaining);
+    if (timerRemaining > 0 && timerRemaining <= 5) playRouletteTick(0.1);
+    if (timerRemaining <= 0) {
+      stopTimer();
+      playStopBuzzer();
+    }
+  }, 1000);
+}
+
+function triggerStopHorn() {
+  stopTimer();
+  playStopBuzzer();
+  const disp = document.getElementById('timer-display');
+  disp.textContent = 'STOP!';
+  disp.classList.add('text-rose-400');
+  setTimeout(() => {
+    disp.classList.remove('text-rose-400');
+    timerRemaining = timerDuration;
+    disp.textContent = formatTime(timerRemaining);
+  }, 1400);
+}
+
+// ── Round Scoring & Live Ranking ─────────────────────────────────────────────
+function adjustDraft(playerId, delta) {
+  const curr = Number(state.roundDraftPoints[playerId] || 0);
+  state.roundDraftPoints[playerId] = Math.max(0, curr + delta);
+  playPointDing();
+  saveState();
+  renderScoring();
+}
+
+function setDraftDirect(playerId, val) {
+  const num = parseInt(val, 10);
+  state.roundDraftPoints[playerId] = Number.isFinite(num) && num >= 0 ? num : 0;
+  saveState();
+}
+
+function adjustTotalDirect(playerId, delta) {
+  const p = state.players.find(x => x.id === playerId);
+  if (!p) return;
+  p.score = Math.max(0, Number(p.score || 0) + delta);
+  saveState();
+  renderRanking();
+}
+
+function commitCurrentRound() {
+  if (!state.players.length) return;
+  const roundSummary = [];
+  state.players.forEach(p => {
+    const pts = Math.max(0, Number(state.roundDraftPoints[p.id] || 0));
+    p.score = Number(p.score || 0) + pts;
+    roundSummary.push({ name: p.name, avatar: p.avatar, delta: pts });
+    state.roundDraftPoints[p.id] = 0;
+  });
+
+  state.history.unshift({
+    round: state.round,
+    topicEn: state.currentTopic ? state.currentTopic.en : 'Tema livre',
+    topicEmoji: state.currentTopic ? state.currentTopic.emoji : '🎯',
+    letter: state.currentLetter || '',
+    scores: roundSummary
+  });
+
+  state.round += 1;
+  stopTimer();
+  timerRemaining = timerDuration;
+  document.getElementById('timer-display').textContent = formatTime(timerRemaining);
+
+  playWinFanfare();
+  saveState();
+  renderAll();
+
+  if (window.Store) {
+    Store.addXP(15);
+    if (typeof Store.activateStreak === 'function') Store.activateStreak();
+    Store.completeActivity('games');
+  }
+}
+
+// ── Renderers ────────────────────────────────────────────────────────────────
+function renderCounters() {
+  const filtered = getFilteredTopics();
+  const avail = getAvailableTopics();
+  document.getElementById('remaining-topics-pill').textContent = `${avail.length} / ${filtered.length} temas`;
+  document.getElementById('round-header-pill').textContent = `🎯 Rodada ${state.round}`;
+  document.getElementById('roulette-round-num').textContent = `Rodada ${state.round}`;
+  document.getElementById('scoring-round-label').textContent = `Rodada ${state.round}`;
+  document.getElementById('ranking-round-badge').textContent = `Rodada ${state.round}`;
+  document.getElementById('btn-commit-round').textContent = `✅ Salvar Pontos & Ir para Rodada ${state.round + 1} →`;
+
+  const alphabet = getActiveAlphabet();
+  const lettersLeft = alphabet.length - getActiveUsedLetters().length;
+  document.getElementById('letters-left-label').textContent = isKidsMode()
+    ? `${lettersLeft} de ${alphabet.length} letras fáceis (Kids)`
+    : `${lettersLeft} de ${alphabet.length} letras disponíveis`;
+  document.getElementById('letter-display').textContent = state.currentLetter || '?';
+}
+
+function renderPlayersChips() {
+  document.getElementById('players-count-badge').textContent = `${state.players.length} jogador${state.players.length === 1 ? '' : 'es'}`;
+  const row = document.getElementById('players-chip-row');
+  row.innerHTML = state.players.map(p => `
+    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/8 border border-white/15 text-xs font-extrabold text-white">
+      <span>${p.avatar}</span>
+      <button type="button" onclick="renamePlayer('${p.id}')" class="hover:text-amber-300 transition" title="Clique para renomear">${esc(p.name)}</button>
+      <span class="text-amber-300 font-black">${p.score} pts</span>
+      <button type="button" onclick="removePlayer('${p.id}')" class="text-slate-400 hover:text-rose-300 leading-none ml-0.5" title="Remover">✕</button>
+    </div>
+  `).join('');
+}
+
+function renderScoring() {
+  const box = document.getElementById('round-scoring-list');
+  box.innerHTML = state.players.map(p => {
+    const draft = Number(state.roundDraftPoints[p.id] || 0);
+    return `
+      <div class="rounded-2xl bg-white/6 border border-white/12 p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-xl shrink-0">${p.avatar}</span>
+          <div class="min-w-0">
+            <p class="font-extrabold text-sm text-white truncate">${esc(p.name)}</p>
+            <p class="text-[11px] text-slate-400">Total atual: <strong class="text-amber-300">${p.score}</strong></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="adjustDraft('${p.id}', -5)" class="w-8 h-8 rounded-xl bg-white/8 hover:bg-rose-500/25 border border-white/15 text-xs font-black text-slate-200 transition">-5</button>
+          <input type="number" min="0" max="999" value="${draft}" onchange="setDraftDirect('${p.id}', this.value)"
+                 class="w-16 text-center rounded-xl bg-slate-950/75 border border-emerald-400/40 py-1.5 text-sm font-black text-emerald-300 focus:border-emerald-400 focus:ring-0"/>
+          <button type="button" onclick="adjustDraft('${p.id}', 5)" class="w-9 h-8 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/35 text-xs font-black text-emerald-200 transition">+5</button>
+          <button type="button" onclick="adjustDraft('${p.id}', 10)" class="w-10 h-8 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/40 text-xs font-black text-amber-200 transition">+10</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderRanking() {
+  const sorted = [...state.players].sort((a, b) => (b.score - a.score) || a.name.localeCompare(b.name));
+  const topScore = Math.max(1, sorted[0]?.score || 1);
+  const medals = ['🥇', '🥈', '🥉'];
+
+  const box = document.getElementById('ranking-list');
+  box.innerHTML = sorted.map((p, idx) => {
+    const pct = Math.round((p.score / topScore) * 100);
+    const isLeader = idx === 0 && p.score > 0;
+    return `
+      <div class="rounded-2xl p-3.5 border transition ${isLeader ? 'bg-gradient-to-r from-amber-500/20 to-pink-500/15 border-amber-400/45 shadow-lg' : 'bg-white/5 border-white/10'}">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-7 text-center text-base font-black ${idx < 3 ? '' : 'text-slate-400 text-xs'}">${medals[idx] || `#${idx + 1}`}</span>
+            <span class="text-lg">${p.avatar}</span>
+            <span class="font-extrabold text-sm text-white truncate">${esc(p.name)}</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="adjustTotalDirect('${p.id}', -5)" class="w-6 h-6 rounded-lg bg-white/5 hover:bg-white/15 text-[10px] font-bold text-slate-400" title="Corrigir -5">-</button>
+            <span class="font-black text-base ${isLeader ? 'text-amber-300' : 'text-white'} tabular-nums min-w-[56px] text-right">${p.score} pts</span>
+            <button type="button" onclick="adjustTotalDirect('${p.id}', 5)" class="w-6 h-6 rounded-lg bg-white/5 hover:bg-white/15 text-[10px] font-bold text-slate-400" title="Corrigir +5">+</button>
+          </div>
+        </div>
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+          <div class="h-full rounded-full ${isLeader ? 'bg-gradient-to-r from-amber-400 to-pink-500' : 'bg-violet-400/75'}" style="width:${pct}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderHistory() {
+  document.getElementById('history-count-label').textContent = `${state.history.length} concluída${state.history.length === 1 ? '' : 's'}`;
+  const box = document.getElementById('round-history-list');
+  if (!state.history.length) {
+    box.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 bg-white/5 rounded-2xl border border-dashed border-white/10">Nenhuma rodada fechada ainda. Gire a roleta, jogue e salve os pontos ao lado!</p>`;
+    return;
+  }
+  box.innerHTML = state.history.map(h => `
+    <div class="rounded-2xl bg-white/5 border border-white/10 p-3 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+        <span class="font-black text-amber-300">Rodada ${h.round} · ${h.topicEmoji || '🎯'} ${esc(h.topicEn)}</span>
+        ${h.letter ? `<span class="px-2 py-0.5 rounded-full bg-violet-500/25 text-violet-200 font-black text-[10px]">Letra ${esc(h.letter)}</span>` : ''}
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        ${(h.scores || []).map(s => `<span class="px-2 py-0.5 rounded-lg bg-white/8 text-slate-200 font-bold">${s.avatar || ''} ${esc(s.name)}: <strong class="text-emerald-300">+${s.delta}</strong></span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAll() {
+  renderAudienceUI();
+  renderCounters();
+  renderPlayersChips();
+  renderScoring();
+  renderRanking();
+  renderHistory();
+  renderTopicDetail();
+  if (state.currentTopic) {
+    setRouletteSlots(null, state.currentTopic, null, false);
+    document.getElementById('roulette-viewport').classList.add('winner-glow');
+  }
+}
+
+// ── Podium Modal & Reset ─────────────────────────────────────────────────────
+function openPodiumModal() {
+  const sorted = [...state.players].sort((a, b) => b.score - a.score);
+  const leader = sorted[0];
+  document.getElementById('podium-title').textContent = leader && leader.score > 0
+    ? `Campeão: ${leader.avatar} ${leader.name}!`
+    : 'Placar da Partida';
+  document.getElementById('podium-sub').textContent = `${state.history.length} rodada(s) registradas · ${state.usedTopicIds.length} tema(s) sorteados`;
+
+  const medals = ['🥇', '🥈', '🥉'];
+  document.getElementById('podium-list').innerHTML = sorted.map((p, i) => `
+    <div class="flex items-center justify-between p-3.5 rounded-2xl ${i === 0 ? 'bg-amber-500/20 border border-amber-400/45' : 'bg-white/6 border border-white/10'}">
+      <div class="flex items-center gap-3">
+        <span class="text-xl font-black">${medals[i] || `#${i + 1}`}</span>
+        <span class="text-xl">${p.avatar}</span>
+        <span class="font-black text-white">${esc(p.name)}</span>
+      </div>
+      <span class="font-black text-lg text-amber-300">${p.score} pts</span>
+    </div>
+  `).join('');
+
+  document.getElementById('podium-modal').classList.remove('hidden');
+  playWinFanfare();
+  if (window.CapyCelebrate && typeof window.CapyCelebrate.confetti === 'function') {
+    window.CapyCelebrate.confetti();
+  }
+}
+
+function closePodiumModal() {
+  document.getElementById('podium-modal').classList.add('hidden');
+}
+
+function confirmResetMatch() {
+  if (!confirm('Iniciar uma nova partida zerando pontos, rodadas e temas sorteados? (Os nomes dos participantes podem ser mantidos.)')) return;
+  const keepNames = confirm('Deseja manter a mesma lista de participantes (OK) ou limpar todos os nomes também (Cancelar)?');
+  if (keepNames) {
+    state.players = state.players.map(p => ({ ...p, score: 0 }));
+  } else {
+    state.players = [
+      { id: 'p1', name: 'Jogador 1', avatar: '🦊', score: 0 },
+      { id: 'p2', name: 'Jogador 2', avatar: '🐼', score: 0 }
+    ];
+  }
+  state.round = 1;
+  state.usedTopicIds = [];
+  state.usedLetters = [];
+  state.usedKidsLetters = [];
+  state.currentTopic = null;
+  state.currentLetter = null;
+  state.roundDraftPoints = {};
+  state.history = [];
+  stopTimer();
+  timerRemaining = timerDuration;
+  document.getElementById('timer-display').textContent = formatTime(timerRemaining);
+  document.getElementById('roulette-viewport').classList.remove('winner-glow');
+  setRouletteSlots(null, null, null, false);
+  saveState();
+  renderAll();
+}
+
+// ── Event Listeners ──────────────────────────────────────────────────────────
+document.getElementById('new-player-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); addPlayerFromInput(); }
+});
+document.getElementById('custom-topic-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); addCustomTopic(); }
+});
+document.getElementById('podium-modal').addEventListener('click', e => {
+  if (e.target.id === 'podium-modal') closePodiumModal();
+});
+
+function capyVoltar() {
+  window.location.href = '5_Game_Pavilion_Forest_Edition.html';
+}
+
+loadState();
+renderAll();
+</script>
+<script src="game-celebra.js?v=gc1"></script>
+</body>
+</html>

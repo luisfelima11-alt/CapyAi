@@ -9,21 +9,27 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('game pavilion exposes all game tiles and the expanded game set', () => {
   const pavilion = read('5_Game_Pavilion_Forest_Edition.html');
-  assert.equal((pavilion.match(/data-category=/g) || []).length, 25);
+  assert.equal((pavilion.match(/data-category=/g) || []).length, 31);
+  assert.match(pavilion, /stop_game\.html/);
+  assert.match(pavilion, /hot_potato_game\.html/);
+  assert.match(pavilion, /sem_dizer_game\.html/);
+  assert.match(pavilion, /quem_sou_eu_game\.html/);
+  assert.match(pavilion, /trivia_show_game\.html/);
+  assert.match(pavilion, /impostor_game\.html/);
   assert.match(pavilion, /listening_sprint_game\.html/);
   assert.match(pavilion, /phrase_path_game\.html/);
   assert.match(pavilion, /rapid_translate_game\.html/);
   assert.match(pavilion, /dialogue_quest_game\.html/);
   assert.match(pavilion, /verb_voyage_game\.html/);
   assert.match(pavilion, /preposition_picnic_game\.html/);
-  assert.match(pavilion, />25 jogos</);
+  assert.match(pavilion, />31 jogos</);
   assert.match(pavilion, /id="game-search"/);
   assert.match(pavilion, /id="daily-mission-btn"/);
   assert.match(pavilion, /id="surprise-game-btn"/);
 });
 
 test('new game pages contain playable rounds and reward progress', () => {
-  for (const file of ['listening_sprint_game.html', 'phrase_path_game.html', 'rapid_translate_game.html', 'dialogue_quest_game.html', 'verb_voyage_game.html', 'preposition_picnic_game.html']) {
+  for (const file of ['stop_game.html', 'hot_potato_game.html', 'sem_dizer_game.html', 'quem_sou_eu_game.html', 'trivia_show_game.html', 'impostor_game.html', 'tictactoe_game.html', 'listening_sprint_game.html', 'phrase_path_game.html', 'rapid_translate_game.html', 'dialogue_quest_game.html', 'verb_voyage_game.html', 'preposition_picnic_game.html']) {
     const page = read(file);
     assert.match(page, /Store\.addXP/);
     assert.match(page, /Store\.completeActivity\('games'\)/);

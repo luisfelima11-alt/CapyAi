@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html class="dark" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Batata Quente em Inglês — Capy English</title>
+<meta name="description" content="Jogo Batata Quente (Hot Potato) em inglês para 2 a 12 jogadores: revisão de vocabulário com áudio antes de cada tema, bomba com tempo secreto, temas Adulto e Kids sem repetição e vidas."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+  body {
+    background: radial-gradient(circle at top center, #2a103b 0%, #081833 55%, #030b1a 100%);
+    color: #f8fafc;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+  }
+  .pill-opt { transition: all 0.16s ease; }
+  .pill-opt.active {
+    background: linear-gradient(135deg, #f97316, #ec4899);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(249, 115, 22, 0.35);
+  }
+  .vocab-card {
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .vocab-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(56, 189, 248, 0.55);
+    background: rgba(56, 189, 248, 0.12);
+  }
+  .vocab-card.speaking {
+    border-color: #fbbf24 !important;
+    background: rgba(251, 191, 36, 0.2) !important;
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.35);
+    transform: scale(1.03);
+  }
+  .topic-nav-btn.active {
+    background: linear-gradient(135deg, rgba(249, 115, 22, 0.28), rgba(236, 72, 153, 0.25));
+    border-color: rgba(251, 146, 60, 0.75);
+    color: #fff;
+  }
+  .hide-pt .vocab-pt {
+    filter: blur(6px);
+    user-select: none;
+    transition: filter 0.18s ease;
+  }
+  .hide-pt .vocab-card:hover .vocab-pt {
+    filter: blur(0);
+  }
+  @keyframes bombBeatSlow {
+    0%, 100% { transform: scale(1) rotate(-2deg); }
+    50% { transform: scale(1.08) rotate(2deg); }
+  }
+  @keyframes bombBeatFast {
+    0%, 100% { transform: scale(1) rotate(-6deg); }
+    50% { transform: scale(1.18) rotate(6deg); }
+  }
+  @keyframes boomShake {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    20% { transform: translate(-10px, 6px) scale(1.15); }
+    40% { transform: translate(10px, -6px) scale(1.2); }
+    60% { transform: translate(-8px, -4px) scale(1.12); }
+    80% { transform: translate(8px, 4px) scale(1.06); }
+  }
+  .bomb-slow { animation: bombBeatSlow 0.8s ease-in-out infinite; }
+  .bomb-mid  { animation: bombBeatSlow 0.42s ease-in-out infinite; }
+  .bomb-fast { animation: bombBeatFast 0.18s ease-in-out infinite; }
+  .bomb-boom { animation: boomShake 0.55s ease; }
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
+<script src="analytics.js?v=ga1" defer></script>
+</head>
+<body class="pb-16">
+
+<header class="sticky top-0 z-40 bg-[#071329]/85 backdrop-blur-xl border-b border-white/10">
+  <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button type="button" onclick="capyVoltar()" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-white">← Jogos</button>
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">💣</span>
+        <div>
+          <h1 class="text-base sm:text-lg font-black text-white leading-none">Batata Quente em Inglês</h1>
+          <p class="text-[11px] text-orange-200 font-semibold">Revise as palavras do tema e passe a bomba antes de estourar!</p>
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <span id="round-pill" class="px-3 py-1.5 rounded-full bg-orange-500/20 border border-orange-400/35 text-orange-200 font-black text-xs">Rodada 1</span>
+      <button type="button" onclick="openVocabGuide()" class="px-3 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-xs font-extrabold text-sky-200">📚 Guia de Palavras</button>
+      <button id="btn-sound" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-white">🔊 Som ON</button>
+      <button type="button" onclick="backToSetup()" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-bold text-slate-300">⚙️ Configurar</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 pt-6 flex flex-col gap-6">
+
+  <!-- SETUP PANEL -->
+  <section id="setup-panel" class="glass-card rounded-3xl p-5 sm:p-7 flex flex-col gap-6">
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- Players -->
+      <div class="flex flex-col gap-3">
+        <h2 class="text-sm font-black uppercase tracking-wider text-orange-300">1. Jogadores (2 a 12)</h2>
+        <div class="flex gap-2">
+          <input id="player-name-input" type="text" maxlength="20" placeholder="Nome do jogador..."
+                 class="flex-1 rounded-2xl bg-slate-950/60 border border-white/20 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:border-orange-400 focus:ring-0"/>
+          <button type="button" onclick="addPlayer()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-400 hover:to-pink-400 text-white font-black text-sm shadow-lg shrink-0">+ Adicionar</button>
+        </div>
+        <div id="setup-players-list" class="flex flex-wrap gap-2"></div>
+
+        <!-- Study Helper Card -->
+        <div class="mt-2 rounded-2xl bg-sky-500/10 border border-sky-400/30 p-4 flex flex-col gap-2.5">
+          <div class="flex items-start gap-2.5">
+            <span class="text-2xl leading-none">📚</span>
+            <div>
+              <h3 class="text-sm font-black text-sky-200">Revisão de Palavras por Tema</h3>
+              <p class="text-xs text-slate-300 leading-relaxed mt-0.5">
+                Todos os <strong>60 temas</strong> agora têm uma página de revisão com <strong>12 palavras em inglês, tradução e pronúncia em áudio</strong> para estudar antes da bomba começar!
+              </p>
+            </div>
+          </div>
+          <button type="button" onclick="openVocabGuide()" class="w-full py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-100 font-extrabold text-xs sm:text-sm transition">
+            📖 Explorar Todos os Temas &amp; Palavras (720 palavras) →
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode, Speed, Lives & Review Toggle -->
+      <div class="flex flex-col gap-4">
+        <div>
+          <span class="text-xs font-black uppercase tracking-wider text-sky-300 block mb-2">2. Público / Temas</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="aud-adult" onclick="setAudience('adult')" class="pill-opt active px-4 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">🎓 Jovens &amp; Adultos (34 temas)</button>
+            <button type="button" id="aud-kids" onclick="setAudience('kids')" class="pill-opt px-4 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">🎈 Modo Crianças (26 temas)</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="text-xs font-black uppercase tracking-wider text-amber-300 block mb-2">3. Pavio Secreto da Bomba</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-fuse="short" onclick="setFuse('short')" class="fuse-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">⚡ Curto (14–28s)</button>
+            <button type="button" data-fuse="medium" onclick="setFuse('medium')" class="fuse-btn pill-opt active px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">🔥 Médio (22–42s)</button>
+            <button type="button" data-fuse="long" onclick="setFuse('long')" class="fuse-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">⏳ Longo (32–58s)</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="text-xs font-black uppercase tracking-wider text-rose-300 block mb-2">4. Vidas por Jogador</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-lives="2" onclick="setLives(2)" class="lives-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">❤️❤️ 2 vidas</button>
+            <button type="button" data-lives="3" onclick="setLives(3)" class="lives-btn pill-opt active px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">❤️❤️❤️ 3 vidas</button>
+            <button type="button" data-lives="5" onclick="setLives(5)" class="lives-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">❤️×5 Maratona</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="text-xs font-black uppercase tracking-wider text-emerald-300 block mb-2">5. Revisão de Palavras Antes de Cada Rodada</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="rev-on" onclick="setPreReview(true)" class="pill-opt active px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">📚 Sim, revisar antes (Recomendado)</button>
+            <button type="button" id="rev-off" onclick="setPreReview(false)" class="pill-opt px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">⚡ Ir direto pra bomba</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col sm:flex-row gap-3">
+      <button type="button" onclick="startMatch()" class="flex-1 py-4 rounded-2xl bg-gradient-to-r from-orange-500 via-rose-500 to-pink-600 hover:from-orange-400 hover:to-pink-500 text-white font-black text-base sm:text-lg shadow-xl shadow-rose-500/25 transition active:scale-[0.99]">
+        💣 Começar Batata Quente!
+      </button>
+    </div>
+  </section>
+
+  <!-- VOCABULARY GUIDE PANEL (BROWSE ALL TOPICS BEFORE PLAYING) -->
+  <section id="guide-panel" class="hidden glass-card rounded-3xl p-5 sm:p-7 flex flex-col gap-5">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+      <div>
+        <span class="text-[11px] font-black uppercase tracking-widest text-sky-300">📚 Guia de Revisão · Capy English</span>
+        <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">Estude as Palavras de Cada Tema</h2>
+        <p class="text-xs text-slate-300 mt-0.5">Clique em qualquer tema para ver as 12 palavras com tradução e áudio. Você pode revisar quantos quiser ou jogar direto com um tema!</p>
+      </div>
+      <button type="button" onclick="closeVocabGuide()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-black text-white">
+        ← Voltar
+      </button>
+    </div>
+
+    <!-- Audience Switch + Search -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="guide-tab-adult" onclick="setGuideAudience('adult')" class="pill-opt active px-4 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">🎓 Jovens &amp; Adultos (34)</button>
+        <button type="button" id="guide-tab-kids" onclick="setGuideAudience('kids')" class="pill-opt px-4 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">🎈 Modo Crianças (26)</button>
+      </div>
+      <div class="relative flex-1 min-w-[210px] max-w-sm">
+        <input id="guide-search" type="text" oninput="renderGuideList()" placeholder="🔎 Buscar tema ou palavra..."
+               class="w-full rounded-xl bg-slate-950/65 border border-white/15 px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-400 focus:border-sky-400 focus:ring-0"/>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Topic List -->
+      <div class="lg:col-span-4 flex flex-col gap-2 max-h-[470px] overflow-y-auto pr-1" id="guide-topic-list"></div>
+
+      <!-- Selected Topic Words -->
+      <div class="lg:col-span-8 rounded-2xl bg-slate-950/55 border border-white/10 p-5 flex flex-col gap-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span id="guide-detail-badge" class="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200">Tema</span>
+            <h3 id="guide-detail-en" class="text-xl sm:text-2xl font-black text-white mt-1"></h3>
+            <p id="guide-detail-pt" class="text-xs sm:text-sm text-amber-200 font-bold"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-guide-speak-all" onclick="toggleSpeakAll('guide')" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-xs font-extrabold text-sky-100">
+              🔊 Ouvir todas
+            </button>
+            <button type="button" id="btn-guide-hide-pt" onclick="toggleHidePt('guide')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-slate-200">
+              🙈 Ocultar traduções
+            </button>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-400">Clique em qualquer cartão para ouvir a pronúncia em inglês:</p>
+        <div id="guide-words-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+        <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <span class="text-[11px] text-slate-400">Dica: além destas 12 palavras, qualquer outra palavra válida no tema também conta no jogo!</span>
+          <button type="button" onclick="playWithGuideTopic()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-orange-500 via-rose-500 to-pink-600 hover:from-orange-400 hover:to-pink-500 text-white font-black text-xs sm:text-sm shadow-lg transition active:scale-95">
+            💣 Jogar com Este Tema Agora! →
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRE-ROUND VOCABULARY REVIEW PANEL -->
+  <section id="review-panel" class="hidden glass-card rounded-3xl p-5 sm:p-7 flex flex-col gap-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="review-step-pill" class="text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200">📚 Etapa 1 · Revisão do Tema</span>
+        <span id="review-aud-pill" class="text-[11px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-200">🎓 Adulto &amp; Jovem</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btn-review-swap" onclick="swapTopicInReview()" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold text-slate-200">
+          🎲 Trocar tema
+        </button>
+        <button type="button" onclick="openVocabGuide()" class="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-bold text-sky-200">
+          📖 Ver todos os temas
+        </button>
+      </div>
+    </div>
+
+    <!-- Big Topic Header -->
+    <div class="rounded-2xl bg-gradient-to-r from-sky-500/15 via-indigo-500/15 to-amber-500/15 border border-sky-400/35 p-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="text-xs font-bold text-sky-200 mb-1">Revise estas palavras em voz alta com o grupo antes da bomba começar:</p>
+        <h2 id="review-topic-en" class="text-2xl sm:text-3xl font-black text-white"></h2>
+        <p id="review-topic-pt" class="text-sm text-amber-200 font-bold mt-0.5"></p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="speakTopic()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold text-white">
+          🔊 Ouvir tema
+        </button>
+        <button type="button" id="btn-review-speak-all" onclick="toggleSpeakAll('review')" class="px-4 py-2.5 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/45 text-xs font-black text-sky-100">
+          🔊 Ouvir todas (12)
+        </button>
+        <button type="button" id="btn-review-hide-pt" onclick="toggleHidePt('review')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold text-slate-200">
+          🙈 Modo Treino
+        </button>
+      </div>
+    </div>
+
+    <!-- 12 Vocabulary Cards -->
+    <div id="review-words-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+
+    <!-- Ready to Play Footer -->
+    <div class="rounded-2xl bg-amber-500/10 border border-amber-400/30 p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-start gap-2.5 text-left">
+        <span class="text-xl">💡</span>
+        <p id="review-tip-text" class="text-xs text-amber-100 leading-relaxed">
+          <strong>Pronto para o desafio?</strong> Quando você clicar no botão ao lado, <strong>as palavras vão sumir da tela</strong> para todos falarem de memória enquanto a batata quente passa!
+        </p>
+      </div>
+      <button type="button" id="btn-review-continue" onclick="finishReviewAndGoArena()" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-300 hover:to-rose-400 text-slate-950 font-black text-sm sm:text-base shadow-xl shrink-0 transition active:scale-95">
+        🔥 Já Revisamos — Ir para a Bomba! →
+      </button>
+    </div>
+  </section>
+
+  <!-- ARENA PANEL -->
+  <section id="arena-panel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Center Bomb Stage (8 cols) -->
+    <div class="lg:col-span-8 glass-card rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center gap-5">
+      <!-- Topic Banner -->
+      <div class="w-full rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-pink-500/15 border border-amber-400/35 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <span id="arena-aud-pill" class="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200">Tema da Rodada</span>
+          <button type="button" onclick="speakTopic()" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/35 text-sky-200">🔊 Ouvir tema</button>
+        </div>
+        <h2 id="topic-en" class="text-2xl sm:text-3xl font-black text-white"></h2>
+        <p id="topic-pt" class="text-xs sm:text-sm text-amber-200 font-bold mt-0.5"></p>
+      </div>
+
+      <!-- Current Player Holding the Bomb -->
+      <div class="flex flex-col items-center gap-2">
+        <span class="text-xs font-black uppercase tracking-widest text-slate-400">Está com a Batata Quente:</span>
+        <div id="holder-pill" class="px-6 py-2.5 rounded-full bg-white/10 border-2 border-orange-400/60 text-xl sm:text-2xl font-black text-white shadow-lg">
+          🦊 Jogador 1
+        </div>
+      </div>
+
+      <!-- Animated Bomb Visual -->
+      <div class="relative my-2 flex flex-col items-center justify-center">
+        <div id="bomb-glow" class="w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-orange-500/15 border-4 border-orange-400/40 flex items-center justify-center shadow-2xl transition-colors duration-300">
+          <span id="bomb-emoji" class="text-7xl sm:text-8xl select-none">💣</span>
+        </div>
+        <span id="passes-counter" class="mt-3 text-xs font-extrabold px-3 py-1 rounded-full bg-white/10 text-slate-200">0 palavras faladas nesta rodada</span>
+      </div>
+
+      <!-- Big Action Buttons -->
+      <div id="action-idle" class="w-full max-w-md flex flex-col gap-3">
+        <button type="button" onclick="igniteRound()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-300 hover:to-rose-400 text-slate-950 font-black text-lg shadow-xl transition active:scale-95">
+          🔥 Acender Pavio &amp; Começar Rodada!
+        </button>
+        <div class="flex flex-wrap items-center justify-center gap-4 pt-1">
+          <button type="button" onclick="openCurrentTopicReview('pre')" class="text-xs font-extrabold text-sky-300 hover:text-sky-200">📚 Revisar palavras deste tema</button>
+          <span class="text-white/20">•</span>
+          <button type="button" onclick="swapTopicInArena()" class="text-xs font-bold text-slate-300 hover:text-white">🎲 Trocar tema</button>
+        </div>
+      </div>
+
+      <div id="action-running" class="hidden w-full max-w-md flex flex-col gap-2">
+        <button id="btn-pass-potato" type="button" onclick="passPotato()" class="w-full py-5 rounded-3xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-xl sm:text-2xl shadow-2xl shadow-emerald-500/35 transition active:scale-95">
+          👉 FALEI! PASSAR A BATATA!
+        </button>
+        <p class="text-[11px] text-slate-400 font-semibold">Dica: no teclado, pressione <strong>ESPAÇO</strong> para passar super rápido!</p>
+      </div>
+
+      <div id="action-exploded" class="hidden w-full max-w-md rounded-2xl bg-rose-500/20 border-2 border-rose-400/50 p-5 flex flex-col gap-3">
+        <h3 id="boom-title" class="text-xl sm:text-2xl font-black text-rose-200">💥 KABOOM!</h3>
+        <p id="boom-sub" class="text-xs sm:text-sm text-slate-200 font-semibold"></p>
+        <div class="flex flex-wrap justify-center gap-2 pt-1">
+          <button type="button" onclick="openCurrentTopicReview('post')" class="px-4 py-3 rounded-2xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/40 text-sky-100 font-extrabold text-xs sm:text-sm">
+            📚 Ver palavras do tema
+          </button>
+          <button id="btn-next-round" type="button" onclick="prepareNextRound()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg">
+            🎯 Próxima Rodada →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Players & Lives (4 cols) -->
+    <aside class="lg:col-span-4 glass-card rounded-3xl p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-white">👥 Jogadores &amp; Vidas</h3>
+        <span id="alive-count-pill" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200">2 vivos</span>
+      </div>
+      <div id="arena-players-list" class="flex flex-col gap-2.5"></div>
+      <div class="pt-3 border-t border-white/10 text-[11px] text-slate-400 leading-relaxed">
+        <strong>Regra:</strong> diga uma palavra válida em inglês dentro do tema (sem repetir!) e aperte <strong>PASSAR A BATATA</strong>. Se estourar na sua mão, perde 1 ❤️!
+      </div>
+    </aside>
+
+  </section>
+
+  <!-- WINNER MODAL -->
+  <div id="winner-modal" class="hidden fixed inset-0 z-[120] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[#0a1b38] border-2 border-amber-400/50 rounded-[2rem] w-full max-w-md p-7 text-center shadow-2xl flex flex-col gap-4">
+      <div class="text-6xl">🏆</div>
+      <p class="text-xs font-black uppercase tracking-widest text-amber-300">Último Sobrevivente!</p>
+      <h2 id="winner-name" class="text-3xl font-black text-white"></h2>
+      <p id="winner-stats" class="text-xs sm:text-sm text-slate-300"></p>
+      <div class="flex justify-center gap-3 pt-2">
+        <button type="button" onclick="closeWinnerAndRestart()" class="px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950 font-black text-sm">🔄 Jogar Novamente</button>
+        <button type="button" onclick="backToSetup()" class="px-5 py-3 rounded-full bg-white/10 border border-white/15 font-extrabold text-sm text-white">Configurar</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="capy-skins.js?v=skins1"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
+<script src="streak-overlay.js?v=land1"></script>
+<script src="components.js?v=seg7"></script>
+<script src="celebration.js?v=cel3"></script>
+<script>
+const ADULT_TOPICS = [
+  { id:'ha01', icon:'🍳', en:'Things in a Kitchen', pt:'Coisas em uma cozinha', words:[
+    {en:'Stove',pt:'Fogão'},{en:'Fridge',pt:'Geladeira'},{en:'Blender',pt:'Liquidificador'},{en:'Microwave',pt:'Micro-ondas'},
+    {en:'Frying pan',pt:'Frigideira'},{en:'Knife',pt:'Faca'},{en:'Spoon',pt:'Colher'},{en:'Fork',pt:'Garfo'},
+    {en:'Plate',pt:'Prato'},{en:'Sink',pt:'Pia'},{en:'Oven',pt:'Forno'},{en:'Kettle',pt:'Chaleira'}
+  ]},
+  { id:'ha02', icon:'✈️', en:'Things at an Airport', pt:'Coisas em um aeroporto', words:[
+    {en:'Passport',pt:'Passaporte'},{en:'Boarding pass',pt:'Cartão de embarque'},{en:'Luggage',pt:'Bagagem'},{en:'Gate',pt:'Portão de embarque'},
+    {en:'Customs',pt:'Alfândega'},{en:'Runway',pt:'Pista de pouso'},{en:'Flight attendant',pt:'Comissário(a) de bordo'},{en:'Pilot',pt:'Piloto'},
+    {en:'Check-in',pt:'Check-in'},{en:'Security check',pt:'Raio-X / Segurança'},{en:'Delay',pt:'Atraso'},{en:'Duty-free',pt:'Loja Duty-Free'}
+  ]},
+  { id:'ha03', icon:'💼', en:'Jobs & Professions', pt:'Profissões', words:[
+    {en:'Doctor',pt:'Médico(a)'},{en:'Engineer',pt:'Engenheiro(a)'},{en:'Teacher',pt:'Professor(a)'},{en:'Lawyer',pt:'Advogado(a)'},
+    {en:'Nurse',pt:'Enfermeiro(a)'},{en:'Chef',pt:'Chef de cozinha'},{en:'Architect',pt:'Arquiteto(a)'},{en:'Accountant',pt:'Contador(a)'},
+    {en:'Developer',pt:'Desenvolvedor(a)'},{en:'Dentist',pt:'Dentista'},{en:'Mechanic',pt:'Mecânico(a)'},{en:'Journalist',pt:'Jornalista'}
+  ]},
+  { id:'ha04', icon:'🌍', en:'Countries & Famous Cities', pt:'Países e cidades famosas', words:[
+    {en:'Brazil',pt:'Brasil'},{en:'United States',pt:'Estados Unidos'},{en:'Japan',pt:'Japão'},{en:'Italy',pt:'Itália'},
+    {en:'France',pt:'França'},{en:'Canada',pt:'Canadá'},{en:'Australia',pt:'Austrália'},{en:'London',pt:'Londres'},
+    {en:'New York',pt:'Nova York'},{en:'Tokyo',pt:'Tóquio'},{en:'Paris',pt:'Paris'},{en:'Rome',pt:'Roma'}
+  ]},
+  { id:'ha05', icon:'🧳', en:'Items in a Suitcase', pt:'Itens dentro de uma mala', words:[
+    {en:'Toothbrush',pt:'Escova de dentes'},{en:'Charger',pt:'Carregador'},{en:'Pajamas',pt:'Pijama'},{en:'Socks',pt:'Meias'},
+    {en:'Underwear',pt:'Roupa íntima'},{en:'Sneakers',pt:'Tênis'},{en:'Adapter',pt:'Adaptador de tomada'},{en:'Deodorant',pt:'Desodorante'},
+    {en:'Shampoo',pt:'Xampu'},{en:'Jacket',pt:'Jaqueta'},{en:'Sunglasses',pt:'Óculos de sol'},{en:'Headphones',pt:'Fones de ouvido'}
+  ]},
+  { id:'ha06', icon:'🥗', en:'Healthy Foods', pt:'Comidas saudáveis', words:[
+    {en:'Avocado',pt:'Abacate'},{en:'Broccoli',pt:'Brócolis'},{en:'Oats',pt:'Aveia'},{en:'Salmon',pt:'Salmão'},
+    {en:'Spinach',pt:'Espinafre'},{en:'Almonds',pt:'Amêndoas'},{en:'Greek yogurt',pt:'Iogurte grego'},{en:'Quinoa',pt:'Quinoa'},
+    {en:'Sweet potato',pt:'Batata-doce'},{en:'Berries',pt:'Frutas vermelhas'},{en:'Olive oil',pt:'Azeite de oliva'},{en:'Lentils',pt:'Lentilhas'}
+  ]},
+  { id:'ha07', icon:'✨', en:'Personality Adjectives', pt:'Características de personalidade', words:[
+    {en:'Friendly',pt:'Amigável'},{en:'Honest',pt:'Honesto(a)'},{en:'Creative',pt:'Criativo(a)'},{en:'Patient',pt:'Paciente'},
+    {en:'Stubborn',pt:'Teimoso(a)'},{en:'Funny',pt:'Engraçado(a)'},{en:'Brave',pt:'Corajoso(a)'},{en:'Shy',pt:'Tímido(a)'},
+    {en:'Generous',pt:'Generoso(a)'},{en:'Reliable',pt:'Confiável'},{en:'Polite',pt:'Educado(a)'},{en:'Ambitious',pt:'Ambicioso(a)'}
+  ]},
+  { id:'ha08', icon:'🎭', en:'Emotions & Feelings', pt:'Emoções e sentimentos', words:[
+    {en:'Happy',pt:'Feliz'},{en:'Excited',pt:'Empolgado(a)'},{en:'Nervous',pt:'Nervoso(a)'},{en:'Relieved',pt:'Aliviado(a)'},
+    {en:'Proud',pt:'Orgulhoso(a)'},{en:'Grateful',pt:'Grato(a)'},{en:'Frustrated',pt:'Frustrado(a)'},{en:'Anxious',pt:'Ansioso(a)'},
+    {en:'Surprised',pt:'Surpreso(a)'},{en:'Bored',pt:'Entediado(a)'},{en:'Confident',pt:'Confiante'},{en:'Homesick',pt:'Com saudade de casa'}
+  ]},
+  { id:'ha09', icon:'🖥️', en:'Things in an Office', pt:'Coisas em um escritório', words:[
+    {en:'Laptop',pt:'Notebook'},{en:'Desk',pt:'Escrivaninha'},{en:'Keyboard',pt:'Teclado'},{en:'Printer',pt:'Impressora'},
+    {en:'Stapler',pt:'Grampeador'},{en:'Notebook',pt:'Caderno'},{en:'Folder',pt:'Pasta'},{en:'Whiteboard',pt:'Quadro branco'},
+    {en:'Calendar',pt:'Calendário'},{en:'Chair',pt:'Cadeira'},{en:'Headset',pt:'Fone com microfone'},{en:'Sticky notes',pt:'Post-its'}
+  ]},
+  { id:'ha10', icon:'🧥', en:'Clothes & Accessories', pt:'Roupas e acessórios', words:[
+    {en:'T-shirt',pt:'Camiseta'},{en:'Jeans',pt:'Calça jeans'},{en:'Sweater',pt:'Suéter / Blusa de frio'},{en:'Coat',pt:'Casaco'},
+    {en:'Dress',pt:'Vestido'},{en:'Skirt',pt:'Saia'},{en:'Belt',pt:'Cinto'},{en:'Watch',pt:'Relógio'},
+    {en:'Scarf',pt:'Cachecol'},{en:'Boots',pt:'Botas'},{en:'Earrings',pt:'Brincos'},{en:'Backpack',pt:'Mochila'}
+  ]},
+  { id:'ha11', icon:'⚽', en:'Sports & Exercises', pt:'Esportes e exercícios', words:[
+    {en:'Soccer',pt:'Futebol'},{en:'Basketball',pt:'Basquete'},{en:'Volleyball',pt:'Vôlei'},{en:'Swimming',pt:'Natação'},
+    {en:'Cycling',pt:'Ciclismo'},{en:'Running',pt:'Corrida'},{en:'Tennis',pt:'Tênis'},{en:'Boxing',pt:'Boxe'},
+    {en:'Yoga',pt:'Ioga'},{en:'Surfing',pt:'Surfe'},{en:'Weightlifting',pt:'Musculação'},{en:'Stretching',pt:'Alongamento'}
+  ]},
+  { id:'ha12', icon:'🏙️', en:'Places in a City', pt:'Lugares em uma cidade', words:[
+    {en:'Bakery',pt:'Padaria'},{en:'Pharmacy',pt:'Farmácia'},{en:'Library',pt:'Biblioteca'},{en:'Museum',pt:'Museu'},
+    {en:'Bank',pt:'Banco'},{en:'Park',pt:'Parque'},{en:'Gym',pt:'Academia'},{en:'Hospital',pt:'Hospital'},
+    {en:'Gas station',pt:'Posto de gasolina'},{en:'Movie theater',pt:'Cinema'},{en:'Restaurant',pt:'Restaurante'},{en:'Subway station',pt:'Estação de metrô'}
+  ]},
+  { id:'ha13', icon:'📱', en:'Apps, Websites & Tech', pt:'Apps, sites e tecnologia', words:[
+    {en:'Smartphone',pt:'Celular'},{en:'Wi-Fi',pt:'Wi-Fi'},{en:'Password',pt:'Senha'},{en:'Cloud',pt:'Nuvem'},
+    {en:'Download',pt:'Baixar'},{en:'Streaming',pt:'Transmissão / Streaming'},{en:'Browser',pt:'Navegador'},{en:'Podcast',pt:'Podcast'},
+    {en:'Notification',pt:'Notificação'},{en:'Bluetooth',pt:'Bluetooth'},{en:'Touchscreen',pt:'Tela sensível ao toque'},{en:'Backup',pt:'Cópia de segurança'}
+  ]},
+  { id:'ha14', icon:'☕', en:'Drinks & Beverages', pt:'Bebidas', words:[
+    {en:'Coffee',pt:'Café'},{en:'Iced tea',pt:'Chá gelado'},{en:'Orange juice',pt:'Suco de laranja'},{en:'Sparkling water',pt:'Água com gás'},
+    {en:'Lemonade',pt:'Limonada'},{en:'Smoothie',pt:'Vitamina / Smoothie'},{en:'Hot chocolate',pt:'Chocolate quente'},{en:'Coconut water',pt:'Água de coco'},
+    {en:'Soda',pt:'Refrigerante'},{en:'Milkshake',pt:'Milkshake'},{en:'Green tea',pt:'Chá verde'},{en:'Espresso',pt:'Café expresso'}
+  ]},
+  { id:'ha15', icon:'⏪', en:'Verbs in the Past Tense', pt:'Verbos no passado em inglês', words:[
+    {en:'Went',pt:'Foi / Fui (go)'},{en:'Ate',pt:'Comeu / Comi (eat)'},{en:'Saw',pt:'Viu / Vi (see)'},{en:'Bought',pt:'Comprou (buy)'},
+    {en:'Spoke',pt:'Falou (speak)'},{en:'Wrote',pt:'Escreveu (write)'},{en:'Drove',pt:'Dirigiu (drive)'},{en:'Slept',pt:'Dormiu (sleep)'},
+    {en:'Made',pt:'Fez (make)'},{en:'Took',pt:'Pegou / Levou (take)'},{en:'Came',pt:'Veio (come)'},{en:'Thought',pt:'Pensou (think)'}
+  ]},
+  { id:'ha16', icon:'🛒', en:'Things You Buy at a Supermarket', pt:'Coisas que você compra no mercado', words:[
+    {en:'Bread',pt:'Pão'},{en:'Rice',pt:'Arroz'},{en:'Beans',pt:'Feijão'},{en:'Eggs',pt:'Ovos'},
+    {en:'Cheese',pt:'Queijo'},{en:'Butter',pt:'Manteiga'},{en:'Pasta',pt:'Macarrão'},{en:'Detergent',pt:'Detergente'},
+    {en:'Toilet paper',pt:'Papel higiênico'},{en:'Chicken',pt:'Frango'},{en:'Flour',pt:'Farinha'},{en:'Tomato sauce',pt:'Molho de tomate'}
+  ]},
+  { id:'ha17', icon:'🎬', en:'Movies, Series & Music Genres', pt:'Estilos de filmes, séries e música', words:[
+    {en:'Comedy',pt:'Comédia'},{en:'Thriller',pt:'Suspense'},{en:'Sci-fi',pt:'Ficção científica'},{en:'Documentary',pt:'Documentário'},
+    {en:'Action',pt:'Ação'},{en:'Horror',pt:'Terror'},{en:'Romance',pt:'Romance'},{en:'Animation',pt:'Animação'},
+    {en:'Rock',pt:'Rock'},{en:'Jazz',pt:'Jazz'},{en:'Pop',pt:'Pop'},{en:'Classical',pt:'Música clássica'}
+  ]},
+  { id:'ha18', icon:'🧹', en:'Household Chores', pt:'Tarefas de casa', words:[
+    {en:'Wash the dishes',pt:'Lavar a louça'},{en:'Sweep the floor',pt:'Varrer o chão'},{en:'Do the laundry',pt:'Lavar a roupa'},{en:'Make the bed',pt:'Arrumar a cama'},
+    {en:'Take out the trash',pt:'Tirar o lixo'},{en:'Vacuum',pt:'Passar aspirador'},{en:'Iron clothes',pt:'Passar roupa'},{en:'Mop the floor',pt:'Passar pano no chão'},
+    {en:'Cook dinner',pt:'Fazer o jantar'},{en:'Water the plants',pt:'Regar as plantas'},{en:'Dust the shelves',pt:'Tirar o pó'},{en:'Walk the dog',pt:'Passear com o cachorro'}
+  ]},
+  { id:'ha19', icon:'🏨', en:'Things in a Hotel', pt:'Coisas em um hotel', words:[
+    {en:'Key card',pt:'Cartão-chave'},{en:'Reception',pt:'Recepção'},{en:'Room service',pt:'Serviço de quarto'},{en:'Pillow',pt:'Travesseiro'},
+    {en:'Towel',pt:'Toalha'},{en:'Elevator',pt:'Elevador'},{en:'Breakfast buffet',pt:'Buffet de café da manhã'},{en:'Safe',pt:'Cofre'},
+    {en:'Minibar',pt:'Frigobar'},{en:'Balcony',pt:'Sacada'},{en:'Checkout',pt:'Saída / Checkout'},{en:'Housekeeping',pt:'Serviço de limpeza'}
+  ]},
+  { id:'ha20', icon:'🚆', en:'Means of Transportation', pt:'Meios de transporte', words:[
+    {en:'Car',pt:'Carro'},{en:'Bus',pt:'Ônibus'},{en:'Subway',pt:'Metrô'},{en:'Train',pt:'Trem'},
+    {en:'Airplane',pt:'Avião'},{en:'Bicycle',pt:'Bicicleta'},{en:'Motorcycle',pt:'Moto'},{en:'Ferry',pt:'Balsa'},
+    {en:'Helicopter',pt:'Helicóptero'},{en:'Truck',pt:'Caminhão'},{en:'Scooter',pt:'Patinete / Scooter'},{en:'Taxi',pt:'Táxi'}
+  ]},
+  { id:'ha21', icon:'🌦️', en:'Weather & Nature Words', pt:'Clima e natureza', words:[
+    {en:'Sunny',pt:'Ensolarado'},{en:'Rainy',pt:'Chuvoso'},{en:'Thunderstorm',pt:'Tempestade com raios'},{en:'Windy',pt:'Ventando'},
+    {en:'Foggy',pt:'Com neblina'},{en:'Rainbow',pt:'Arco-íris'},{en:'Waterfall',pt:'Cachoeira'},{en:'Mountain',pt:'Montanha'},
+    {en:'Forest',pt:'Floresta'},{en:'River',pt:'Rio'},{en:'Sunset',pt:'Pôr do sol'},{en:'Forecast',pt:'Previsão do tempo'}
+  ]},
+  { id:'ha22', icon:'🦴', en:'Parts of the Body', pt:'Partes do corpo', words:[
+    {en:'Shoulder',pt:'Ombro'},{en:'Elbow',pt:'Cotovelo'},{en:'Wrist',pt:'Pulso'},{en:'Knee',pt:'Joelho'},
+    {en:'Ankle',pt:'Tornozelo'},{en:'Forehead',pt:'Testa'},{en:'Eyebrow',pt:'Sobrancelha'},{en:'Chin',pt:'Queixo'},
+    {en:'Neck',pt:'Pescoço'},{en:'Thumb',pt:'Polegar'},{en:'Back',pt:'Costas'},{en:'Heel',pt:'Calcanhar'}
+  ]},
+  { id:'ha23', icon:'🎉', en:'Weekend Activities', pt:'Atividades de fim de semana', words:[
+    {en:'Barbecue',pt:'Churrasco'},{en:'Hiking',pt:'Trilha'},{en:'Camping',pt:'Acampar'},{en:'Road trip',pt:'Viagem de carro'},
+    {en:'Picnic',pt:'Piquenique'},{en:'Shopping',pt:'Fazer compras'},{en:'Board games',pt:'Jogos de tabuleiro'},{en:'Sleep in',pt:'Dormir até mais tarde'},
+    {en:'Visit family',pt:'Visitar a família'},{en:'Watch a movie',pt:'Assistir a um filme'},{en:'Go out to eat',pt:'Sair para comer'},{en:'Read a book',pt:'Ler um livro'}
+  ]},
+  { id:'ha24', icon:'🏖️', en:'Things You Take to the Beach', pt:'Coisas que você leva à praia', words:[
+    {en:'Sunscreen',pt:'Protetor solar'},{en:'Flip-flops',pt:'Chinelos'},{en:'Beach towel',pt:'Toalha de praia'},{en:'Umbrella',pt:'Guarda-sol'},
+    {en:'Swimsuit',pt:'Roupa de banho'},{en:'Cooler',pt:'Caixa térmica'},{en:'Hat',pt:'Chapéu / Boné'},{en:'Sunglasses',pt:'Óculos de sol'},
+    {en:'Beach chair',pt:'Cadeira de praia'},{en:'Surfboard',pt:'Prancha de surfe'},{en:'Water bottle',pt:'Garrafa de água'},{en:'Speaker',pt:'Caixa de som'}
+  ]},
+  { id:'ha25', icon:'🔧', en:'Tools & Workshop Items', pt:'Ferramentas e itens de oficina', words:[
+    {en:'Hammer',pt:'Martelo'},{en:'Screwdriver',pt:'Chave de fenda'},{en:'Wrench',pt:'Chave inglesa / de boca'},{en:'Pliers',pt:'Alicate'},
+    {en:'Drill',pt:'Furadeira'},{en:'Tape measure',pt:'Trena'},{en:'Saw',pt:'Serra'},{en:'Nail',pt:'Prego'},
+    {en:'Screw',pt:'Parafuso'},{en:'Flashlight',pt:'Lanterna'},{en:'Ladder',pt:'Escada'},{en:'Sandpaper',pt:'Lixa'}
+  ]},
+  { id:'ha26', icon:'🚜', en:'Farm & Agro Words', pt:'Palavras da fazenda e do agro', words:[
+    {en:'Tractor',pt:'Trator'},{en:'Harvest',pt:'Colheita'},{en:'Soybean',pt:'Soja'},{en:'Corn',pt:'Milho'},
+    {en:'Soil',pt:'Solo'},{en:'Irrigation',pt:'Irrigação'},{en:'Cattle',pt:'Gado'},{en:'Barn',pt:'Celeiro'},
+    {en:'Seed',pt:'Semente'},{en:'Fertilizer',pt:'Fertilizante'},{en:'Pasture',pt:'Pasto'},{en:'Greenhouse',pt:'Estufa'}
+  ]},
+  { id:'ha27', icon:'🩺', en:'Health & Hospital Words', pt:'Palavras de saúde e hospital', words:[
+    {en:'Fever',pt:'Febre'},{en:'Headache',pt:'Dor de cabeça'},{en:'Prescription',pt:'Receita médica'},{en:'Bandage',pt:'Curativo'},
+    {en:'Vaccine',pt:'Vacina'},{en:'Blood test',pt:'Exame de sangue'},{en:'Ambulance',pt:'Ambulância'},{en:'Stethoscope',pt:'Estetoscópio'},
+    {en:'Allergy',pt:'Alergia'},{en:'Painkiller',pt:'Analgésico'},{en:'Appointment',pt:'Consulta médica'},{en:'Checkup',pt:'Exame de rotina'}
+  ]},
+  { id:'ha28', icon:'🔤', en:'Words Starting with S', pt:'Palavras em inglês que começam com S', words:[
+    {en:'Smile',pt:'Sorriso'},{en:'Summer',pt:'Verão'},{en:'Sandwich',pt:'Sanduíche'},{en:'Street',pt:'Rua'},
+    {en:'School',pt:'Escola'},{en:'Strong',pt:'Forte'},{en:'Silver',pt:'Prata'},{en:'Shadow',pt:'Sombra'},
+    {en:'Story',pt:'História'},{en:'Secret',pt:'Segredo'},{en:'Surprise',pt:'Surpresa'},{en:'Success',pt:'Sucesso'}
+  ]},
+  { id:'ha29', icon:'🔤', en:'Words Starting with C', pt:'Palavras em inglês que começam com C', words:[
+    {en:'Coffee',pt:'Café'},{en:'Camera',pt:'Câmera'},{en:'Castle',pt:'Castelo'},{en:'Cloud',pt:'Nuvem'},
+    {en:'Cookie',pt:'Biscoito'},{en:'Candle',pt:'Vela'},{en:'Compass',pt:'Bússola'},{en:'Concert',pt:'Show / Concerto'},
+    {en:'Courage',pt:'Coragem'},{en:'Crown',pt:'Coroa'},{en:'Country',pt:'País'},{en:'Challenge',pt:'Desafio'}
+  ]},
+  { id:'ha30', icon:'🔤', en:'Words Starting with M', pt:'Palavras em inglês que começam com M', words:[
+    {en:'Music',pt:'Música'},{en:'Mirror',pt:'Espelho'},{en:'Morning',pt:'Manhã'},{en:'Market',pt:'Mercado'},
+    {en:'Memory',pt:'Memória'},{en:'Magic',pt:'Mágica'},{en:'Mountain',pt:'Montanha'},{en:'Message',pt:'Mensagem'},
+    {en:'Money',pt:'Dinheiro'},{en:'Monday',pt:'Segunda-feira'},{en:'Museum',pt:'Museu'},{en:'Moment',pt:'Momento'}
+  ]},
+  { id:'ha31', icon:'🎛️', en:'Things with Buttons', pt:'Coisas que têm botões', words:[
+    {en:'Remote control',pt:'Controle remoto'},{en:'Elevator',pt:'Elevador'},{en:'Shirt',pt:'Camisa'},{en:'Microwave',pt:'Micro-ondas'},
+    {en:'Calculator',pt:'Calculadora'},{en:'Game controller',pt:'Controle de videogame'},{en:'Washing machine',pt:'Máquina de lavar'},{en:'Keyboard',pt:'Teclado'},
+    {en:'Coffee maker',pt:'Cafeteira'},{en:'Car dashboard',pt:'Painel do carro'},{en:'Camera',pt:'Câmera'},{en:'Phone',pt:'Telefone'}
+  ]},
+  { id:'ha32', icon:'⏰', en:'Reasons to Be Late', pt:'Motivos para se atrasar', words:[
+    {en:'Traffic jam',pt:'Engarrafamento'},{en:'Overslept',pt:'Dormiu demais'},{en:'Flat tire',pt:'Pneu furado'},{en:'Missed the bus',pt:'Perdeu o ônibus'},
+    {en:'Heavy rain',pt:'Chuva forte'},{en:'Lost my keys',pt:'Perdi as chaves'},{en:'Alarm failed',pt:'O alarme falhou'},{en:'Dead battery',pt:'Bateria acabou'},
+    {en:'Long line',pt:'Fila grande'},{en:'Wrong address',pt:'Endereço errado'},{en:'Flight delayed',pt:'Voo atrasado'},{en:'Forgot my wallet',pt:'Esqueci a carteira'}
+  ]},
+  { id:'ha33', icon:'🌅', en:'Things You Do Every Morning', pt:'Coisas que você faz toda manhã', words:[
+    {en:'Wake up',pt:'Acordar'},{en:'Brush my teeth',pt:'Escovar os dentes'},{en:'Take a shower',pt:'Tomar banho'},{en:'Make coffee',pt:'Fazer café'},
+    {en:'Have breakfast',pt:'Tomar café da manhã'},{en:'Get dressed',pt:'Se vestir'},{en:'Check messages',pt:'Ver mensagens'},{en:'Wash my face',pt:'Lavar o rosto'},
+    {en:'Comb my hair',pt:'Pentear o cabelo'},{en:'Open the curtains',pt:'Abrir as cortinas'},{en:'Stretch',pt:'Espreguiçar / Alongar'},{en:'Leave home',pt:'Sair de casa'}
+  ]},
+  { id:'ha34', icon:'📊', en:'Business & Work Words', pt:'Palavras de negócios e trabalho', words:[
+    {en:'Meeting',pt:'Reunião'},{en:'Deadline',pt:'Prazo final'},{en:'Budget',pt:'Orçamento'},{en:'Invoice',pt:'Fatura / Nota'},
+    {en:'Contract',pt:'Contrato'},{en:'Teamwork',pt:'Trabalho em equipe'},{en:'Salary',pt:'Salário'},{en:'Promotion',pt:'Promoção'},
+    {en:'Client',pt:'Cliente'},{en:'Feedback',pt:'Retorno / Feedback'},{en:'Schedule',pt:'Agenda / Cronograma'},{en:'Goal',pt:'Meta'}
+  ]}
+];
+
+const KIDS_TOPICS = [
+  { id:'hk01', icon:'🦁', en:'Animals', pt:'Animais', words:[
+    {en:'Lion',pt:'Leão'},{en:'Elephant',pt:'Elefante'},{en:'Monkey',pt:'Macaco'},{en:'Giraffe',pt:'Girafa'},
+    {en:'Tiger',pt:'Tigre'},{en:'Bear',pt:'Urso'},{en:'Rabbit',pt:'Coelho'},{en:'Frog',pt:'Sapo'},
+    {en:'Zebra',pt:'Zebra'},{en:'Panda',pt:'Panda'},{en:'Fox',pt:'Raposa'},{en:'Turtle',pt:'Tartaruga'}
+  ]},
+  { id:'hk02', icon:'🌈', en:'Colors', pt:'Cores', words:[
+    {en:'Red',pt:'Vermelho'},{en:'Blue',pt:'Azul'},{en:'Yellow',pt:'Amarelo'},{en:'Green',pt:'Verde'},
+    {en:'Orange',pt:'Laranja'},{en:'Purple',pt:'Roxo'},{en:'Pink',pt:'Rosa'},{en:'Black',pt:'Preto'},
+    {en:'White',pt:'Branco'},{en:'Brown',pt:'Marrom'},{en:'Gray',pt:'Cinza'},{en:'Gold',pt:'Dourado'}
+  ]},
+  { id:'hk03', icon:'🍓', en:'Fruits', pt:'Frutas', words:[
+    {en:'Apple',pt:'Maçã'},{en:'Banana',pt:'Banana'},{en:'Strawberry',pt:'Morango'},{en:'Grape',pt:'Uva'},
+    {en:'Watermelon',pt:'Melancia'},{en:'Orange',pt:'Laranja'},{en:'Pineapple',pt:'Abacaxi'},{en:'Mango',pt:'Manga'},
+    {en:'Pear',pt:'Pera'},{en:'Peach',pt:'Pêssego'},{en:'Cherry',pt:'Cereja'},{en:'Kiwi',pt:'Kiwi'}
+  ]},
+  { id:'hk04', icon:'🧸', en:'Toys & Games', pt:'Brinquedos e jogos', words:[
+    {en:'Ball',pt:'Bola'},{en:'Doll',pt:'Boneca'},{en:'Teddy bear',pt:'Ursinho de pelúcia'},{en:'Puzzle',pt:'Quebra-cabeça'},
+    {en:'Blocks',pt:'Blocos de montar'},{en:'Kite',pt:'Pipa'},{en:'Robot',pt:'Robô'},{en:'Skateboard',pt:'Skate'},
+    {en:'Jump rope',pt:'Corda de pular'},{en:'Board game',pt:'Jogo de tabuleiro'},{en:'Yo-yo',pt:'Ioiô'},{en:'Video game',pt:'Videogame'}
+  ]},
+  { id:'hk05', icon:'📺', en:'Cartoon Characters', pt:'Personagens de desenho', words:[
+    {en:'Mickey Mouse',pt:'Mickey'},{en:'SpongeBob',pt:'Bob Esponja'},{en:'Pikachu',pt:'Pikachu'},{en:'Elsa',pt:'Elsa (Frozen)'},
+    {en:'Bluey',pt:'Bluey'},{en:'Peppa Pig',pt:'Peppa Pig'},{en:'Sonic',pt:'Sonic'},{en:'Shrek',pt:'Shrek'},
+    {en:'Scooby-Doo',pt:'Scooby-Doo'},{en:'Minion',pt:'Minion'},{en:'Dora',pt:'Dora Aventureira'},{en:'Woody',pt:'Woody (Toy Story)'}
+  ]},
+  { id:'hk06', icon:'🦸', en:'Superheroes', pt:'Super-heróis', words:[
+    {en:'Spider-Man',pt:'Homem-Aranha'},{en:'Batman',pt:'Batman'},{en:'Superman',pt:'Super-Homem'},{en:'Wonder Woman',pt:'Mulher-Maravilha'},
+    {en:'Iron Man',pt:'Homem de Ferro'},{en:'Hulk',pt:'Hulk'},{en:'Thor',pt:'Thor'},{en:'Captain America',pt:'Capitão América'},
+    {en:'Black Panther',pt:'Pantera Negra'},{en:'Flash',pt:'Flash'},{en:'Supergirl',pt:'Supergirl'},{en:'Aquaman',pt:'Aquaman'}
+  ]},
+  { id:'hk07', icon:'🐮', en:'Farm Animals', pt:'Animais da fazenda', words:[
+    {en:'Cow',pt:'Vaca'},{en:'Pig',pt:'Porco'},{en:'Horse',pt:'Cavalo'},{en:'Chicken',pt:'Galinha'},
+    {en:'Duck',pt:'Pato'},{en:'Sheep',pt:'Ovelha'},{en:'Goat',pt:'Cabra'},{en:'Rooster',pt:'Galo'},
+    {en:'Donkey',pt:'Burro'},{en:'Turkey',pt:'Peru'},{en:'Chick',pt:'Pintinho'},{en:'Bunny',pt:'Coelhinho'}
+  ]},
+  { id:'hk08', icon:'🐳', en:'Sea Animals', pt:'Animais do mar', words:[
+    {en:'Shark',pt:'Tubarão'},{en:'Whale',pt:'Baleia'},{en:'Dolphin',pt:'Golfinho'},{en:'Octopus',pt:'Polvo'},
+    {en:'Crab',pt:'Caranguejo'},{en:'Starfish',pt:'Estrela-do-mar'},{en:'Jellyfish',pt:'Água-viva'},{en:'Seahorse',pt:'Cavalo-marinho'},
+    {en:'Sea turtle',pt:'Tartaruga marinha'},{en:'Fish',pt:'Peixe'},{en:'Seal',pt:'Foca'},{en:'Penguin',pt:'Pinguim'}
+  ]},
+  { id:'hk09', icon:'🍭', en:'Sweets & Candy', pt:'Doces e sobremesas', words:[
+    {en:'Chocolate',pt:'Chocolate'},{en:'Cake',pt:'Bolo'},{en:'Cookie',pt:'Biscoito'},{en:'Ice cream',pt:'Sorvete'},
+    {en:'Lollipop',pt:'Pirulito'},{en:'Cupcake',pt:'Cupcake'},{en:'Donut',pt:'Rosquinha'},{en:'Brownie',pt:'Brownie'},
+    {en:'Marshmallow',pt:'Marshmallow'},{en:'Gummy bear',pt:'Bala de goma'},{en:'Cotton candy',pt:'Algodão-doce'},{en:'Pudding',pt:'Pudim'}
+  ]},
+  { id:'hk10', icon:'🎒', en:'Things in a Backpack', pt:'Coisas na mochila', words:[
+    {en:'Pencil',pt:'Lápis'},{en:'Pen',pt:'Caneta'},{en:'Eraser',pt:'Borracha'},{en:'Notebook',pt:'Caderno'},
+    {en:'Book',pt:'Livro'},{en:'Ruler',pt:'Régua'},{en:'Scissors',pt:'Tesoura'},{en:'Glue',pt:'Cola'},
+    {en:'Crayons',pt:'Giz de cera'},{en:'Sharpener',pt:'Apontador'},{en:'Lunchbox',pt:'Lancheira'},{en:'Water bottle',pt:'Garrafinha de água'}
+  ]},
+  { id:'hk11', icon:'👋', en:'Parts of the Body', pt:'Partes do corpo', words:[
+    {en:'Head',pt:'Cabeça'},{en:'Eyes',pt:'Olhos'},{en:'Nose',pt:'Nariz'},{en:'Mouth',pt:'Boca'},
+    {en:'Ears',pt:'Orelhas'},{en:'Hair',pt:'Cabelo'},{en:'Hands',pt:'Mãos'},{en:'Feet',pt:'Pés'},
+    {en:'Arms',pt:'Braços'},{en:'Legs',pt:'Pernas'},{en:'Fingers',pt:'Dedos'},{en:'Belly',pt:'Barriga'}
+  ]},
+  { id:'hk12', icon:'👕', en:'Clothes', pt:'Roupas', words:[
+    {en:'Shirt',pt:'Camisa'},{en:'Pants',pt:'Calça'},{en:'Shorts',pt:'Bermuda / Shorts'},{en:'Shoes',pt:'Sapatos'},
+    {en:'Socks',pt:'Meias'},{en:'Hat',pt:'Chapéu'},{en:'Cap',pt:'Boné'},{en:'Jacket',pt:'Jaqueta'},
+    {en:'Dress',pt:'Vestido'},{en:'Pajamas',pt:'Pijama'},{en:'Sneakers',pt:'Tênis'},{en:'Gloves',pt:'Luvas'}
+  ]},
+  { id:'hk13', icon:'🏀', en:'Sports', pt:'Esportes', words:[
+    {en:'Soccer',pt:'Futebol'},{en:'Basketball',pt:'Basquete'},{en:'Volleyball',pt:'Vôlei'},{en:'Swimming',pt:'Natação'},
+    {en:'Running',pt:'Corrida'},{en:'Tennis',pt:'Tênis'},{en:'Karate',pt:'Karatê'},{en:'Gymnastics',pt:'Ginástica'},
+    {en:'Skateboarding',pt:'Skate'},{en:'Cycling',pt:'Bicicleta'},{en:'Baseball',pt:'Beisebol'},{en:'Dancing',pt:'Dança'}
+  ]},
+  { id:'hk14', icon:'🦅', en:'Things That Fly', pt:'Coisas ou bichos que voam', words:[
+    {en:'Bird',pt:'Pássaro'},{en:'Butterfly',pt:'Borboleta'},{en:'Bee',pt:'Abelha'},{en:'Airplane',pt:'Avião'},
+    {en:'Helicopter',pt:'Helicóptero'},{en:'Rocket',pt:'Foguete'},{en:'Balloon',pt:'Balão'},{en:'Kite',pt:'Pipa'},
+    {en:'Bat',pt:'Morcego'},{en:'Owl',pt:'Coruja'},{en:'Eagle',pt:'Águia'},{en:'Dragon',pt:'Dragão'}
+  ]},
+  { id:'hk15', icon:'🚗', en:'Vehicles with Wheels', pt:'Veículos com rodas', words:[
+    {en:'Car',pt:'Carro'},{en:'Bus',pt:'Ônibus'},{en:'Truck',pt:'Caminhão'},{en:'Bicycle',pt:'Bicicleta'},
+    {en:'Motorcycle',pt:'Moto'},{en:'Tractor',pt:'Trator'},{en:'Fire truck',pt:'Caminhão de bombeiro'},{en:'Police car',pt:'Carro de polícia'},
+    {en:'Ambulance',pt:'Ambulância'},{en:'Train',pt:'Trem'},{en:'Taxi',pt:'Táxi'},{en:'Scooter',pt:'Patinete'}
+  ]},
+  { id:'hk16', icon:'🐶', en:'Pets', pt:'Animais de estimação', words:[
+    {en:'Dog',pt:'Cachorro'},{en:'Cat',pt:'Gato'},{en:'Puppy',pt:'Filhote de cachorro'},{en:'Kitten',pt:'Filhote de gato'},
+    {en:'Hamster',pt:'Hamster'},{en:'Goldfish',pt:'Peixinho dourado'},{en:'Parrot',pt:'Papagaio'},{en:'Rabbit',pt:'Coelho'},
+    {en:'Turtle',pt:'Tartaruga'},{en:'Guinea pig',pt:'Porquinho-da-índia'},{en:'Bird',pt:'Passarinho'},{en:'Lizard',pt:'Lagarto'}
+  ]},
+  { id:'hk17', icon:'🛏️', en:'Things in My Bedroom', pt:'Coisas no meu quarto', words:[
+    {en:'Bed',pt:'Cama'},{en:'Pillow',pt:'Travesseiro'},{en:'Blanket',pt:'Cobertor'},{en:'Lamp',pt:'Abajur / Lâmpada'},
+    {en:'Window',pt:'Janela'},{en:'Door',pt:'Porta'},{en:'Desk',pt:'Mesinha'},{en:'Chair',pt:'Cadeira'},
+    {en:'Clock',pt:'Relógio'},{en:'Rug',pt:'Tapete'},{en:'Closet',pt:'Guarda-roupa'},{en:'Bookshelf',pt:'Estante de livros'}
+  ]},
+  { id:'hk18', icon:'🍨', en:'Ice Cream Flavors', pt:'Sabores de sorvete', words:[
+    {en:'Chocolate',pt:'Chocolate'},{en:'Vanilla',pt:'Baunilha'},{en:'Strawberry',pt:'Morango'},{en:'Mint',pt:'Menta'},
+    {en:'Lemon',pt:'Limão'},{en:'Mango',pt:'Manga'},{en:'Coconut',pt:'Coco'},{en:'Banana',pt:'Banana'},
+    {en:'Cookies and cream',pt:'Cookies com creme'},{en:'Caramel',pt:'Caramelo'},{en:'Grape',pt:'Uva'},{en:'Blueberry',pt:'Mirtilo'}
+  ]},
+  { id:'hk19', icon:'🎂', en:'Birthday Party Things', pt:'Coisas de festa de aniversário', words:[
+    {en:'Cake',pt:'Bolo'},{en:'Candles',pt:'Velas'},{en:'Balloons',pt:'Balões'},{en:'Present',pt:'Presente'},
+    {en:'Party hat',pt:'Chapéu de festa'},{en:'Music',pt:'Música'},{en:'Friends',pt:'Amigos'},{en:'Confetti',pt:'Confete'},
+    {en:'Pinata',pt:'Pinhata'},{en:'Juice',pt:'Suco'},{en:'Candy',pt:'Doces'},{en:'Card',pt:'Cartão de parabéns'}
+  ]},
+  { id:'hk20', icon:'🔢', en:'Numbers in English', pt:'Números em inglês', words:[
+    {en:'One',pt:'Um (1)'},{en:'Two',pt:'Dois (2)'},{en:'Three',pt:'Três (3)'},{en:'Four',pt:'Quatro (4)'},
+    {en:'Five',pt:'Cinco (5)'},{en:'Six',pt:'Seis (6)'},{en:'Seven',pt:'Sete (7)'},{en:'Eight',pt:'Oito (8)'},
+    {en:'Nine',pt:'Nove (9)'},{en:'Ten',pt:'Dez (10)'},{en:'Twenty',pt:'Vinte (20)'},{en:'One hundred',pt:'Cem (100)'}
+  ]},
+  { id:'hk21', icon:'🧃', en:'Drinks & Juices', pt:'Bebidas e sucos', words:[
+    {en:'Water',pt:'Água'},{en:'Milk',pt:'Leite'},{en:'Orange juice',pt:'Suco de laranja'},{en:'Apple juice',pt:'Suco de maçã'},
+    {en:'Grape juice',pt:'Suco de uva'},{en:'Lemonade',pt:'Limonada'},{en:'Chocolate milk',pt:'Achocolatado'},{en:'Smoothie',pt:'Vitamina'},
+    {en:'Coconut water',pt:'Água de coco'},{en:'Milkshake',pt:'Milkshake'},{en:'Tea',pt:'Chá'},{en:'Soda',pt:'Refrigerante'}
+  ]},
+  { id:'hk22', icon:'🎸', en:'Musical Instruments', pt:'Instrumentos musicais', words:[
+    {en:'Guitar',pt:'Violão / Guitarra'},{en:'Piano',pt:'Piano'},{en:'Drums',pt:'Bateria / Tambor'},{en:'Violin',pt:'Violino'},
+    {en:'Flute',pt:'Flauta'},{en:'Trumpet',pt:'Trompete'},{en:'Saxophone',pt:'Saxofone'},{en:'Ukulele',pt:'Ukulele'},
+    {en:'Keyboard',pt:'Teclado'},{en:'Tambourine',pt:'Pandeiro'},{en:'Harp',pt:'Harpa'},{en:'Bell',pt:'Sino'}
+  ]},
+  { id:'hk23', icon:'⚪', en:'Something Round', pt:'Algo redondo', words:[
+    {en:'Ball',pt:'Bola'},{en:'Sun',pt:'Sol'},{en:'Moon',pt:'Lua'},{en:'Pizza',pt:'Pizza'},
+    {en:'Wheel',pt:'Roda'},{en:'Clock',pt:'Relógio'},{en:'Coin',pt:'Moeda'},{en:'Orange',pt:'Laranja'},
+    {en:'Cookie',pt:'Biscoito'},{en:'Plate',pt:'Prato'},{en:'Bubble',pt:'Bolha de sabão'},{en:'Donut',pt:'Rosquinha'}
+  ]},
+  { id:'hk24', icon:'❄️', en:'Something Cold', pt:'Algo gelado / frio', words:[
+    {en:'Ice',pt:'Gelo'},{en:'Snow',pt:'Neve'},{en:'Ice cream',pt:'Sorvete'},{en:'Popsicle',pt:'Picolé'},
+    {en:'Snowman',pt:'Boneco de neve'},{en:'Winter',pt:'Inverno'},{en:'Fridge',pt:'Geladeira'},{en:'Freezer',pt:'Congelador'},
+    {en:'Penguin',pt:'Pinguim'},{en:'Polar bear',pt:'Urso polar'},{en:'Cold water',pt:'Água gelada'},{en:'Milkshake',pt:'Milkshake'}
+  ]},
+  { id:'hk25', icon:'☁️', en:'Something Soft', pt:'Algo macio / fofinho', words:[
+    {en:'Pillow',pt:'Travesseiro'},{en:'Blanket',pt:'Cobertor'},{en:'Teddy bear',pt:'Ursinho de pelúcia'},{en:'Cloud',pt:'Nuvem'},
+    {en:'Cotton',pt:'Algodão'},{en:'Kitten',pt:'Gatinho'},{en:'Bunny',pt:'Coelhinho'},{en:'Feather',pt:'Pena'},
+    {en:'Marshmallow',pt:'Marshmallow'},{en:'Sofa',pt:'Sofá'},{en:'Sponge',pt:'Esponja'},{en:'Wool',pt:'Lã'}
+  ]},
+  { id:'hk26', icon:'🎡', en:'Places to Play', pt:'Lugares para brincar e passear', words:[
+    {en:'Park',pt:'Parque'},{en:'Playground',pt:'Parquinho'},{en:'Beach',pt:'Praia'},{en:'Zoo',pt:'Zoológico'},
+    {en:'Swimming pool',pt:'Piscina'},{en:'Garden',pt:'Jardim'},{en:'Backyard',pt:'Quintal'},{en:'Toy store',pt:'Loja de brinquedos'},
+    {en:'Amusement park',pt:'Parque de diversões'},{en:'Movie theater',pt:'Cinema'},{en:'Farm',pt:'Fazenda'},{en:'Museum',pt:'Museu'}
+  ]}
+];
+
+const AVATARS = ['🦊','🐼','🦁','🐸','🐙','🦄','🐯','🐨','🦉','🐝','🐧','🦋'];
+
+let players = [
+  { id: 'p1', name: 'Jogador 1', avatar: '🦊', lives: 3, words: 0 },
+  { id: 'p2', name: 'Jogador 2', avatar: '🐼', lives: 3, words: 0 },
+  { id: 'p3', name: 'Jogador 3', avatar: '🦁', lives: 3, words: 0 }
+];
+let audience = 'adult';
+let fuseMode = 'medium';
+let startingLives = 3;
+let preReviewEnabled = true;
+let soundOn = true;
+
+let roundNum = 1;
+let usedTopics = new Set();
+let currentTopic = null;
+let currentHolderIdx = 0;
+let roundPasses = 0;
+let totalWordsMatch = 0;
+
+let bombActive = false;
+let bombEndTime = 0;
+let bombTotalMs = 30000;
+let tickTimeout = null;
+let audioCtx = null;
+
+// Review & Guide state
+let matchActive = false;
+let reviewContext = 'pre'; // 'pre' | 'post'
+let lastViewBeforeGuide = 'setup'; // 'setup' | 'review' | 'arena'
+let guideAudience = 'adult';
+let guideSelectedId = ADULT_TOPICS[0].id;
+let hidePtReview = false;
+let hidePtGuide = false;
+
+// Sequential audio playback state
+let speakAllTimer = null;
+let speakAllActive = false;
+let speakAllScope = null; // 'review' | 'guide'
+let speakAllIdx = 0;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+// ── Sound & TTS Engine ───────────────────────────────────────────────────────
+function getAudio() {
+  if (!soundOn) return null;
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+
+function playTick(urgency) {
+  const ctx = getAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    const freq = 520 + urgency * 480;
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(180, now + 0.045);
+    gain.gain.setValueAtTime(0.16 + urgency * 0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.055);
+  } catch (_) {}
+}
+
+function playPassWhoosh() {
+  const ctx = getAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(420, now);
+    osc.frequency.exponentialRampToValueAtTime(920, now + 0.1);
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.13);
+  } catch (_) {}
+}
+
+function playExplosion() {
+  const ctx = getAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const bufSize = ctx.sampleRate * 0.65;
+    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.18));
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(900, now);
+    filter.frequency.exponentialRampToValueAtTime(90, now + 0.6);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.42, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+    noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    noise.start(now);
+
+    const sub = ctx.createOscillator();
+    const sGain = ctx.createGain();
+    sub.type = 'sawtooth';
+    sub.frequency.setValueAtTime(140, now);
+    sub.frequency.exponentialRampToValueAtTime(34, now + 0.55);
+    sGain.gain.setValueAtTime(0.28, now);
+    sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+    sub.connect(sGain); sGain.connect(ctx.destination);
+    sub.start(now); sub.stop(now + 0.6);
+  } catch (_) {}
+}
+
+function speakEnglish(text) {
+  if (!text) return;
+  if (window.CapyTTS && typeof window.CapyTTS.speak === 'function') {
+    window.CapyTTS.speak(text, 'en');
+  } else if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+}
+
+function speakWordCard(text, el) {
+  stopSpeakAll();
+  speakEnglish(text);
+  if (el) {
+    document.querySelectorAll('.vocab-card.speaking').forEach(c => c.classList.remove('speaking'));
+    el.classList.add('speaking');
+    setTimeout(() => el.classList.remove('speaking'), 900);
+  }
+}
+
+function stopSpeakAll() {
+  if (speakAllTimer) { clearTimeout(speakAllTimer); speakAllTimer = null; }
+  speakAllActive = false;
+  speakAllScope = null;
+  document.querySelectorAll('.vocab-card.speaking').forEach(c => c.classList.remove('speaking'));
+  const bRev = document.getElementById('btn-review-speak-all');
+  const bGui = document.getElementById('btn-guide-speak-all');
+  if (bRev) bRev.textContent = '🔊 Ouvir todas (12)';
+  if (bGui) bGui.textContent = '🔊 Ouvir todas';
+}
+
+function toggleSpeakAll(scope) {
+  if (speakAllActive && speakAllScope === scope) {
+    stopSpeakAll();
+    return;
+  }
+  stopSpeakAll();
+  const topic = scope === 'review' ? currentTopic : getGuideTopic();
+  if (!topic || !topic.words || !topic.words.length) return;
+
+  speakAllActive = true;
+  speakAllScope = scope;
+  speakAllIdx = 0;
+
+  const btn = document.getElementById(scope === 'review' ? 'btn-review-speak-all' : 'btn-guide-speak-all');
+  if (btn) btn.textContent = '⏹️ Parar áudio';
+
+  const gridId = scope === 'review' ? 'review-words-grid' : 'guide-words-grid';
+  const step = () => {
+    if (!speakAllActive || speakAllScope !== scope) return;
+    const cards = document.querySelectorAll(`#${gridId} .vocab-card`);
+    cards.forEach(c => c.classList.remove('speaking'));
+    if (speakAllIdx >= topic.words.length) {
+      stopSpeakAll();
+      return;
+    }
+    const item = topic.words[speakAllIdx];
+    const card = cards[speakAllIdx];
+    if (card) card.classList.add('speaking');
+    speakEnglish(item.en);
+    speakAllIdx++;
+    speakAllTimer = setTimeout(step, 1700);
+  };
+  step();
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('btn-sound').textContent = soundOn ? '🔊 Som ON' : '🔇 Som OFF';
+}
+
+// ── Panels Helper ────────────────────────────────────────────────────────────
+function showOnlyPanel(panelId) {
+  stopSpeakAll();
+  for (const id of ['setup-panel', 'guide-panel', 'review-panel', 'arena-panel']) {
+    document.getElementById(id).classList.toggle('hidden', id !== panelId);
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getActivePanel() {
+  if (!document.getElementById('arena-panel').classList.contains('hidden')) return 'arena';
+  if (!document.getElementById('review-panel').classList.contains('hidden')) return 'review';
+  return 'setup';
+}
+
+// ── Setup UI ─────────────────────────────────────────────────────────────────
+function renderSetupPlayers() {
+  const el = document.getElementById('setup-players-list');
+  el.innerHTML = players.map(p => `
+    <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-extrabold text-white">
+      <span>${p.avatar}</span>
+      <span>${esc(p.name)}</span>
+      <button type="button" onclick="removePlayer('${p.id}')" class="text-slate-400 hover:text-rose-300">✕</button>
+    </span>
+  `).join('');
+}
+
+function addPlayer() {
+  const inp = document.getElementById('player-name-input');
+  const name = (inp.value || '').trim();
+  if (!name) { inp.focus(); return; }
+  if (players.length >= 12) return;
+  players.push({ id: 'p' + Date.now() + Math.random(), name, avatar: AVATARS[players.length % AVATARS.length], lives: startingLives, words: 0 });
+  inp.value = '';
+  renderSetupPlayers();
+  inp.focus();
+}
+
+function removePlayer(id) {
+  if (players.length <= 2) { alert('Precisa de pelo menos 2 jogadores!'); return; }
+  players = players.filter(p => p.id !== id);
+  renderSetupPlayers();
+}
+
+function setAudience(aud) {
+  audience = aud;
+  document.getElementById('aud-adult').classList.toggle('active', aud === 'adult');
+  document.getElementById('aud-kids').classList.toggle('active', aud === 'kids');
+}
+
+function setFuse(f) {
+  fuseMode = f;
+  document.querySelectorAll('.fuse-btn').forEach(b => b.classList.toggle('active', b.dataset.fuse === f));
+}
+
+function setLives(n) {
+  startingLives = n;
+  document.querySelectorAll('.lives-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.lives) === n));
+}
+
+function setPreReview(flag) {
+  preReviewEnabled = !!flag;
+  document.getElementById('rev-on').classList.toggle('active', preReviewEnabled);
+  document.getElementById('rev-off').classList.toggle('active', !preReviewEnabled);
+}
+
+// ── Vocabulary Cards Renderer ────────────────────────────────────────────────
+function renderVocabCardsHTML(words) {
+  return (words || []).map(w => `
+    <button type="button" onclick="speakWordCard(this.dataset.word, this)" data-word="${esc(w.en)}"
+            class="vocab-card text-left rounded-2xl bg-white/[0.06] border border-white/15 p-3.5 flex flex-col gap-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400">
+      <div class="flex items-start justify-between gap-2 w-full">
+        <span class="text-sm sm:text-base font-black text-white leading-tight">${esc(w.en)}</span>
+        <span class="text-xs text-sky-300 shrink-0" aria-hidden="true">🔊</span>
+      </div>
+      <span class="vocab-pt text-xs font-semibold text-amber-200/90 leading-snug">${esc(w.pt)}</span>
+    </button>
+  `).join('');
+}
+
+function toggleHidePt(scope) {
+  if (scope === 'review') {
+    hidePtReview = !hidePtReview;
+    document.getElementById('review-words-grid').classList.toggle('hide-pt', hidePtReview);
+    document.getElementById('btn-review-hide-pt').textContent = hidePtReview ? '👀 Mostrar traduções' : '🙈 Modo Treino';
+  } else {
+    hidePtGuide = !hidePtGuide;
+    document.getElementById('guide-words-grid').classList.toggle('hide-pt', hidePtGuide);
+    document.getElementById('btn-guide-hide-pt').textContent = hidePtGuide ? '👀 Mostrar traduções' : '🙈 Ocultar traduções';
+  }
+}
+
+// ── Full Vocabulary Guide (Browse All 60 Topics) ─────────────────────────────
+function getGuidePool() {
+  return guideAudience === 'kids' ? KIDS_TOPICS : ADULT_TOPICS;
+}
+
+function getGuideTopic() {
+  const pool = getGuidePool();
+  return pool.find(t => t.id === guideSelectedId) || pool[0];
+}
+
+function openVocabGuide() {
+  if (bombActive) clearBombTimers();
+  const active = getActivePanel();
+  if (active !== 'guide') lastViewBeforeGuide = active;
+
+  guideAudience = audience;
+  if (currentTopic && (ADULT_TOPICS.some(t => t.id === currentTopic.id) || KIDS_TOPICS.some(t => t.id === currentTopic.id))) {
+    guideAudience = KIDS_TOPICS.some(t => t.id === currentTopic.id) ? 'kids' : 'adult';
+    guideSelectedId = currentTopic.id;
+  } else {
+    guideSelectedId = getGuidePool()[0].id;
+  }
+
+  document.getElementById('guide-search').value = '';
+  document.getElementById('guide-tab-adult').classList.toggle('active', guideAudience === 'adult');
+  document.getElementById('guide-tab-kids').classList.toggle('active', guideAudience === 'kids');
+  renderGuideList();
+  renderGuideDetail();
+  showOnlyPanel('guide-panel');
+}
+
+function closeVocabGuide() {
+  stopSpeakAll();
+  if (lastViewBeforeGuide === 'arena' && matchActive) {
+    showOnlyPanel('arena-panel');
+  } else if (lastViewBeforeGuide === 'review' && matchActive && currentTopic) {
+    showOnlyPanel('review-panel');
+  } else {
+    showOnlyPanel('setup-panel');
+  }
+}
+
+function setGuideAudience(aud) {
+  stopSpeakAll();
+  guideAudience = aud;
+  document.getElementById('guide-tab-adult').classList.toggle('active', aud === 'adult');
+  document.getElementById('guide-tab-kids').classList.toggle('active', aud === 'kids');
+  guideSelectedId = getGuidePool()[0].id;
+  renderGuideList();
+  renderGuideDetail();
+}
+
+function selectGuideTopic(id) {
+  stopSpeakAll();
+  guideSelectedId = id;
+  renderGuideList();
+  renderGuideDetail();
+}
+
+function renderGuideList() {
+  const q = (document.getElementById('guide-search').value || '').trim().toLowerCase();
+  const pool = getGuidePool();
+  const filtered = q ? pool.filter(t =>
+    t.en.toLowerCase().includes(q) ||
+    t.pt.toLowerCase().includes(q) ||
+    t.words.some(w => w.en.toLowerCase().includes(q) || w.pt.toLowerCase().includes(q))
+  ) : pool;
+
+  const listEl = document.getElementById('guide-topic-list');
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="rounded-2xl bg-white/5 border border-white/10 p-4 text-xs text-slate-400 text-center">Nenhum tema encontrado para "${esc(q)}".</div>`;
+    return;
+  }
+  if (!filtered.some(t => t.id === guideSelectedId)) {
+    guideSelectedId = filtered[0].id;
+    renderGuideDetail();
+  }
+
+  listEl.innerHTML = filtered.map(t => `
+    <button type="button" onclick="selectGuideTopic('${t.id}')"
+            class="topic-nav-btn text-left rounded-2xl px-3.5 py-2.5 border border-white/10 bg-white/[0.04] hover:bg-white/10 transition flex items-center gap-2.5 ${t.id === guideSelectedId ? 'active' : ''}">
+      <span class="text-xl shrink-0">${t.icon || '🎯'}</span>
+      <div class="min-w-0">
+        <p class="text-xs sm:text-sm font-black text-white truncate">${esc(t.en)}</p>
+        <p class="text-[11px] text-slate-300 truncate">${esc(t.pt)}</p>
+      </div>
+    </button>
+  `).join('');
+}
+
+function renderGuideDetail() {
+  const t = getGuideTopic();
+  if (!t) return;
+  document.getElementById('guide-detail-badge').textContent = guideAudience === 'kids' ? '🎈 Tema Kids · 12 palavras' : '🎓 Tema Adulto & Jovem · 12 palavras';
+  document.getElementById('guide-detail-en').textContent = `${t.icon || '🎯'} ${t.en}`;
+  document.getElementById('guide-detail-pt').textContent = `🇧🇷 ${t.pt}`;
+  const grid = document.getElementById('guide-words-grid');
+  grid.innerHTML = renderVocabCardsHTML(t.words);
+  grid.classList.toggle('hide-pt', hidePtGuide);
+}
+
+function playWithGuideTopic() {
+  const chosen = getGuideTopic();
+  if (!chosen) return;
+  setAudience(guideAudience);
+  if (!matchActive) {
+    if (players.length < 2) { alert('Adicione pelo menos 2 jogadores!'); return; }
+    players.forEach(p => { p.lives = startingLives; p.words = 0; });
+    roundNum = 1;
+    totalWordsMatch = 0;
+    usedTopics.clear();
+    currentHolderIdx = 0;
+    matchActive = true;
+  }
+  currentTopic = chosen;
+  usedTopics.add(chosen.id);
+  syncTopicUI();
+  document.getElementById('winner-modal').classList.add('hidden');
+  prepareRoundUI();
+  showOnlyPanel('arena-panel');
+}
+
+// ── Pre-Round Review Panel ───────────────────────────────────────────────────
+function openCurrentTopicReview(mode) {
+  if (!currentTopic) return;
+  reviewContext = mode || 'pre';
+  document.getElementById('round-pill').textContent = `Rodada ${roundNum}`;
+  document.getElementById('review-aud-pill').textContent = audience === 'kids' ? '🎈 Tema Kids' : '🎓 Tema Adulto & Jovem';
+  document.getElementById('review-topic-en').textContent = `${currentTopic.icon || '🎯'} ${currentTopic.en}`;
+  document.getElementById('review-topic-pt').textContent = `🇧🇷 ${currentTopic.pt}`;
+
+  const grid = document.getElementById('review-words-grid');
+  grid.innerHTML = renderVocabCardsHTML(currentTopic.words);
+  grid.classList.toggle('hide-pt', hidePtReview);
+
+  const stepPill = document.getElementById('review-step-pill');
+  const swapBtn = document.getElementById('btn-review-swap');
+  const tipText = document.getElementById('review-tip-text');
+  const ctaBtn = document.getElementById('btn-review-continue');
+
+  if (reviewContext === 'post') {
+    stepPill.textContent = `📚 Revisão Pós-Rodada · Rodada ${roundNum}`;
+    swapBtn.classList.add('hidden');
+    tipText.innerHTML = '<strong>Veja quantas palavras legais!</strong> Clique em qualquer cartão para ouvir a pronúncia e depois siga para a próxima rodada.';
+    ctaBtn.textContent = '← Voltar para a Arena';
+  } else {
+    stepPill.textContent = `📚 Etapa 1 · Revisão Antes de Jogar (Rodada ${roundNum})`;
+    swapBtn.classList.remove('hidden');
+    tipText.innerHTML = '<strong>Pronto para o desafio?</strong> Quando você clicar no botão ao lado, <strong>as palavras vão sumir da tela</strong> para todos falarem de memória enquanto a batata quente passa!';
+    ctaBtn.textContent = '🔥 Já Revisamos — Ir para a Bomba! →';
+  }
+
+  showOnlyPanel('review-panel');
+}
+
+function swapTopicInReview() {
+  stopSpeakAll();
+  drawNextTopic();
+  openCurrentTopicReview('pre');
+}
+
+function finishReviewAndGoArena() {
+  stopSpeakAll();
+  if (reviewContext === 'post') {
+    showOnlyPanel('arena-panel');
+    return;
+  }
+  prepareRoundUI();
+  showOnlyPanel('arena-panel');
+}
+
+// ── Match Logic ──────────────────────────────────────────────────────────────
+function startMatch() {
+  if (players.length < 2) { alert('Adicione pelo menos 2 jogadores!'); return; }
+  players.forEach(p => { p.lives = startingLives; p.words = 0; });
+  roundNum = 1;
+  totalWordsMatch = 0;
+  usedTopics.clear();
+  currentHolderIdx = 0;
+  matchActive = true;
+
+  document.getElementById('winner-modal').classList.add('hidden');
+  drawNextTopic();
+
+  if (preReviewEnabled) {
+    openCurrentTopicReview('pre');
+  } else {
+    prepareRoundUI();
+    showOnlyPanel('arena-panel');
+  }
+}
+
+function backToSetup() {
+  clearBombTimers();
+  stopSpeakAll();
+  matchActive = false;
+  document.getElementById('winner-modal').classList.add('hidden');
+  renderSetupPlayers();
+  showOnlyPanel('setup-panel');
+}
+
+function syncTopicUI() {
+  if (!currentTopic) return;
+  document.getElementById('arena-aud-pill').textContent = audience === 'kids' ? '🎈 Tema Kids' : '🎓 Tema Adulto & Jovem';
+  document.getElementById('topic-en').textContent = `${currentTopic.icon || '🎯'} ${currentTopic.en}`;
+  document.getElementById('topic-pt').textContent = `🇧🇷 ${currentTopic.pt}`;
+}
+
+function drawNextTopic() {
+  const pool = audience === 'kids' ? KIDS_TOPICS : ADULT_TOPICS;
+  let avail = pool.filter(t => !usedTopics.has(t.id));
+  if (!avail.length) { usedTopics.clear(); avail = [...pool]; }
+  currentTopic = avail[Math.floor(Math.random() * avail.length)];
+  usedTopics.add(currentTopic.id);
+  syncTopicUI();
+}
+
+function swapTopicInArena() {
+  drawNextTopic();
+  if (preReviewEnabled) openCurrentTopicReview('pre');
+}
+
+function speakTopic() {
+  if (!currentTopic) return;
+  speakEnglish(currentTopic.en);
+}
+
+function getAliveIndices() {
+  return players.map((p, i) => p.lives > 0 ? i : -1).filter(i => i >= 0);
+}
+
+function renderArenaPlayers() {
+  const alive = getAliveIndices();
+  document.getElementById('alive-count-pill').textContent = `${alive.length} vivo${alive.length === 1 ? '' : 's'}`;
+  document.getElementById('round-pill').textContent = `Rodada ${roundNum}`;
+
+  const holder = players[currentHolderIdx];
+  document.getElementById('holder-pill').textContent = holder ? `${holder.avatar} ${holder.name}` : '';
+
+  document.getElementById('arena-players-list').innerHTML = players.map((p, i) => {
+    const isCurrent = i === currentHolderIdx && p.lives > 0;
+    const dead = p.lives <= 0;
+    const hearts = dead ? '💀 Eliminado' : '❤️'.repeat(p.lives);
+    return `
+      <div class="rounded-2xl p-3 border transition flex items-center justify-between gap-2 ${
+        dead ? 'bg-white/[0.02] border-white/5 opacity-45'
+        : isCurrent ? 'bg-orange-500/20 border-orange-400 shadow-lg' : 'bg-white/5 border-white/10'
+      }">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-xl">${p.avatar}</span>
+          <div class="min-w-0">
+            <p class="font-extrabold text-sm text-white truncate">${esc(p.name)} ${isCurrent ? '💣' : ''}</p>
+            <p class="text-[11px] text-slate-400">${p.words} palavra${p.words === 1 ? '' : 's'}</p>
+          </div>
+        </div>
+        <span class="text-xs font-black shrink-0 ${dead ? 'text-slate-500' : 'text-rose-300'}">${hearts}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function clearBombTimers() {
+  bombActive = false;
+  if (tickTimeout) { clearTimeout(tickTimeout); tickTimeout = null; }
+}
+
+function prepareRoundUI() {
+  clearBombTimers();
+  roundPasses = 0;
+  document.getElementById('passes-counter').textContent = '0 palavras faladas nesta rodada';
+  const bombEmoji = document.getElementById('bomb-emoji');
+  const glow = document.getElementById('bomb-glow');
+  bombEmoji.textContent = '💣';
+  bombEmoji.className = 'text-7xl sm:text-8xl select-none';
+  glow.className = 'w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-orange-500/15 border-4 border-orange-400/40 flex items-center justify-center shadow-2xl transition-colors duration-300';
+
+  document.getElementById('action-idle').classList.remove('hidden');
+  document.getElementById('action-running').classList.add('hidden');
+  document.getElementById('action-exploded').classList.add('hidden');
+
+  if (players[currentHolderIdx]?.lives <= 0) {
+    const alive = getAliveIndices();
+    if (alive.length) currentHolderIdx = alive[0];
+  }
+  renderArenaPlayers();
+}
+
+function igniteRound() {
+  stopSpeakAll();
+  const ranges = { short: [14, 28], medium: [22, 42], long: [32, 58] };
+  const [minS, maxS] = ranges[fuseMode] || ranges.medium;
+  const sec = minS + Math.random() * (maxS - minS);
+  bombTotalMs = Math.round(sec * 1000);
+  bombEndTime = Date.now() + bombTotalMs;
+  bombActive = true;
+
+  document.getElementById('action-idle').classList.add('hidden');
+  document.getElementById('action-running').classList.remove('hidden');
+  document.getElementById('action-exploded').classList.add('hidden');
+
+  scheduleNextTick();
+}
+
+function scheduleNextTick() {
+  if (!bombActive) return;
+  const remaining = bombEndTime - Date.now();
+  if (remaining <= 0) {
+    explodeBomb();
+    return;
+  }
+
+  const urgency = Math.min(1, Math.max(0, 1 - remaining / bombTotalMs));
+  playTick(urgency);
+
+  const bombEmoji = document.getElementById('bomb-emoji');
+  const glow = document.getElementById('bomb-glow');
+  if (urgency > 0.72) {
+    bombEmoji.className = 'text-7xl sm:text-8xl select-none bomb-fast';
+    glow.className = 'w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-rose-600/35 border-4 border-rose-500 flex items-center justify-center shadow-2xl shadow-rose-600/40';
+  } else if (urgency > 0.4) {
+    bombEmoji.className = 'text-7xl sm:text-8xl select-none bomb-mid';
+    glow.className = 'w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-orange-500/25 border-4 border-orange-400 flex items-center justify-center shadow-2xl';
+  } else {
+    bombEmoji.className = 'text-7xl sm:text-8xl select-none bomb-slow';
+  }
+
+  const nextDelay = Math.round(720 - urgency * 580);
+  tickTimeout = setTimeout(scheduleNextTick, nextDelay);
+}
+
+function passPotato() {
+  if (!bombActive) return;
+  const curr = players[currentHolderIdx];
+  if (curr) curr.words++;
+  roundPasses++;
+  totalWordsMatch++;
+  document.getElementById('passes-counter').textContent = `${roundPasses} palavra${roundPasses === 1 ? '' : 's'} falada${roundPasses === 1 ? '' : 's'} nesta rodada`;
+  playPassWhoosh();
+
+  const n = players.length;
+  for (let step = 1; step <= n; step++) {
+    const idx = (currentHolderIdx + step) % n;
+    if (players[idx].lives > 0) {
+      currentHolderIdx = idx;
+      break;
+    }
+  }
+  renderArenaPlayers();
+}
+
+function explodeBomb() {
+  clearBombTimers();
+  playExplosion();
+
+  const bombEmoji = document.getElementById('bomb-emoji');
+  const glow = document.getElementById('bomb-glow');
+  bombEmoji.textContent = '💥';
+  bombEmoji.className = 'text-8xl select-none bomb-boom';
+  glow.className = 'w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-rose-600/45 border-4 border-amber-400 flex items-center justify-center shadow-2xl';
+
+  const victim = players[currentHolderIdx];
+  if (victim && victim.lives > 0) victim.lives--;
+
+  if (window.Store) {
+    try {
+      Store.addXP(12);
+      Store.completeActivity('games');
+      if (typeof Store.activateStreak === 'function') Store.activateStreak();
+    } catch (_) {}
+  }
+
+  renderArenaPlayers();
+  document.getElementById('action-running').classList.add('hidden');
+  document.getElementById('action-exploded').classList.remove('hidden');
+
+  const alive = getAliveIndices();
+  if (alive.length <= 1) {
+    const champ = players[alive[0]] || victim;
+    document.getElementById('boom-title').textContent = `💥 Estourou com ${victim.avatar} ${victim.name}!`;
+    document.getElementById('boom-sub').textContent = `🏆 ${champ.avatar} ${champ.name} é o grande campeão da Batata Quente!`;
+    document.getElementById('btn-next-round').textContent = '🏆 Ver Campeão';
+    document.getElementById('btn-next-round').onclick = () => showWinner(champ);
+    setTimeout(() => showWinner(champ), 1200);
+  } else {
+    document.getElementById('boom-title').textContent = `💥 KABOOM! Estourou com ${victim.avatar} ${victim.name}!`;
+    document.getElementById('boom-sub').textContent = victim.lives > 0
+      ? `${victim.name} perdeu 1 vida e ainda tem ${victim.lives} ❤️. ${roundPasses} palavras faladas nesta rodada!`
+      : `${victim.name} ficou sem vidas e foi eliminado(a)! Restam ${alive.length} jogadores!`;
+    document.getElementById('btn-next-round').textContent = '🎯 Próxima Rodada →';
+    document.getElementById('btn-next-round').onclick = prepareNextRound;
+  }
+}
+
+function prepareNextRound() {
+  roundNum++;
+  const alive = getAliveIndices();
+  if (alive.length) {
+    const nextAlive = alive.find(i => i > currentHolderIdx) ?? alive[0];
+    currentHolderIdx = nextAlive;
+  }
+  drawNextTopic();
+  if (preReviewEnabled) {
+    openCurrentTopicReview('pre');
+  } else {
+    prepareRoundUI();
+    showOnlyPanel('arena-panel');
+  }
+}
+
+function showWinner(champ) {
+  document.getElementById('winner-name').textContent = `${champ.avatar} ${champ.name}`;
+  document.getElementById('winner-stats').textContent = `${roundNum} rodada(s) jogadas · ${totalWordsMatch} palavras em inglês faladas pelo grupo!`;
+  document.getElementById('winner-modal').classList.remove('hidden');
+  if (window.CapyCelebrate && typeof window.CapyCelebrate.confetti === 'function') window.CapyCelebrate.confetti();
+}
+
+function closeWinnerAndRestart() {
+  document.getElementById('winner-modal').classList.add('hidden');
+  startMatch();
+}
+
+document.getElementById('player-name-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); addPlayer(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && bombActive) {
+    e.preventDefault();
+    passPotato();
+  }
+});
+
+function capyVoltar() { window.location.href = '5_Game_Pavilion_Forest_Edition.html'; }
+renderSetupPlayers();
+</script>
+<script src="game-celebra.js?v=gc1"></script>
+</body>
+</html>
