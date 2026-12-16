@@ -1276,6 +1276,18 @@
             });
 
             const pct = Math.round((correctTotal / EXAM_QUESTIONS.length) * 100);
+            try {
+                const prev = JSON.parse(localStorage.getItem('capyAgroExamResult') || 'null');
+                const bestPct = prev ? Math.max(Number(prev.pct || 0), pct) : pct;
+                localStorage.setItem('capyAgroExamResult', JSON.stringify({
+                    score: correctTotal,
+                    total: EXAM_QUESTIONS.length,
+                    pct: bestPct,
+                    lastPct: pct,
+                    passed: bestPct >= 70,
+                    date: new Date().toISOString().slice(0, 10)
+                }));
+            } catch (e) {}
             const spentSec = (30 * 60) - Math.max(0, remainingSeconds);
             const spentM = Math.floor(spentSec / 60);
             const spentS = spentSec % 60;
