@@ -54,6 +54,26 @@
         { en: 'background', pt: 'formação, experiência', ex: 'My background is in political science.' },
         { en: 'afford', pt: 'ter condições de pagar', ex: "I can't afford a new car now." },
     ];
+    // Cartões de exercício do feed (o "Exercício A" aprovado em 16/dez/2026):
+    // a resposta certa aparece escrita no acerto e no erro.
+    const LACUNAS = [
+        { f: "I'd like ___ the menu, please.", o: ['to see', 'see', 'seeing'], c: 0 },
+        { f: 'She ___ to work by bus.', o: ['go', 'goes', 'going'], c: 1 },
+        { f: 'Could you ___ me the salt?', o: ['pass', 'passing', 'passed'], c: 0 },
+        { f: "We've been here ___ two hours.", o: ['since', 'for', 'during'], c: 1 },
+        { f: 'I ___ to the cinema yesterday.', o: ['go', 'went', 'gone'], c: 1 },
+        { f: 'Are you ___ tomorrow morning?', o: ['available', 'availability', 'avail'], c: 0 },
+        { f: 'He is ___ from home today.', o: ['work', 'works', 'working'], c: 2 },
+        { f: 'How ___ is this shirt?', o: ['many', 'much', 'more'], c: 1 },
+    ];
+    const VF = [
+        { q: '"cheap" quer dizer "caro".', v: false, why: '"cheap" é barato. Caro é "expensive".' },
+        { q: '"actually" quer dizer "na verdade".', v: true, why: '"actually" é na verdade, e não "atualmente".' },
+        { q: '"pretend" quer dizer "pretender".', v: false, why: '"pretend" é fingir. Pretender é "intend".' },
+        { q: '"deadline" quer dizer "prazo".', v: true, why: '"deadline" é o prazo final de uma tarefa.' },
+        { q: '"push" quer dizer "puxar".', v: false, why: '"push" é empurrar. Puxar é "pull".' },
+        { q: '"library" quer dizer "biblioteca".', v: true, why: 'Isso! Livraria é "bookstore".' },
+    ];
     const CURSOS = [
         { em: '🌍', nome: 'English for Diplomacy', sub: 'Novo · A1+ → B1', img: 'assets/img/diplomacy01-dialogue.jpg', href: 'classes_diplomacy.html' },
         { em: '🎓', nome: 'Starter', sub: 'Do zero · 44 aulas', img: 'yara-welcome.jpg', href: 'classes.html' },
@@ -236,25 +256,111 @@
             trilho);
     }
 
+    // ── Exercício de escolha (lacuna ou verdadeiro/falso) ───────────────
+    function escolha(caixa, etq, pergunta, opcoes, certa, explicar, jogo) {
+        caixa.textContent = '';
+        const aviso = el('div', { class: 'mt-3 min-h-[1.25rem]', 'aria-live': 'polite' });
+        let respondeu = false;
+        const botoes = opcoes.map((t, i) => el('button', { type: 'button', class: 'lg-peca !m-0 text-left w-full', text: t, onclick: () => {
+            if (respondeu) return;
+            respondeu = true;
+            botoes.forEach((b, j) => { b.disabled = true; if (j === certa) b.classList.add('certa'); });
+            const ok = i === certa;
+            if (!ok) botoes[i].classList.add('errada');
+            aviso.textContent = '';
+            const xp = el('p', { class: 'text-sm font-bold text-pink-200 mt-1' });
+            aviso.append(
+                el('p', { class: 'font-extrabold', text: ok ? '✅ Isso!' : '💡 Quase. A resposta é: ' + opcoes[certa] }),
+                el('p', { class: 'text-sm mt-0.5', text: explicar }), xp);
+            if (ok) premiar(jogo, xp);
+        } }));
+        caixa.append(
+            el('p', { class: 'lg-etq', text: etq }),
+            el('h2', { class: 'text-xl font-extrabold mt-2', text: pergunta }),
+            el('div', { class: 'flex flex-col gap-2 mt-3' }, ...botoes), aviso);
+    }
+    function lacuna(caixa, n) {
+        const d = LACUNAS[(diaDoAno(hoje()) + n) % LACUNAS.length];
+        escolha(caixa, '✏️ Complete a frase', d.f, d.o, d.c, '“' + d.f.replace('___', d.o[d.c]) + '”', 'lacuna');
+    }
+    function verdadeiroFalso(caixa, n) {
+        const d = VF[(diaDoAno(hoje()) + n) % VF.length];
+        escolha(caixa, '🤔 Verdadeiro ou falso', d.q, ['Verdadeiro', 'Falso'], d.v ? 0 : 1, d.why, 'vf');
+    }
+
+    // ── Meta do dia: 12 cartões; depois, "Você fechou o dia" ────────────
+    const META = 12;
+    function desenharMeta() {
+        const txt = $('feed-meta-txt'), barra = $('feed-meta-barra');
+        if (!txt || !barra) return;
+        const n = Math.min(extras, META);
+        txt.textContent = fechou ? 'Dia fechado ✓' : `${n}/${META} hoje`;
+        barra.style.width = `${Math.round(100 * n / META)}%`;
+    }
+    let fechou = false, revisao = false;
+    function cartaoFim() {
+        fechou = true;
+        const chave = `capyFeedFechou_${hoje()}`;
+        const caixa = el('section', { class: 'lg-cartao p-6 text-center lg-entra', 'data-feed': 'fim-do-dia',
+            style: 'background:linear-gradient(160deg,rgba(236,72,153,.5),rgba(47,128,255,.35))' });
+        const premio = el('button', { type: 'button', class: 'lg-botao lg-rosa w-full mt-4', text: 'Pegar meu prêmio · +50 XP' });
+        const seguir = el('button', { type: 'button', class: 'lg-botao lg-claro w-full mt-3', text: 'Continuar praticando' });
+        const recado = el('p', { class: 'text-sm lg-sub mt-3', text: 'Feed novo amanhã. Quer seguir mais um pouco?' });
+        if (ler(chave)) premio.replaceWith(el('span'));
+        premio.addEventListener('click', () => {
+            if (ler(chave)) return;
+            gravar(chave, '1');
+            try { if (window.Store && Store.addXP) Store.addXP(50); } catch (e) {}
+            try { if (window.CapyCelebra) CapyCelebra.mostrar({ titulo: 'Você fechou o dia!', subtitulo: `${META} cartões hoje`, xp: 50 }); } catch (e) {}
+            premio.replaceWith(el('p', { class: 'font-extrabold mt-4 text-pink-200', text: '🎉 +50 XP! A Yara está orgulhosa.' }));
+            medir('feed_card_action', { card: 'fim-do-dia', acao: 'premio' });
+        });
+        seguir.addEventListener('click', () => {
+            revisao = true; seguir.remove(); recado.remove();
+            medir('feed_card_action', { card: 'fim-do-dia', acao: 'continuar' });
+            maisUm(); maisUm();
+        });
+        caixa.append(
+            el('img', { src: 'yara-streak.jpg', alt: 'A Yara comemora com os braços para cima', class: 'w-32 h-32 rounded-[28px] object-cover mx-auto', loading: 'lazy' }),
+            el('h2', { class: 'text-[26px] font-extrabold mt-3', text: 'Você fechou o dia!' }),
+            el('p', { class: 'lg-sub', text: `${META} cartões hoje. Mandou bem.` }),
+            premio, recado, seguir);
+        $('feed-mais').appendChild(caixa);
+        desenharMeta();
+    }
+
     // ── O feed continua ao rolar ────────────────────────────────────────
-    const SEQUENCIA = ['frase', 'palavra', 'par', 'ouvir'];
+    // A ordem gira com o dia, então o feed muda todo dia. Sem teto depois do
+    // "Continuar praticando" (nada aqui usa IA nem rede); 300 só evita uma
+    // página sem fim na memória.
+    const SEQUENCIA = ['frase', 'lacuna', 'palavra', 'par', 'vf', 'ouvir'];
     let extras = 0;
-    const MAX_EXTRAS = 24;
+    const MAX_EXTRAS = 300;
     function maisUm() {
         const mais = $('feed-mais');
         if (!mais || extras >= MAX_EXTRAS) return false;
-        const tipo = SEQUENCIA[extras % SEQUENCIA.length];
+        if (extras >= META && !fechou) { cartaoFim(); return false; }
+        if (fechou && !revisao) return false;
+        const i = extras + diaDoAno(hoje());
+        const tipo = SEQUENCIA[i % SEQUENCIA.length];
         const caixa = el('section', { class: 'lg-cartao p-5 lg-entra', 'data-feed': 'extra-' + tipo });
+        if (revisao) caixa.appendChild(el('span', { class: 'lg-chip mb-2', text: 'Revisão extra' }));
+        const corpo = revisao ? el('div') : caixa;
+        if (revisao) caixa.appendChild(corpo);
         mais.appendChild(caixa);
-        if (tipo === 'frase') jogoFrase(caixa);
-        else if (tipo === 'palavra') palavraDoDia(caixa, 1 + Math.floor(extras / SEQUENCIA.length));
-        else if (tipo === 'par') jogoPar(caixa);
-        else jogoOuvir(caixa);
+        const n = Math.floor(extras / SEQUENCIA.length);
+        if (tipo === 'frase') jogoFrase(corpo);
+        else if (tipo === 'palavra') palavraDoDia(corpo, 1 + n);
+        else if (tipo === 'par') jogoPar(corpo);
+        else if (tipo === 'lacuna') lacuna(corpo, n);
+        else if (tipo === 'vf') verdadeiroFalso(corpo, n);
+        else jogoOuvir(corpo);
         extras++;
+        desenharMeta();
         return true;
     }
 
-    window.CapyFeed = { FRASES, PARES, PALAVRAS, CURSOS, jogoFrase, jogoPar, jogoOuvir, palavraDoDia, maisUm };
+    window.CapyFeed = { FRASES, PARES, PALAVRAS, CURSOS, LACUNAS, VF, META, jogoFrase, jogoPar, jogoOuvir, palavraDoDia, lacuna, verdadeiroFalso, maisUm };
     if (!$('feed-jogo-frase')) return;   // carregado só para os testes
 
     jogoFrase($('feed-jogo-frase'));

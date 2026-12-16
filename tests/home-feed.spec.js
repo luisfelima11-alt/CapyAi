@@ -22,7 +22,7 @@ test('a home é o feed escuro, com os cartões na ordem e sem rolagem lateral', 
   const erros = await abrir(page, '/6_Home_Forest_Expedition.html');
   await expect(page.locator('body')).toHaveClass(/lg-home/);
   const ordem = await page.$$eval('main [data-feed]', els => els.map(e => e.dataset.feed));
-  expect(ordem.slice(0, 9)).toEqual(['continuar', 'jogo-frase', 'palavra', 'yara', 'plano', 'jogo-par', 'cursos', 'jogo-ouvir', 'novidades']);
+  expect(ordem.slice(0, 9)).toEqual(['sequencia', 'palavra', 'continuar', 'plano', 'jogo-frase', 'yara', 'jogo-par', 'cursos', 'jogo-ouvir']);
   for (const id of ['home-ligar', 'home-semana', 'plano-hoje', 'ph-itens', 'home-curso']) await expect(page.locator('#' + id)).toHaveCount(1);
   await expect(page.locator('#feed-cursos a[href="classes_diplomacy.html"]')).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
@@ -88,6 +88,39 @@ test('o feed continua ao rolar até o fim', async ({ page }) => {
   await abrir(page, '/6_Home_Forest_Expedition.html');
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await expect.poll(() => page.locator('#feed-mais section').count()).toBeGreaterThan(1);
+});
+
+test('depois de 12 cartões vem "Você fechou o dia": prêmio de +50 XP uma vez, e "Continuar praticando" segue com revisão', async ({ page }) => {
+  await abrir(page, '/6_Home_Forest_Expedition.html');
+  await page.evaluate(() => { while (CapyFeed.maisUm()) {} });
+  const fim = page.locator('[data-feed="fim-do-dia"]');
+  await expect(fim).toContainText('Você fechou o dia!');
+  await expect(page.locator('#feed-mais [data-feed^="extra-"]')).toHaveCount(12);
+  await expect(page.locator('#feed-meta-txt')).toHaveText('Dia fechado ✓');
+  expect(await page.evaluate(() => CapyFeed.maisUm())).toBe(false);   // o feed para no marco
+
+  const antes = await xp(page);
+  await fim.getByRole('button', { name: /Pegar meu prêmio/ }).click();
+  await expect(fim).toContainText('+50 XP');
+  expect(await xp(page)).toBe(antes + 50);
+  await expect(fim.getByRole('button', { name: /Pegar meu prêmio/ })).toHaveCount(0);
+
+  await fim.getByRole('button', { name: 'Continuar praticando' }).click();
+  await expect(page.locator('#feed-mais section', { hasText: 'Revisão extra' })).toHaveCount(2);
+  expect(await page.evaluate(() => CapyFeed.maisUm())).toBe(true);
+});
+
+test('Complete a frase: o erro mostra a resposta certa escrita', async ({ page }) => {
+  await abrir(page, '/6_Home_Forest_Expedition.html');
+  const caixa = await page.evaluate(() => {
+    const c = document.createElement('section'); c.id = 'teste-lacuna'; document.querySelector('main').appendChild(c);
+    CapyFeed.lacuna(c, 0);
+    const f = c.querySelector('h2').textContent;
+    const d = CapyFeed.LACUNAS.find(x => x.f === f);
+    return { errada: d.o[(d.c + 1) % d.o.length], certa: d.o[d.c] };
+  });
+  await page.locator('#teste-lacuna button', { hasText: new RegExp(`^${caixa.errada}$`) }).click();
+  await expect(page.locator('#teste-lacuna')).toContainText('Quase. A resposta é: ' + caixa.certa);
 });
 
 test('o menu de vidro escuro vale nas outras páginas (aula e cursos)', async ({ page }) => {

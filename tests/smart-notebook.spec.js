@@ -228,7 +228,7 @@ test.describe('celular', () => {
   test('Minha conta (regra rígida): o "Mais" leva ao Smart Notebook', async ({ page }) => {
     await preparar(page);
     await page.goto('/account.html');
-    await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Mais/ }).tap();
+    await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Explorar/ }).tap();
     await page.locator('#more-sheet').getByRole('button', { name: /Smart Notebook/ }).tap();
     await page.waitForURL(/\/smart_notebook\.html$/);
     await expect(page.locator('#np-title')).toBeVisible();
