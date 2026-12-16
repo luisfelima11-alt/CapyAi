@@ -30,6 +30,8 @@ import { aplicarPreparacao, checarPreparacao } from './lib/preparacao.mjs';
 
 const RAIZ = path.resolve(new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const MOLDE = path.join(RAIZ, 'gpstronic_aula_09.html');
+const caminhoAudio = (pasta, i) => `/assets/audio/${pasta}/s${String(i + 1).padStart(2, '0')}.mp3`;
+const temAudio = (pasta, i) => fs.existsSync(path.join(RAIZ, caminhoAudio(pasta, i).slice(1)));
 const TETO_FALA = 16;      // palavras por fala do diálogo (B1–B2)
 const TETO_SPEAK = 12;     // palavras por frase do Speak
 
@@ -202,7 +204,11 @@ function construir(n) {
     // 5. Arrays
     t = trocarArray(t, 'DIALOGO', d.linhas.map((l, i) => '  ' + j({
         who: l.who, en: l.en, pt: l.pt, extra: !!l.extra,
-        mp3: `/assets/audio/${slug}/s${String(i + 1).padStart(2, '0')}.mp3`,
+        // A voz do personagem (o /api/tts dá a cada uma a sua voz da ElevenLabs) e o
+        // arquivo gravado, só se ele existir. Com "audio": "elevenlabs" no dialogo.json
+        // a aula fala ao vivo e não guarda mp3 (pedido do Luis, 16/dez/2026: aula 22).
+        ...((d.vozes || {})[l.who] ? { voz: d.vozes[l.who] } : {}),
+        ...(temAudio(slug, i) ? { mp3: caminhoAudio(slug, i) } : {}),
     })).join(',\n'));
     t = trocarArray(t, 'VOCAB_DATA', c.vocab.map(v => {
         const o = { en: v.en, pt: v.pt, ex: v.ex, emoji: v.emoji };
@@ -282,7 +288,11 @@ function validar({ t, d, c, n, nn, slug }) {
     ok(!/Ã[©¡ªµ§]|â€/.test(t), 'zero mojibake');
     ok((t.match(/id="tab-/g) || []).length === 11, '11 seções tab-* (Prepare + 8 do molde + tradução + lacunas)');
     ok(/\{id:'traducao'/.test(t) && /\{id:'lacunas'/.test(t), 'tradução e lacunas na ROTA');
-    ok(t.includes(`/assets/audio/${slug}/s20.mp3`), 'áudio da 20ª fala apontado');
+    // "audio": "elevenlabs": a aula fala ao vivo pelo /api/tts. Um mp3 esquecido na pasta
+    // passaria na frente e traria de volta a voz antiga da OpenAI.
+    if (d.audio === 'elevenlabs') ok(!temAudio(slug, 0), 'áudio ElevenLabs ao vivo: nenhum mp3 gravado na pasta');
+    if (temAudio(slug, 19)) ok(t.includes(`/assets/audio/${slug}/s20.mp3`), 'áudio da 20ª fala apontado');
+    else ok(!t.includes(`/assets/audio/${slug}/`) && d.linhas.every(l => (d.vozes || {})[l.who]), 'sem mp3 gravado: nenhuma fala aponta para arquivo, e todas têm a voz do personagem');
     ok(c.vocab.length === 14 && c.vocab.every(v => v.ex), '14 palavras, todas com exemplo');
     ok(c.vocab.every(v => !v.verb || v.forms), 'todo verbo tem as formas');
     ok(c.expressoes.length === 6 && c.expressoes.every(e => e.expr && e.pt && e.usage && e.example), '6 expressões completas (slides)');

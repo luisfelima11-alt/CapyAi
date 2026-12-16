@@ -103,3 +103,17 @@ test('Agro 11 a 15 (ElevenLabs ao vivo): cada fala na voz do personagem, sem ped
   expect(falas[0].mp3).toBeUndefined();
   expect(pedidosMp3).toEqual([]);
 });
+
+test('Intermediate 22 (16/dez): sem arquivo gravado, cada fala na voz do personagem pela ElevenLabs', async ({ page }) => {
+  const pedidosMp3 = await abrir(page, 'intermediate_aula_22.html');
+  const esperadas = await page.evaluate(() => DIALOGO.filter(l => !l.extra).map(l => ({ t: l.en, voz: l.voz })));
+  expect(esperadas.length).toBe(12);
+  await page.evaluate(() => { dlgTocarTudo(); });
+  await page.waitForFunction(n => window.__falas.length === n && window.__falas[n - 1].ate, esperadas.length);
+  const falas = await page.evaluate(() => window.__falas);
+  expect(falas.map(f => f.t)).toEqual(esperadas.map(l => l.t));
+  expect(falas.map(f => f.voice)).toEqual(esperadas.map(l => l.voz));
+  expect(new Set(falas.map(f => f.voice))).toEqual(new Set(['onyx', 'nova']));
+  expect(falas.every(f => !f.mp3)).toBe(true);
+  expect(pedidosMp3).toEqual([]);
+});

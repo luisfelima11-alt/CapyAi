@@ -134,3 +134,16 @@ test('áudio guardado no aparelho de antes da ElevenLabs é apagado uma vez (jog
     assert.match(c, /capyTtsElevenPurged_v1/, f);
   }
 });
+
+test('Intermediate 22: diálogo ao vivo pela ElevenLabs, uma voz por personagem, sem mp3 gravado (16/dez)', () => {
+  const d = JSON.parse(ler('scripts/intermediate22-dialogo.json'));
+  assert.equal(d.audio, 'elevenlabs');
+  assert.equal(fs.existsSync(path.join(RAIZ, 'assets/audio/intermediate22')) && fs.readdirSync(path.join(RAIZ, 'assets/audio/intermediate22')).some(f => f.endsWith('.mp3')), false);
+  const html = ler('intermediate_aula_22.html');
+  assert.doesNotMatch(html, /\/assets\/audio\/intermediate22\//);
+  const falas = JSON.parse(html.match(/const DIALOGO=\/\*DIALOGO_JSON\*\/(\[[\s\S]*?\n\])\/\*FIM_DIALOGO\*\//)[1]);
+  assert.equal(falas.length, 20);
+  assert.ok(falas.every(l => l.voz === d.vozes[l.who] && !l.mp3));
+  assert.deepEqual([...new Set(falas.map(l => l.voz))].sort(), ['nova', 'onyx']);
+  assert.match(html, /speakEnEnd\(l\.en,\{voice:l\.voz,mp3:l\.mp3\}\)/);
+});
