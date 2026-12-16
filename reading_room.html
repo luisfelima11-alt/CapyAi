@@ -219,8 +219,12 @@
         <div>
           <span class="text-[11px] font-black uppercase tracking-wider text-slate-400 block mb-1.5">3. Idioma do Texto</span>
           <div id="ai-lang-btns" class="flex flex-wrap gap-1.5">
-            <button type="button" data-lang="en" class="level-btn active text-xs font-extrabold px-4 py-2 rounded-xl border border-white/15 bg-white/5">🇺🇸 Inglês</button>
-            <button type="button" data-lang="fr" class="level-btn text-xs font-extrabold px-4 py-2 rounded-xl border border-white/15 bg-white/5">🇫🇷 Francês</button>
+            <button type="button" data-lang="en" class="level-btn active text-xs font-extrabold px-3 py-2 rounded-xl border border-white/15 bg-white/5">🇺🇸 Inglês</button>
+            <button type="button" data-lang="fr" class="level-btn text-xs font-extrabold px-3 py-2 rounded-xl border border-white/15 bg-white/5">🇫🇷 Francês</button>
+            <button type="button" data-lang="tr" class="level-btn text-xs font-extrabold px-3 py-2 rounded-xl border border-white/15 bg-white/5">🇹🇷 Turco</button>
+            <button type="button" data-lang="es" class="level-btn text-xs font-extrabold px-3 py-2 rounded-xl border border-white/15 bg-white/5">🇪🇸 Espanhol</button>
+            <button type="button" data-lang="it" class="level-btn text-xs font-extrabold px-3 py-2 rounded-xl border border-white/15 bg-white/5">🇮🇹 Italiano</button>
+            <button type="button" data-lang="de" class="level-btn text-xs font-extrabold px-3 py-2 rounded-xl border border-white/15 bg-white/5">🇩🇪 Alemão</button>
           </div>
         </div>
       </div>
@@ -244,6 +248,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <span id="reader-level-pill" class="text-xs font-black px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200">B1</span>
           <span id="reader-track-pill" class="text-xs font-black px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-200">💼 Trabalho</span>
+          <span id="reader-tts-pill" class="text-xs font-extrabold px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-200">🎙️ Voz Neural IA</span>
         </div>
       </div>
 
@@ -255,6 +260,21 @@
             <h2 id="reader-title" class="text-2xl sm:text-3xl font-black text-white leading-tight"></h2>
             <p id="reader-subtitle" class="text-slate-300 text-xs sm:text-sm mt-1"></p>
           </div>
+        </div>
+
+        <!-- Cover Illustration Banner -->
+        <div id="reader-cover-wrap" class="mt-4 relative overflow-hidden rounded-3xl border border-white/15 bg-slate-900/60 aspect-[16/9] max-h-[340px] w-full flex items-center justify-center">
+          <div id="reader-cover-loading" class="hidden flex flex-col items-center justify-center gap-2.5 px-6 text-center">
+            <svg class="w-8 h-8 text-violet-400 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-dasharray="60" stroke-dashoffset="20" stroke-linecap="round"/>
+            </svg>
+            <p class="text-xs sm:text-sm font-extrabold text-violet-200">🎨 A Yara está ilustrando esta leitura...</p>
+          </div>
+          <img id="reader-cover-img" alt="Ilustração da leitura" class="hidden w-full h-full object-cover"/>
+          <button id="btn-regen-reader-img" type="button" class="hidden absolute bottom-3 right-3 inline-flex items-center gap-1.5 bg-slate-950/75 hover:bg-slate-950/95 text-violet-200 border border-violet-400/40 backdrop-blur-md text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-lg transition">
+            <span>🎨</span>
+            <span>Nova Ilustração</span>
+          </button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 mt-5 p-3 rounded-2xl bg-black/25 border border-white/10">
@@ -938,25 +958,32 @@ function renderLibrary() {
   grid.innerHTML = list.map(story => {
     const done = readSet.has(story.id);
     const meta = TRACK_META[story.track] || TRACK_META.starter;
+    const coverSrc = story.imageUrl || `assets/img/reading/${story.id}.jpg`;
     return `
-      <button type="button" data-story-id="${story.id}" class="story-card glass-card rounded-3xl p-5 text-left flex flex-col justify-between gap-4 border ${done ? 'border-emerald-400/35' : 'border-white/10'}">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <span class="text-xs font-black px-2.5 py-1 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/30">${meta.label}</span>
-            <div class="flex items-center gap-1.5">
-              <span class="text-[11px] font-black px-2.5 py-1 rounded-full bg-white/10 text-emerald-300">${story.level}</span>
-              ${done ? '<span class="text-[11px] font-black px-2 py-1 rounded-full bg-emerald-500/25 text-emerald-200">✓ Lido</span>' : ''}
+      <button type="button" data-story-id="${story.id}" class="story-card glass-card rounded-3xl overflow-hidden text-left flex flex-col justify-between border ${done ? 'border-emerald-400/35' : 'border-white/10'} group">
+        <div class="w-full">
+          <div class="relative aspect-[16/9] w-full overflow-hidden bg-slate-900/80 border-b border-white/10">
+            <img src="${coverSrc}" alt="${escapeHtml(story.title)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="this.style.display='none'"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#001f3f]/90 via-transparent to-black/25"></div>
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-black px-2.5 py-1 rounded-full bg-slate-950/75 text-violet-200 border border-violet-400/35 backdrop-blur-md">${meta.label}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-black px-2.5 py-1 rounded-full bg-slate-950/75 text-emerald-300 border border-white/15 backdrop-blur-md">${story.level}</span>
+                ${done ? '<span class="text-[11px] font-black px-2 py-1 rounded-full bg-emerald-500/85 text-slate-950">✓ Lido</span>' : ''}
+              </div>
             </div>
           </div>
-          <div class="flex items-start gap-3">
-            <span class="text-3xl shrink-0">${story.emoji}</span>
-            <div>
-              <h3 class="text-base sm:text-lg font-black text-white leading-snug">${escapeHtml(story.title)}</h3>
-              <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">${escapeHtml(story.subtitle)}</p>
+          <div class="p-5 pb-3">
+            <div class="flex items-start gap-2.5">
+              <span class="text-2xl shrink-0">${story.emoji}</span>
+              <div>
+                <h3 class="text-base sm:text-lg font-black text-white leading-snug">${escapeHtml(story.title)}</h3>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">${escapeHtml(story.subtitle)}</p>
+              </div>
             </div>
           </div>
         </div>
-        <div class="flex items-center justify-between pt-3 border-t border-white/10 text-xs font-extrabold text-violet-300">
+        <div class="px-5 pb-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-extrabold text-violet-300 w-full">
           <span>⏱️ ~${story.readMin} min · ${story.questions.length} questões</span>
           <span>Ler agora →</span>
         </div>
@@ -972,6 +999,83 @@ function renderLibrary() {
   });
 }
 
+const READER_LANG_LABELS = {
+  en: '🇺🇸 Inglês',
+  fr: '🇫🇷 Francês',
+  tr: '🇹🇷 Turco',
+  es: '🇪🇸 Espanhol',
+  it: '🇮🇹 Italiano',
+  de: '🇩🇪 Alemão'
+};
+
+let readerImgToken = 0;
+
+function renderReaderCover(story) {
+  const wrap = document.getElementById('reader-cover-wrap');
+  const loadingEl = document.getElementById('reader-cover-loading');
+  const imgEl = document.getElementById('reader-cover-img');
+  const regenBtn = document.getElementById('btn-regen-reader-img');
+
+  const isCurated = story && story.track !== 'ai' && story.id && !String(story.id).startsWith('ai-');
+  const src = story?.imageUrl || (isCurated ? `assets/img/reading/${story.id}.jpg` : '');
+
+  wrap.classList.remove('hidden');
+  if (src) {
+    imgEl.src = src;
+    imgEl.alt = story.title || 'Ilustração da leitura';
+    imgEl.classList.remove('hidden');
+    loadingEl.classList.add('hidden');
+    regenBtn.classList.toggle('hidden', isCurated);
+  } else {
+    imgEl.classList.add('hidden');
+    imgEl.removeAttribute('src');
+    loadingEl.classList.remove('hidden');
+    loadingEl.innerHTML = `
+      <svg class="w-8 h-8 text-violet-400 animate-spin" fill="none" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" stroke-dasharray="60" stroke-dashoffset="20" stroke-linecap="round"/>
+      </svg>
+      <p class="text-xs sm:text-sm font-extrabold text-violet-200">🎨 A Yara está ilustrando esta leitura...</p>
+    `;
+    regenBtn.classList.add('hidden');
+  }
+}
+
+async function generateReaderIllustration(story, force = false) {
+  if (!story) return;
+  if (story.imageUrl && !force) { renderReaderCover(story); return; }
+  const myToken = ++readerImgToken;
+  story.imageUrl = '';
+  renderReaderCover(story);
+
+  const summary = (story.sentences || []).slice(0, 3).map(s => s.pt || s.en).join(' ').slice(0, 260);
+  const words = (story.vocab || []).map(v => v.word).filter(Boolean).slice(0, 5);
+  try {
+    const res = await fetch('/api/story-image', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: story.title,
+        summary,
+        words,
+        style: 'modern warm editorial magazine illustration'
+      })
+    });
+    if (!res.ok) throw new Error('img_' + res.status);
+    const json = await res.json();
+    if (!json.imageUrl) throw new Error('empty');
+    if (myToken !== readerImgToken || !currentStory || currentStory.id !== story.id) return;
+    story.imageUrl = json.imageUrl;
+    renderReaderCover(story);
+  } catch (_) {
+    if (myToken !== readerImgToken || !currentStory || currentStory.id !== story.id) return;
+    const loadingEl = document.getElementById('reader-cover-loading');
+    loadingEl.innerHTML = `
+      <p class="text-xs font-bold text-slate-300">Não foi possível gerar a ilustração agora.</p>
+      <button type="button" onclick="generateReaderIllustration(currentStory, true)" class="mt-1 px-4 py-1.5 rounded-full bg-violet-500/25 hover:bg-violet-500/40 border border-violet-400/40 text-violet-200 text-xs font-extrabold">🎨 Tentar gerar imagem</button>
+    `;
+  }
+}
+
 // ── Abrir Leitura no Leitor Interativo ───────────────────────────────────────
 function openStory(story) {
   currentStory = story;
@@ -979,16 +1083,18 @@ function openStory(story) {
   updateTranslationToggleUI();
 
   const meta = TRACK_META[story.track] || TRACK_META.ai;
-  document.getElementById('reader-level-pill').textContent = `${story.level} · ${story.lang === 'fr' ? '🇫🇷 Francês' : '🇺🇸 Inglês'}`;
+  const langLabel = READER_LANG_LABELS[normalizeLangCode(story.lang || 'en')] || '🇺🇸 Inglês';
+  document.getElementById('reader-level-pill').textContent = `${story.level} · ${langLabel}`;
   document.getElementById('reader-track-pill').textContent = meta.label;
   document.getElementById('reader-emoji').textContent = story.emoji || '📖';
   document.getElementById('reader-title').textContent = story.title;
   document.getElementById('reader-subtitle').textContent = story.subtitle || '';
   document.getElementById('reader-takeaway').textContent = story.takeaway || '';
+  renderReaderCover(story);
 
   const vocabLookup = new Map();
   (story.vocab || []).forEach(v => {
-    vocabLookup.set(String(v.word || '').toLowerCase().replace(/[^a-zà-ÿ'-]/gi, ''), v);
+    vocabLookup.set(String(v.word || '').toLowerCase().replace(/[^\p{L}\p{N}'’-]/gu, ''), v);
   });
 
   const sentencesEl = document.getElementById('reader-sentences');
@@ -996,7 +1102,7 @@ function openStory(story) {
     const tokens = String(s.en || '').split(/(\s+)/);
     const interactiveHtml = tokens.map(tok => {
       if (/^\s+$/.test(tok)) return tok;
-      const clean = tok.replace(/^[^a-zA-ZÀ-ÿ]+|[^a-zA-ZÀ-ÿ'-]+$/g, '');
+      const clean = tok.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}'’-]+$/gu, '');
       if (!clean) return escapeHtml(tok);
       const isVocab = vocabLookup.has(clean.toLowerCase());
       return `<span class="clickable-word ${isVocab ? 'vocab-highlight' : ''}" data-word="${escapeHtml(clean)}" data-sidx="${idx}">${escapeHtml(tok)}</span>`;
@@ -1143,7 +1249,37 @@ function closePopover() {
   document.getElementById('word-popover').classList.add('hidden');
 }
 
-// ── Narração TTS Frase a Frase com Destaque ──────────────────────────────────
+// ── Narração Neural TTS via /api/tts (ElevenLabs / OpenAI Nova + Cache) ──────
+const READING_LANG_MAP = {
+  en: { name: 'English',  bcp47: 'en-US' },
+  fr: { name: 'French',   bcp47: 'fr-FR' },
+  tr: { name: 'Turkish',  bcp47: 'tr-TR' },
+  es: { name: 'Spanish',  bcp47: 'es-ES' },
+  it: { name: 'Italian',  bcp47: 'it-IT' },
+  de: { name: 'German',   bcp47: 'de-DE' }
+};
+const READING_TTS_CACHE = 'capy-reading-tts-v1';
+let currentAudioEl = null;
+let currentObjUrl = null;
+let activePlayToken = 0;
+
+function normalizeLangCode(lang) {
+  const s = String(lang || 'en').toLowerCase().slice(0, 2);
+  return READING_LANG_MAP[s] ? s : 'en';
+}
+
+function updateReaderTtsBadge(provider) {
+  const pill = document.getElementById('reader-tts-pill');
+  if (!pill) return;
+  if (provider === 'elevenlabs') {
+    pill.textContent = '🎙️ Voz ElevenLabs';
+    pill.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/35 text-violet-200';
+  } else if (provider === 'openai') {
+    pill.textContent = '🎙️ Voz Neural IA';
+    pill.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-200';
+  }
+}
+
 function clearReadingHighlights() {
   document.querySelectorAll('.sentence-row.reading-now').forEach(el => el.classList.remove('reading-now'));
 }
@@ -1151,6 +1287,18 @@ function clearReadingHighlights() {
 function stopSpeech() {
   audioCancelled = true;
   audioPlayingIdx = -1;
+  activePlayToken++;
+  if (currentAudioEl) {
+    try { currentAudioEl.onended = null; currentAudioEl.onerror = null; currentAudioEl.pause(); } catch (_) {}
+    currentAudioEl = null;
+  }
+  if (currentObjUrl) {
+    try { URL.revokeObjectURL(currentObjUrl); } catch (_) {}
+    currentObjUrl = null;
+  }
+  if (window.CapyAudio && typeof window.CapyAudio.stop === 'function') {
+    try { window.CapyAudio.stop(); } catch (_) {}
+  }
   if ('speechSynthesis' in window) {
     try { window.speechSynthesis.cancel(); } catch (_) {}
   }
@@ -1158,68 +1306,139 @@ function stopSpeech() {
   document.getElementById('btn-stop-audio').classList.add('hidden');
 }
 
-function speakRaw(text, lang = 'en-US', rate = 0.92) {
-  if (!('speechSynthesis' in window) || !text) return;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang;
-    u.rate = rate;
-    window.speechSynthesis.speak(u);
-  } catch (_) {}
+async function fetchReaderAudioBlob(text, langCode, speed = 1.0) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 480);
+  if (!clean) throw new Error('empty');
+  const code = normalizeLangCode(langCode);
+  const spd = speed < 0.9 ? '0.78' : '1.0';
+  const cacheKey = `/__capy-reading-tts/${code}/${spd}/${encodeURIComponent(clean.toLowerCase())}`;
+
+  if (window.caches) {
+    try {
+      const cache = await caches.open(READING_TTS_CACHE);
+      const hit = await cache.match(cacheKey);
+      if (hit) {
+        const prov = hit.headers.get('X-TTS-Provider');
+        if (prov) updateReaderTtsBadge(prov);
+        return await hit.blob();
+      }
+      const url = `/api/tts?text=${encodeURIComponent(clean)}&voice=nova&lang=${encodeURIComponent(code)}&speed=${spd}`;
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error('tts_' + resp.status);
+      const prov = resp.headers.get('X-TTS-Provider') || 'openai';
+      updateReaderTtsBadge(prov);
+      const blob = await resp.blob();
+      if (blob && blob.size > 400) {
+        try {
+          await cache.put(cacheKey, new Response(blob.slice(0), {
+            headers: { 'Content-Type': 'audio/mpeg', 'X-TTS-Provider': prov }
+          }));
+        } catch (_) {}
+      }
+      return blob;
+    } catch (_) {}
+  }
+
+  const url = `/api/tts?text=${encodeURIComponent(clean)}&voice=nova&lang=${encodeURIComponent(code)}&speed=${spd}`;
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error('tts_' + resp.status);
+  const prov = resp.headers.get('X-TTS-Provider') || 'openai';
+  updateReaderTtsBadge(prov);
+  return await resp.blob();
 }
 
-function speakSingleSentence(idx, text, rate = 0.92) {
+function browserFallbackSpeak(text, langCode, rate) {
+  return new Promise(resolve => {
+    if (!('speechSynthesis' in window) || !text) { resolve(); return; }
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = (READING_LANG_MAP[normalizeLangCode(langCode)] || READING_LANG_MAP.en).bcp47;
+      u.rate = rate;
+      u.onend = () => resolve();
+      u.onerror = () => resolve();
+      window.speechSynthesis.speak(u);
+    } catch (_) { resolve(); }
+  });
+}
+
+async function speakNeural(text, langCode, speed = 1.0, token = null) {
+  const myToken = token === null ? (++activePlayToken) : token;
+  if (token === null) {
+    if (currentAudioEl) { try { currentAudioEl.pause(); } catch (_) {} currentAudioEl = null; }
+    if (currentObjUrl) { try { URL.revokeObjectURL(currentObjUrl); } catch (_) {} currentObjUrl = null; }
+    if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+  }
+  try {
+    const blob = await fetchReaderAudioBlob(text, langCode, speed);
+    if (myToken !== activePlayToken) return;
+    const objUrl = URL.createObjectURL(blob);
+    currentObjUrl = objUrl;
+    await new Promise(resolve => {
+      const audio = new Audio(objUrl);
+      currentAudioEl = audio;
+      const cleanup = () => {
+        if (currentObjUrl === objUrl) { URL.revokeObjectURL(objUrl); currentObjUrl = null; }
+        if (currentAudioEl === audio) currentAudioEl = null;
+        resolve();
+      };
+      audio.onended = cleanup;
+      audio.onerror = cleanup;
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') p.catch(cleanup);
+    });
+  } catch (_) {
+    if (myToken !== activePlayToken) return;
+    await browserFallbackSpeak(text, langCode, speed < 0.9 ? 0.78 : 0.94);
+  }
+}
+
+function speakRaw(text, lang = 'en', rate = 1.0) {
+  if (!text) return;
+  speakNeural(text, normalizeLangCode(lang), rate);
+}
+
+async function speakSingleSentence(idx, text, rate = 1.0) {
   stopSpeech();
-  if (!('speechSynthesis' in window)) return;
   audioCancelled = false;
+  const myToken = activePlayToken;
   const row = document.getElementById(`sentence-row-${idx}`);
   if (row) row.classList.add('reading-now');
   document.getElementById('btn-stop-audio').classList.remove('hidden');
 
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = currentStory?.lang === 'fr' ? 'fr-FR' : 'en-US';
-  u.rate = rate;
-  u.onend = () => {
+  await speakNeural(text, currentStory?.lang || 'en', rate, myToken);
+
+  if (myToken === activePlayToken) {
     if (row) row.classList.remove('reading-now');
     document.getElementById('btn-stop-audio').classList.add('hidden');
-  };
-  u.onerror = () => {
-    if (row) row.classList.remove('reading-now');
-    document.getElementById('btn-stop-audio').classList.add('hidden');
-  };
-  window.speechSynthesis.speak(u);
+  }
 }
 
-function playFullStory(rate = 0.94) {
-  if (!currentStory || !('speechSynthesis' in window)) return;
+async function playFullStory(rate = 1.0) {
+  if (!currentStory) return;
   stopSpeech();
   audioCancelled = false;
+  const myToken = activePlayToken;
   document.getElementById('btn-stop-audio').classList.remove('hidden');
 
   const sentences = currentStory.sentences || [];
-  const lang = currentStory.lang === 'fr' ? 'fr-FR' : 'en-US';
+  const langCode = normalizeLangCode(currentStory.lang || 'en');
 
-  function speakIdx(i) {
-    if (audioCancelled || i >= sentences.length) {
-      clearReadingHighlights();
-      document.getElementById('btn-stop-audio').classList.add('hidden');
-      return;
-    }
+  for (let i = 0; i < sentences.length; i++) {
+    if (audioCancelled || myToken !== activePlayToken) break;
     clearReadingHighlights();
     const row = document.getElementById(`sentence-row-${i}`);
     if (row) {
       row.classList.add('reading-now');
       row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
-    const u = new SpeechSynthesisUtterance(sentences[i].en);
-    u.lang = lang;
-    u.rate = rate;
-    u.onend = () => speakIdx(i + 1);
-    u.onerror = () => stopSpeech();
-    window.speechSynthesis.speak(u);
+    await speakNeural(sentences[i].en, langCode, rate, myToken);
   }
-  speakIdx(0);
+
+  if (myToken === activePlayToken) {
+    clearReadingHighlights();
+    document.getElementById('btn-stop-audio').classList.add('hidden');
+  }
 }
 
 // ── Quiz de Compreensão ──────────────────────────────────────────────────────
@@ -1326,13 +1545,15 @@ async function generateAIReading() {
   btn.textContent = '✨ Yara está escrevendo sua leitura...';
   msg.classList.add('hidden');
 
-  const targetLanguage = aiLang === 'fr' ? 'French' : 'English';
+  const targetLanguage = (READING_LANG_MAP[aiLang] || READING_LANG_MAP.en).name;
   const prompt = [
-    `Write a realistic, engaging short reading text for Brazilian ADULT learners (18+) at CEFR ${aiLevel} level in ${targetLanguage}.`,
-    `Topic: "${topic}". Focus on natural, practical adult communication; never write for children and avoid technical linguistic jargon.`,
-    `Include exactly 5 natural sentences (each with its Brazilian Portuguese translation), 5 useful vocabulary items from the text (single words that appear literally in the text), 1 practical takeaway in Portuguese, and 4 comprehension questions (in ${targetLanguage}, 4 options each, explanation in Portuguese).`,
+    `Write a realistic, engaging short reading text strictly in ${targetLanguage} at CEFR ${aiLevel} level for adult learners (18+).`,
+    `Topic (may be described in Portuguese — translate the topic concept and write the reading 100% in ${targetLanguage}): "${topic}".`,
+    `CRITICAL RULE: "title", every "sentences[i].en", every "vocab[i].word", and every comprehension question/option MUST be written 100% in ${targetLanguage}. NEVER write "title" or "sentences[i].en" in Portuguese! Only "subtitle", "sentences[i].pt", "vocab[i].pt", "takeaway", and "questions[i].explanation" are in Brazilian Portuguese.`,
+    `Focus on natural, practical adult communication; never write for children and avoid technical linguistic jargon.`,
+    `Include exactly 5 natural sentences in ${targetLanguage} (each with its Brazilian Portuguese translation), 5 useful vocabulary items from the text (single words that appear literally in the text), 1 practical takeaway in Portuguese, and 4 comprehension questions (in ${targetLanguage}, 4 options each, explanation in Portuguese).`,
     `Respond ONLY with valid JSON (no markdown fences):`,
-    `{"title":"...","subtitle":"Resumo curto em PT-BR","emoji":"📘","sentences":[{"en":"...","pt":"..."}],"vocab":[{"word":"...","pt":"...","note":"..."}],"takeaway":"Dica prática em PT-BR","questions":[{"q":"...","options":["...","...","...","..."],"correct":"...","explanation":"Explicação em PT-BR"}]}`
+    `{"title":"Title strictly in ${targetLanguage}","subtitle":"Resumo curto em PT-BR","emoji":"📘","sentences":[{"en":"Sentence strictly in ${targetLanguage}","pt":"Tradução natural em PT-BR"}],"vocab":[{"word":"word in ${targetLanguage}","pt":"tradução PT-BR","note":"dica de uso em PT-BR"}],"takeaway":"Dica prática em PT-BR","questions":[{"q":"Question in ${targetLanguage}","options":["...","...","...","..."],"correct":"...","explanation":"Explicação em PT-BR"}]}`
   ].join('\n');
 
   try {
@@ -1342,7 +1563,7 @@ async function generateAIReading() {
       body: JSON.stringify({
         history: [],
         message: prompt,
-        systemOverride: 'You are an expert adult language teacher for Brazilian learners. Return strictly valid JSON with no markdown.'
+        systemOverride: `You are a native ${targetLanguage} author and adult language teacher. ALWAYS write the reading text ("title", "sentences[].en", "questions[].q") strictly in ${targetLanguage}, NEVER in Portuguese. Return strictly valid JSON with no markdown.`
       })
     });
     if (!res.ok) throw new Error('status_' + res.status);
@@ -1356,7 +1577,7 @@ async function generateAIReading() {
 
     if (!Array.isArray(parsed.sentences) || !parsed.sentences.length) throw new Error('invalid_story');
 
-    openStory({
+    const aiStory = {
       id: 'ai-' + Date.now(),
       track: 'ai',
       level: aiLevel,
@@ -1371,7 +1592,9 @@ async function generateAIReading() {
       questions: Array.isArray(parsed.questions) && parsed.questions.length ? parsed.questions : [
         { q: 'What is the main topic of this reading?', options: [topic, 'Cooking dessert', 'Winter sports', 'Ancient castles'], correct: topic, explanation: 'O texto foi criado sobre o tema escolhido por você.' }
       ]
-    });
+    };
+    openStory(aiStory);
+    generateReaderIllustration(aiStory);
   } catch (err) {
     msg.textContent = 'Não foi possível gerar agora (verifique sua conexão ou limite diário de IA). Você pode ler qualquer um dos 16 textos prontos na Biblioteca!';
     msg.classList.remove('hidden');
@@ -1412,7 +1635,7 @@ function renderNotebook() {
   box.querySelectorAll('button[data-nb-speak]').forEach(btn => {
     btn.onclick = () => {
       const item = list[+btn.dataset.nbSpeak];
-      if (item) speakRaw(item.word, item.lang === 'fr' ? 'fr-FR' : 'en-US', 0.88);
+      if (item) speakRaw(item.word, item.lang || 'en', 0.95);
     };
   });
   box.querySelectorAll('button[data-nb-del]').forEach(btn => {
@@ -1461,12 +1684,15 @@ document.querySelectorAll('#ai-lang-btns button').forEach(btn => {
 });
 
 document.getElementById('btn-generate-ai').onclick = generateAIReading;
+document.getElementById('btn-regen-reader-img').onclick = () => {
+  if (currentStory) generateReaderIllustration(currentStory, true);
+};
 document.getElementById('btn-back-to-list').onclick = () => {
   showPanel('panel-library');
   renderLibrary();
 };
-document.getElementById('btn-play-all').onclick = () => playFullStory(0.94);
-document.getElementById('btn-play-slow').onclick = () => playFullStory(0.75);
+document.getElementById('btn-play-all').onclick = () => playFullStory(1.0);
+document.getElementById('btn-play-slow').onclick = () => playFullStory(0.78);
 document.getElementById('btn-stop-audio').onclick = stopSpeech;
 document.getElementById('btn-toggle-pt').onclick = () => {
   showTranslations = !showTranslations;
@@ -1487,7 +1713,7 @@ document.getElementById('btn-res-library').onclick = () => {
 
 document.getElementById('pop-close').onclick = closePopover;
 document.getElementById('pop-speak').onclick = () => {
-  if (popoverData) speakRaw(popoverData.word, popoverData.lang === 'fr' ? 'fr-FR' : 'en-US', 0.88);
+  if (popoverData) speakRaw(popoverData.word, popoverData.lang || 'en', 0.95);
 };
 document.getElementById('pop-save').onclick = () => {
   if (popoverData) {

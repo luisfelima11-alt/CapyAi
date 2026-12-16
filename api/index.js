@@ -46,7 +46,7 @@ const TRANSCRIBE_LANGS = ['en', 'fr', 'tr', 'pt']; // idiomas que o /api/transcr
 const MAX_WEBHOOK_BODY = 1024 * 1024;
 const AI_ROUTE_KEYS = new Map([
     ['/api/chat', 'chat'], ['/api/quiz', 'quiz'], ['/api/translate', 'translate'],
-    ['/api/newsline', 'newsline'], ['/api/historyline', 'historyline'], ['/api/story', 'story'], ['/api/word-of-day', 'quiz'],
+    ['/api/newsline', 'newsline'], ['/api/historyline', 'historyline'], ['/api/story', 'story'], ['/api/story-image', 'story-image'], ['/api/word-of-day', 'quiz'],
     ['/api/daily-challenge', 'quiz'], ['/api/flashcard-deck', 'quiz'],
     ['/api/dialogue-scene', 'quiz'],
     ['/api/lesson-quiz', 'quiz'], ['/api/lesson-chat', 'chat'], ['/api/youtube', 'youtube'],
@@ -211,6 +211,7 @@ const RATE_LIMITS = {
     quiz:         { free:   5, pro:  50, super: 150 },
     translate:    { free:  10, pro: 200, super: 500 },
     story:        { free:   3, pro:  30, super: 100 },
+    'story-image':{ free:   6, pro:  40, super: 120 },
     transcribe:   { free:   3, pro:  50, super: 150 },
     homework:     { free:  20, pro: 100, super: 200 },
     'auth-login': { free:  20, pro:  20, super:  20 },
@@ -3963,21 +3964,172 @@ Respond ONLY with valid JSON, no markdown:
 
     if (req.method === 'POST' && url === '/api/story') {
         const corpoSt = await readBody(req);
-        const nomeAluno = textoLivreParaPrompt(corpoSt.name, 40) || 'Explorer';
-        const listaSt = listaParaPrompt(corpoSt.words, 12, 30);
-        const wordList  = (listaSt.length ? listaSt : ['deadline','coffee','airport']).join(', ');
+        const nomeAluno = textoLivreParaPrompt(corpoSt.name, 40) || 'Alex';
+        const listaSt = listaParaPrompt(corpoSt.words, 12, 35);
+        const STORY_LANGS = {
+            en: { name: 'English',  native: 'English',  defaults: ['deadline', 'coffee', 'boarding pass'] },
+            fr: { name: 'French',   native: 'Français', defaults: ['café', 'billet', 'réunion'] },
+            tr: { name: 'Turkish',  native: 'Türkçe',   defaults: ['kahve', 'bilet', 'toplantı'] },
+            es: { name: 'Spanish',  native: 'Español',  defaults: ['café', 'vuelo', 'reunión'] },
+            it: { name: 'Italian',  native: 'Italiano', defaults: ['caffè', 'biglietto', 'riunione'] },
+            de: { name: 'German',   native: 'Deutsch',  defaults: ['Kaffee', 'Termin', 'Bahnhof'] },
+        };
+        const langKey = STORY_LANGS[String(corpoSt.lang || '').toLowerCase()] ? String(corpoSt.lang).toLowerCase() : 'en';
+        const langMeta = STORY_LANGS[langKey];
+        const wordList = (listaSt.length ? listaSt : langMeta.defaults).join(', ');
         const level = /^(A1|A2|B1|B2|C1)$/i.test(String(corpoSt.level || '')) ? String(corpoSt.level).toUpperCase() : 'B1';
-        const lang = corpoSt.lang === 'fr' ? 'French' : 'English';
-        const style = textoLivreParaPrompt(corpoSt.style, 60) || 'realistic everyday adult scene';
-        const prompt = [
-            `Write an engaging, realistic short story in ${lang} at CEFR ${level} level for a Brazilian ADULT learner (18+) named ${nomeAluno}.`,
-            `Style / setting: ${style}. Focus on natural, practical adult communication; never write for children and avoid technical linguistic jargon.`,
-            `Naturally include EVERY one of these target words/expressions: ${wordList}.`,
-            `Write exactly 6 clear sentences. Each sentence must include both "text" (in ${lang}) and "pt" (natural Brazilian Portuguese translation).`,
-            `Respond ONLY with valid JSON with these fields:`,
-            `{"title":"Short engaging title in ${lang}","emoji":"one relevant emoji","sentences":[{"text":"...","pt":"..."}],"moral":"One practical reflection or language tip in Brazilian Portuguese"}`
+        const style = textoLivreParaPrompt(corpoSt.style, 80) || 'realistic everyday adult scene';
+
+        const sysPrompt = [
+            `You are a native ${langMeta.name} (${langMeta.native}) story writer for adult language learners (18+).`,
+            `CRITICAL LANGUAGE RULE: The JSON fields "title", "usedWords", and EVERY "sentences[i].text" MUST be written 100% in ${langMeta.name} (${langMeta.native}).`,
+            `NEVER write "title" or "sentences[i].text" in Portuguese! Only "sentences[i].pt" (the translation) and "moral" are in Brazilian Portuguese.`,
+            `If any input word from the user is in Portuguese or another language, naturally translate it into ${langMeta.name}, use that ${langMeta.name} word inside the story, and list the final ${langMeta.name} words in "usedWords".`,
+            `Never write for children and avoid technical linguistic jargon. Respond ONLY with a valid JSON object.`
+        ].join(' ');
+
+        const userPrompt = [
+            `Write an engaging, realistic short story in ${langMeta.name} at CEFR ${level} level starring an adult named ${nomeAluno}.`,
+            `Setting / style: ${style}.`,
+            `Target words to include naturally (translate into ${langMeta.name} if any word is not already in ${langMeta.name}): ${wordList}.`,
+            `Write exactly 6 natural, clear sentences in ${langMeta.name}.`,
+            `Return ONLY valid JSON matching this exact shape:`,
+            `{"title":"Short engaging title strictly in ${langMeta.name}","emoji":"one relevant emoji","usedWords":["word1 in ${langMeta.name}","word2 in ${langMeta.name}"],"sentences":[{"text":"Sentence 1 strictly in ${langMeta.name}","pt":"Tradução natural da frase 1 em português do Brasil"}],"moral":"Uma dica prática de uso do idioma em português do Brasil"}`
         ].join('\n');
-        callOpenAI([{ role: 'user', content: prompt }], 650, 0.85, res, req, { json: true }); return;
+
+        callOpenAI([
+            { role: 'system', content: sysPrompt },
+            { role: 'user', content: userPrompt }
+        ], 900, 0.8, res, req, { json: true }); return;
+    }
+
+    // ── POST /api/story-image { title, summary?, words?, style? } → { imageUrl }
+    if (req.method === 'POST' && url === '/api/story-image') {
+        if (!API_KEY) { res.status(503).json({ error: 'OPENAI_API_KEY not set' }); return; }
+        const _rl = await checkRateLimit(req, 'story-image', null);
+        if (!_rl.ok) { rateLimitedResponse(res, _rl); return; }
+
+        const corpoImg = await readBody(req);
+        const title = textoLivreParaPrompt(corpoImg.title, 120) || 'A realistic adult everyday moment';
+        const summary = textoLivreParaPrompt(corpoImg.summary, 280) || '';
+        const words = listaParaPrompt(corpoImg.words, 6, 30);
+        const style = textoLivreParaPrompt(corpoImg.style, 80) || 'realistic everyday adult scene';
+
+        const imgPrompt = [
+            `Cinematic modern editorial illustration depicting the scene: "${title}".`,
+            summary ? `Scene context: ${summary}.` : '',
+            words.length ? `Visual details inspired by: ${words.join(', ')}.` : '',
+            `Mood / setting: ${style}.`,
+            `Style: warm contemporary digital editorial illustration, rich depth and lighting, realistic adult characters and environment, magazine-cover composition, horizontal widescreen framing.`,
+            `STRICT RULE: NO text, NO words, NO letters, NO speech bubbles, NO logos, NO watermarks anywhere in the image.`
+        ].filter(Boolean).join(' ');
+
+        function requestOpenAiImage(payload, mimeType, onFail) {
+            const body = JSON.stringify(payload);
+            const imgReq = https.request({
+                hostname: 'api.openai.com',
+                path: '/v1/images/generations',
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${API_KEY}`,
+                    'Content-Type': 'application/json',
+                    'Content-Length': Buffer.byteLength(body),
+                },
+            }, imgRes => {
+                let raw = '';
+                imgRes.on('data', c => raw += c);
+                imgRes.on('end', () => {
+                    if (imgRes.statusCode !== 200) {
+                        console.error('[story-image]', payload.model, imgRes.statusCode, String(raw).slice(0, 260));
+                        if (onFail) { onFail(); return; }
+                        res.status(502).json({ error: 'image_unavailable' });
+                        return;
+                    }
+                    try {
+                        const parsed = JSON.parse(raw);
+                        const item = parsed?.data?.[0];
+                        if (item?.b64_json) {
+                            res.status(200).json({ imageUrl: `data:${mimeType};base64,${item.b64_json}`, model: payload.model });
+                            return;
+                        }
+                        if (item?.url) {
+                            res.status(200).json({ imageUrl: item.url, model: payload.model });
+                            return;
+                        }
+                        if (onFail) { onFail(); return; }
+                        res.status(502).json({ error: 'image_empty' });
+                    } catch (e) {
+                        if (onFail) { onFail(); return; }
+                        res.status(502).json({ error: 'image_parse_failed' });
+                    }
+                });
+            });
+            imgReq.on('error', e => {
+                console.error('[story-image] req error', e.message);
+                if (onFail) { onFail(); return; }
+                res.status(502).json({ error: 'image_unavailable' });
+            });
+            imgReq.write(body);
+            imgReq.end();
+        }
+
+        const primaryImgModel = (process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2').trim();
+
+        function requestOpenRouterImage() {
+            if (!OPENROUTER_API_KEY) { res.status(502).json({ error: 'image_unavailable' }); return; }
+            const orModel = (process.env.OPENROUTER_IMAGE_MODEL || 'google/gemini-2.5-flash-image').trim();
+            const body = JSON.stringify({
+                model: orModel,
+                modalities: ['image', 'text'],
+                messages: [{ role: 'user', content: imgPrompt }]
+            });
+            const orReq = https.request({
+                hostname: 'openrouter.ai',
+                path: '/api/v1/chat/completions',
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+                    'Content-Type': 'application/json',
+                    'HTTP-Referer': process.env.APP_ORIGIN || 'https://capyenglish.com.br',
+                    'X-Title': 'Capy Yara English',
+                    'Content-Length': Buffer.byteLength(body),
+                },
+            }, orRes => {
+                let raw = '';
+                orRes.on('data', c => raw += c);
+                orRes.on('end', () => {
+                    if (orRes.statusCode !== 200) {
+                        console.error('[story-image:or]', orModel, orRes.statusCode, String(raw).slice(0, 260));
+                        res.status(502).json({ error: 'image_unavailable' });
+                        return;
+                    }
+                    try {
+                        const parsed = JSON.parse(raw);
+                        const msg = parsed?.choices?.[0]?.message;
+                        const imgUrl = msg?.images?.[0]?.image_url?.url
+                            || (Array.isArray(msg?.content) ? msg.content.find(p => p?.image_url?.url)?.image_url?.url : '');
+                        if (imgUrl) { res.status(200).json({ imageUrl: imgUrl, model: orModel }); return; }
+                        res.status(502).json({ error: 'image_empty' });
+                    } catch (e) {
+                        res.status(502).json({ error: 'image_parse_failed' });
+                    }
+                });
+            });
+            orReq.on('error', e => { console.error('[story-image:or]', e.message); res.status(502).json({ error: 'image_unavailable' }); });
+            orReq.write(body);
+            orReq.end();
+        }
+
+        requestOpenAiImage(
+            { model: primaryImgModel, prompt: imgPrompt, size: '1536x1024', quality: 'low', output_format: 'jpeg', output_compression: 82 },
+            'image/jpeg',
+            () => requestOpenAiImage(
+                { model: 'gpt-image-2.5-flare', prompt: imgPrompt, size: '1536x1024', quality: 'low', output_format: 'jpeg', output_compression: 82 },
+                'image/jpeg',
+                requestOpenRouterImage
+            )
+        );
+        return;
     }
 
     if (req.method === 'GET' && url === '/api/word-of-day') {
@@ -6221,34 +6373,46 @@ Rules:
         return;
     }
 
-    // ── OpenAI TTS ───────────────────────────────────────────────────────────
-    // GET /api/tts?text=hello&voice=nova&lang=en  → streams MP3 from OpenAI TTS
-    // lang=fr uses gpt-4o-mini-tts with native French accent instructions
+    // ── Neural TTS (ElevenLabs multilingual when ELEVENLABS_API_KEY is set,
+    //    with automatic fallback to OpenAI TTS Nova / gpt-4o-mini-tts) ────────
+    // GET /api/tts?text=hello&voice=nova&lang=en&speed=1.0 → streams MP3
     if (req.method === 'GET' && url === '/api/tts') {
-        if (!API_KEY) { res.status(503).json({ error: 'OPENAI_API_KEY not set' }); return; }
+        const ELEVEN_KEY = (
+            process.env.ELEVENLABS_API_KEY_2 ||
+            process.env.ELEVEN_LABS_API_KEY_2 ||
+            process.env.ELEVENLABS_API_KEY ||
+            process.env.ELEVEN_LABS_API_KEY ||
+            ''
+        ).trim();
+        if (!API_KEY && !ELEVEN_KEY) { res.status(503).json({ error: 'TTS API key not set' }); return; }
         const qs2 = new URL(req.url, 'http://localhost').searchParams;
         const text = (qs2.get('text') || '').slice(0, 500);
         if (!text.trim()) { res.status(400).json({ error: 'text required' }); return; }
-        // Fixed voice list (the six every TTS model we use accepts); anything
-        // else falls back to the one the site uses.
         const VOZES_TTS = new Set(['alloy', 'echo', 'fable', 'onyx', 'nova', 'shimmer']);
         const voice = VOZES_TTS.has(qs2.get('voice')) ? qs2.get('voice') : 'nova';
-        const lang  = qs2.get('lang')  || 'en';
+        const lang  = String(qs2.get('lang') || 'en').toLowerCase().slice(0, 2);
+        const speedNum = Number(qs2.get('speed'));
+        const speed = Number.isFinite(speedNum) ? Math.min(1.25, Math.max(0.65, speedNum)) : 1.0;
+        const preferOpenAi = qs2.get('provider') === 'openai';
         const _rl = await checkRateLimit(req, 'tts', null);
         if (!_rl.ok) { rateLimitedResponse(res, _rl); return; }
 
-        const isFr = lang === 'fr';
-        const isTr = lang === 'tr';
+        const LANG_INSTRUCTIONS = {
+            fr: 'You are a native French speaker. Pronounce every word with an authentic, clear French accent — no English influence.',
+            tr: 'You are a native Turkish speaker from Istanbul. Pronounce Turkish letters, vowels and suffixes clearly and naturally without an English accent.',
+            es: 'You are a native Spanish speaker. Pronounce every word clearly and naturally with an authentic neutral Latin American or Castilian Spanish accent.',
+            it: 'You are a native Italian speaker. Pronounce every word clearly and naturally with authentic Italian rhythm and vowels.',
+            de: 'You are a native German speaker. Pronounce every word clearly and naturally with authentic standard German pronunciation.',
+            pt: 'You are a native Brazilian Portuguese speaker. Speak clearly and naturally.',
+        };
 
         function doOpenAiTts() {
-            const ttsModel = (isFr || isTr) ? 'gpt-4o-mini-tts' : 'tts-1';
+            if (!API_KEY) { res.status(503).json({ error: 'tts_unavailable' }); return; }
+            const instr = LANG_INSTRUCTIONS[lang] || '';
+            const ttsModel = instr ? 'gpt-4o-mini-tts' : 'tts-1';
             const bodyObj = { model: ttsModel, input: text, voice, response_format: 'mp3' };
-            if (isFr) {
-                bodyObj.instructions = 'You are a native French speaker. Pronounce every word with a perfect, authentic French accent — no English influence. Speak clearly and naturally like a French teacher.';
-            }
-            if (isTr) {
-                bodyObj.instructions = 'You are a native Turkish speaker from Istanbul. Pronounce Turkish letters, vowels and suffixes clearly and naturally for a Brazilian beginner. Do not use an English accent.';
-            }
+            if (speed !== 1.0) bodyObj.speed = speed;
+            if (instr) bodyObj.instructions = instr;
             const body = JSON.stringify(bodyObj);
             const ttsReq = https.request({
                 hostname: 'api.openai.com',
@@ -6264,13 +6428,13 @@ Rules:
                     let d = '';
                     ttsRes.on('data', c => d += c);
                     ttsRes.on('end', () => {
-                        // The provider's text can name the org/key or the model: log it, don't send it.
                         console.error('[tts] upstream', ttsRes.statusCode, String(d).slice(0, 300));
                         res.status(502).json({ error: 'tts_unavailable' });
                     });
                     return;
                 }
                 res.setHeader('Content-Type', 'audio/mpeg');
+                res.setHeader('X-TTS-Provider', 'openai');
                 res.setHeader('Cache-Control', 'public, max-age=86400');
                 ttsRes.pipe(res);
             });
@@ -6279,7 +6443,53 @@ Rules:
             ttsReq.end();
         }
 
-        doOpenAiTts();
+        function doElevenLabsTts() {
+            const voiceId = (process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL').trim();
+            const modelId = (process.env.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2').trim();
+            const bodyObj = {
+                text,
+                model_id: modelId,
+                voice_settings: { stability: 0.5, similarity_boost: 0.78, style: 0.2, use_speaker_boost: true }
+            };
+            if (speed !== 1.0) bodyObj.voice_settings.speed = Math.min(1.2, Math.max(0.7, speed));
+            const body = JSON.stringify(bodyObj);
+            const elReq = https.request({
+                hostname: 'api.elevenlabs.io',
+                path: `/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`,
+                method: 'POST',
+                headers: {
+                    'xi-api-key': ELEVEN_KEY,
+                    'Accept': 'audio/mpeg',
+                    'Content-Type': 'application/json',
+                    'Content-Length': Buffer.byteLength(body),
+                },
+            }, elRes => {
+                if (elRes.statusCode !== 200) {
+                    let d = '';
+                    elRes.on('data', c => d += c);
+                    elRes.on('end', () => {
+                        console.error('[tts:elevenlabs] upstream', elRes.statusCode, String(d).slice(0, 250));
+                        if (API_KEY) doOpenAiTts();
+                        else res.status(502).json({ error: 'tts_unavailable' });
+                    });
+                    return;
+                }
+                res.setHeader('Content-Type', 'audio/mpeg');
+                res.setHeader('X-TTS-Provider', 'elevenlabs');
+                res.setHeader('Cache-Control', 'public, max-age=86400');
+                elRes.pipe(res);
+            });
+            elReq.on('error', e => {
+                console.error('[tts:elevenlabs] request', e.message);
+                if (API_KEY) doOpenAiTts();
+                else res.status(502).json({ error: 'tts_unavailable' });
+            });
+            elReq.write(body);
+            elReq.end();
+        }
+
+        if (ELEVEN_KEY && !preferOpenAi) doElevenLabsTts();
+        else doOpenAiTts();
         return;
     }
 
