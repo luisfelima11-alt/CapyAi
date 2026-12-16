@@ -40,20 +40,32 @@ async function preparar(page, rotas) {
   return pedidos;
 }
 
-test('Reading Room: tema adulto, história da rota nova como texto, e quem erra vê a certa', async ({ page }) => {
-  const pedidos = await preparar(page, { '/api/reading-story': () => HISTORIA });
+test('Reading Room: tema livre vai pela rota própria, a leitura entra como texto, e quem erra vê a certa', async ({ page }) => {
+  const LEITURA = {
+    title: 'First Day at Work', subtitle: 'O primeiro dia da Ana', emoji: '💼',
+    sentences: [
+      { en: 'Ana starts a <b>new</b> job.', pt: 'Ana começa um emprego novo.' },
+      { en: 'She meets her team.', pt: 'Ela conhece a equipe.' },
+    ],
+    vocab: [{ word: 'team', pt: 'equipe', note: 'grupo de trabalho' }],
+    takeaway: 'Repita cada frase.',
+    questions: [{ q: 'Who starts a job?', options: ['Ana', 'Yara', 'Bob', 'Lia'], correct: 'Ana', explanation: 'A primeira frase diz.' }],
+  };
+  const pedidos = await preparar(page, { '/api/reading-custom': () => envelope(LEITURA) });
   await page.goto('/reading_room.html');
-  await page.locator('[data-tema="saude"]').click();
-  await page.getByRole('button', { name: 'Hard' }).click();
-  await page.locator('#read-btn').click();
-  await expect(page.locator('#story-title')).toHaveText('First Day at Work');
-  await expect(page.locator('#story-body p').first()).toHaveText('Ana starts a <b>new</b> job.');   // texto, não HTML
-  expect(pedidos.find(p => p.url === '/api/reading-story').body).toEqual({ tema: 'saude', nivel: 'hard' });
+  await page.locator('#view-tabs button[data-tab="ai"]').click();
+  await page.fill('#ai-topic-input', 'Primeiro dia no trabalho');
+  await page.locator('#ai-level-btns button[data-level="B2"]').click();
+  await page.locator('#btn-generate-ai').click();
+  await expect(page.locator('#reader-title')).toHaveText('First Day at Work');
+  await expect(page.locator('#reader-sentences')).toContainText('Ana starts a <b>new</b> job.');   // texto, não HTML
+  await expect(page.locator('#reader-sentences b')).toHaveCount(0);
+  expect(pedidos.find(p => p.url === '/api/reading-custom').body).toEqual({ topic: 'Primeiro dia no trabalho', level: 'B2', lang: 'en' });
   expect(pedidos.some(p => p.url === '/api/chat')).toBe(false);
-  await page.getByRole('button', { name: /quiz/i }).click();
-  await page.locator('#q-options button', { hasText: 'Yara' }).click();
-  await expect(page.locator('#feedback-text')).toContainText('The answer is "Ana"');
-  await expect(page.locator('#feedback-text')).toContainText('A primeira frase diz.');
+  await page.locator('#btn-start-quiz').click();
+  await page.locator('#quiz-options button', { hasText: 'Yara' }).click();
+  await expect(page.locator('#quiz-feedback')).toContainText('A resposta correta é "Ana"');
+  await expect(page.locator('#quiz-feedback')).toContainText('A primeira frase diz.');
 });
 
 test('Desafio do dia: a correção vem da rota nova, com estrelas de verdade e a frase corrigida', async ({ page }) => {
