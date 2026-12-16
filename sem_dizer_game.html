@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html class="dark" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sem Dizer! — Desafio das Palavras Secretas · Capy English</title>
+<meta name="description" content="Jogo em equipes Sem Dizer!: explique a palavra secreta em inglês para o seu time sem usar nenhuma das 3 palavras proibidas! 90 cartas nos modos Adulto e Kids."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+  body {
+    background: radial-gradient(circle at top right, #3b0b3f 0%, #091936 55%, #030b1a 100%);
+    color: #f8fafc;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+  }
+  .pill-opt { transition: all 0.16s ease; }
+  .pill-opt.active {
+    background: linear-gradient(135deg, #ec4899, #8b5cf6);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(236, 72, 153, 0.35);
+  }
+  @keyframes cardFlip {
+    from { transform: scale(0.92) translateY(8px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .card-enter { animation: cardFlip 0.24s cubic-bezier(0.34, 1.56, 0.64, 1); }
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
+<script src="analytics.js?v=ga1" defer></script>
+</head>
+<body class="pb-16">
+
+<header class="sticky top-0 z-40 bg-[#081329]/85 backdrop-blur-xl border-b border-white/10">
+  <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button type="button" onclick="capyVoltar()" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-white">← Jogos</button>
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🤐</span>
+        <div>
+          <h1 class="text-base sm:text-lg font-black text-white leading-none">Sem Dizer!</h1>
+          <p class="text-[11px] text-pink-200 font-semibold">Desafio das Palavras Secretas em Equipes (90 cartas)</p>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="round-badge" class="px-3 py-1.5 rounded-full bg-pink-500/20 border border-pink-400/35 text-pink-200 font-black text-xs">Rodada 1</span>
+      <button id="btn-sound" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-white">🔊 Som ON</button>
+      <button type="button" onclick="showPodium()" class="px-3 py-1.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs">🏆 Pódio</button>
+      <button type="button" onclick="backToSetup()" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-bold text-slate-300">⚙️ Configurar</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 pt-6 flex flex-col gap-6">
+
+  <!-- SETUP PANEL -->
+  <section id="setup-panel" class="glass-card rounded-3xl p-5 sm:p-7 flex flex-col gap-6">
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="flex flex-col gap-3">
+        <h2 class="text-sm font-black uppercase tracking-wider text-pink-300">1. Equipes (2 a 4 times)</h2>
+        <div id="teams-setup-list" class="flex flex-col gap-2"></div>
+        <div class="flex gap-2">
+          <button type="button" onclick="addTeam()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-pink-200">+ Adicionar Equipe</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-4">
+        <div>
+          <span class="text-xs font-black uppercase tracking-wider text-sky-300 block mb-2">2. Baralho de Cartas</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-deck="adult" onclick="setDeck('adult')" class="deck-btn pill-opt active px-3.5 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">🎓 Jovens &amp; Adultos (60)</button>
+            <button type="button" data-deck="kids" onclick="setDeck('kids')" class="deck-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">🎈 Modo Crianças (30)</button>
+            <button type="button" data-deck="all" onclick="setDeck('all')" class="deck-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">🌟 Misturar Tudo (90)</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="text-xs font-black uppercase tracking-wider text-amber-300 block mb-2">3. Tempo por Turno</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-sec="45" onclick="setTurnTime(45)" class="time-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">45s</button>
+            <button type="button" data-sec="60" onclick="setTurnTime(60)" class="time-btn pill-opt active px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">60s</button>
+            <button type="button" data-sec="90" onclick="setTurnTime(90)" class="time-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">90s</button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 text-xs text-slate-300 leading-relaxed">
+          <strong>Como jogar:</strong> Um jogador do time segura a tela e explica a <strong>Palavra Secreta em inglês</strong> usando dicas, sinônimos ou exemplos — <strong>sem falar nenhuma das 3 palavras proibidas!</strong> Um adversário pode ficar de olho nas proibidas 👀.
+        </div>
+      </div>
+    </div>
+
+    <button type="button" onclick="startMatch()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-pink-500 to-violet-600 hover:from-pink-400 hover:to-violet-500 text-white font-black text-base sm:text-lg shadow-xl shadow-pink-500/25 transition">
+      🤐 Começar Desafio Sem Dizer!
+    </button>
+  </section>
+
+  <!-- ARENA PANEL -->
+  <section id="arena-panel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Card Stage (8 cols) -->
+    <div class="lg:col-span-8 glass-card rounded-3xl p-6 sm:p-8 flex flex-col items-center gap-5">
+      <div class="w-full flex flex-wrap items-center justify-between gap-3">
+        <span id="active-team-pill" class="px-4 py-1.5 rounded-full bg-pink-500/20 border border-pink-400/45 text-pink-200 font-black text-sm">
+          🔥 Vez da Equipe 1
+        </span>
+        <div id="turn-timer" class="text-3xl sm:text-4xl font-black text-amber-300 tabular-nums">01:00</div>
+      </div>
+
+      <!-- Ready Screen -->
+      <div id="stage-ready" class="w-full rounded-3xl bg-black/25 border border-white/15 p-8 text-center flex flex-col items-center gap-4">
+        <div class="text-5xl">🤫</div>
+        <h2 id="ready-title" class="text-2xl font-black text-white">Passe o aparelho para quem vai explicar!</h2>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-md">Explique em inglês para o seu time adivinhar antes do tempo acabar — sem dizer a palavra secreta nem as 3 proibidas!</p>
+        <button type="button" onclick="beginTurn()" class="mt-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-base sm:text-lg shadow-xl transition active:scale-95">
+          ▶ Revelar Carta &amp; Soltar Relógio!
+        </button>
+      </div>
+
+      <!-- Playing Card Screen -->
+      <div id="stage-playing" class="hidden w-full flex flex-col items-center gap-5">
+        <div id="secret-card" class="card-enter w-full max-w-md rounded-3xl overflow-hidden border-2 border-pink-400/50 bg-[#071934] shadow-2xl">
+          <div class="bg-gradient-to-r from-pink-600 via-fuchsia-600 to-violet-600 p-5 text-center relative">
+            <span id="card-cat-badge" class="text-[10px] font-black uppercase tracking-widest bg-black/25 px-2.5 py-0.5 rounded-full text-pink-100"></span>
+            <h2 id="card-word" class="text-3xl sm:text-4xl font-black text-white tracking-wide mt-2"></h2>
+            <div class="mt-2 flex justify-center gap-2">
+              <button type="button" onclick="speakCardWord()" class="text-[11px] font-extrabold bg-black/25 hover:bg-black/40 text-white px-3 py-1 rounded-full">🔊 Ouvir</button>
+              <button type="button" onclick="toggleHintPt()" class="text-[11px] font-extrabold bg-black/25 hover:bg-black/40 text-white px-3 py-1 rounded-full">🇧🇷 Tradução</button>
+            </div>
+            <p id="card-pt" class="hidden text-xs font-bold text-amber-200 mt-2"></p>
+          </div>
+          <div class="p-5 text-center">
+            <p class="text-[11px] font-black uppercase tracking-widest text-rose-400 mb-3">🚫 NÃO PODE FALAR:</p>
+            <div id="forbidden-list" class="flex flex-col gap-2"></div>
+          </div>
+        </div>
+
+        <!-- 3 Big Action Buttons -->
+        <div class="w-full max-w-md grid grid-cols-3 gap-2.5">
+          <button type="button" onclick="scoreCard('taboo')" class="py-3.5 px-2 rounded-2xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 font-black text-xs sm:text-sm transition active:scale-95">
+            🚫 Proibida<br/><span class="text-[11px] opacity-80">-5 pts</span>
+          </button>
+          <button type="button" onclick="scoreCard('skip')" class="py-3.5 px-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 font-black text-xs sm:text-sm transition active:scale-95">
+            ⏭️ Pular<br/><span class="text-[11px] opacity-80">0 pts</span>
+          </button>
+          <button type="button" onclick="scoreCard('hit')" class="py-3.5 px-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition active:scale-95">
+            ✅ Acertou!<br/><span class="text-[11px] font-extrabold">+10 pts</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Turn Summary Screen -->
+      <div id="stage-summary" class="hidden w-full rounded-3xl bg-black/30 border border-white/15 p-6 text-center flex flex-col gap-4">
+        <h3 id="summary-title" class="text-2xl font-black text-amber-300">⏰ Tempo Esgotado!</h3>
+        <p id="summary-points" class="text-sm font-bold text-slate-200"></p>
+        <div id="summary-cards" class="flex flex-wrap justify-center gap-2"></div>
+        <button type="button" onclick="nextTeamTurn()" class="mx-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-violet-600 text-white font-black text-sm sm:text-base shadow-lg">
+          Próxima Equipe →
+        </button>
+      </div>
+    </div>
+
+    <!-- Scoreboard Sidebar (4 cols) -->
+    <aside class="lg:col-span-4 glass-card rounded-3xl p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-white">🏆 Placar das Equipes</h3>
+        <span id="cards-left-pill" class="text-[11px] font-bold text-slate-400">60 cartas</span>
+      </div>
+      <div id="teams-scoreboard" class="flex flex-col gap-2.5"></div>
+    </aside>
+
+  </section>
+</main>
+
+<!-- Podium Modal -->
+<div id="podium-modal" class="hidden fixed inset-0 z-[120] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="bg-[#0a1b38] border-2 border-amber-400/50 rounded-[2rem] w-full max-w-md p-7 text-center shadow-2xl flex flex-col gap-4">
+    <div class="text-5xl">🏆</div>
+    <h2 id="podium-title" class="text-2xl font-black text-white">Pódio — Sem Dizer!</h2>
+    <div id="podium-list" class="flex flex-col gap-2 text-left"></div>
+    <div class="flex justify-center gap-3 pt-2">
+      <button type="button" onclick="document.getElementById('podium-modal').classList.add('hidden')" class="px-5 py-2.5 rounded-full bg-white/10 font-extrabold text-sm">Continuar</button>
+      <button type="button" onclick="document.getElementById('podium-modal').classList.add('hidden'); backToSetup();" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950 font-black text-sm">Nova Partida</button>
+    </div>
+  </div>
+</div>
+
+<script src="capy-skins.js?v=skins1"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
+<script src="streak-overlay.js?v=land1"></script>
+<script src="components.js?v=seg8"></script>
+<script src="celebration.js?v=cel3"></script>
+<script>
+const CARDS_ADULT = [
+  { id:'a01', cat:'Viagem', w:'AIRPORT', pt:'Aeroporto', f:['plane','fly','travel'] },
+  { id:'a02', cat:'Cotidiano', w:'COFFEE', pt:'Café', f:['drink','morning','cup'] },
+  { id:'a03', cat:'Trabalho', w:'DEADLINE', pt:'Prazo final', f:['time','finish','date'] },
+  { id:'a04', cat:'Viagem', w:'PASSPORT', pt:'Passaporte', f:['country','document','airport'] },
+  { id:'a05', cat:'Cotidiano', w:'UMBRELLA', pt:'Guarda-chuva', f:['rain','wet','sky'] },
+  { id:'a06', cat:'Trabalho', w:'MEETING', pt:'Reunião', f:['talk','office','team'] },
+  { id:'a07', cat:'Cotidiano', w:'TRAFFIC JAM', pt:'Engarrafamento', f:['car','road','slow'] },
+  { id:'a08', cat:'Viagem', w:'SUITCASE', pt:'Mala', f:['clothes','bag','trip'] },
+  { id:'a09', cat:'Cotidiano', w:'ALARM CLOCK', pt:'Despertador', f:['wake','morning','sound'] },
+  { id:'a10', cat:'Tech', w:'PASSWORD', pt:'Senha', f:['secret','login','computer'] },
+  { id:'a11', cat:'Cotidiano', w:'SUPERMARKET', pt:'Supermercado', f:['food','buy','cart'] },
+  { id:'a12', cat:'Viagem', w:'HOTEL', pt:'Hotel', f:['room','sleep','bed'] },
+  { id:'a13', cat:'Trabalho', w:'INTERVIEW', pt:'Entrevista', f:['job','questions','hire'] },
+  { id:'a14', cat:'Tech', w:'HEADPHONES', pt:'Fones de ouvido', f:['music','ears','listen'] },
+  { id:'a15', cat:'Cotidiano', w:'BAKERY', pt:'Padaria', f:['bread','cake','buy'] },
+  { id:'a16', cat:'Saúde', w:'HOSPITAL', pt:'Hospital', f:['doctor','sick','nurse'] },
+  { id:'a17', cat:'Cotidiano', w:'SUNGLASSES', pt:'Óculos de sol', f:['sun','eyes','beach'] },
+  { id:'a18', cat:'Trabalho', w:'SALARY', pt:'Salário', f:['money','month','job'] },
+  { id:'a19', cat:'Cotidiano', w:'ELEVATOR', pt:'Elevador', f:['up','down','building'] },
+  { id:'a20', cat:'Viagem', w:'SUBWAY', pt:'Metrô', f:['train','underground','station'] },
+  { id:'a21', cat:'Cotidiano', w:'RECEIPT', pt:'Recibo', f:['paper','pay','store'] },
+  { id:'a22', cat:'Tech', w:'SMARTPHONE', pt:'Celular', f:['call','screen','app'] },
+  { id:'a23', cat:'Cotidiano', w:'NEIGHBOR', pt:'Vizinho', f:['house','live','next'] },
+  { id:'a24', cat:'Trabalho', w:'RESUME', pt:'Currículo', f:['job','experience','paper'] },
+  { id:'a25', cat:'Cotidiano', w:'RESTAURANT', pt:'Restaurante', f:['eat','food','waiter'] },
+  { id:'a26', cat:'Viagem', w:'BEACH', pt:'Praia', f:['sand','ocean','sun'] },
+  { id:'a27', cat:'Cotidiano', w:'GYM', pt:'Academia', f:['exercise','weights','strong'] },
+  { id:'a28', cat:'Trabalho', w:'BUDGET', pt:'Orçamento', f:['money','cost','plan'] },
+  { id:'a29', cat:'Cotidiano', w:'WALLET', pt:'Carteira', f:['money','cards','pocket'] },
+  { id:'a30', cat:'Tech', w:'WI-FI', pt:'Wi-Fi', f:['internet','connect','wireless'] },
+  { id:'a31', cat:'Agro', w:'TRACTOR', pt:'Trator', f:['farm','field','machine'] },
+  { id:'a32', cat:'Agro', w:'HARVEST', pt:'Colheita', f:['crops','farm','collect'] },
+  { id:'a33', cat:'Saúde', w:'PHARMACY', pt:'Farmácia', f:['medicine','buy','pills'] },
+  { id:'a34', cat:'Cotidiano', w:'LIBRARY', pt:'Biblioteca', f:['books','read','quiet'] },
+  { id:'a35', cat:'Viagem', w:'MAP', pt:'Mapa', f:['directions','city','lost'] },
+  { id:'a36', cat:'Cotidiano', w:'BIRTHDAY', pt:'Aniversário', f:['cake','party','age'] },
+  { id:'a37', cat:'Trabalho', w:'REMOTE WORK', pt:'Trabalho remoto', f:['home','laptop','office'] },
+  { id:'a38', cat:'Cotidiano', w:'CALENDAR', pt:'Calendário', f:['days','month','date'] },
+  { id:'a39', cat:'Tech', w:'BATTERY', pt:'Bateria', f:['charge','power','phone'] },
+  { id:'a40', cat:'Viagem', w:'WINDOW SEAT', pt:'Assento na janela', f:['plane','sit','view'] },
+  { id:'a41', cat:'Cotidiano', w:'REFRIGERATOR', pt:'Geladeira', f:['cold','food','kitchen'] },
+  { id:'a42', cat:'Saúde', w:'FEVER', pt:'Febre', f:['hot','sick','temperature'] },
+  { id:'a43', cat:'Cotidiano', w:'CINEMA', pt:'Cinema', f:['movie','screen','popcorn'] },
+  { id:'a44', cat:'Trabalho', w:'PRESENTATION', pt:'Apresentação', f:['slides','speak','audience'] },
+  { id:'a45', cat:'Cotidiano', w:'BARBECUE', pt:'Churrasco', f:['meat','grill','fire'] },
+  { id:'a46', cat:'Tech', w:'PODCAST', pt:'Podcast', f:['audio','listen','episode'] },
+  { id:'a47', cat:'Viagem', w:'SOUVENIR', pt:'Lembrancinha de viagem', f:['gift','trip','buy'] },
+  { id:'a48', cat:'Cotidiano', w:'SHORTCUT', pt:'Atalho', f:['fast','way','road'] },
+  { id:'a49', cat:'Trabalho', w:'BOSS', pt:'Chefe', f:['manager','work','company'] },
+  { id:'a50', cat:'Saúde', w:'AMBULANCE', pt:'Ambulância', f:['hospital','emergency','siren'] },
+  { id:'a51', cat:'Cotidiano', w:'MIRROR', pt:'Espelho', f:['face','look','glass'] },
+  { id:'a52', cat:'Viagem', w:'MUSEUM', pt:'Museu', f:['art','history','old'] },
+  { id:'a53', cat:'Cotidiano', w:'PILLOW', pt:'Travesseiro', f:['bed','head','sleep'] },
+  { id:'a54', cat:'Trabalho', w:'PROMOTION', pt:'Promoção no trabalho', f:['job','higher','salary'] },
+  { id:'a55', cat:'Agro', w:'SOYBEAN', pt:'Soja', f:['crop','plant','farm'] },
+  { id:'a56', cat:'Tech', w:'SATELLITE', pt:'Satélite', f:['space','signal','GPS'] },
+  { id:'a57', cat:'Cotidiano', w:'TOOTHBRUSH', pt:'Escova de dentes', f:['teeth','mouth','clean'] },
+  { id:'a58', cat:'Viagem', w:'TIP', pt:'Gorjeta', f:['money','waiter','restaurant'] },
+  { id:'a59', cat:'Cotidiano', w:'WEEKEND', pt:'Fim de semana', f:['Saturday','Sunday','rest'] },
+  { id:'a60', cat:'Trabalho', w:'TEAMWORK', pt:'Trabalho em equipe', f:['together','group','help'] }
+];
+
+const CARDS_KIDS = [
+  { id:'k01', cat:'🎈 Kids', w:'DOG', pt:'Cachorro', f:['bark','pet','cat'] },
+  { id:'k02', cat:'🎈 Kids', w:'BANANA', pt:'Banana', f:['yellow','fruit','monkey'] },
+  { id:'k03', cat:'🎈 Kids', w:'SOCCER', pt:'Futebol', f:['ball','goal','kick'] },
+  { id:'k04', cat:'🎈 Kids', w:'ICE CREAM', pt:'Sorvete', f:['cold','sweet','cone'] },
+  { id:'k05', cat:'🎈 Kids', w:'SCHOOL', pt:'Escola', f:['teacher','student','study'] },
+  { id:'k06', cat:'🎈 Kids', w:'PIZZA', pt:'Pizza', f:['cheese','round','eat'] },
+  { id:'k07', cat:'🎈 Kids', w:'LION', pt:'Leão', f:['king','jungle','roar'] },
+  { id:'k08', cat:'🎈 Kids', w:'RAINBOW', pt:'Arco-íris', f:['colors','rain','sky'] },
+  { id:'k09', cat:'🎈 Kids', w:'BICYCLE', pt:'Bicicleta', f:['wheels','ride','pedal'] },
+  { id:'k10', cat:'🎈 Kids', w:'CHOCOLATE', pt:'Chocolate', f:['sweet','brown','candy'] },
+  { id:'k11', cat:'🎈 Kids', w:'ELEPHANT', pt:'Elefante', f:['big','gray','trunk'] },
+  { id:'k12', cat:'🎈 Kids', w:'SUN', pt:'Sol', f:['hot','yellow','day'] },
+  { id:'k13', cat:'🎈 Kids', w:'BACKPACK', pt:'Mochila', f:['school','bag','books'] },
+  { id:'k14', cat:'🎈 Kids', w:'SHARK', pt:'Tubarão', f:['ocean','teeth','fish'] },
+  { id:'k15', cat:'🎈 Kids', w:'DINOSAUR', pt:'Dinossauro', f:['old','big','T-Rex'] },
+  { id:'k16', cat:'🎈 Kids', w:'CAKE', pt:'Bolo', f:['birthday','sweet','candles'] },
+  { id:'k17', cat:'🎈 Kids', w:'GUITAR', pt:'Violão / Guitarra', f:['music','strings','play'] },
+  { id:'k18', cat:'🎈 Kids', w:'BUTTERFLY', pt:'Borboleta', f:['fly','wings','insect'] },
+  { id:'k19', cat:'🎈 Kids', w:'ROBOT', pt:'Robô', f:['metal','machine','future'] },
+  { id:'k20', cat:'🎈 Kids', w:'APPLE', pt:'Maçã', f:['red','fruit','tree'] },
+  { id:'k21', cat:'🎈 Kids', w:'MOON', pt:'Lua', f:['night','sky','stars'] },
+  { id:'k22', cat:'🎈 Kids', w:'CAT', pt:'Gato', f:['meow','pet','dog'] },
+  { id:'k23', cat:'🎈 Kids', w:'CASTLE', pt:'Castelo', f:['king','princess','big'] },
+  { id:'k24', cat:'🎈 Kids', w:'BALLOON', pt:'Balão / Bexiga', f:['air','party','pop'] },
+  { id:'k25', cat:'🎈 Kids', w:'SUPERHERO', pt:'Super-herói', f:['powers','save','cape'] },
+  { id:'k26', cat:'🎈 Kids', w:'MONKEY', pt:'Macaco', f:['banana','tree','animal'] },
+  { id:'k27', cat:'🎈 Kids', w:'SWIMMING POOL', pt:'Piscina', f:['water','swim','summer'] },
+  { id:'k28', cat:'🎈 Kids', w:'PENCIL', pt:'Lápis', f:['write','draw','paper'] },
+  { id:'k29', cat:'🎈 Kids', w:'PENGUIN', pt:'Pinguim', f:['cold','ice','bird'] },
+  { id:'k30', cat:'🎈 Kids', w:'ROCKET', pt:'Foguete', f:['space','fly','moon'] }
+];
+
+const TEAM_ICONS = ['🔥','⚡','🌟','🚀'];
+let teams = [
+  { name: 'Equipe Fogo', icon: '🔥', score: 0 },
+  { name: 'Equipe Raio', icon: '⚡', score: 0 }
+];
+let deckMode = 'adult';
+let turnSeconds = 60;
+let soundOn = true;
+
+let deck = [];
+let activeTeamIdx = 0;
+let roundNum = 1;
+let timeLeft = 60;
+let timerId = null;
+let currentCard = null;
+let turnResults = [];
+let turnPoints = 0;
+let audioCtx = null;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function playBeep(freq, dur = 0.14, type = 'sine', vol = 0.15) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now); o.stop(now + dur + 0.02);
+  } catch (_) {}
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('btn-sound').textContent = soundOn ? '🔊 Som ON' : '🔇 Som OFF';
+}
+
+function renderTeamsSetup() {
+  document.getElementById('teams-setup-list').innerHTML = teams.map((t, i) => `
+    <div class="flex items-center gap-2">
+      <span class="text-xl">${t.icon}</span>
+      <input type="text" maxlength="20" value="${esc(t.name)}" oninput="teams[${i}].name=this.value||'Equipe ${i+1}'"
+             class="flex-1 rounded-xl bg-slate-950/60 border border-white/15 px-3.5 py-2 text-sm font-bold text-white focus:border-pink-400 focus:ring-0"/>
+      ${teams.length > 2 ? `<button type="button" onclick="teams.splice(${i},1);renderTeamsSetup();" class="text-slate-400 hover:text-rose-300 px-2">✕</button>` : ''}
+    </div>
+  `).join('');
+}
+
+function addTeam() {
+  if (teams.length >= 4) return;
+  const idx = teams.length;
+  teams.push({ name: `Equipe ${idx + 1}`, icon: TEAM_ICONS[idx % TEAM_ICONS.length], score: 0 });
+  renderTeamsSetup();
+}
+
+function setDeck(mode) {
+  deckMode = mode;
+  document.querySelectorAll('.deck-btn').forEach(b => b.classList.toggle('active', b.dataset.deck === mode));
+}
+
+function setTurnTime(sec) {
+  turnSeconds = sec;
+  document.querySelectorAll('.time-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.sec) === sec));
+}
+
+function refillDeck() {
+  const pool = deckMode === 'kids' ? CARDS_KIDS : deckMode === 'all' ? [...CARDS_ADULT, ...CARDS_KIDS] : CARDS_ADULT;
+  deck = [...pool].sort(() => Math.random() - 0.5);
+}
+
+function drawCard() {
+  if (!deck.length) refillDeck();
+  const c = deck.pop();
+  document.getElementById('cards-left-pill').textContent = `${deck.length} cartas`;
+  return c;
+}
+
+function startMatch() {
+  teams.forEach(t => t.score = 0);
+  activeTeamIdx = 0;
+  roundNum = 1;
+  refillDeck();
+  document.getElementById('setup-panel').classList.add('hidden');
+  document.getElementById('arena-panel').classList.remove('hidden');
+  prepareTurnReady();
+}
+
+function backToSetup() {
+  clearInterval(timerId); timerId = null;
+  document.getElementById('arena-panel').classList.add('hidden');
+  document.getElementById('setup-panel').classList.remove('hidden');
+  renderTeamsSetup();
+}
+
+function renderScoreboard() {
+  document.getElementById('round-badge').textContent = `Rodada ${roundNum}`;
+  document.getElementById('teams-scoreboard').innerHTML = teams.map((t, i) => `
+    <div class="rounded-2xl p-3.5 border flex items-center justify-between ${i === activeTeamIdx ? 'bg-pink-500/20 border-pink-400 shadow-lg' : 'bg-white/5 border-white/10'}">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="text-xl">${t.icon}</span>
+        <span class="font-extrabold text-sm text-white truncate">${esc(t.name)}</span>
+      </div>
+      <span class="font-black text-lg text-amber-300 tabular-nums">${t.score} pts</span>
+    </div>
+  `).join('');
+}
+
+function formatSec(s) {
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function prepareTurnReady() {
+  clearInterval(timerId); timerId = null;
+  timeLeft = turnSeconds;
+  turnResults = [];
+  turnPoints = 0;
+
+  const team = teams[activeTeamIdx];
+  document.getElementById('active-team-pill').textContent = `${team.icon} Vez de: ${team.name}`;
+  document.getElementById('ready-title').textContent = `${team.icon} ${team.name} — quem vai explicar?`;
+  document.getElementById('turn-timer').textContent = formatSec(timeLeft);
+
+  document.getElementById('stage-ready').classList.remove('hidden');
+  document.getElementById('stage-playing').classList.add('hidden');
+  document.getElementById('stage-summary').classList.add('hidden');
+  renderScoreboard();
+}
+
+function showCurrentCard() {
+  currentCard = drawCard();
+  const cardEl = document.getElementById('secret-card');
+  cardEl.classList.remove('card-enter');
+  void cardEl.offsetWidth;
+  cardEl.classList.add('card-enter');
+
+  document.getElementById('card-cat-badge').textContent = currentCard.cat;
+  document.getElementById('card-word').textContent = currentCard.w;
+  document.getElementById('card-pt').textContent = `🇧🇷 ${currentCard.pt}`;
+  document.getElementById('card-pt').classList.add('hidden');
+  document.getElementById('forbidden-list').innerHTML = currentCard.f.map(w => `
+    <div class="py-2 px-4 rounded-xl bg-rose-500/15 border border-rose-400/35 text-rose-200 font-black text-base uppercase tracking-wider">
+      🚫 ${esc(w)}
+    </div>
+  `).join('');
+}
+
+function beginTurn() {
+  document.getElementById('stage-ready').classList.add('hidden');
+  document.getElementById('stage-playing').classList.remove('hidden');
+  showCurrentCard();
+  playBeep(660, 0.14);
+
+  timerId = setInterval(() => {
+    timeLeft--;
+    document.getElementById('turn-timer').textContent = formatSec(timeLeft);
+    if (timeLeft > 0 && timeLeft <= 5) playBeep(880, 0.08, 'triangle', 0.14);
+    if (timeLeft <= 0) finishTurn();
+  }, 1000);
+}
+
+function scoreCard(type) {
+  if (!currentCard) return;
+  let delta = 0;
+  if (type === 'hit') { delta = 10; playBeep(880, 0.14); setTimeout(() => playBeep(1174, 0.18), 70); }
+  else if (type === 'taboo') { delta = -5; playBeep(220, 0.28, 'sawtooth', 0.15); }
+  else { playBeep(400, 0.08, 'sine', 0.1); }
+
+  teams[activeTeamIdx].score = Math.max(0, teams[activeTeamIdx].score + delta);
+  turnPoints += delta;
+  turnResults.push({ word: currentCard.w, pt: currentCard.pt, type, delta });
+  renderScoreboard();
+  showCurrentCard();
+}
+
+function finishTurn() {
+  clearInterval(timerId); timerId = null;
+  playBeep(330, 0.45, 'sawtooth', 0.16);
+
+  document.getElementById('stage-playing').classList.add('hidden');
+  document.getElementById('stage-summary').classList.remove('hidden');
+
+  const team = teams[activeTeamIdx];
+  const hits = turnResults.filter(r => r.type === 'hit').length;
+  document.getElementById('summary-title').textContent = `⏰ Fim do Turno — ${team.icon} ${team.name}!`;
+  document.getElementById('summary-points').textContent = `${hits} acerto(s) · Saldo do turno: ${turnPoints >= 0 ? '+' : ''}${turnPoints} pts`;
+  document.getElementById('summary-cards').innerHTML = turnResults.length
+    ? turnResults.map(r => `
+        <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${
+          r.type === 'hit' ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
+          : r.type === 'taboo' ? 'bg-rose-500/20 border-rose-400/40 text-rose-200'
+          : 'bg-white/10 border-white/15 text-slate-300'
+        }">${r.type === 'hit' ? '✅' : r.type === 'taboo' ? '🚫' : '⏭️'} ${esc(r.word)}</span>
+      `).join('')
+    : '<span class="text-xs text-slate-400">Nenhuma carta pontuada neste turno.</span>';
+
+  if (window.Store) {
+    try {
+      Store.addXP(15);
+      Store.completeActivity('games');
+      if (typeof Store.activateStreak === 'function') Store.activateStreak();
+    } catch (_) {}
+  }
+}
+
+function nextTeamTurn() {
+  activeTeamIdx = (activeTeamIdx + 1) % teams.length;
+  if (activeTeamIdx === 0) roundNum++;
+  prepareTurnReady();
+}
+
+function toggleHintPt() {
+  document.getElementById('card-pt').classList.toggle('hidden');
+}
+
+function speakCardWord() {
+  if (!currentCard) return;
+  if (window.CapyTTS && typeof window.CapyTTS.speak === 'function') window.CapyTTS.speak(currentCard.w, 'en');
+  else if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(currentCard.w); u.lang = 'en-US'; window.speechSynthesis.speak(u); } catch (_) {}
+  }
+}
+
+function showPodium() {
+  const sorted = [...teams].sort((a, b) => b.score - a.score);
+  const medals = ['🥇','🥈','🥉'];
+  document.getElementById('podium-title').textContent = sorted[0]?.score > 0 ? `Campeã: ${sorted[0].icon} ${sorted[0].name}!` : 'Placar das Equipes';
+  document.getElementById('podium-list').innerHTML = sorted.map((t, i) => `
+    <div class="flex items-center justify-between p-3.5 rounded-2xl ${i === 0 ? 'bg-amber-500/20 border border-amber-400/45' : 'bg-white/6 border border-white/10'}">
+      <span class="font-black text-white">${medals[i] || `#${i+1}`} ${t.icon} ${esc(t.name)}</span>
+      <span class="font-black text-amber-300">${t.score} pts</span>
+    </div>
+  `).join('');
+  document.getElementById('podium-modal').classList.remove('hidden');
+  if (window.CapyCelebrate && typeof window.CapyCelebrate.confetti === 'function') window.CapyCelebrate.confetti();
+}
+
+function capyVoltar() { window.location.href = '5_Game_Pavilion_Forest_Edition.html'; }
+renderTeamsSetup();
+</script>
+<script src="game-celebra.js?v=gc1"></script>
+</body>
+</html>

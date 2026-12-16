@@ -1,485 +1,771 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html class="dark" lang="pt-BR">
 <head>
 <meta charset="utf-8"/>
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
-  <meta http-equiv="Pragma" content="no-cache"/>
-  <meta http-equiv="Expires" content="0"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta http-equiv="Pragma" content="no-cache"/>
+<meta http-equiv="Expires" content="0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Tic-Tac-Toe with Yara 🐾</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800;900&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<title>Jogo da Velha em Inglês (2 Jogadores &amp; IA) — Capy English</title>
+<meta name="description" content="Jogo da Velha em inglês para 2 jogadores ou contra a Yara IA: responda perguntas em 5 níveis (A1 a C1, Viagem, Trabalho, Agro e Saúde) para conquistar cada casa do tabuleiro!"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet"/>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-
   body {
-    background: #0a1628;
+    background: radial-gradient(circle at top center, #0c2c58 0%, #061833 55%, #030d1e 100%);
+    color: #f8fafc;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     min-height: 100vh;
-    font-family: 'Lexend', sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 1rem;
-    padding-top: 4.5rem;
     overflow-x: hidden;
+  }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+  }
+  .pill-btn {
+    transition: all 0.16s ease;
+  }
+  .pill-btn.active {
+    background: linear-gradient(135deg, #ec4899, #8b5cf6);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(236, 72, 153, 0.3);
+  }
+  .level-chip {
+    transition: all 0.16s ease;
+  }
+  .level-chip.active {
+    background: rgba(16, 185, 129, 0.25);
+    border-color: #34d399;
+    color: #d1fae5;
+  }
+  .ttt-cell {
+    aspect-ratio: 1;
+    background: rgba(255, 255, 255, 0.055);
+    border: 2px solid rgba(255, 255, 255, 0.13);
+    border-radius: 1.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(2.4rem, 11vw, 3.8rem);
+    font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     user-select: none;
   }
-
-  /* Back button */
-  #back-btn {
-    position: fixed; top: 1rem; left: 1rem; z-index: 100;
-    background: rgba(255,255,255,0.12); backdrop-filter: blur(10px);
-    border: 1px solid rgba(255,255,255,0.2); color: #fff;
-    font-family: 'Lexend', sans-serif; font-weight: 600; font-size: 0.85rem;
-    padding: 0.5rem 1rem; border-radius: 999px; cursor: pointer;
-    display: flex; align-items: center; gap: 0.4rem; transition: background 0.2s;
+  .ttt-cell:hover:not(.taken):not(:disabled) {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(244, 114, 182, 0.65);
+    transform: scale(1.03);
+    box-shadow: 0 0 20px rgba(236, 72, 153, 0.2);
   }
-  #back-btn:hover { background: rgba(255,255,255,0.22); }
-
-  /* Score bar */
-  #scorebar {
-    display: flex; gap: 1rem; justify-content: center; align-items: center;
-    margin-bottom: 1.2rem; flex-wrap: wrap;
+  .ttt-cell.taken { cursor: default; }
+  .ttt-cell.x-mark {
+    color: #f472b6;
+    border-color: rgba(244, 114, 182, 0.55);
+    background: rgba(236, 72, 153, 0.13);
+    text-shadow: 0 0 22px rgba(236, 72, 153, 0.55);
   }
-  .score-pill {
-    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 999px; padding: 0.45rem 1.1rem;
-    font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 0.95rem;
-    display: flex; align-items: center; gap: 0.4rem; color: #fff;
+  .ttt-cell.o-mark {
+    color: #38bdf8;
+    border-color: rgba(56, 189, 248, 0.55);
+    background: rgba(56, 189, 248, 0.13);
+    text-shadow: 0 0 22px rgba(56, 189, 248, 0.55);
   }
-  .pill-val { color: #fbbf24; }
-
-  /* Status banner */
-  #status-banner {
-    font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 900; font-size: 1.1rem;
-    color: #fff; text-align: center; margin-bottom: 1rem; min-height: 1.6rem;
-    transition: all .25s;
+  .ttt-cell.pending-cell {
+    border-color: #fbbf24;
+    background: rgba(251, 191, 36, 0.18);
+    box-shadow: 0 0 24px rgba(251, 191, 36, 0.38);
   }
-
-  /* Yara avatar row */
-  #opponents-row {
-    display: flex; justify-content: space-between; align-items: center;
-    width: min(92vw, 370px); margin-bottom: 0.8rem;
+  .ttt-cell.win-cell {
+    animation: winGlow 0.55s ease forwards;
+    border-color: #fbbf24 !important;
+    box-shadow: 0 0 30px rgba(251, 191, 36, 0.6) !important;
   }
-  .player-tag {
-    display: flex; flex-direction: column; align-items: center; gap: 0.25rem;
+  @keyframes winGlow {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.1); }
+    100% { transform: scale(1.04); }
   }
-  .player-avatar {
-    width: 48px; height: 48px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
-    border: 2px solid rgba(255,255,255,0.15);
+  @keyframes cellPop {
+    from { transform: scale(0.55); opacity: 0.2; }
+    to { transform: scale(1); opacity: 1; }
   }
-  .player-avatar.you  { background: rgba(236,72,153,0.25); border-color: #ec4899; }
-  .player-avatar.yara { background: rgba(139,92,246,0.25); border-color: #a78bfa; }
-  .player-label { font-size: 0.7rem; font-weight: 700; color: rgba(255,255,255,0.55); letter-spacing:.05em; }
-  .player-symbol { font-family:'Plus Jakarta Sans',sans-serif; font-weight:900; font-size:1rem; }
-  .player-symbol.x-sym { color:#ec4899; }
-  .player-symbol.o-sym { color:#a78bfa; }
-  .vs-badge {
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 999px; padding: 0.3rem 0.9rem;
-    font-weight: 800; font-size: 0.75rem; color: rgba(255,255,255,0.4);
+  .pop { animation: cellPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+  .player-card-active-x {
+    border-color: #f472b6 !important;
+    background: rgba(236, 72, 153, 0.16) !important;
+    box-shadow: 0 0 24px rgba(236, 72, 153, 0.28);
   }
-
-  /* Board */
-  #board {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    gap: 10px; width: min(92vw, 370px); margin-bottom: 1.2rem;
+  .player-card-active-o {
+    border-color: #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.16) !important;
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.28);
   }
-  .cell {
-    aspect-ratio: 1; background: rgba(255,255,255,0.05);
-    border: 1.5px solid rgba(255,255,255,0.12); border-radius: 18px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: clamp(2.2rem, 12vw, 3.6rem); font-weight: 900;
-    cursor: pointer; transition: background .15s, transform .12s, border-color .15s;
-    position: relative; overflow: hidden;
+  .quiz-opt {
+    transition: all 0.15s ease;
   }
-  .cell:hover:not(.taken) {
-    background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3);
-    transform: scale(1.04);
+  .quiz-opt:hover:not(:disabled) {
+    background: rgba(139, 92, 246, 0.22);
+    border-color: rgba(167, 139, 250, 0.65);
+    transform: translateX(3px);
   }
-  .cell.taken { cursor: default; }
-  .cell.x-mark { color: #ec4899; border-color: rgba(236,72,153,0.4); background: rgba(236,72,153,0.08); }
-  .cell.o-mark { color: #a78bfa; border-color: rgba(167,139,250,0.4); background: rgba(167,139,250,0.08); }
-  .cell.win-cell { animation: winPulse .6s ease forwards; }
-  @keyframes winPulse {
-    0%   { transform: scale(1); }
-    40%  { transform: scale(1.15); box-shadow: 0 0 24px rgba(251,191,36,.6); }
-    100% { transform: scale(1.08); }
+  .quiz-opt.correct {
+    background: rgba(16, 185, 129, 0.25) !important;
+    border-color: #10b981 !important;
+    color: #a7f3d0 !important;
   }
-  .cell.pop { animation: cellPop .22s cubic-bezier(0.34,1.56,0.64,1) forwards; }
-  @keyframes cellPop { from{ transform:scale(0.5); opacity:0; } to{ transform:scale(1); opacity:1; } }
-
-  /* Yara está pensando indicator */
-  #thinking-dots {
-    display: none; text-align: center; color: #a78bfa;
-    font-size: 0.82rem; font-weight: 600; letter-spacing: .08em;
-    margin-bottom: 0.6rem;
+  .quiz-opt.wrong {
+    background: rgba(244, 63, 94, 0.22) !important;
+    border-color: #f43f5e !important;
+    color: #fecaca !important;
   }
-  @keyframes dotBlink { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
-  #thinking-dots span { animation: dotBlink 1.4s ease infinite; }
-  #thinking-dots span:nth-child(2) { animation-delay:.2s; }
-  #thinking-dots span:nth-child(3) { animation-delay:.4s; }
-
-  /* Play again / XP */
-  #play-again-btn {
-    display: none; background: linear-gradient(135deg, #ec4899, #a855f7);
-    border: none; border-radius: 14px; color: #fff;
-    font-family: 'Plus Jakarta Sans',sans-serif; font-weight: 800; font-size: 1rem;
-    padding: 0.85rem 2.5rem; cursor: pointer; transition: transform .15s, box-shadow .15s;
-    box-shadow: 0 4px 20px rgba(236,72,153,.35); margin-bottom: 0.5rem;
-  }
-  #play-again-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(236,72,153,.5); }
-
-  /* XP toast */
-  #xp-toast {
-    position: fixed; bottom: 2rem; left: 50%;
-    transform: translateX(-50%) translateY(80px);
-    background: linear-gradient(135deg, #ec4899, #a855f7);
-    color: #fff; font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:1rem;
-    padding: 0.7rem 2rem; border-radius: 999px;
-    box-shadow: 0 8px 30px rgba(236,72,153,.4);
-    transition: transform .4s cubic-bezier(0.34,1.56,0.64,1), opacity .4s;
-    opacity:0; pointer-events:none; z-index:200;
-  }
-  #xp-toast.show { transform: translateX(-50%) translateY(0); opacity:1; }
-
-  /* ── Quiz Overlay ── */
-  #quiz-overlay {
-    position: fixed; inset:0; background: rgba(0,0,0,0.78);
-    backdrop-filter: blur(8px); display: flex;
-    align-items: center; justify-content: center; z-index:9999;
-    opacity:0; pointer-events:none; transition: opacity .35s ease;
-  }
-  #quiz-overlay.show { opacity:1; pointer-events:all !important; }
-  #quiz-overlay.show * { pointer-events:auto !important; }
-  #quiz-box {
-    background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 100%);
-    border: 1px solid rgba(139,92,246,.4); border-radius: 1.5rem;
-    box-shadow: 0 0 60px rgba(139,92,246,.3);
-    width: min(94vw, 430px); padding: 1.8rem 1.6rem 2rem;
-    text-align: center; font-family:'Lexend',sans-serif;
-    transform: scale(0.85);
-    transition: transform .35s cubic-bezier(0.34,1.56,0.64,1);
-  }
-  #quiz-overlay.show #quiz-box { transform: scale(1); }
-
-  #quiz-result-emoji { font-size: 2.5rem; margin-bottom: 0.3rem; }
-  #quiz-result-msg {
-    font-family:'Plus Jakarta Sans',sans-serif; font-weight:900; font-size:1.15rem;
-    color:#fff; margin-bottom: 0.4rem;
-  }
-  #quiz-result-sub { color:#94a3b8; font-size:0.78rem; margin-bottom:1.2rem; line-height:1.5; }
-
-  #quiz-divider {
-    border: none; border-top: 1px solid rgba(255,255,255,0.08); margin-bottom: 1.2rem;
-  }
-  #quiz-badge {
-    display:inline-block; background:rgba(139,92,246,.25); color:#c4b5fd;
-    font-size:0.7rem; font-weight:700; letter-spacing:.08em;
-    padding:.2rem .8rem; border-radius:999px; margin-bottom:.7rem;
-  }
-  #quiz-prompt { color:#e2e8f0; font-size:0.88rem; margin-bottom:.4rem; line-height:1.5; }
-  #quiz-word {
-    color:#fbbf24; font-family:'Plus Jakarta Sans',sans-serif;
-    font-size:1.65rem; font-weight:900; margin-bottom:1rem;
-  }
-  .quiz-choice {
-    display:block; width:100%; padding:.65rem 1rem; margin-bottom:.5rem;
-    background:rgba(255,255,255,.06); border:1.5px solid rgba(255,255,255,.12);
-    border-radius:.85rem; color:#e2e8f0; font-family:'Lexend',sans-serif;
-    font-size:0.86rem; font-weight:600; cursor:pointer;
-    transition: background .18s, border-color .18s, transform .1s; text-align:left;
-  }
-  .quiz-choice:hover:not(:disabled) {
-    background:rgba(139,92,246,.22); border-color:rgba(139,92,246,.5); transform:translateX(3px);
-  }
-  .quiz-choice.correct { background:rgba(16,185,129,.25)!important; border-color:#10b981!important; color:#6ee7b7!important; }
-  .quiz-choice.wrong   { background:rgba(239,68,68,.2)!important; border-color:#ef4444!important; color:#fca5a5!important; }
-  #quiz-feedback { min-height:1.4rem; font-size:0.8rem; font-weight:600; margin:.5rem 0 .8rem; color:#a78bfa; }
-  #quiz-continue {
-    display:none; width:100%; padding:.75rem 1rem;
-    background:linear-gradient(135deg,#ec4899,#a855f7); border:none; border-radius:.85rem;
-    color:#fff; font-family:'Plus Jakarta Sans',sans-serif; font-size:.95rem; font-weight:800;
-    cursor:pointer; transition:transform .15s, box-shadow .15s;
-    box-shadow:0 4px 20px rgba(236,72,153,.35);
-  }
-  #quiz-continue:hover { transform:translateY(-2px); box-shadow:0 6px 28px rgba(236,72,153,.5); }
-
-  /* Streak dots */
-  #quiz-streak-bar { display:flex; justify-content:center; gap:.35rem; margin-bottom:.9rem; }
-  .qs-dot { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.15); transition:background .3s; }
-  .qs-dot.hit  { background:#10b981; }
-  .qs-dot.miss { background:#ef4444; }
-
-  /* Difficulty mode toggle */
-  #mode-bar {
-    display: flex; gap: 0.5rem; margin-bottom: 1rem;
-  }
-  .mode-btn {
-    padding: 0.4rem 1rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
-    border: 1.5px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.05);
-    color: rgba(255,255,255,0.5); cursor: pointer; transition: all .18s;
-    font-family: 'Lexend', sans-serif;
-  }
-  .mode-btn.active {
-    background: rgba(139,92,246,0.25); border-color: #a78bfa; color: #c4b5fd;
+  button:focus-visible, input:focus-visible {
+    outline: 3px solid #f472b6;
+    outline-offset: 2px;
   }
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
-<meta property="og:type" content="website"/>
-<meta property="og:site_name" content="Capy Yara English"/>
-<meta property="og:locale" content="pt_BR"/>
-<meta property="og:url" content="https://www.capyenglish.com.br/tictactoe_game.html"/>
-<meta property="og:title" content="Tic-Tac-Toe with Yara 🐾"/>
-<meta property="og:description" content="Aprenda inglês (e francês) conversando com a Yara: trilha diária, cursos completos, jogos e correção por IA. Comece de graça."/>
-<meta property="og:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
-<meta property="og:image:width" content="1200"/>
-<meta property="og:image:height" content="630"/>
-<meta property="og:image:alt" content="A Yara, capivara professora, ao lado da frase Aprenda inglês conversando."/>
-<meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="Tic-Tac-Toe with Yara 🐾"/>
-<meta name="twitter:description" content="Aprenda inglês (e francês) conversando com a Yara: trilha diária, cursos completos, jogos e correção por IA. Comece de graça."/>
-<meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
 </head>
-<body>
+<body class="pb-16">
 
-<button id="back-btn" onclick="capyVoltar()">← Voltar</button>
+<!-- Top Bar -->
+<header class="sticky top-0 z-40 bg-[#04132a]/85 backdrop-blur-xl border-b border-white/10">
+  <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button type="button" onclick="capyVoltar()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-white transition">
+        <span>←</span><span>Jogos</span>
+      </button>
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">⭕</span>
+        <div>
+          <h1 class="text-base sm:text-lg font-black text-white leading-none">Jogo da Velha em Inglês</h1>
+          <p class="text-[11px] text-slate-300 font-semibold">2 Jogadores ou Vs Yara IA · 150 Perguntas (A1 a C1)</p>
+        </div>
+      </div>
+    </div>
 
-<!-- Score bar -->
-<div id="scorebar">
-  <div class="score-pill">😊 Você: <span class="pill-val" id="score-you">0</span></div>
-  <div class="score-pill">🐾 Yara: <span class="pill-val" id="score-yara">0</span></div>
-  <div class="score-pill">🤝 Empate: <span class="pill-val" id="score-tie">0</span></div>
-</div>
-
-<!-- Difficulty -->
-<div id="mode-bar">
-  <button class="mode-btn active" id="btn-easy"   onclick="setMode('easy')">Fácil</button>
-  <button class="mode-btn"        id="btn-medium" onclick="setMode('medium')">Médio</button>
-  <button class="mode-btn"        id="btn-hard"   onclick="setMode('hard')">Difícil 🔥</button>
-</div>
-
-<!-- Player vs Yara row -->
-<div id="opponents-row">
-  <div class="player-tag">
-    <div class="player-avatar you">😊</div>
-    <span class="player-label">VOCÊ</span>
-    <span class="player-symbol x-sym">✕</span>
+    <div class="flex items-center gap-2">
+      <span id="match-round-pill" class="px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-200 font-black text-xs">
+        Partida 1
+      </span>
+      <button id="btn-sound" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-white">
+        🔊 Som ON
+      </button>
+      <button type="button" onclick="resetScores()" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-rose-500/20 border border-white/15 text-xs font-bold text-slate-300 hover:text-rose-200 transition">
+        Zerar Placar
+      </button>
+    </div>
   </div>
-  <div class="vs-badge">VS</div>
-  <div class="player-tag">
-    <div class="player-avatar yara">🐾</div>
-    <span class="player-label">YARA</span>
-    <span class="player-symbol o-sym">○</span>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 pt-6 flex flex-col gap-5">
+
+  <!-- Mode & Level Configuration Panel -->
+  <section class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
+    <div class="grid md:grid-cols-2 gap-4 items-start">
+      <!-- Game Mode: 2 Players vs AI -->
+      <div>
+        <span class="text-[11px] font-black uppercase tracking-wider text-pink-300 block mb-2">1. Modo de Jogo</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="mode-2p" onclick="setOpponentMode('2p')" class="pill-btn active px-4 py-2 rounded-2xl text-xs sm:text-sm font-black border border-white/15 bg-white/5">
+            👥 2 Jogadores (Local)
+          </button>
+          <button type="button" id="mode-ai" onclick="setOpponentMode('ai')" class="pill-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-black border border-white/15 bg-white/5">
+            🐾 1 Jogador vs Yara IA
+          </button>
+        </div>
+
+        <!-- 2P Names OR AI Difficulty -->
+        <div id="two-player-names" class="mt-3 grid grid-cols-2 gap-2">
+          <div class="flex items-center gap-1.5 bg-slate-950/50 border border-pink-400/35 rounded-xl px-2.5 py-1.5">
+            <span class="font-black text-pink-400 text-sm">✕</span>
+            <input id="p1-name-input" type="text" maxlength="16" value="Jogador 1" oninput="updatePlayerNames()"
+                   class="w-full bg-transparent border-0 p-0 text-xs font-extrabold text-white focus:ring-0"/>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-950/50 border border-sky-400/35 rounded-xl px-2.5 py-1.5">
+            <span class="font-black text-sky-400 text-sm">○</span>
+            <input id="p2-name-input" type="text" maxlength="16" value="Jogador 2" oninput="updatePlayerNames()"
+                   class="w-full bg-transparent border-0 p-0 text-xs font-extrabold text-white focus:ring-0"/>
+          </div>
+        </div>
+
+        <div id="ai-difficulty-bar" class="hidden mt-3 flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold text-slate-400 mr-1">Força da Yara:</span>
+          <button type="button" id="ai-easy" onclick="setAiDifficulty('easy')" class="level-chip px-3 py-1 rounded-full text-xs font-extrabold border border-white/15 bg-white/5">Fácil</button>
+          <button type="button" id="ai-medium" onclick="setAiDifficulty('medium')" class="level-chip active px-3 py-1 rounded-full text-xs font-extrabold border border-white/15 bg-white/5">Médio</button>
+          <button type="button" id="ai-hard" onclick="setAiDifficulty('hard')" class="level-chip px-3 py-1 rounded-full text-xs font-extrabold border border-white/15 bg-white/5">Imbatível 🔥</button>
+        </div>
+      </div>
+
+      <!-- English Level & Rule Selector -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-[11px] font-black uppercase tracking-wider text-emerald-300">2. Nível das Perguntas em Inglês</span>
+          <button type="button" id="btn-rule-toggle" onclick="toggleQuestionRule()" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-200 hover:bg-amber-500/30 transition" title="Alternar entre pergunta em cada jogada ou apenas no final">
+            🎯 Pergunta em cada jogada
+          </button>
+        </div>
+        <div id="level-chips" class="flex flex-wrap gap-1.5">
+          <button type="button" data-lvl="all" class="level-chip active px-3 py-1.5 rounded-full text-xs font-extrabold border border-white/15 bg-white/5">🎲 Todos (150)</button>
+          <button type="button" data-lvl="a1" class="level-chip px-3 py-1.5 rounded-full text-xs font-extrabold border border-white/15 bg-white/5">🌱 Iniciante A1–A2</button>
+          <button type="button" data-lvl="b1" class="level-chip px-3 py-1.5 rounded-full text-xs font-extrabold border border-white/15 bg-white/5">📘 Intermediário B1–B2</button>
+          <button type="button" data-lvl="c1" class="level-chip px-3 py-1.5 rounded-full text-xs font-extrabold border border-white/15 bg-white/5">🔥 Avançado C1</button>
+          <button type="button" data-lvl="work" class="level-chip px-3 py-1.5 rounded-full text-xs font-extrabold border border-white/15 bg-white/5">✈️ Viagem &amp; Trabalho</button>
+          <button type="button" data-lvl="pro" class="level-chip px-3 py-1.5 rounded-full text-xs font-extrabold border border-white/15 bg-white/5">🚜 Agro, GPS &amp; Saúde</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scoreboard + Board Centerpiece -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Board Column (7 cols) -->
+    <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-7 flex flex-col items-center gap-4">
+
+      <!-- Players VS Banner -->
+      <div class="w-full grid grid-cols-3 gap-2.5 items-center">
+        <div id="card-x" class="rounded-2xl border border-white/15 bg-white/5 p-3 text-center transition">
+          <div class="text-xs font-black text-pink-400">✕ JOGADOR X</div>
+          <div id="label-x-name" class="text-sm font-black text-white truncate mt-0.5">Jogador 1</div>
+          <div class="text-2xl font-black text-pink-300 mt-0.5 tabular-nums" id="score-x">0</div>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-white/5 p-3 text-center">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Empates</div>
+          <div class="text-2xl font-black text-amber-300 mt-1 tabular-nums" id="score-tie">0</div>
+          <div class="text-[10px] text-slate-400 font-bold mt-0.5" id="questions-answered-mini">0 acertos</div>
+        </div>
+
+        <div id="card-o" class="rounded-2xl border border-white/15 bg-white/5 p-3 text-center transition">
+          <div id="tag-o-role" class="text-xs font-black text-sky-400">○ JOGADOR O</div>
+          <div id="label-o-name" class="text-sm font-black text-white truncate mt-0.5">Jogador 2</div>
+          <div class="text-2xl font-black text-sky-300 mt-0.5 tabular-nums" id="score-o">0</div>
+        </div>
+      </div>
+
+      <!-- Turn Status Banner -->
+      <div id="status-banner" class="w-full rounded-2xl bg-black/25 border border-white/10 px-4 py-3 text-center font-black text-sm sm:text-base text-white">
+        Vez de Jogador 1 (✕) — escolha uma casa!
+      </div>
+
+      <!-- 3x3 Board -->
+      <div id="board" class="grid grid-cols-3 gap-3 w-full max-w-[360px]">
+        <button type="button" class="ttt-cell" id="c0" onclick="handleCellClick(0)"></button>
+        <button type="button" class="ttt-cell" id="c1" onclick="handleCellClick(1)"></button>
+        <button type="button" class="ttt-cell" id="c2" onclick="handleCellClick(2)"></button>
+        <button type="button" class="ttt-cell" id="c3" onclick="handleCellClick(3)"></button>
+        <button type="button" class="ttt-cell" id="c4" onclick="handleCellClick(4)"></button>
+        <button type="button" class="ttt-cell" id="c5" onclick="handleCellClick(5)"></button>
+        <button type="button" class="ttt-cell" id="c6" onclick="handleCellClick(6)"></button>
+        <button type="button" class="ttt-cell" id="c7" onclick="handleCellClick(7)"></button>
+        <button type="button" class="ttt-cell" id="c8" onclick="handleCellClick(8)"></button>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex flex-wrap justify-center gap-3 pt-1">
+        <button id="play-again-btn" type="button" onclick="newRound()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-violet-600 hover:from-pink-400 hover:to-violet-500 text-white font-black text-sm shadow-lg shadow-pink-500/25 transition active:scale-95">
+          ▶ Nova Rodada
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Column: Live Match Log + How to Play (5 cols) -->
+    <aside class="lg:col-span-5 flex flex-col gap-4">
+      <div class="glass-card rounded-3xl p-5 flex flex-col gap-3">
+        <h2 class="text-sm font-black text-white flex items-center gap-2">
+          <span>🎯</span>
+          <span>Como Funciona</span>
+        </h2>
+        <ul class="text-xs text-slate-300 space-y-2 leading-relaxed">
+          <li>• No modo <strong>👥 2 Jogadores</strong>, Jogador 1 (✕) e Jogador 2 (○) se alternam no mesmo aparelho ou na lousa.</li>
+          <li>• No modo <strong>🎯 Pergunta em cada jogada</strong>, ao escolher uma casa você precisa acertar a pergunta em inglês para marcá-la!</li>
+          <li>• <strong>Errou a pergunta?</strong> A casa fica livre e a vez passa para o adversário — puro jogo de estratégia + inglês!</li>
+          <li>• Escolha entre <strong>5 níveis/trilhas</strong> (Iniciante A1–A2, Intermediário B1–B2, Avançado C1, Viagem &amp; Trabalho e Agro/GPS/Saúde).</li>
+        </ul>
+      </div>
+
+      <div class="glass-card rounded-3xl p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black text-white flex items-center gap-2">
+            <span>📜</span>
+            <span>Últimas Jogadas &amp; Revisão</span>
+          </h2>
+          <span id="deck-remaining-pill" class="text-[11px] font-bold text-emerald-300">150 perguntas</span>
+        </div>
+        <div id="move-log" class="flex flex-col gap-2 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+    </aside>
+
+  </section>
+</main>
+
+<!-- ── Question Challenge Modal ── -->
+<div id="quiz-overlay" class="hidden fixed inset-0 z-[120] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="bg-[#081b38] border-2 border-violet-400/45 rounded-[2rem] w-full max-w-lg p-6 sm:p-7 shadow-2xl flex flex-col gap-4">
+    <div class="flex items-center justify-between gap-2">
+      <span id="quiz-turn-badge" class="text-xs font-black px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-200">
+        ✕ Vez de Jogador 1
+      </span>
+      <span id="quiz-level-badge" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200">
+        B1–B2
+      </span>
+    </div>
+
+    <div>
+      <p id="quiz-prompt" class="text-xs sm:text-sm font-bold text-slate-300"></p>
+      <div class="mt-2 flex items-start justify-between gap-3 rounded-2xl bg-white/6 border border-white/12 p-4">
+        <p id="quiz-question-text" class="text-lg sm:text-xl font-black text-amber-300 leading-snug"></p>
+        <button id="quiz-speak-btn" type="button" onclick="speakCurrentQuestion()" class="shrink-0 w-10 h-10 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-sky-200 flex items-center justify-center transition" title="Ouvir em inglês">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <div id="quiz-choices" class="flex flex-col gap-2.5"></div>
+
+    <div id="quiz-feedback" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-bold leading-relaxed"></div>
+
+    <button id="quiz-continue" type="button" onclick="continueAfterQuiz()" class="hidden w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-violet-600 hover:from-pink-400 hover:to-violet-500 text-white font-black text-sm sm:text-base shadow-lg transition">
+      Continuar →
+    </button>
   </div>
 </div>
 
-<!-- Turn status -->
-<div id="status-banner">Sua vez — toque num quadrado!</div>
-
-<!-- Yara thinking -->
-<div id="thinking-dots">Yara está pensando<span>.</span><span>.</span><span>.</span></div>
-
-<!-- Board -->
-<div id="board">
-  <div class="cell" id="c0" onclick="playerMove(0)"></div>
-  <div class="cell" id="c1" onclick="playerMove(1)"></div>
-  <div class="cell" id="c2" onclick="playerMove(2)"></div>
-  <div class="cell" id="c3" onclick="playerMove(3)"></div>
-  <div class="cell" id="c4" onclick="playerMove(4)"></div>
-  <div class="cell" id="c5" onclick="playerMove(5)"></div>
-  <div class="cell" id="c6" onclick="playerMove(6)"></div>
-  <div class="cell" id="c7" onclick="playerMove(7)"></div>
-  <div class="cell" id="c8" onclick="playerMove(8)"></div>
-</div>
-
-<!-- Play Again -->
-<button id="play-again-btn" onclick="newGame()">▶ Jogar de novo</button>
-
-<!-- XP toast -->
-<div id="xp-toast">+10 XP 🌟</div>
-
-<!-- ── Quiz Overlay ── -->
-<div id="quiz-overlay">
-  <div id="quiz-box">
-    <!-- Game result -->
-    <div id="quiz-result-emoji">🏆</div>
-    <div id="quiz-result-msg">You Win!</div>
-    <div id="quiz-result-sub">Nice move! Now earn bonus XP with an English challenge.</div>
-    <hr id="quiz-divider"/>
-
-    <!-- Quiz section -->
-    <div id="quiz-badge">DESAFIO DE INGLÊS</div>
-    <div id="quiz-streak-bar"></div>
-    <div id="quiz-prompt">What does this mean in Portuguese?</div>
-    <div id="quiz-word">HELLO</div>
-    <div id="quiz-choices"></div>
-    <div id="quiz-feedback"></div>
-    <button id="quiz-continue" onclick="quizContinue()">▶ Jogar de novo</button>
-  </div>
+<!-- XP Toast -->
+<div id="xp-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 pointer-events-none z-[140] px-6 py-2.5 rounded-full bg-gradient-to-r from-pink-500 to-violet-600 text-white font-black text-sm shadow-2xl transition-all duration-300">
+  +15 XP 🌟
 </div>
 
 <script src="capy-skins.js?v=skins1"></script>
 <script src="auth-secure.js?v=cad1"></script>
 <script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
+<script src="components.js?v=seg8"></script>
+<script src="celebration.js?v=cel3"></script>
 <script>
-// ── Quiz words & phrases ──────────────────────────────────────────────────────
-const QUIZ_ITEMS = [
-  // Single words
-  { type:'word', en:'Appointment', pt:'Compromisso / Consulta' },
-  { type:'word', en:'Beautiful',   pt:'Bonito / Linda' },
-  { type:'word', en:'Breakfast',   pt:'Café da manhã' },
-  { type:'word', en:'Challenge',   pt:'Desafio' },
-  { type:'word', en:'Comfortable', pt:'Confortável' },
-  { type:'word', en:'Dangerous',   pt:'Perigoso' },
-  { type:'word', en:'Delicious',   pt:'Delicioso' },
-  { type:'word', en:'Exhausted',   pt:'Exausto / Esgotado' },
-  { type:'word', en:'Fluent',      pt:'Fluente' },
-  { type:'word', en:'Grateful',    pt:'Grato / Agradecido' },
-  { type:'word', en:'Honest',      pt:'Honesto' },
-  { type:'word', en:'Important',   pt:'Importante' },
-  { type:'word', en:'Journey',     pt:'Jornada / Viagem' },
-  { type:'word', en:'Knowledge',   pt:'Conhecimento' },
-  { type:'word', en:'Language',    pt:'Idioma / Língua' },
-  { type:'word', en:'Necessary',   pt:'Necessário' },
-  { type:'word', en:'Opportunity', pt:'Oportunidade' },
-  { type:'word', en:'Patient',     pt:'Paciente' },
-  { type:'word', en:'Practice',    pt:'Prática' },
-  { type:'word', en:'Responsible', pt:'Responsável' },
-  { type:'word', en:'Schedule',    pt:'Agenda / Horário' },
-  { type:'word', en:'Successful',  pt:'Bem-sucedido' },
-  { type:'word', en:'Terrible',    pt:'Terrível' },
-  { type:'word', en:'Understand',  pt:'Entender / Compreender' },
-  { type:'word', en:'Vocabulary',  pt:'Vocabulário' },
-  // Phrases
-  { type:'phrase', en:'What do you mean?',           pt:'O que você quer dizer?' },
-  { type:'phrase', en:'I\'m sorry to hear that.',    pt:'Sinto muito por isso.' },
-  { type:'phrase', en:'Could you say that again?',   pt:'Você pode repetir?' },
-  { type:'phrase', en:'I\'m not sure about that.',   pt:'Não tenho certeza sobre isso.' },
-  { type:'phrase', en:'Let me think about it.',      pt:'Deixa eu pensar nisso.' },
-  { type:'phrase', en:'That sounds great!',          pt:'Isso parece ótimo!' },
-  { type:'phrase', en:'I\'d like to order, please.', pt:'Gostaria de fazer um pedido.' },
-  { type:'phrase', en:'How much does it cost?',      pt:'Quanto custa?' },
-  { type:'phrase', en:'Can you help me?',            pt:'Você pode me ajudar?' },
-  { type:'phrase', en:'I\'m feeling a bit tired.',   pt:'Estou me sentindo um pouco cansado.' },
-  { type:'phrase', en:'Nice to meet you!',           pt:'Prazer em conhecê-lo!' },
-  { type:'phrase', en:'What time is it?',            pt:'Que horas são?' },
-  { type:'phrase', en:'I forgot my password.',       pt:'Esqueci minha senha.' },
-  { type:'phrase', en:'Can we reschedule?',          pt:'Podemos remarcar?' },
-  { type:'phrase', en:'I\'ll be right back.',        pt:'Já volto.' },
-  // Aula 28 — Personalities & Moods (words)
-  { type:'word', en:'Happy',       pt:'Feliz' },
-  { type:'word', en:'Sad',         pt:'Triste' },
-  { type:'word', en:'Angry',       pt:'Com raiva' },
-  { type:'word', en:'Upset',       pt:'Chateado/a' },
-  { type:'word', en:'Tired',       pt:'Cansado/a' },
-  { type:'word', en:'Anxious',     pt:'Ansioso/a' },
-  { type:'word', en:'Excited',     pt:'Animado/a' },
-  { type:'word', en:'Bored',       pt:'Entediado/a' },
-  { type:'word', en:'Frustrated',  pt:'Frustrado/a' },
-  { type:'word', en:'Nervous',     pt:'Nervoso/a' },
-  { type:'word', en:'Relieved',    pt:'Aliviado/a' },
-  { type:'word', en:'Overwhelmed', pt:'Sobrecarregado/a' },
-  { type:'word', en:'Confident',   pt:'Confiante' },
-  { type:'word', en:'Embarrassed', pt:'Envergonhado/a' },
-  { type:'word', en:'Proud',       pt:'Orgulhoso/a' },
-  { type:'word', en:'Outgoing',    pt:'Extrovertido/a' },
-  { type:'word', en:'Shy',         pt:'Tímido/a' },
-  { type:'word', en:'Honest',      pt:'Honesto/a' },
-  { type:'word', en:'Stubborn',    pt:'Teimoso/a' },
-  { type:'word', en:'Patient',     pt:'Paciente' },
-  { type:'word', en:'Ambitious',   pt:'Ambicioso/a' },
-  { type:'word', en:'Sensitive',   pt:'Sensível' },
-  { type:'word', en:'Creative',    pt:'Criativo/a' },
-  { type:'word', en:'Reliable',    pt:'Confiável' },
-  { type:'word', en:'Impulsive',   pt:'Impulsivo/a' },
-  { type:'word', en:'Empathetic',  pt:'Empático/a' },
-  { type:'word', en:'Pessimistic', pt:'Pessimista' },
-  { type:'word', en:'Optimistic',  pt:'Otimista' },
-  // Aula 28 — Everyday expressions
-  { type:'phrase', en:"I'm not in the mood.",       pt:'Não estou com vontade.' },
-  { type:'phrase', en:"She's on top of the world.", pt:'Ela está feliz demais / nas nuvens.' },
-  { type:'phrase', en:"He's driving me crazy.",     pt:'Ele está me deixando louco/a.' },
-  { type:'phrase', en:"I'm feeling under pressure.",pt:'Estou me sentindo sob pressão.' },
+// ── 150 Perguntas Reais em Inglês (5 níveis/trilhas × 30 perguntas) ──────────
+// Formato: { lvl, badge, prompt, q, speak, opts:[4], ans: 'texto exato', exp }
+const QUESTION_BANK = [
+  // ═══ A1–A2 INICIANTE (30) ═══
+  { lvl:'a1', badge:'Iniciante A1', prompt:'O que significa esta palavra em português?', q:'Appointment', speak:'Appointment', opts:['Compromisso / Consulta','Apartamento','Apontamento','Aproveitar'], ans:'Compromisso / Consulta', exp:'"Appointment" significa horário marcado, consulta ou compromisso (não apartamento!).' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'Complete a frase do dia a dia:', q:'I ___ coffee every morning before work.', speak:'I drink coffee every morning before work.', opts:['drink','drinking','drank','to drink'], ans:'drink', exp:'Para rotina diária com "I", usamos a forma simples "drink".' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'O que significa esta expressão?', q:'How much does it cost?', speak:'How much does it cost?', opts:['Quanto custa?','Quantos anos tem?','Onde fica isso?','Que horas começa?'], ans:'Quanto custa?', exp:'Frase essencial para perguntar o preço de qualquer item.' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'Complete a pergunta corretamente:', q:'Where ___ you live?', speak:'Where do you live?', opts:['do','are','is','does'], ans:'do', exp:'Perguntas com "you" no presente usam "do" antes do sujeito.' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'Qual é a tradução correta?', q:'Actually', speak:'Actually', opts:['Na verdade','Atualmente','Ação rápida','Atencioso'], ans:'Na verdade', exp:'Falso cognato clássico! "Actually" = na verdade (atualmente = currently).' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'Complete a frase sobre ontem:', q:'Yesterday, I ___ to the supermarket.', speak:'Yesterday, I went to the supermarket.', opts:['went','go','going','gone'], ans:'went', exp:'O passado de "go" é "went".' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'O que significa esta frase?', q:'Could you say that again, please?', speak:'Could you say that again, please?', opts:['Você pode repetir, por favor?','Você pode falar mais alto?','Você pode escrever aqui?','Você pode me ligar depois?'], ans:'Você pode repetir, por favor?', exp:'Forma educada de pedir para alguém repetir algo em inglês.' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'Escolha a opção natural para pedir em um café:', q:'___ like an iced coffee, please.', speak:"I'd like an iced coffee, please.", opts:["I'd",'I am','I have','I do'], ans:"I'd", exp:'"I\'d like" (I would like) = "Eu gostaria", muito mais educado que "I want".' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'O que significa "Schedule"?', q:'Schedule', speak:'Schedule', opts:['Agenda / Horário','Escola','Escada','Escolha'], ans:'Agenda / Horário', exp:'"Schedule" significa cronograma, agenda ou horário.' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'Complete a frase:', q:'She ___ two brothers and one sister.', speak:'She has two brothers and one sister.', opts:['has','have','is','are'], ans:'has', exp:'Com "he/she/it", usamos "has" para posse.' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'Traduza a palavra:', q:'Receipt', speak:'Receipt', opts:['Recibo / Nota fiscal','Receita de bolo','Recipiente','Recepção'], ans:'Recibo / Nota fiscal', exp:'"Receipt" = recibo/comprovante. (Receita de cozinha é "recipe".)' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'Complete o horário:', q:'Our class starts ___ 7 p.m.', speak:'Our class starts at 7 p.m.', opts:['at','in','on','to'], ans:'at', exp:'Antes de horas exatas usamos sempre "at".' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'O que significa esta frase?', q:"I'm in a hurry!", speak:"I'm in a hurry!", opts:['Estou com pressa!','Estou com fome!','Estou perdido!','Estou de férias!'], ans:'Estou com pressa!', exp:'"In a hurry" significa com pressa.' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'Qual palavra significa "vizinho"?', q:'Qual a palavra certa para "vizinho"?', speak:'Neighbor', opts:['Neighbor','Nephew','Stranger','Relative'], ans:'Neighbor', exp:'"Neighbor" = vizinho ("Nephew" é sobrinho).' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'Complete a frase no presente contínuo:', q:'Right now, they ___ watching a movie.', speak:'Right now, they are watching a movie.', opts:['are','is','do','be'], ans:'are', exp:'Com "they" descrevendo o que acontece agora: "they are + -ing".' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'O que significa "Pretend"?', q:'Pretend', speak:'Pretend', opts:['Fingir','Pretender','Aprender','Prender'], ans:'Fingir', exp:'Falso cognato! "Pretend" = fingir (pretender = intend / plan).' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'Complete a frase sobre o dia da semana:', q:'We have a meeting ___ Monday.', speak:'We have a meeting on Monday.', opts:['on','in','at','by'], ans:'on', exp:'Antes de dias da semana usamos "on".' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'O que significa esta frase?', q:"I'll be right back.", speak:"I'll be right back.", opts:['Já volto.','Estou atrasado.','Vou embora agora.','Cheguei agora.'], ans:'Já volto.', exp:'Expressão super comum no trabalho e no dia a dia: "Já volto!".' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'Complete a frase negativa no passado:', q:"I ___ see him yesterday.", speak:"I didn't see him yesterday.", opts:["didn't","wasn't","don't","haven't"], ans:"didn't", exp:'Para negar ações no passado usamos "didn\'t" + verbo normal.' },
+  { lvl:'a1', badge:'Iniciante A1', prompt:'O que significa "Shortcut"?', q:'Shortcut', speak:'Shortcut', opts:['Atalho','Corte de cabelo','Camisa curta','Falta de tempo'], ans:'Atalho', exp:'"Shortcut" = atalho (na rua ou no computador!).' },
+  { lvl:'a1', badge:'Iniciante A2', prompt:'Complete o comparativo:', q:'Today is ___ than yesterday.', speak:'Today is colder than yesterday.', opts:['colder','more cold','coldest','cold'], ans:'colder', exp:'Adjetivos curtos como "cold" ganham "-er" para comparar.' },
+  { lvl:'a1', badge:'Iniciante A2', prompt:'O que significa "Available"?', q:'Are you available tomorrow?', speak:'Are you available tomorrow?', opts:['Você está disponível amanhã?','Você está viajando amanhã?','Você está cansado amanhã?','Você vai trabalhar amanhã?'], ans:'Você está disponível amanhã?', exp:'"Available" = disponível.' },
+  { lvl:'a1', badge:'Iniciante A2', prompt:'Complete com "some" ou "any":', q:"We don't have ___ milk left.", speak:"We don't have any milk left.", opts:['any','some','a','many'], ans:'any', exp:'Em frases negativas usamos "any".' },
+  { lvl:'a1', badge:'Iniciante A2', prompt:'O que significa "Weather forecast"?', q:'Weather forecast', speak:'Weather forecast', opts:['Previsão do tempo','Tempestade forte','Guarda-chuva','Estação do ano'], ans:'Previsão do tempo', exp:'"Forecast" = previsão (usado para clima e finanças).' },
+  { lvl:'a1', badge:'Iniciante A2', prompt:'Complete o futuro planejado:', q:'We ___ going to travel next month.', speak:'We are going to travel next month.', opts:['are','will','do','have'], ans:'are', exp:'"We are going to..." expressa um plano já decidido.' },
+  { lvl:'a1', badge:'Iniciante A2', prompt:'O que significa "Spare key"?', q:'Spare key', speak:'Spare key', opts:['Chave reserva','Chave quebrada','Chave do carro','Fechadura nova'], ans:'Chave reserva', exp:'"Spare" significa sobressalente / reserva (spare key, spare tire).' },
+  { lvl:'a1', badge:'Iniciante A2', prompt:'Complete a pergunta de quantidade:', q:'How ___ water do you drink a day?', speak:'How much water do you drink a day?', opts:['much','many','few','some'], ans:'much', exp:'"Water" não se conta por unidade, então usamos "How much".' },
+  { lvl:'a1', badge:'Iniciante A2', prompt:'O que significa "Relieved"?', q:'Relieved', speak:'Relieved', opts:['Aliviado/a','Relevante','Irritado/a','Preocupado/a'], ans:'Aliviado/a', exp:'"Relieved" = aliviado(a) depois de uma tensão.' },
+  { lvl:'a1', badge:'Iniciante A2', prompt:'Complete a frase:', q:'There ___ three chairs in the room.', speak:'There are three chairs in the room.', opts:['are','is','have','has'], ans:'are', exp:'No plural ("three chairs"), "há/existem" é "There are".' },
+  { lvl:'a1', badge:'Iniciante A2', prompt:'O que significa "Traffic jam"?', q:'Traffic jam', speak:'Traffic jam', opts:['Engarrafamento','Geleia de fruta','Semáforo quebrado','Pista livre'], ans:'Engarrafamento', exp:'"Traffic jam" = trânsito parado / engarrafamento.' },
+
+  // ═══ B1–B2 INTERMEDIÁRIO (30) ═══
+  { lvl:'b1', badge:'Intermediário B1', prompt:'Complete com o tempo verbal natural:', q:'I ___ here since 2021.', speak:'I have lived here since 2021.', opts:['have lived','live','am living','lived'], ans:'have lived', exp:'Algo que começou no passado e continua até hoje usa "have/has + particípio".' },
+  { lvl:'b1', badge:'Intermediário B1', prompt:'O que significa esta expressão?', q:'It slipped my mind.', speak:'It slipped my mind.', opts:['Me deu um branco / Esqueci totalmente.','Mudei de ideia.','Isso faz todo sentido.','Não me importo.'], ans:'Me deu um branco / Esqueci totalmente.', exp:'Forma muito natural de dizer "esqueci" em inglês.' },
+  { lvl:'b1', badge:'Intermediário B1', prompt:'Complete a frase condicional:', q:'If it rains tomorrow, we ___ at home.', speak:'If it rains tomorrow, we will stay at home.', opts:['will stay','stayed','would stayed','staying'], ans:'will stay', exp:'Condição real no futuro: If + presente → will + verbo.' },
+  { lvl:'b1', badge:'Intermediário B1', prompt:'O que significa "Overwhelmed"?', q:'I feel a bit overwhelmed this week.', speak:'I feel a bit overwhelmed this week.', opts:['Estou me sentindo sobrecarregado(a).','Estou me sentindo entediado(a).','Estou me sentindo descansado(a).','Estou me sentindo confuso(a) com o caminho.'], ans:'Estou me sentindo sobrecarregado(a).', exp:'"Overwhelmed" = sobrecarregado(a) de tarefas ou emoções.' },
+  { lvl:'b1', badge:'Intermediário B1', prompt:'Complete com a expressão correta:', q:'I look forward to ___ from you soon.', speak:'I look forward to hearing from you soon.', opts:['hearing','hear','heard','be hear'], ans:'hearing', exp:'Depois de "look forward to", o verbo vem sempre com "-ing"!' },
+  { lvl:'b1', badge:'Intermediário B1', prompt:'O que significa "Figure out"?', q:'We need to figure out what happened.', speak:'We need to figure out what happened.', opts:['Descobrir / Entender / Resolver','Desenhar uma figura','Sair correndo','Ignorar o problema'], ans:'Descobrir / Entender / Resolver', exp:'"Figure out" é uma das expressões mais usadas do inglês cotidiano.' },
+  { lvl:'b1', badge:'Intermediário B1', prompt:'Complete a frase sobre hábito no passado:', q:'When I was younger, I ___ play soccer every day.', speak:'When I was younger, I used to play soccer every day.', opts:['used to','use to','was using','usually'], ans:'used to', exp:'"Used to" descreve hábitos que existiam no passado e não existem mais.' },
+  { lvl:'b1', badge:'Intermediário B1', prompt:'O que significa "Make up your mind"?', q:'Make up your mind!', speak:'Make up your mind!', opts:['Decida-se!','Maquie-se rápido!','Mude de assunto!','Descanse a mente!'], ans:'Decida-se!', exp:'"Make up one\'s mind" = tomar uma decisão.' },
+  { lvl:'b1', badge:'Intermediário B1', prompt:'Complete a comparação:', q:'This route is ___ faster than the highway.', speak:'This route is much faster than the highway.', opts:['much','more','very','many'], ans:'much', exp:'Para intensificar um comparativo ("faster"), usamos "much" (nunca "very faster").' },
+  { lvl:'b1', badge:'Intermediário B1', prompt:'O que significa "Run out of"?', q:'We ran out of coffee.', speak:'We ran out of coffee.', opts:['Ficamos sem café / Acabou o café.','Saímos correndo para comprar café.','Derramamos o café.','Fizemos café demais.'], ans:'Ficamos sem café / Acabou o café.', exp:'"Run out of" = ficar sem / esgotar o estoque de algo.' },
+  { lvl:'b1', badge:'Intermediário B1', prompt:'Escolha a forma certa para conselho:', q:'You ___ check the tires before the trip.', speak:'You should check the tires before the trip.', opts:['should','should to','must to','can to'], ans:'should', exp:'"Should" vai direto com o verbo, sem "to".' },
+  { lvl:'b1', badge:'Intermediário B1', prompt:'O que significa "Reliable"?', q:'She is a very reliable colleague.', speak:'She is a very reliable colleague.', opts:['Confiável','Relaxada','Rígida','Rápida'], ans:'Confiável', exp:'"Reliable" = alguém ou algo em que você pode confiar.' },
+  { lvl:'b1', badge:'Intermediário B1', prompt:'Complete com "for" ou "since":', q:'They have been waiting ___ twenty minutes.', speak:'They have been waiting for twenty minutes.', opts:['for','since','from','during'], ans:'for', exp:'Duração de tempo ("20 minutes") usa "for"; ponto inicial ("2 p.m.") usa "since".' },
+  { lvl:'b1', badge:'Intermediário B1', prompt:'O que significa "Call off"?', q:'They had to call off the outdoor event.', speak:'They had to call off the outdoor event.', opts:['Cancelar','Adiar para amanhã','Ligar para todos','Confirmar'], ans:'Cancelar', exp:'"Call off" = cancelar ("put off" = adiar).' },
+  { lvl:'b1', badge:'Intermediário B1', prompt:'Complete a hipótese imaginária:', q:'If I ___ more free time, I would learn French.', speak:'If I had more free time, I would learn French.', opts:['had','have','would have','having'], ans:'had', exp:'Situação imaginária no presente: If + passado ("had") → would + verbo.' },
+  { lvl:'b1', badge:'Intermediário B2', prompt:'O que significa "Take it for granted"?', q:"Don't take your health for granted.", speak:"Don't take your health for granted.", opts:['Não subestime / Não ache que é garantido.','Não gaste dinheiro com isso.','Não leve isso para o trabalho.','Não aceite ajuda de ninguém.'], ans:'Não subestime / Não ache que é garantido.', exp:'"Take for granted" = dar como certo, não valorizar algo até perder.' },
+  { lvl:'b1', badge:'Intermediário B2', prompt:'Complete com a palavra certa:', q:'___ the heavy rain, we arrived on time.', speak:'Despite the heavy rain, we arrived on time.', opts:['Despite','Although','However','Even'], ans:'Despite', exp:'"Despite" vem antes de substantivo ("the heavy rain"); "Although" pede sujeito + verbo.' },
+  { lvl:'b1', badge:'Intermediário B2', prompt:'O que significa "Get the hang of it"?', q:'It looks hard at first, but you will get the hang of it.', speak:'It looks hard at first, but you will get the hang of it.', opts:['Você vai pegar o jeito.','Você vai desistir logo.','Você vai depender de ajuda.','Você vai pendurar isso ali.'], ans:'Você vai pegar o jeito.', exp:'Expressão super usada quando alguém está aprendendo uma nova habilidade.' },
+  { lvl:'b1', badge:'Intermediário B2', prompt:'Complete a frase de arrependimento:', q:'I wish I ___ studied earlier.', speak:'I wish I had studied earlier.', opts:['had','have','would','was'], ans:'had', exp:'"I wish + had + particípio" expressa arrependimento sobre o passado.' },
+  { lvl:'b1', badge:'Intermediário B2', prompt:'O que significa "Stubborn"?', q:'Stubborn', speak:'Stubborn', opts:['Teimoso(a)','Tímido(a)','Generoso(a)','Distraído(a)'], ans:'Teimoso(a)', exp:'"Stubborn" = teimoso(a), cabeça-dura.' },
+  { lvl:'b1', badge:'Intermediário B2', prompt:'Complete corretamente:', q:'She suggested ___ the report before Friday.', speak:'She suggested reviewing the report before Friday.', opts:['reviewing','to review','reviewed','review'], ans:'reviewing', exp:'Depois de "suggest", usamos "-ing" (nunca "suggest to do").' },
+  { lvl:'b1', badge:'Intermediário B2', prompt:'O que significa "On the same page"?', q:"Let's make sure we're on the same page.", speak:"Let's make sure we're on the same page.", opts:['Garantir que estamos alinhados.','Ler o mesmo livro juntos.','Escrever na mesma folha.','Começar tudo de novo.'], ans:'Garantir que estamos alinhados.', exp:'Muito usada em equipes e conversas para confirmar entendimento mútuo.' },
+  { lvl:'b1', badge:'Intermediário B2', prompt:'Complete a frase na voz passiva:', q:'The new bridge ___ built in 2023.', speak:'The new bridge was built in 2023.', opts:['was','were','has','did'], ans:'was', exp:'Passado passivo no singular: "was + particípio (built)".' },
+  { lvl:'b1', badge:'Intermediário B2', prompt:'O que significa "Worth it"?', q:'The long hike was totally worth it.', speak:'The long hike was totally worth it.', opts:['Valeu totalmente a pena.','Foi pior do que eu pensei.','Custou muito caro.','Ficou pela metade.'], ans:'Valeu totalmente a pena.', exp:'"Be worth it" = valer a pena.' },
+  { lvl:'b1', badge:'Intermediário B2', prompt:'Complete a frase de dedução:', q:'The lights are off. They ___ have left already.', speak:'The lights are off. They must have left already.', opts:['must','should','can','need'], ans:'must', exp:'"Must have + particípio" indica forte dedução lógica sobre algo que já aconteceu.' },
+  { lvl:'b1', badge:'Intermediário B2', prompt:'O que significa "Put off"?', q:'Stop putting off that phone call.', speak:'Stop putting off that phone call.', opts:['Parar de adiar','Parar de atender','Desligar na cara','Falar mais baixo'], ans:'Parar de adiar', exp:'"Put off" = adiar / procrastinar.' },
+  { lvl:'b1', badge:'Intermediário B2', prompt:'Escolha a frase mais natural:', q:'Como dizer "Estou acostumado a acordar cedo"?', speak:"I'm used to waking up early.", opts:["I'm used to waking up early.","I'm used to wake up early.","I used to waking up early.","I use to wake up early."], ans:"I'm used to waking up early.", exp:'"Be used to + -ing" = estar acostumado(a) a fazer algo.' },
+  { lvl:'b1', badge:'Intermediário B2', prompt:'O que significa "Straightforward"?', q:'The instructions were surprisingly straightforward.', speak:'The instructions were surprisingly straightforward.', opts:['Diretas / Simples e claras','Muito complicadas','Incompletas','Longas demais'], ans:'Diretas / Simples e claras', exp:'"Straightforward" = direto ao ponto, fácil de entender.' },
+  { lvl:'b1', badge:'Intermediário B2', prompt:'Complete a frase:', q:'By the time we got to the station, the train ___ already left.', speak:'By the time we got to the station, the train had already left.', opts:['had','has','was','did'], ans:'had', exp:'Uma ação que aconteceu antes de outro momento no passado usa "had + particípio".' },
+  { lvl:'b1', badge:'Intermediário B2', prompt:'O que significa "In the long run"?', q:'Good habits pay off in the long run.', speak:'Good habits pay off in the long run.', opts:['No longo prazo','Na corrida de manhã','Logo na primeira semana','Por pura sorte'], ans:'No longo prazo', exp:'"In the long run" = no longo prazo; "pay off" = compensar / dar retorno.' },
+
+  // ═══ C1 AVANÇADO (30) ═══
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa esta expressão idiomática?', q:'A blessing in disguise', speak:'A blessing in disguise', opts:['Um mal que vem para o bem','Um disfarce perfeito','Uma promessa falsa','Um presente surpresa'], ans:'Um mal que vem para o bem', exp:'Algo que parece ruim no início, mas acaba trazendo um ótimo resultado.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Cut corners"?', q:'We cannot afford to cut corners on safety.', speak:'We cannot afford to cut corners on safety.', opts:['Fazer de qualquer jeito / Pegar atalhos arriscados','Cortar custos fixos com planejamento','Virar a esquina mais rápido','Reduzir o número de reuniões'], ans:'Fazer de qualquer jeito / Pegar atalhos arriscados', exp:'"Cut corners" = fazer malfeito ou pular etapas importantes para economizar tempo/dinheiro.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'Complete com a inversão enfática:', q:'Not only ___ on time, but she also brought extra data.', speak:'Not only did she arrive on time, but she also brought extra data.', opts:['did she arrive','she arrived','arrived she','she did arrive'], ans:'did she arrive', exp:'Começando com "Not only", invertemos o auxiliar antes do sujeito: "did she arrive".' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "In hindsight"?', q:'In hindsight, postponing the launch was the wisest move.', speak:'In hindsight, postponing the launch was the wisest move.', opts:['Olhando em retrospectiva / Agora vendo de fora','Sem pensar duas vezes','Por prevenção antecipada','Em segredo absoluto'], ans:'Olhando em retrospectiva / Agora vendo de fora', exp:'"In hindsight" = analisando depois que os fatos já aconteceram.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Meet halfway"?', q:'Both sides agreed to meet halfway.', speak:'Both sides agreed to meet halfway.', opts:['Chegar a um meio-termo / Ceder um pouco cada lado','Encontrar-se no meio da estrada','Suspender a conversa pela metade','Concordar com tudo sem negociar'], ans:'Chegar a um meio-termo / Ceder um pouco cada lado', exp:'Expressão clássica de negociação em inglês.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Deadlock"?', q:'Negotiations reached a deadlock yesterday.', speak:'Negotiations reached a deadlock yesterday.', opts:['Impasse total','Acordo definitivo','Prazo estendido','Vitória imediata'], ans:'Impasse total', exp:'"Deadlock" = ponto morto / impasse onde nenhum lado avança.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Read between the lines"?', q:'You need to read between the lines in that email.', speak:'You need to read between the lines in that email.', opts:['Ler nas entrelinhas / Perceber o que não foi dito','Ler bem devagar palavra por palavra','Revisar erros de digitação','Pular os parágrafos longos'], ans:'Ler nas entrelinhas / Perceber o que não foi dito', exp:'Perceber a intenção oculta ou implícita em uma mensagem.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'Escolha o melhor sinônimo para "Seamless":', q:'The migration to the new platform was seamless.', speak:'The migration to the new platform was seamless.', opts:['Fluida / Sem atritos ou falhas','Extremamente barata','Feita às pressas','Completamente invisível ao público'], ans:'Fluida / Sem atritos ou falhas', exp:'"Seamless" = suave, contínua, sem emendas nem problemas.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'Complete a frase condicional avançada:', q:'Had we known about the delay, we ___ another flight.', speak:'Had we known about the delay, we would have booked another flight.', opts:['would have booked','will book','booked','had booked'], ans:'would have booked', exp:'"Had we known..." equivale a "If we had known..." → resultado no passado com "would have + particípio".' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Bite the bullet"?', q:'Eventually we had to bite the bullet and rebuild the system.', speak:'Eventually we had to bite the bullet and rebuild the system.', opts:['Encarar uma decisão difícil de uma vez','Adiar até não dar mais','Pedir ajuda externa','Desistir do projeto'], ans:'Encarar uma decisão difícil de uma vez', exp:'"Bite the bullet" = criar coragem para enfrentar algo inevitável e difícil.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Once and for all"?', q:"Let's settle this issue once and for all.", speak:"Let's settle this issue once and for all.", opts:['De uma vez por todas','Apenas uma vez por mês','Para todos ao mesmo tempo','Antes de todo mundo'], ans:'De uma vez por todas', exp:'Resolver definitivamente para não voltar ao assunto.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Play it by ear"?', q:"We don't have a strict plan; let's play it by ear.", speak:"We don't have a strict plan; let's play it by ear.", opts:['Decidir conforme as coisas acontecerem','Ouvir música para relaxar','Seguir o roteiro à risca','Esperar aprovação formal'], ans:'Decidir conforme as coisas acontecerem', exp:'"Play it by ear" = improvisar / ir vendo na hora.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'Qual palavra significa "resiliente / resistente a falhas"?', q:'We need a ___ infrastructure that handles traffic spikes.', speak:'We need a resilient infrastructure that handles traffic spikes.', opts:['resilient','reluctant','redundant','reckless'], ans:'resilient', exp:'"Resilient" = capaz de se recuperar rapidamente de falhas ou pressão.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "On the fence"?', q:"I'm still on the fence about accepting the offer.", speak:"I'm still on the fence about accepting the offer.", opts:['Em cima do muro / Indeciso(a)','Totalmente convencido(a)','Muito animado(a)','Fora da disputa'], ans:'Em cima do muro / Indeciso(a)', exp:'"On the fence" = indeciso entre duas opções.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'Complete a estrutura formal:', q:'It is high time we ___ our communication workflow.', speak:'It is high time we updated our communication workflow.', opts:['updated','update','will update','updating'], ans:'updated', exp:'"It is high time + passado" = já passou da hora de fazer algo.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Touch base"?', q:"Let's touch base next Thursday to review progress.", speak:"Let's touch base next Thursday to review progress.", opts:['Fazer um alinhamento rápido / Manter contato','Voltar à estaca zero','Encerrar o contrato','Assinar a base do documento'], ans:'Fazer um alinhamento rápido / Manter contato', exp:'Muito usada no ambiente corporativo internacional.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Mitigate"?', q:'This backup plan will mitigate potential losses.', speak:'This backup plan will mitigate potential losses.', opts:['Amenizar / Reduzir o impacto','Multiplicar os ganhos','Investigar a causa','Transferir a culpa'], ans:'Amenizar / Reduzir o impacto', exp:'"Mitigate" = atenuar ou reduzir riscos/danos.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Ballpark figure"?', q:'Can you give me a ballpark figure for the renovation?', speak:'Can you give me a ballpark figure for the renovation?', opts:['Uma estimativa aproximada de valor','Um orçamento fechado em contrato','Uma foto do local','Um desconto de última hora'], ans:'Uma estimativa aproximada de valor', exp:'"Ballpark figure" = número aproximado, ordem de grandeza.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Go the extra mile"?', q:'Clients notice when a team goes the extra mile.', speak:'Clients notice when a team goes the extra mile.', opts:['Fazer além do esperado / Se esforçar a mais','Viajar longas distâncias','Cobrar um valor adicional','Atrasar a entrega'], ans:'Fazer além do esperado / Se esforçar a mais', exp:'Entregar mais qualidade ou cuidado do que o mínimo combinado.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'Complete com o conectivo adequado:', q:'The proposal is promising; ___, the timeline looks tight.', speak:'The proposal is promising; nevertheless, the timeline looks tight.', opts:['nevertheless','therefore','moreover','likewise'], ans:'nevertheless', exp:'"Nevertheless" = contudo / apesar disso (contraste elegante).' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Silver lining"?', q:'Every setback has a silver lining if you look closely.', speak:'Every setback has a silver lining if you look closely.', opts:['Um lado positivo em uma situação difícil','Uma perda financeira inevitável','Um detalhe decorativo','Um prazo escondido'], ans:'Um lado positivo em uma situação difícil', exp:'"Silver lining" = o aspecto bom que surge dentro de um problema.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Bottleneck"?', q:'Manual approval became our biggest bottleneck.', speak:'Manual approval became our biggest bottleneck.', opts:['Gargalo que trava o processo','Recurso extra de emergência','Atalho de produtividade','Meta principal'], ans:'Gargalo que trava o processo', exp:'"Bottleneck" = ponto de estrangulamento que atrasa todo o fluxo.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Take it with a pinch of salt"?', q:'Take those early rumors with a pinch of salt.', speak:'Take those early rumors with a pinch of salt.', opts:['Encarar com cautela / Não acreditar 100%','Acreditar imediatamente','Espalhar a notícia','Ignorar por raiva'], ans:'Encarar com cautela / Não acreditar 100%', exp:'Olhar uma informação com ceticismo saudável.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'Complete com a palavra exata:', q:'Rarely ___ such a well-prepared presentation.', speak:'Rarely have I seen such a well-prepared presentation.', opts:['have I seen','I have seen','I saw','did I saw'], ans:'have I seen', exp:'Advérbios negativos no início ("Rarely", "Seldom") pedem inversão: "have I seen".' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Wrap up"?', q:"Let's wrap up the meeting and send the notes.", speak:"Let's wrap up the meeting and send the notes.", opts:['Encerrar / Finalizar','Embrulhar um presente','Começar do zero','Transferir para outro dia'], ans:'Encerrar / Finalizar', exp:'"Wrap up" = concluir uma reunião, aula ou tarefa.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Back to square one"?', q:'The prototype failed, so we are back to square one.', speak:'The prototype failed, so we are back to square one.', opts:['De volta à estaca zero','A um passo da vitória','Na primeira fila','No melhor cenário possível'], ans:'De volta à estaca zero', exp:'Ter que recomeçar algo desde o início.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Rule of thumb"?', q:'As a rule of thumb, keep slides clean and concise.', speak:'As a rule of thumb, keep slides clean and concise.', opts:['Regra prática geral','Lei obrigatória','Exceção rara','Erro comum'], ans:'Regra prática geral', exp:'"Rule of thumb" = critério prático baseado em experiência.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Pull it off"?', q:'The deadline was tight, but they managed to pull it off.', speak:'The deadline was tight, but they managed to pull it off.', opts:['Conseguir realizar algo difícil','Cancelar de última hora','Deixar cair o padrão','Pedir prorrogação'], ans:'Conseguir realizar algo difícil', exp:'"Pull off" = dar conta de realizar um grande desafio com sucesso.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Unprecedented"?', q:'The platform saw unprecedented growth this quarter.', speak:'The platform saw unprecedented growth this quarter.', opts:['Sem precedentes / Nunca visto antes','Abaixo da expectativa','Previsto há anos','Temporário e pequeno'], ans:'Sem precedentes / Nunca visto antes', exp:'Algo que nunca havia acontecido antes naquela escala.' },
+  { lvl:'c1', badge:'Avançado C1', prompt:'O que significa "Keep someone in the loop"?', q:'Please keep me in the loop on the client negotiations.', speak:'Please keep me in the loop on the client negotiations.', opts:['Manter alguém atualizado(a) / por dentro','Deixar alguém esperando na linha','Excluir alguém do grupo','Repetir a mesma tarefa'], ans:'Manter alguém atualizado(a) / por dentro', exp:'Expressão indispensável para trabalho em equipe em inglês.' },
+
+  // ═══ VIAGEM & TRABALHO (30) ═══
+  { lvl:'work', badge:'Viagem', prompt:'No aeroporto, o que é "Boarding pass"?', q:'Please have your boarding pass ready.', speak:'Please have your boarding pass ready.', opts:['Cartão de embarque','Passaporte vencido','Etiqueta de mala','Bilhete de trem'], ans:'Cartão de embarque', exp:'Documento necessário no portão para entrar no avião.' },
+  { lvl:'work', badge:'Viagem', prompt:'Qual assento você pediu?', q:'Could I have an aisle seat, please?', speak:'Could I have an aisle seat, please?', opts:['Assento no corredor','Assento na janela','Assento na primeira classe','Assento no meio'], ans:'Assento no corredor', exp:'"Aisle" (pronuncia-se "áil") = corredor; "window seat" = janela.' },
+  { lvl:'work', badge:'Viagem', prompt:'O que aconteceu com o voo?', q:'Flight 402 has been delayed by two hours.', speak:'Flight 402 has been delayed by two hours.', opts:['O voo atrasou duas horas.','O voo foi adiantado duas horas.','O voo foi cancelado.','O portão fechou agora.'], ans:'O voo atrasou duas horas.', exp:'"Delayed" = atrasado; "on time" = no horário.' },
+  { lvl:'work', badge:'Viagem', prompt:'Onde você vai ao ler esta placa?', q:'Baggage Claim', speak:'Baggage Claim', opts:['Esteira de retirada de bagagem','Despacho de malas','Área de embarque','Loja duty-free'], ans:'Esteira de retirada de bagagem', exp:'"Baggage claim" é onde você pega sua mala despachada ao desembarcar.' },
+  { lvl:'work', badge:'Viagem', prompt:'No hotel, o que você está pedindo?', q:'Is it possible to request a late check-out?', speak:'Is it possible to request a late check-out?', opts:['Sair do quarto um pouco mais tarde','Fazer o check-in de madrugada','Trocar de quarto agora','Pedir café no quarto'], ans:'Sair do quarto um pouco mais tarde', exp:'"Late check-out" = saída após o horário padrão do hotel.' },
+  { lvl:'work', badge:'Viagem', prompt:'O que significa "Walking distance"?', q:'The museum is within walking distance of the hotel.', speak:'The museum is within walking distance of the hotel.', opts:['Dá para ir a pé','Precisa pegar táxi','Fica em outra cidade','Fica fechado à noite'], ans:'Dá para ir a pé', exp:'"Within walking distance" = perto o suficiente para ir caminhando.' },
+  { lvl:'work', badge:'Viagem', prompt:'Na imigração, o oficial pergunta:', q:'What is the purpose of your visit?', speak:'What is the purpose of your visit?', opts:['Qual é o motivo da sua viagem?','Quantas malas você trouxe?','Qual é o seu endereço no Brasil?','Quanto dinheiro você tem?'], ans:'Qual é o motivo da sua viagem?', exp:'Resposta típica: "Tourism / Vacation" ou "Business".' },
+  { lvl:'work', badge:'Viagem', prompt:'O que é "Layover"?', q:'We have a three-hour layover in Lisbon.', speak:'We have a three-hour layover in Lisbon.', opts:['Conexão / Tempo de espera entre voos','Atraso por tempestade','Passeio turístico incluso','Voo direto sem paradas'], ans:'Conexão / Tempo de espera entre voos', exp:'"Layover" = tempo entre um voo e o próximo em uma conexão.' },
+  { lvl:'work', badge:'Viagem', prompt:'No restaurante, como pedir a conta?', q:'Could we have the check, please?', speak:'Could we have the check, please?', opts:['Pode trazer a conta, por favor?','Pode trazer o cardápio, por favor?','Pode aquecer o prato, por favor?','Aceita reserva para amanhã?'], ans:'Pode trazer a conta, por favor?', exp:'Nos EUA usa-se "the check"; no Reino Unido, "the bill".' },
+  { lvl:'work', badge:'Viagem', prompt:'O que significa "Currency exchange"?', q:'Currency exchange', speak:'Currency exchange', opts:['Casa de câmbio / Troca de moeda','Cartão bloqueado','Taxa de embarque','Caixa eletrônico'], ans:'Casa de câmbio / Troca de moeda', exp:'"Currency" = moeda (real, dólar, euro).' },
+  { lvl:'work', badge:'Viagem', prompt:'O que o recepcionista quer dizer?', q:'Breakfast is complimentary from 7 to 10 a.m.', speak:'Breakfast is complimentary from 7 to 10 a.m.', opts:['O café da manhã é cortesia (grátis).','O café da manhã custa extra.','O café da manhã está suspenso.','O café precisa ser reservado antes.'], ans:'O café da manhã é cortesia (grátis).', exp:'"Complimentary" em hotéis e voos significa gratuito / cortesia.' },
+  { lvl:'work', badge:'Viagem', prompt:'O que significa "Shuttle"?', q:'Does the hotel offer a free airport shuttle?', speak:'Does the hotel offer a free airport shuttle?', opts:['Transporte/van de traslado','Guarda-volumes','Wi-Fi de alta velocidade','Estacionamento coberto'], ans:'Transporte/van de traslado', exp:'"Shuttle" = van ou ônibus que faz o trajeto regular aeroporto ↔ hotel.' },
+  { lvl:'work', badge:'Viagem', prompt:'Na alfândega, o que significa "Nothing to declare"?', q:'Nothing to declare', speak:'Nothing to declare', opts:['Nada a declarar','Bagagem extraviada','Passaporte diplomático','Apenas bagagem de mão'], ans:'Nada a declarar', exp:'Fila verde da alfândega quando você não traz itens sujeitos a imposto.' },
+  { lvl:'work', badge:'Viagem', prompt:'O que é "Power adapter"?', q:'I forgot my power adapter at home.', speak:'I forgot my power adapter at home.', opts:['Adaptador de tomada','Bateria portátil','Cabo de rede','Fones de ouvido'], ans:'Adaptador de tomada', exp:'Essencial ao viajar para países com padrão de tomada diferente.' },
+  { lvl:'work', badge:'Viagem', prompt:'O que significa "Fully booked"?', q:'Sorry, the restaurant is fully booked tonight.', speak:'Sorry, the restaurant is fully booked tonight.', opts:['Lotado / Sem mesas disponíveis','Aberto 24 horas','Fechado para reforma','Só aceita dinheiro'], ans:'Lotado / Sem mesas disponíveis', exp:'"Fully booked" = sem vagas (hotéis, voos, restaurantes).' },
+  { lvl:'work', badge:'Trabalho', prompt:'Em uma reunião online, alguém diz:', q:"Sorry, I think you're on mute!", speak:"Sorry, I think you're on mute!", opts:['Acho que seu microfone está no mudo!','Sua câmera travou!','Sua internet caiu!','Você está falando baixo!'], ans:'Acho que seu microfone está no mudo!', exp:'A frase #1 de toda reunião online em inglês!' },
+  { lvl:'work', badge:'Trabalho', prompt:'O que significa "Can you share your screen?"', q:'Can you share your screen?', speak:'Can you share your screen?', opts:['Você pode compartilhar sua tela?','Você pode gravar a reunião?','Você pode enviar o link?','Você pode abrir o microfone?'], ans:'Você pode compartilhar sua tela?', exp:'Usada para mostrar slides, planilhas ou sistemas na chamada.' },
+  { lvl:'work', badge:'Trabalho', prompt:'O que é "Deadline"?', q:'The deadline for this project is Friday at 5 p.m.', speak:'The deadline for this project is Friday at 5 p.m.', opts:['Prazo final de entrega','Linha de produção','Reunião de abertura','Orçamento mínimo'], ans:'Prazo final de entrega', exp:'"Meet a deadline" = cumprir o prazo; "miss a deadline" = perder o prazo.' },
+  { lvl:'work', badge:'Trabalho', prompt:'No e-mail profissional, o que é "Please find attached"?', q:'Please find attached the updated report.', speak:'Please find attached the updated report.', opts:['Segue em anexo o relatório atualizado.','Por favor procure o relatório perdido.','Envie o relatório assinado hoje.','O relatório foi aprovado.'], ans:'Segue em anexo o relatório atualizado.', exp:'Fórmula educada e clássica para indicar anexos em e-mails.' },
+  { lvl:'work', badge:'Trabalho', prompt:'O que significa "Follow up"?', q:"I'm writing to follow up on my last email.", speak:"I'm writing to follow up on my last email.", opts:['Dar retorno / Acompanhar o andamento','Cancelar o pedido anterior','Encaminhar para outra pessoa','Reclamar do atraso'], ans:'Dar retorno / Acompanhar o andamento', exp:'"Follow up" = retomar contato para checar status ou próximos passos.' },
+  { lvl:'work', badge:'Trabalho', prompt:'Em entrevista, o que perguntam aqui?', q:'What would you say is your biggest strength?', speak:'What would you say is your biggest strength?', opts:['Qual você diria que é seu maior ponto forte?','Qual foi seu maior erro?','Quanto você espera ganhar?','Por que saiu da última empresa?'], ans:'Qual você diria que é seu maior ponto forte?', exp:'"Strength" = ponto forte; "weakness" = ponto a melhorar.' },
+  { lvl:'work', badge:'Trabalho', prompt:'O que significa "Reschedule"?', q:'Could we reschedule our call to 3 p.m.?', speak:'Could we reschedule our call to 3 p.m.?', opts:['Remarcar a ligação para as 15h','Encerrar a ligação às 15h','Ligar mais cedo','Gravar a ligação'], ans:'Remarcar a ligação para as 15h', exp:'"Reschedule" = reagendar / remarcar.' },
+  { lvl:'work', badge:'Trabalho', prompt:'O que são "Action items"?', q:"Let's review the action items before we finish.", speak:"Let's review the action items before we finish.", opts:['Tarefas práticas definidas na reunião','Problemas sem solução','Custos do trimestre','Metas do ano passado'], ans:'Tarefas práticas definidas na reunião', exp:'Lista de quem faz o quê e até quando após a reunião.' },
+  { lvl:'work', badge:'Trabalho', prompt:'O que significa "Budget"?', q:'We stayed strictly within budget.', speak:'We stayed strictly within budget.', opts:['Orçamento','Prazo','Escritório','Contrato'], ans:'Orçamento', exp:'"Within budget" = dentro do orçamento previsto.' },
+  { lvl:'work', badge:'Trabalho', prompt:'O que significa "Out of office"?', q:'I will be out of office until Monday.', speak:'I will be out of office until Monday.', opts:['Estarei ausente / fora do expediente até segunda.','Estarei trabalhando até tarde.','Mudei de escritório.','Estou em reunião interna.'], ans:'Estarei ausente / fora do expediente até segunda.', exp:'Mensagem padrão de ausência temporária ou férias.' },
+  { lvl:'work', badge:'Trabalho', prompt:'O que significa "Hands-on experience"?', q:'She has five years of hands-on experience.', speak:'She has five years of hands-on experience.', opts:['Experiência prática (mão na massa)','Experiência apenas teórica','Experiência de estágio','Experiência em vendas'], ans:'Experiência prática (mão na massa)', exp:'Muito valorizado em currículos e entrevistas técnicas.' },
+  { lvl:'work', badge:'Trabalho', prompt:'O que significa "Milestone"?', q:'Reaching 10,000 users was a huge milestone.', speak:'Reaching 10,000 users was a huge milestone.', opts:['Marco importante no projeto','Obstáculo financeiro','Reunião semanal','Erro de cálculo'], ans:'Marco importante no projeto', exp:'"Milestone" = etapa marcante ou grande conquista de um projeto.' },
+  { lvl:'work', badge:'Trabalho', prompt:'Como dizer "Você está falhando / picotando" na call?', q:"Sorry, you're breaking up a bit.", speak:"Sorry, you're breaking up a bit.", opts:['Desculpa, seu áudio está picotando um pouco.','Desculpa, você está falando rápido demais.','Desculpa, a reunião acabou.','Desculpa, não concordo com isso.'], ans:'Desculpa, seu áudio está picotando um pouco.', exp:'"Breaking up" em chamadas significa voz falhando por conexão fraca.' },
+  { lvl:'work', badge:'Trabalho', prompt:'O que significa "Take over"?', q:'Carlos will take over the account while I am away.', speak:'Carlos will take over the account while I am away.', opts:['Assumir a responsabilidade','Encerrar a conta','Revisar a fatura','Pausar o atendimento'], ans:'Assumir a responsabilidade', exp:'"Take over" = assumir o comando ou continuidade de uma tarefa.' },
+  { lvl:'work', badge:'Trabalho', prompt:'O que significa "Feedback"?', q:'We really appreciate your constructive feedback.', speak:'We really appreciate your constructive feedback.', opts:['Retorno / Avaliação construtiva','Pagamento adiantado','Relatório financeiro','Aprovação automática'], ans:'Retorno / Avaliação construtiva', exp:'Usada diariamente para trocas de melhorias no trabalho.' },
+
+  // ═══ AGRO, GPS TRONIC & SAÚDE (30) ═══
+  { lvl:'pro', badge:'Agro English', prompt:'No campo, o que significa "Soil moisture"?', q:'Check the soil moisture before starting the planter.', speak:'Check the soil moisture before starting the planter.', opts:['Umidade do solo','Acidez da água','Velocidade do vento','Altura da planta'], ans:'Umidade do solo', exp:'"Soil" = solo; "moisture" = umidade.' },
+  { lvl:'pro', badge:'Agro English', prompt:'O que é "Soybean yield"?', q:'Our soybean yield increased by 8% this season.', speak:'Our soybean yield increased by 8% this season.', opts:['Produtividade da soja','Preço da saca','Tamanho do talhão','Custo do adubo'], ans:'Produtividade da soja', exp:'"Yield" em agricultura = rendimento / produtividade por hectare.' },
+  { lvl:'pro', badge:'Agro English', prompt:'Na pulverização, o que é "Chemical drift"?', q:'High wind speeds increase the risk of chemical drift.', speak:'High wind speeds increase the risk of chemical drift.', opts:['Deriva do produto (arrasto pelo vento)','Entupimento do tanque','Falta de combustível','Calibração automática'], ans:'Deriva do produto (arrasto pelo vento)', exp:'"Drift" = deriva de gotas para fora da área-alvo.' },
+  { lvl:'pro', badge:'Agro English', prompt:'Que peça do pulverizador é "Nozzle"?', q:'Replace any worn nozzle before spraying.', speak:'Replace any worn nozzle before spraying.', opts:['Bico de pulverização','Filtro de óleo','Pneu dianteiro','Barra de tração'], ans:'Bico de pulverização', exp:'"Worn nozzle" = bico gasto.' },
+  { lvl:'pro', badge:'Agro English', prompt:'O que é "Combine harvester"?', q:'The combine harvester is ready for the corn field.', speak:'The combine harvester is ready for the corn field.', opts:['Colheitadeira','Plantadeira','Carreta graneleira','Grade niveladora'], ans:'Colheitadeira', exp:'"Combine harvester" (ou só "combine") = colheitadeira.' },
+  { lvl:'pro', badge:'Agro English', prompt:'O que significa "No-till farming"?', q:'No-till farming helps protect the topsoil.', speak:'No-till farming helps protect the topsoil.', opts:['Plantio direto (sem revolver o solo)','Colheita noturna','Irrigação por gotejamento','Rotação de pastagem'], ans:'Plantio direto (sem revolver o solo)', exp:'Técnica muito comum no agro brasileiro para preservar palhada e umidade.' },
+  { lvl:'pro', badge:'Agro English', prompt:'O que significa "Field scouting"?', q:'Agronomists do field scouting to detect pests early.', speak:'Agronomists do field scouting to detect pests early.', opts:['Monitoramento / Inspeção da lavoura','Aração profunda','Secagem de grãos','Aplicação aérea'], ans:'Monitoramento / Inspeção da lavoura', exp:'"Scouting" = caminhar pelo talhão inspecionando pragas e doenças.' },
+  { lvl:'pro', badge:'Agro English', prompt:'O que é "Crop rotation"?', q:'Crop rotation improves soil health over time.', speak:'Crop rotation improves soil health over time.', opts:['Rotação de culturas','Colheita simultânea','Regulagem de sementes','Armazenagem em silo'], ans:'Rotação de culturas', exp:'Alternar culturas (ex.: soja e milho) para manter o solo equilibrado.' },
+  { lvl:'pro', badge:'Agro English', prompt:'O que é "Grain silo"?', q:'The trucks delivered the dry corn to the grain silo.', speak:'The trucks delivered the dry corn to the grain silo.', opts:['Silo de grãos','Galpão de máquinas','Tanque de diesel','Escritório da fazenda'], ans:'Silo de grãos', exp:'Estrutura de armazenamento dos grãos após a colheita.' },
+  { lvl:'pro', badge:'Agro English', prompt:'O que significa "Center pivot"?', q:'The center pivot irrigates 120 hectares evenly.', speak:'The center pivot irrigates 120 hectares evenly.', opts:['Pivô central de irrigação','Eixo do trator','Bomba de adubo','Estação meteorológica'], ans:'Pivô central de irrigação', exp:'Sistema circular de irrigação de precisão.' },
+  { lvl:'pro', badge:'GPS Tronic', prompt:'Em eletrônica agrícola, o que é "Wiring harness"?', q:'Inspect the wiring harness for loose pins or damage.', speak:'Inspect the wiring harness for loose pins or damage.', opts:['Chicote elétrico','Antena GPS','Módulo hidráulico','Tela do monitor'], ans:'Chicote elétrico', exp:'"Wiring harness" = conjunto organizado de cabos e conectores.' },
+  { lvl:'pro', badge:'GPS Tronic', prompt:'O que faz o "Section control"?', q:'Section control shuts off nozzles automatically to avoid overlap.', speak:'Section control shuts off nozzles automatically to avoid overlap.', opts:['Corte automático de seção','Controle de marcha','Ajuste de temperatura','Alarme de ré'], ans:'Corte automático de seção', exp:'Evita sobreposição ("overlap") e economiza insumos.' },
+  { lvl:'pro', badge:'GPS Tronic', prompt:'O que significa "Voltage drop"?', q:'A bad ground connection can cause a voltage drop.', speak:'A bad ground connection can cause a voltage drop.', opts:['Queda de tensão','Aumento de sinal','Atualização concluída','Curto no sensor de semente'], ans:'Queda de tensão', exp:'"Bad ground" = aterramento ruim; "voltage drop" = queda de voltagem.' },
+  { lvl:'pro', badge:'GPS Tronic', prompt:'O que é "Guidance line"?', q:'Create a straight A-B guidance line before planting.', speak:'Create a straight A-B guidance line before planting.', opts:['Linha de guia (A-B) do piloto automático','Cabo de força da bateria','Cerca da fazenda','Linha de combustível'], ans:'Linha de guia (A-B) do piloto automático', exp:'Referência principal do piloto automático agrícola.' },
+  { lvl:'pro', badge:'GPS Tronic', prompt:'O que é "Headland"?', q:'The tractor lifts the implement automatically at the headland.', speak:'The tractor lifts the implement automatically at the headland.', opts:['Cabeceira do talhão (área de manobra)','Topo da cabine','Sensor de chuva','Caixa de fusíveis'], ans:'Cabeceira do talhão (área de manobra)', exp:'"Headland" = bordadura/cabeceira onde a máquina faz o retorno.' },
+  { lvl:'pro', badge:'GPS Tronic', prompt:'O que significa "Terminating resistor"?', q:'Check the 120-ohm terminating resistor on the CAN bus.', speak:'Check the 120-ohm terminating resistor on the CAN bus.', opts:['Resistor de terminação da rede CAN','Relé de partida','Fusível principal','Cabo de antena RTK'], ans:'Resistor de terminação da rede CAN', exp:'Essencial para manter 60 ohms de resistência na rede CAN.' },
+  { lvl:'pro', badge:'GPS Tronic', prompt:'O que significa "Firmware update"?', q:'Back up the field maps before running a firmware update.', speak:'Back up the field maps before running a firmware update.', opts:['Atualização de software interno do equipamento','Limpeza física da tela','Troca da bateria','Calibração manual do pneu'], ans:'Atualização de software interno do equipamento', exp:'Sempre fazer backup dos mapas antes de atualizar o monitor.' },
+  { lvl:'pro', badge:'GPS Tronic', prompt:'O que é "Blockage alarm"?', q:'The blockage alarm warned us about row 6.', speak:'The blockage alarm warned us about row 6.', opts:['Alarme de entupimento (linha travada)','Alarme de bateria baixa','Alarme de velocidade alta','Alarme de sinal fraco'], ans:'Alarme de entupimento (linha travada)', exp:'Detecta queda de fluxo de semente ou adubo em uma linha.' },
+  { lvl:'pro', badge:'GPS Tronic', prompt:'O que significa "Zero overlap"?', q:'RTK accuracy allows planting with near zero overlap.', speak:'RTK accuracy allows planting with near zero overlap.', opts:['Sobreposição zero (sem passar duas vezes)','Velocidade zero','Sem sinal de satélite','Sem calibrar o terreno'], ans:'Sobreposição zero (sem passar duas vezes)', exp:'"Overlap" = sobreposição entre passadas no talhão.' },
+  { lvl:'pro', badge:'GPS Tronic', prompt:'O que significa "Loose connection"?', q:'The intermittent fault came from a loose connection.', speak:'The intermittent fault came from a loose connection.', opts:['Conexão frouxa / mal encaixada','Cabo curto demais','Bateria nova','Sinal forte'], ans:'Conexão frouxa / mal encaixada', exp:'Causa muito comum de falhas intermitentes no campo.' },
+  { lvl:'pro', badge:'Medical', prompt:'Na clínica, o que significa "Blood pressure"?', q:'Let me check your blood pressure first.', speak:'Let me check your blood pressure first.', opts:['Pressão arterial','Exame de glicose','Temperatura corporal','Batimento cardíaco'], ans:'Pressão arterial', exp:'"High blood pressure" = pressão alta.' },
+  { lvl:'pro', badge:'Medical', prompt:'O que o médico está perguntando?', q:'Are you allergic to any medications?', speak:'Are you allergic to any medications?', opts:['Você tem alergia a algum medicamento?','Você tomou remédio hoje?','Você trouxe sua receita?','Você sente dor no estômago?'], ans:'Você tem alergia a algum medicamento?', exp:'Pergunta obrigatória em toda anamnese em inglês.' },
+  { lvl:'pro', badge:'Medical', prompt:'O que significa "Shortness of breath"?', q:'Have you had any shortness of breath?', speak:'Have you had any shortness of breath?', opts:['Falta de ar','Dor de garganta','Tosse seca','Tontura leve'], ans:'Falta de ar', exp:'Sintoma importante em avaliações cardiorrespiratórias.' },
+  { lvl:'pro', badge:'Medical', prompt:'O que significa "Swelling"?', q:'Apply ice to reduce the swelling.', speak:'Apply ice to reduce the swelling.', opts:['Inchaço','Febre','Sangramento','Coceira'], ans:'Inchaço', exp:'"Swollen" = inchado(a); "swelling" = inchaço.' },
+  { lvl:'pro', badge:'Medical', prompt:'No hospital, o que é "Discharge"?', q:'The nurse explained the hospital discharge instructions.', speak:'The nurse explained the hospital discharge instructions.', opts:['Alta hospitalar','Internação de emergência','Cirurgia marcada','Troca de plantão'], ans:'Alta hospitalar', exp:'"Discharge instructions" = orientações de cuidados após a alta.' },
+  { lvl:'pro', badge:'Medical', prompt:'O que significa "Stitches"?', q:'Come back in seven days to remove the stitches.', speak:'Come back in seven days to remove the stitches.', opts:['Pontos cirúrgicos','Curativo adesivo','Gesso','Exames de sangue'], ans:'Pontos cirúrgicos', exp:'"Remove the stitches" = retirar os pontos.' },
+  { lvl:'pro', badge:'Medical', prompt:'O que significa "Fasting"?', q:'This blood test requires eight hours of fasting.', speak:'This blood test requires eight hours of fasting.', opts:['Jejum','Repouso absoluto','Hidratação intensa','Medicação contínua'], ans:'Jejum', exp:'"Fasting" = ficar sem comer antes de um exame ou procedimento.' },
+  { lvl:'pro', badge:'Medical', prompt:'O que é "Over-the-counter" (OTC)?', q:'You can buy this pain reliever over the counter.', speak:'You can buy this pain reliever over the counter.', opts:['Medicamento sem necessidade de receita','Medicamento controlado','Medicamento injetável','Medicamento manipulado'], ans:'Medicamento sem necessidade de receita', exp:'"Over the counter" = vendido diretamente no balcão da farmácia.' },
+  { lvl:'pro', badge:'Medical', prompt:'O que significa "Wound dressing"?', q:'Keep the wound dressing clean and dry.', speak:'Keep the wound dressing clean and dry.', opts:['Curativo da ferida','Receita médica','Pulseira de identificação','Termômetro'], ans:'Curativo da ferida', exp:'"Wound" = ferimento/ferida; "dressing" = curativo.' },
+  { lvl:'pro', badge:'Medical', prompt:'O que é "Follow-up visit"?', q:'Please schedule a follow-up visit in two weeks.', speak:'Please schedule a follow-up visit in two weeks.', opts:['Consulta de retorno','Atendimento de urgência','Primeira triagem','Exame de imagem'], ans:'Consulta de retorno', exp:'Consulta para acompanhar a evolução do tratamento.' }
 ];
 
-// ── Game state ────────────────────────────────────────────────────────────────
+// ── State ────────────────────────────────────────────────────────────────────
 const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-let board = Array(9).fill(null);   // null | 'X' | 'O'
-let gameOver  = false;
-let playerTurn = true;  // true = player (X), false = Yara (O)
-let difficulty = 'easy';
 
-let scoreYou = 0, scoreYara = 0, scoreTie = 0;
-let quizStreak = +localStorage.getItem('tttQuizStreak') || 0;
-const MAX_DOTS = 7;
+let opponentMode = '2p';        // '2p' | 'ai'
+let aiDifficulty = 'medium';    // 'easy' | 'medium' | 'hard'
+let selectedLevel = 'all';      // 'all' | 'a1' | 'b1' | 'c1' | 'work' | 'pro'
+let askPerMove = true;          // true = question per square | false = classic + 1 quiz at end
+let soundOn = true;
 
-// ── Difficulty mode ───────────────────────────────────────────────────────────
-function setMode(mode) {
-  difficulty = mode;
-  ['easy','medium','hard'].forEach(m => {
-    document.getElementById('btn-' + m).classList.toggle('active', m === mode);
-  });
-  newGame();
+let board = Array(9).fill(null);
+let currentTurn = 'X';          // 'X' | 'O'
+let starterMark = 'X';          // alternates each round in 2P
+let gameOver = false;
+let matchNumber = 1;
+
+let scoreX = 0, scoreO = 0, scoreTie = 0;
+let totalCorrectAnswers = 0;
+
+let deck = [];
+let pendingCellIdx = null;
+let pendingEndQuiz = false;
+let activeQuestion = null;
+let quizAnswered = false;
+let lastQuizCorrect = false;
+let audioCtx = null;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 }
 
-// ── Board rendering ───────────────────────────────────────────────────────────
+// ── Sound Effects (Web Audio) ────────────────────────────────────────────────
+function getAudio() {
+  if (!soundOn) return null;
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+
+function playTone(freq, dur = 0.14, type = 'sine', vol = 0.15, delay = 0) {
+  const ctx = getAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  } catch (_) {}
+}
+
+function playCorrectSfx() {
+  playTone(587.33, 0.12, 'sine', 0.14, 0);
+  playTone(880, 0.22, 'sine', 0.16, 0.09);
+}
+
+function playWrongSfx() {
+  playTone(260, 0.18, 'sawtooth', 0.1, 0);
+  playTone(195, 0.25, 'sawtooth', 0.1, 0.12);
+}
+
+function playWinSfx() {
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.26, 'sine', 0.15, i * 0.09));
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('btn-sound').textContent = soundOn ? '🔊 Som ON' : '🔇 Som OFF';
+}
+
+// ── Deck Helpers (No Repeats Until Exhausted) ────────────────────────────────
+function rebuildDeck() {
+  const pool = selectedLevel === 'all'
+    ? QUESTION_BANK
+    : QUESTION_BANK.filter(q => q.lvl === selectedLevel);
+  deck = [...pool].sort(() => Math.random() - 0.5);
+  updateDeckLabel();
+}
+
+function drawQuestion() {
+  if (!deck.length) rebuildDeck();
+  const q = deck.pop();
+  updateDeckLabel();
+  return q;
+}
+
+function updateDeckLabel() {
+  const total = selectedLevel === 'all'
+    ? QUESTION_BANK.length
+    : QUESTION_BANK.filter(q => q.lvl === selectedLevel).length;
+  document.getElementById('deck-remaining-pill').textContent = `${deck.length} / ${total} restantes`;
+}
+
+// ── Names & Mode Configuration ───────────────────────────────────────────────
+function getNameX() {
+  if (opponentMode === 'ai') return window.Store?.state?.playerName?.trim() || 'Você';
+  return (document.getElementById('p1-name-input').value || '').trim() || 'Jogador 1';
+}
+
+function getNameO() {
+  if (opponentMode === 'ai') return 'Yara IA';
+  return (document.getElementById('p2-name-input').value || '').trim() || 'Jogador 2';
+}
+
+function updatePlayerNames() {
+  document.getElementById('label-x-name').textContent = getNameX();
+  document.getElementById('label-o-name').textContent = getNameO();
+  document.getElementById('tag-o-role').textContent = opponentMode === 'ai' ? '🐾 YARA IA (○)' : '○ JOGADOR O';
+  if (!gameOver) updateTurnStatus();
+}
+
+function setOpponentMode(mode) {
+  opponentMode = mode;
+  document.getElementById('mode-2p').classList.toggle('active', mode === '2p');
+  document.getElementById('mode-ai').classList.toggle('active', mode === 'ai');
+  document.getElementById('two-player-names').classList.toggle('hidden', mode !== '2p');
+  document.getElementById('ai-difficulty-bar').classList.toggle('hidden', mode !== 'ai');
+  scoreX = 0; scoreO = 0; scoreTie = 0; matchNumber = 1; starterMark = 'X';
+  updateScoreUI();
+  updatePlayerNames();
+  newRound(true);
+}
+
+function setAiDifficulty(diff) {
+  aiDifficulty = diff;
+  ['easy','medium','hard'].forEach(d => {
+    document.getElementById('ai-' + d).classList.toggle('active', d === diff);
+  });
+  newRound(true);
+}
+
+function toggleQuestionRule() {
+  askPerMove = !askPerMove;
+  document.getElementById('btn-rule-toggle').textContent = askPerMove
+    ? '🎯 Pergunta em cada jogada'
+    : '⚡ Clássico (quiz no final)';
+  newRound(true);
+}
+
+function resetScores() {
+  scoreX = 0; scoreO = 0; scoreTie = 0; matchNumber = 1; totalCorrectAnswers = 0; starterMark = 'X';
+  document.getElementById('move-log').innerHTML = '';
+  updateScoreUI();
+  newRound(true);
+}
+
+// ── Board & Turn Rendering ───────────────────────────────────────────────────
 function renderBoard() {
   for (let i = 0; i < 9; i++) {
-    const cell = document.getElementById('c' + i);
-    cell.classList.remove('x-mark','o-mark','win-cell');
+    const el = document.getElementById('c' + i);
+    el.classList.remove('x-mark','o-mark','win-cell','pending-cell');
     if (board[i] === 'X') {
-      cell.textContent = '✕';
-      cell.classList.add('x-mark','taken');
+      el.textContent = '✕';
+      el.classList.add('x-mark','taken');
     } else if (board[i] === 'O') {
-      cell.textContent = '○';
-      cell.classList.add('o-mark','taken');
+      el.textContent = '○';
+      el.classList.add('o-mark','taken');
     } else {
-      cell.textContent = '';
-      cell.classList.remove('taken');
+      el.textContent = '';
+      el.classList.remove('taken');
     }
+    if (pendingCellIdx === i) el.classList.add('pending-cell');
   }
 }
 
-function highlightWin(combo) {
-  combo.forEach(i => document.getElementById('c' + i).classList.add('win-cell'));
-}
-
 function animatePop(idx) {
-  const cell = document.getElementById('c' + idx);
-  cell.classList.remove('pop');
-  void cell.offsetWidth; // reflow to restart animation
-  cell.classList.add('pop');
+  const el = document.getElementById('c' + idx);
+  el.classList.remove('pop');
+  void el.offsetWidth;
+  el.classList.add('pop');
 }
 
-// ── Game logic ────────────────────────────────────────────────────────────────
+function updateTurnStatus(customText) {
+  const banner = document.getElementById('status-banner');
+  const cardX = document.getElementById('card-x');
+  const cardO = document.getElementById('card-o');
+  cardX.classList.remove('player-card-active-x');
+  cardO.classList.remove('player-card-active-o');
+
+  if (customText) {
+    banner.textContent = customText;
+    return;
+  }
+
+  if (currentTurn === 'X') {
+    cardX.classList.add('player-card-active-x');
+    banner.textContent = `✕ Vez de ${getNameX()} — toque em uma casa!`;
+  } else {
+    cardO.classList.add('player-card-active-o');
+    banner.textContent = opponentMode === 'ai'
+      ? '🐾 Yara IA está escolhendo a jogada…'
+      : `○ Vez de ${getNameO()} — toque em uma casa!`;
+  }
+}
+
+function updateScoreUI() {
+  document.getElementById('score-x').textContent = scoreX;
+  document.getElementById('score-o').textContent = scoreO;
+  document.getElementById('score-tie').textContent = scoreTie;
+  document.getElementById('questions-answered-mini').textContent = `${totalCorrectAnswers} acerto${totalCorrectAnswers === 1 ? '' : 's'}`;
+  document.getElementById('match-round-pill').textContent = `Partida ${matchNumber}`;
+}
+
+function appendLog(html) {
+  const box = document.getElementById('move-log');
+  const div = document.createElement('div');
+  div.className = 'rounded-2xl bg-white/5 border border-white/10 px-3.5 py-2.5 text-xs text-slate-200 leading-snug';
+  div.innerHTML = html;
+  box.prepend(div);
+  while (box.children.length > 25) box.removeChild(box.lastChild);
+}
+
+// ── Win / AI Logic ───────────────────────────────────────────────────────────
 function checkWinner(b) {
   for (const [a, c, d] of WINS) {
     if (b[a] && b[a] === b[c] && b[a] === b[d]) return { winner: b[a], combo: [a, c, d] };
   }
-  if (b.every(v => v)) return { winner: 'tie', combo: [] };
+  if (b.every(Boolean)) return { winner: 'tie', combo: [] };
   return null;
 }
 
-function getEmptyCells(b) {
+function getEmpties(b) {
   return b.map((v, i) => v === null ? i : -1).filter(i => i >= 0);
 }
 
-// Minimax for hard difficulty
+function findWinOrBlock(mark) {
+  for (const i of getEmpties(board)) {
+    board[i] = mark;
+    const w = checkWinner(board);
+    board[i] = null;
+    if (w && w.winner === mark) return i;
+  }
+  return null;
+}
+
 function minimax(b, isMax, depth) {
-  const result = checkWinner(b);
-  if (result) {
-    if (result.winner === 'O') return 10 - depth;
-    if (result.winner === 'X') return depth - 10;
+  const res = checkWinner(b);
+  if (res) {
+    if (res.winner === 'O') return 10 - depth;
+    if (res.winner === 'X') return depth - 10;
     return 0;
   }
-  const empties = getEmptyCells(b);
+  const empties = getEmpties(b);
   if (isMax) {
     let best = -Infinity;
     for (const i of empties) {
@@ -500,250 +786,283 @@ function minimax(b, isMax, depth) {
 }
 
 function yaraMove() {
-  const empties = getEmptyCells(board);
+  if (gameOver || opponentMode !== 'ai' || currentTurn !== 'O') return;
+  const empties = getEmpties(board);
   if (!empties.length) return;
 
   let chosen;
-
-  if (difficulty === 'easy') {
-    // Completely random
+  if (aiDifficulty === 'easy') {
     chosen = empties[Math.floor(Math.random() * empties.length)];
-
-  } else if (difficulty === 'medium') {
-    // Win if can, block if can, else random
+  } else if (aiDifficulty === 'medium') {
     chosen = findWinOrBlock('O') ?? findWinOrBlock('X') ?? empties[Math.floor(Math.random() * empties.length)];
-
   } else {
-    // Hard: minimax (unbeatable)
     let best = -Infinity, bestMove = empties[0];
     for (const i of empties) {
       board[i] = 'O';
-      const score = minimax(board, false, 0);
+      const sc = minimax(board, false, 0);
       board[i] = null;
-      if (score > best) { best = score; bestMove = i; }
+      if (sc > best) { best = sc; bestMove = i; }
     }
     chosen = bestMove;
   }
 
   board[chosen] = 'O';
+  playTone(440, 0.1, 'triangle', 0.12);
   animatePop(chosen);
   renderBoard();
 
-  const result = checkWinner(board);
-  if (result) { endGame(result); return; }
+  const res = checkWinner(board);
+  if (res) { finishRound(res); return; }
 
-  playerTurn = true;
-  setStatus('Sua vez — toque num quadrado!', '#fff');
+  currentTurn = 'X';
+  updateTurnStatus();
 }
 
-function findWinOrBlock(mark) {
-  const empties = getEmptyCells(board);
-  for (const i of empties) {
-    board[i] = mark;
-    if (checkWinner(board)) { board[i] = null; return i; }
-    board[i] = null;
+// ── Player Click & Question Challenge ────────────────────────────────────────
+function handleCellClick(idx) {
+  if (gameOver || board[idx] !== null || pendingCellIdx !== null) return;
+  if (opponentMode === 'ai' && currentTurn === 'O') return;
+
+  playTone(520, 0.06, 'sine', 0.1);
+
+  if (askPerMove) {
+    pendingCellIdx = idx;
+    pendingEndQuiz = false;
+    renderBoard();
+    openQuestionModal();
+  } else {
+    commitSquareMark(idx);
   }
-  return null;
 }
 
-function playerMove(idx) {
-  if (!playerTurn || gameOver || board[idx]) return;
-  board[idx] = 'X';
+function commitSquareMark(idx) {
+  board[idx] = currentTurn;
+  pendingCellIdx = null;
   animatePop(idx);
   renderBoard();
 
-  const result = checkWinner(board);
-  if (result) { endGame(result); return; }
+  const res = checkWinner(board);
+  if (res) {
+    finishRound(res);
+    return;
+  }
 
-  playerTurn = false;
-  setStatus('Yara está pensando…', '#a78bfa');
-  document.getElementById('thinking-dots').style.display = 'block';
+  currentTurn = currentTurn === 'X' ? 'O' : 'X';
+  updateTurnStatus();
 
-  setTimeout(() => {
-    document.getElementById('thinking-dots').style.display = 'none';
-    yaraMove();
-  }, difficulty === 'hard' ? 700 : 400 + Math.random() * 300);
+  if (opponentMode === 'ai' && currentTurn === 'O') {
+    setTimeout(yaraMove, aiDifficulty === 'hard' ? 620 : 420);
+  }
 }
 
-function endGame(result) {
-  gameOver = true;
-  playerTurn = false;
-  try { if (typeof Store !== 'undefined') Store.completeActivity('games'); } catch(e) {}
-  document.getElementById('play-again-btn').style.display = 'none';
+function openQuestionModal(endLabel = null) {
+  activeQuestion = drawQuestion();
+  quizAnswered = false;
+  lastQuizCorrect = false;
 
-  let emoji, msg, sub;
-  if (result.winner === 'X') {
-    scoreYou++;
-    highlightWin(result.combo);
-    emoji = '🏆'; msg = 'You Win!'; sub = 'Great strategy! Now earn bonus XP with an English challenge.';
-    setStatus('🎉 You win this round!', '#fbbf24');
-    awardXP(15);
-  } else if (result.winner === 'O') {
-    scoreYara++;
-    highlightWin(result.combo);
-    emoji = '🐾'; msg = 'Yara Wins!'; sub = 'Good effort! See if you can get the English challenge right.';
-    setStatus('🐾 Yara wins this round!', '#f87171');
+  const whoName = currentTurn === 'X' ? getNameX() : getNameO();
+  const badgeEl = document.getElementById('quiz-turn-badge');
+  if (endLabel) {
+    badgeEl.textContent = endLabel;
+    badgeEl.className = 'text-xs font-black px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200';
+  } else if (currentTurn === 'X') {
+    badgeEl.textContent = `✕ ${whoName} — acerte para marcar a casa!`;
+    badgeEl.className = 'text-xs font-black px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-200';
+  } else {
+    badgeEl.textContent = `○ ${whoName} — acerte para marcar a casa!`;
+    badgeEl.className = 'text-xs font-black px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200';
+  }
+
+  document.getElementById('quiz-level-badge').textContent = activeQuestion.badge;
+  document.getElementById('quiz-prompt').textContent = activeQuestion.prompt;
+  document.getElementById('quiz-question-text').textContent = activeQuestion.q;
+
+  const fb = document.getElementById('quiz-feedback');
+  fb.classList.add('hidden');
+  document.getElementById('quiz-continue').classList.add('hidden');
+
+  const shuffledOpts = [...activeQuestion.opts].sort(() => Math.random() - 0.5);
+  const choicesEl = document.getElementById('quiz-choices');
+  choicesEl.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+
+  shuffledOpts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quiz-opt w-full text-left px-4 py-3 rounded-2xl bg-white/6 border border-white/15 font-extrabold text-xs sm:text-sm text-white flex items-center gap-3';
+    btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-white/10 text-amber-300 font-black text-xs flex items-center justify-center shrink-0">${letters[i]}</span><span>${esc(opt)}</span>`;
+    btn.onclick = () => answerQuestion(btn, opt);
+    choicesEl.appendChild(btn);
+  });
+
+  document.getElementById('quiz-overlay').classList.remove('hidden');
+}
+
+function answerQuestion(btn, chosen) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const correct = activeQuestion.ans;
+  lastQuizCorrect = chosen === correct;
+
+  document.querySelectorAll('#quiz-choices button').forEach(b => {
+    b.disabled = true;
+    const label = b.querySelector('span:last-child')?.textContent;
+    if (label === correct) b.classList.add('correct');
+  });
+
+  const fb = document.getElementById('quiz-feedback');
+  fb.classList.remove('hidden');
+  const who = currentTurn === 'X' ? getNameX() : getNameO();
+  const sym = currentTurn === 'X' ? '✕' : '○';
+
+  if (lastQuizCorrect) {
+    playCorrectSfx();
+    totalCorrectAnswers++;
+    updateScoreUI();
     awardXP(5);
+    fb.className = 'rounded-2xl p-3.5 text-xs sm:text-sm font-bold leading-relaxed bg-emerald-500/18 border border-emerald-400/40 text-emerald-200';
+    fb.textContent = `✅ Mandou bem, ${who}! ${activeQuestion.exp}`;
+    appendLog(`<span class="text-emerald-300 font-black">✅ ${sym} ${esc(who)}</span> acertou: <strong>${esc(activeQuestion.q)}</strong> → <span class="text-amber-200">${esc(correct)}</span>`);
+  } else {
+    btn.classList.add('wrong');
+    playWrongSfx();
+    fb.className = 'rounded-2xl p-3.5 text-xs sm:text-sm font-bold leading-relaxed bg-rose-500/18 border border-rose-400/40 text-rose-200';
+    fb.textContent = pendingEndQuiz
+      ? `❌ Resposta certa: "${correct}". ${activeQuestion.exp}`
+      : `❌ Resposta certa: "${correct}". ${activeQuestion.exp} — A casa continua livre e a vez passa!`;
+    appendLog(`<span class="text-rose-300 font-black">❌ ${sym} ${esc(who)}</span> errou <strong>${esc(activeQuestion.q)}</strong> · Certa: <span class="text-emerald-300">${esc(correct)}</span>`);
+  }
+
+  const contBtn = document.getElementById('quiz-continue');
+  contBtn.textContent = pendingEndQuiz
+    ? 'Fechar Desafio'
+    : (lastQuizCorrect ? `Marcar ${sym} na Casa →` : 'Passar a Vez →');
+  contBtn.classList.remove('hidden');
+  contBtn.focus();
+}
+
+function continueAfterQuiz() {
+  document.getElementById('quiz-overlay').classList.add('hidden');
+  if (pendingEndQuiz) {
+    pendingEndQuiz = false;
+    return;
+  }
+
+  const idx = pendingCellIdx;
+  pendingCellIdx = null;
+
+  if (lastQuizCorrect && idx !== null) {
+    commitSquareMark(idx);
+  } else {
+    renderBoard();
+    currentTurn = currentTurn === 'X' ? 'O' : 'X';
+    updateTurnStatus();
+    if (opponentMode === 'ai' && currentTurn === 'O') {
+      setTimeout(yaraMove, aiDifficulty === 'hard' ? 620 : 420);
+    }
+  }
+}
+
+function speakCurrentQuestion() {
+  if (!activeQuestion) return;
+  const text = activeQuestion.speak || activeQuestion.q;
+  if (window.CapyTTS && typeof window.CapyTTS.speak === 'function') {
+    window.CapyTTS.speak(text, 'en');
+  } else if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+}
+
+// ── End of Round & New Round ─────────────────────────────────────────────────
+function finishRound(res) {
+  gameOver = true;
+  if (res.combo && res.combo.length) {
+    res.combo.forEach(i => document.getElementById('c' + i).classList.add('win-cell'));
+  }
+
+  if (res.winner === 'X') {
+    scoreX++;
+    playWinSfx();
+    updateTurnStatus(`🏆 ${getNameX()} (✕) venceu a Partida ${matchNumber}!`);
+    appendLog(`<span class="text-amber-300 font-black">🏆 Partida ${matchNumber}:</span> ${esc(getNameX())} (✕) venceu!`);
+    awardXP(15);
+    if (window.CapyCelebrate && typeof window.CapyCelebrate.confetti === 'function') window.CapyCelebrate.confetti();
+  } else if (res.winner === 'O') {
+    scoreO++;
+    playWinSfx();
+    updateTurnStatus(`🏆 ${getNameO()} (○) venceu a Partida ${matchNumber}!`);
+    appendLog(`<span class="text-sky-300 font-black">🏆 Partida ${matchNumber}:</span> ${esc(getNameO())} (○) venceu!`);
+    awardXP(opponentMode === '2p' ? 15 : 8);
+    if (opponentMode === '2p' && window.CapyCelebrate && typeof window.CapyCelebrate.confetti === 'function') window.CapyCelebrate.confetti();
   } else {
     scoreTie++;
-    emoji = '🤝'; msg = "It's a Tie!"; sub = 'Perfect balance! Prove your English skills anyway.';
-    setStatus("🤝 It's a tie!", '#94a3b8');
-    awardXP(8);
+    playTone(440, 0.2, 'sine', 0.12);
+    updateTurnStatus(`🤝 Empate na Partida ${matchNumber}!`);
+    appendLog(`<span class="text-slate-300 font-black">🤝 Partida ${matchNumber}:</span> Empate!`);
+    awardXP(10);
+  }
+
+  if (window.Store) {
+    try {
+      Store.completeActivity('games');
+      if (typeof Store.activateStreak === 'function') Store.activateStreak();
+    } catch (_) {}
   }
 
   updateScoreUI();
+  matchNumber++;
+  if (opponentMode === '2p') starterMark = starterMark === 'X' ? 'O' : 'X';
 
-  // Show quiz after short delay
-  setTimeout(() => showQuiz(emoji, msg, sub), 900);
+  if (!askPerMove) {
+    pendingEndQuiz = true;
+    setTimeout(() => openQuestionModal('⚡ Desafio Bônus de Fim de Rodada'), 700);
+  }
 }
 
-function newGame() {
+function newRound(keepStarter = false) {
   board = Array(9).fill(null);
   gameOver = false;
-  playerTurn = true;
+  pendingCellIdx = null;
+  pendingEndQuiz = false;
+  currentTurn = opponentMode === 'ai' ? 'X' : (keepStarter ? 'X' : starterMark);
   renderBoard();
-  document.getElementById('play-again-btn').style.display = 'none';
-  document.getElementById('thinking-dots').style.display = 'none';
-  setStatus('Sua vez — toque num quadrado!', '#fff');
+  updateTurnStatus();
+  updateScoreUI();
 }
 
-function setStatus(text, color) {
-  const el = document.getElementById('status-banner');
-  el.textContent = text;
-  el.style.color = color;
-}
-
-function updateScoreUI() {
-  document.getElementById('score-you').textContent  = scoreYou;
-  document.getElementById('score-yara').textContent = scoreYara;
-  document.getElementById('score-tie').textContent  = scoreTie;
-}
-
-// ── XP ────────────────────────────────────────────────────────────────────────
 let toastTimer;
 function awardXP(amount) {
-  try { if (typeof Store !== 'undefined') Store.addXP(amount); } catch(e) {}
+  try { if (window.Store) Store.addXP(amount); } catch (_) {}
   const t = document.getElementById('xp-toast');
   t.textContent = `+${amount} XP 🌟`;
-  t.classList.add('show');
+  t.classList.remove('translate-y-24', 'opacity-0');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+  toastTimer = setTimeout(() => t.classList.add('translate-y-24', 'opacity-0'), 2000);
 }
 
-// ── Quiz ──────────────────────────────────────────────────────────────────────
-let quizAnswered = false;
+// ── Level Chips Listener ─────────────────────────────────────────────────────
+document.querySelectorAll('#level-chips button').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#level-chips button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedLevel = btn.dataset.lvl;
+    rebuildDeck();
+  };
+});
 
-function buildStreakBar() {
-  const bar = document.getElementById('quiz-streak-bar');
-  bar.innerHTML = '';
-  for (let i = 0; i < MAX_DOTS; i++) {
-    const d = document.createElement('div');
-    d.className = 'qs-dot' + (i < quizStreak ? ' hit' : '');
-    bar.appendChild(d);
-  }
-}
-
-function showQuiz(resultEmoji, resultMsg, resultSub) {
-  quizAnswered = false;
-
-  document.getElementById('quiz-result-emoji').textContent = resultEmoji;
-  document.getElementById('quiz-result-msg').textContent   = resultMsg;
-  document.getElementById('quiz-result-sub').textContent   = resultSub;
-
-  // Pick a random quiz item
-  const item = QUIZ_ITEMS[Math.floor(Math.random() * QUIZ_ITEMS.length)];
-  const isPhrase = item.type === 'phrase';
-
-  document.getElementById('quiz-prompt').textContent = isPhrase
-    ? 'O que significa essa frase em português?'
-    : 'O que significa essa palavra em português?';
-  document.getElementById('quiz-word').textContent = item.en;
-  document.getElementById('quiz-badge').textContent = isPhrase ? 'ENGLISH PHRASE' : 'ENGLISH WORD';
-  document.getElementById('quiz-feedback').textContent = '';
-  document.getElementById('quiz-feedback').style.color = '#a78bfa';
-  document.getElementById('quiz-continue').style.display = 'none';
-
-  // Generate 3 wrong answers
-  const pool   = QUIZ_ITEMS.filter(w => w.en !== item.en);
-  const wrongs = pool.sort(() => Math.random() - 0.5).slice(0, 3);
-  const choices = [...wrongs.map(w => w.pt), item.pt].sort(() => Math.random() - 0.5);
-
-  const correct = item.pt;
-  document.getElementById('quiz-choices').innerHTML = choices.map(c =>
-    `<button class="quiz-choice" onclick='answerQuiz(this,${JSON.stringify(c)},${JSON.stringify(correct)})'>${c}</button>`
-  ).join('');
-
-  buildStreakBar();
-  const ov = document.getElementById('quiz-overlay');
-  ov.style.display = 'flex';           // ensure visible before fade-in
-  requestAnimationFrame(() => ov.classList.add('show'));
-}
-
-function answerQuiz(btn, chosen, correct) {
-  if (quizAnswered) return;
-  quizAnswered = true;
-  document.querySelectorAll('.quiz-choice').forEach(b => b.disabled = true);
-
-  const fb = document.getElementById('quiz-feedback');
-  if (chosen === correct) {
-    btn.classList.add('correct');
-    quizStreak = Math.min(quizStreak + 1, MAX_DOTS);
-    localStorage.setItem('tttQuizStreak', quizStreak);
-    const bonus = quizStreak >= 5 ? 10 : quizStreak >= 3 ? 7 : 5;
-    fb.textContent = quizStreak >= 3
-      ? `✅ Correto! +${bonus} XP 🔥 Sequência: ${quizStreak}!`
-      : `✅ Correto! +${bonus} XP`;
-    fb.style.color = '#34d399';
-    try { if (typeof Store !== 'undefined') Store.addXP(bonus); } catch(e) {}
-    buildStreakBar();
-  } else {
-    btn.classList.add('wrong');
-    document.querySelectorAll('.quiz-choice').forEach(b => {
-      if (b.textContent === correct) b.classList.add('correct');
-    });
-    quizStreak = 0;
-    localStorage.setItem('tttQuizStreak', 0);
-    fb.textContent = `❌ Era: ${correct}`;
-    fb.style.color = '#f87171';
-    buildStreakBar();
-  }
-
-  setTimeout(() => { document.getElementById('quiz-continue').style.display = 'block'; }, 600);
-}
-
-function quizContinue() {
-  const ov = document.getElementById('quiz-overlay');
-  ov.classList.remove('show');
-  ov.style.display = 'none';  // immediately remove from layout so children stop intercepting clicks
-  document.getElementById('play-again-btn').style.display = 'block';
-}
-
-// ── Init ──────────────────────────────────────────────────────────────────────
-newGame();
-</script>
-
-<script>
-// Volta para a página anterior sem depender do estado do history.
-// Ver o porquê no commit: history.length pode vir 0, e a guarda de login
-// reempurra a pessoa pra frente quando o back cai numa página protegida.
 function capyVoltar() {
-  var casa = '5_Game_Pavilion_Forest_Edition.html';
-  var inicio = location.href;
-  var destino = casa;
-  try {
-    var ref = document.referrer;
-    if (ref && new URL(ref).origin === location.origin && ref !== inicio) destino = ref;
-  } catch (e) {}
-  if (history.length > 1) {
-    history.back();
-    // rede de segurança: se o back não saiu do lugar, navega de fato
-    setTimeout(function () { if (location.href === inicio) location.href = destino; }, 400);
-  } else {
-    location.href = destino;
-  }
+  window.location.href = '5_Game_Pavilion_Forest_Edition.html';
 }
+
+rebuildDeck();
+updatePlayerNames();
+newRound(true);
 </script>
-<script src="celebration.js?v=cel3"></script>
 <script src="game-celebra.js?v=gc1"></script>
 </body>
 </html>
