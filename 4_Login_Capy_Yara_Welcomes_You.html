@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;700&family=Lexend:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <link rel="manifest" href="manifest.json">
 
-<link rel="stylesheet" href="assets/css/pages/4_login_capy_yara_welcomes_you-1.css?v=loginc1">
+<link rel="stylesheet" href="assets/css/pages/4_login_capy_yara_welcomes_you-1.css?v=loginc2">
 <link rel="icon" href="/favicon.ico" sizes="any"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
@@ -227,12 +227,15 @@
       </div>
     </div>
 
-    <!-- Visitante -->
-    <button type="button" data-capy-onclick="handleGuest()" class="lc-visitante">
-      <span aria-hidden="true">🌿</span>
-      Entrar como visitante
-    </button>
-    <p class="lc-nota">O progresso de visitante fica salvo só neste aparelho.</p>
+    <!-- Visitante: escondido; só aparece se a entrada falhar (oferecerVisitante). -->
+    <div id="visitante" class="lc-visitante-caixa hidden" role="status">
+      <p class="lc-visitante-titulo">Não conseguiu entrar?</p>
+      <button type="button" data-capy-onclick="handleGuest()" class="lc-visitante">
+        <span aria-hidden="true">🌿</span>
+        Entrar como visitante
+      </button>
+      <p class="lc-nota">O progresso de visitante fica salvo só neste aparelho.</p>
+    </div>
 
     <!-- Criar conta: link secundário -->
     <p id="bottom-hint" class="lc-dica">
@@ -270,7 +273,7 @@
 
 <script src="capy-skins.js?v=skins1"></script>
 <script src="auth-secure.js?v=cad1"></script>
-<script src="assets/js/pages/4_login_capy_yara_welcomes_you-2.js?v=cad1-dip1"></script>
+<script src="assets/js/pages/4_login_capy_yara_welcomes_you-2.js?v=cad1-vis1"></script>
   <script src="assets/js/secure-inline-events.js?v=sie2"></script>
 </body>
 </html>
