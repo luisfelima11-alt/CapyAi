@@ -395,7 +395,7 @@ function montarAulas(aulas) {
     const item = add(card, 'div', 'mt-4 border-t border-slate-100');
     const dia = new Date(String(a.data) + 'T12:00:00Z');
     const quando = isNaN(dia) ? '' : dia.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
-    add(item, 'p', 'mt-4 text-sm font-black text-slate-600', `Lição ${a.licao}${a.titulo ? ' · ' + a.titulo : ''}`);
+    add(item, 'p', 'mt-4 text-sm font-black text-slate-600', `${a.curso ? (a.cursoNome || 'Curso') + ' · Aula' : 'Lição'} ${a.licao}${a.titulo ? ' · ' + a.titulo : ''}`);
     add(item, 'p', 'text-xs text-slate-400 leading-relaxed mb-2', `${quando}${a.hora ? ' às ' + a.hora : ''}`);
     const notas = AULA_NOTAS.filter(([k]) => a.notas && Number(a.notas[k]) >= 1 && Number(a.notas[k]) <= 5);
     if (notas.length) {

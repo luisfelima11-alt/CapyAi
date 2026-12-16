@@ -1,9 +1,6 @@
 // Aulas ao vivo no admin (07/dez/2026): o Luis lança a aula que deu.
 //
-// Dia, hora, aluno e a lição da Trilha Diária; 5 notas de 1 a 5 estrelas
-// (Speaking, Listening, Vocabulário, Pronúncia, Estrutura das frases), "teve
-// dificuldade em" e "o que melhorar". Ao salvar, o servidor marca a lição como
-// feita no progresso do aluno e o aluno vê a aula na conta dele.
+// Dia, hora, aluno, curso e aula, com avaliação. Não altera a Trilha Diária.
 //
 // Telas: #aulas (todas, por mês e por aluno). Na ficha do aluno: o botão
 // "Lançar aula" e o cartão "Aulas com o professor" (admin-v2.js chama daqui).
@@ -15,25 +12,12 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
   const $ = id => document.getElementById(id);
 
   const NOTAS = [['speaking', 'Speaking'], ['listening', 'Listening'], ['vocabulario', 'Vocabulário'], ['pronuncia', 'Pronúncia'], ['estrutura', 'Estrutura das frases']];
-  const IDIOMAS = { en: 'Inglês', fr: 'Francês', tr: 'Turco', es: 'Espanhol', it: 'Italiano' };
   const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
-  // ── As lições da trilha (o mesmo índice que a lessons.html usa) ─────────
-  let indice = null;
-  async function licoes() {
-    if (indice) return indice;
-    try {
-      const r = await fetch('data/lessons-index.json?v=esit2', { credentials: 'same-origin' });
-      const lista = r.ok ? await r.json() : [];
-      indice = (Array.isArray(lista) ? lista : [])
-        .filter(l => l && Number.isInteger(l.id) && IDIOMAS[l.lang || 'en'])
-        .map(l => ({ id: l.id, lang: l.lang || 'en', titulo: String(l.title || '').slice(0, 120) }));
-    } catch (e) { indice = []; }
-    return indice;
-  }
-  const chaveLicao = l => `${l.lang}:${l.id}`;
-  const rotuloLicao = l => `${l.id} · ${l.titulo}${l.lang !== 'en' ? ` (${IDIOMAS[l.lang]})` : ''}`;
-  const rotuloDaAula = a => `Lição ${a.licao}${a.titulo ? ` · ${a.titulo}` : ''}`;
+  const catalogo = () => carregar('aulas:catalogo', '/api/admin/aulas/catalogo').then(r => {
+    return Array.isArray(r.cursos) ? r.cursos : [];
+  });
+  const rotuloDaAula = a => `${a.curso ? (a.cursoNome || 'Curso') + ' · Aula' : 'Lição'} ${a.licao}${a.titulo ? ` · ${a.titulo}` : ''}`;
   const media = notas => {
     const v = Object.values(notas || {}).map(Number).filter(n => n >= 1 && n <= 5);
     return v.length ? (v.reduce((s, n) => s + n, 0) / v.length) : null;
@@ -43,7 +27,11 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
   // ── O formulário de lançar (ou corrigir) uma aula ──────────────────────
   // alunos: [{id, name}] para escolher; alunoFixo: id já escolhido (ficha).
   async function formAula({ alunos, alunoFixo, aula, aoSalvar, aoCancelar }) {
-    const todas = await licoes();
+    let cursos = [];
+    try { cursos = await catalogo(); } catch (e) {
+      if (e.message === 'unauthorized') throw e;
+    }
+
     const ed = aula || null;
     const sufixo = Math.random().toString(36).slice(2, 7);
     const id = n => `aula-${n}-${sufixo}`;
@@ -56,23 +44,27 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
     const campoData = el('input', { id: id('data'), type: 'date', value: ed ? ed.data : hojeISO(), required: true });
     const campoHora = el('input', { id: id('hora'), type: 'time', value: ed ? ed.hora : agora, required: true });
 
-    // Lição: busca por número ou nome e uma lista filtrada.
-    const busca = el('input', { id: id('busca'), type: 'search', placeholder: 'Número ou nome da lição (ex.: 20)' });
-    const lista = el('select', { id: id('licao'), size: '6' });
-    let escolhida = ed ? (todas.find(l => l.id === ed.licao && l.lang === ed.lang) || { id: ed.licao, lang: ed.lang, titulo: ed.titulo }) : null;
-    const desenharLista = () => {
-      const t = busca.value.trim().toLowerCase();
-      const achadas = todas.filter(l => !t || String(l.id) === t || String(l.id).startsWith(t) || l.titulo.toLowerCase().includes(t)).slice(0, 80);
+    const cursoInicial = ed && cursos.find(c => c.id === ed.curso && c.aulas.some(l => l.id === ed.cursoAula));
+    const manter = ed && !cursoInicial ? '__manter' : '';
+    const campoCurso = el('select', { id: id('curso') },
+      el('option', { value: '', text: cursos.length ? 'Escolha o curso' : 'Catálogo indisponível. Reabra o formulário para tentar novamente.' }),
+      manter ? el('option', { value: manter, selected: true, text: 'Manter referência original' }) : null,
+      cursos.map(c => el('option', { value: c.id, selected: !!cursoInicial && cursoInicial.id === c.id, text: c.nome })));
+    const lista = el('select', { id: id('licao') });
+    const mostraEscolhida = el('p', { class: 'nota-meta', 'aria-live': 'polite' });
+    const cursoAtual = () => cursos.find(c => c.id === campoCurso.value);
+    const desenharLista = (selecionada) => {
+      const curso = cursoAtual();
+      lista.disabled = !curso;
       lista.textContent = '';
-      for (const l of achadas) lista.appendChild(el('option', { value: chaveLicao(l), selected: escolhida && chaveLicao(escolhida) === chaveLicao(l), text: rotuloLicao(l) }));
-      if (!achadas.length) lista.appendChild(el('option', { value: '', disabled: true, text: todas.length ? 'Nenhuma lição com essa busca' : 'Não consegui carregar as lições' }));
+      lista.appendChild(el('option', { value: '', text: curso ? 'Escolha a aula' : 'Selecione um curso primeiro' }));
+      for (const l of curso ? curso.aulas : []) {
+        lista.appendChild(el('option', { value: l.id, selected: l.id === selecionada, text: `Aula ${l.numero} · ${l.titulo}` }));
+      }
+      mostraEscolhida.textContent = campoCurso.value === '__manter' ? rotuloDaAula(ed) : '';
     };
-    const mostraEscolhida = el('p', { class: 'nota-meta' });
-    const atualizarEscolhida = () => { mostraEscolhida.textContent = escolhida ? `Escolhida: ${rotuloLicao(escolhida)}` : 'Nenhuma lição escolhida ainda.'; };
-    busca.addEventListener('input', desenharLista);
-    lista.addEventListener('change', () => { escolhida = todas.find(l => chaveLicao(l) === lista.value) || null; atualizarEscolhida(); });
-    desenharLista();
-    atualizarEscolhida();
+    campoCurso.addEventListener('change', () => desenharLista());
+    desenharLista(cursoInicial ? ed.cursoAula : null);
 
     // As 5 notas: botões de estrela (tocar de novo na mesma nota tira a nota).
     const notas = Object.assign({}, ed ? ed.notas : {});
@@ -102,9 +94,15 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
       const aluno = alunoFixo || (campoAluno && campoAluno.value);
       if (!aluno) { toast('Escolha o aluno.', 'erro'); campoAluno && campoAluno.focus(); return; }
       if (!campoData.value || !campoHora.value) { toast('Preencha o dia e a hora.', 'erro'); return; }
-      if (!escolhida) { toast('Escolha a lição.', 'erro'); busca.focus(); return; }
+      const manterReferencia = !!ed && campoCurso.value === '__manter';
+      const curso = cursoAtual();
+      if (!manterReferencia && !curso) { toast('Escolha o curso.', 'erro'); campoCurso.focus(); return; }
+      if (!manterReferencia && !curso.aulas.some(l => l.id === lista.value)) {
+        toast('Escolha a aula do curso.', 'erro'); lista.focus(); return;
+      }
       const corpo = {
-        aluno, data: campoData.value, hora: campoHora.value.slice(0, 5), lang: escolhida.lang, licao: escolhida.id, titulo: escolhida.titulo,
+        aluno, data: campoData.value, hora: campoHora.value.slice(0, 5),
+        ...(manterReferencia ? { manterReferencia: true } : { curso: curso.id, cursoAula: lista.value }),
         notas: Object.fromEntries(Object.entries(notas).filter(([, v]) => v >= 1 && v <= 5)),
         dificuldades: dificuldades.value.trim(), melhorar: melhorar.value.trim(),
       };
@@ -113,14 +111,11 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
       try {
         const r = await postar(ed ? '/api/admin/aulas/editar' : '/api/admin/aulas', corpo);
         esquecer('aulas', 'aulas:' + aluno, 'aluno:' + aluno);
-        const nome = alunoFixo ? '' : ((alunos || []).find(a => a.id === aluno) || {}).name;
-        if (ed) toast('Aula corrigida.');
-        else if ((r.avisos || []).includes('progresso')) toast('Aula lançada, mas a lição não foi marcada no progresso do aluno. Tente lançar de novo mais tarde.', 'erro');
-        else toast(`Aula lançada. A lição ${escolhida.id} já aparece como feita${nome ? ` para ${primeiroNome(nome)}` : ' para o aluno'}.`);
+        toast(ed ? 'Aula corrigida.' : 'Aula particular registrada.');
         if (aoSalvar) aoSalvar(r.aula);
       } catch (e) {
         if (e.message === 'unauthorized') return;
-        const msg = { aluno_nao_encontrado: 'Aluno não encontrado.', data_invalida: 'Dia inválido.', hora_invalida: 'Hora inválida.', licao_invalida: 'Lição inválida.', indisponivel: 'Falta rodar a migração das aulas no Supabase.' }[e.message];
+        const msg = { aluno_nao_encontrado: 'Aluno não encontrado.', data_invalida: 'Dia inválido.', hora_invalida: 'Hora inválida.', aula_curso_invalida: 'Escolha uma aula válida para o curso.', indisponivel: 'Falta rodar a migração das aulas no Supabase.' }[e.message];
         toast(msg || 'Não consegui salvar a aula.', 'erro');
       } finally { salvar.disabled = false; }
     } },
@@ -129,11 +124,12 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
       el('div', { class: 'linha-campos' },
         el('div', { class: 'campo' }, el('label', { for: id('data'), text: 'Dia' }), campoData),
         el('div', { class: 'campo' }, el('label', { for: id('hora'), text: 'Hora' }), campoHora)),
-      el('div', { class: 'campo' }, el('label', { for: id('busca'), text: 'Lição da Trilha Diária' }), busca, lista, mostraEscolhida),
+      el('div', { class: 'campo' }, el('label', { for: id('curso'), text: 'Curso' }), campoCurso),
+      el('div', { class: 'campo' }, el('label', { for: id('licao'), text: 'Aula do curso' }), lista, mostraEscolhida),
       el('div', { class: 'campo' }, el('span', { class: 'campo__rotulo', text: 'Como ele foi (toque de novo para tirar a nota)' }), linhasNotas),
       el('div', { class: 'campo' }, el('label', { for: id('dif'), text: 'Teve dificuldade em' }), dificuldades),
       el('div', { class: 'campo' }, el('label', { for: id('mel'), text: 'O que melhorar' }), melhorar),
-      ed ? el('p', { class: 'nota-meta', text: 'Corrigir não muda a lição que já ficou marcada como feita.' }) : null,
+      ed ? el('p', { class: 'nota-meta', text: 'Corrigir este registro não altera o progresso do aluno na Trilha Diária.' }) : null,
       el('div', { class: 'painel__acoes' }, salvar,
         aoCancelar ? el('button', { type: 'button', class: 'botao', text: 'Cancelar', onclick: aoCancelar }) : null));
     return form;
@@ -159,7 +155,7 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
           li.appendChild(form);
         } }),
         el('button', { type: 'button', class: 'botao botao--pequeno botao--perigo', text: 'Apagar', onclick: async () => {
-          if (!window.confirm(`Apagar a aula de ${dataCurta(a.data)} (${rotuloDaAula(a)})? A lição continua marcada como feita para o aluno.`)) return;
+          if (!window.confirm(`Apagar a aula de ${dataCurta(a.data)} (${rotuloDaAula(a)})? O progresso do aluno não será alterado.`)) return;
           try { await postar('/api/admin/aulas/apagar', { id: a.id }); esquecer('aulas', 'aulas:' + a.aluno); toast('Aula apagada.'); aoMudar(); }
           catch (e) { if (e.message !== 'unauthorized') toast('Não consegui apagar.', 'erro'); }
         } })));
