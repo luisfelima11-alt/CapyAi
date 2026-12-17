@@ -93,11 +93,13 @@ test('the home events are accepted by /api/track and classes.html records the la
   assert.match(ler('ai_chat.html'), /location\.hash === '#ligar'/);
 });
 
-test('bottom menu: Início · Trilha · Cursos · Jogos · Mais', () => {
+test('bottom menu: Início · Cursos · Yara (ligar, no meio) · Trilha · Explorar', () => {
   const src = ler('components.js');
   const nav = src.slice(src.indexOf('renderMobileNav('), src.indexOf('<!-- More Sheet Overlay -->'));
   const rotulos = [...nav.matchAll(/<span class="text-\[10px\] font-black">([^<]+)<\/span>/g)].map(m => m[1]);
-  assert.deepEqual(rotulos, ['Início', 'Trilha', 'Cursos', 'Jogos', 'Mais']);
+  assert.deepEqual(rotulos, ['Início', 'Cursos', 'Yara', 'Trilha', 'Explorar']);
+  assert.match(nav, /data-capy-href="ai_chat\.html#ligar" aria-label="Ligar para a Yara"/, 'the middle button calls Yara');
   const mais = src.slice(src.indexOf('id="more-sheet"'), src.indexOf('initMoreSheet()'));
-  assert.match(mais, /ai_chat\.html/, 'Yara AI moved into Mais');
+  assert.match(mais, /ai_chat\.html/, 'Yara AI stays in Explorar');
+  assert.match(mais, /5_Game_Pavilion_Forest_Edition\.html/, 'Jogos moved into Explorar');
 });
