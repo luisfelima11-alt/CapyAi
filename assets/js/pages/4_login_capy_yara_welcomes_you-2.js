@@ -188,7 +188,7 @@ function updateStrength() {
 // `next`: quem entrava pelo admin caía na home, e quem já estava logado era
 // jogado para a home sem poder trocar de conta.
 // Lista FECHADA: aceitar qualquer `next` da URL viraria redirecionamento aberto.
-const DESTINOS_DEPOIS_DO_LOGIN = ['admin.html', 'extensao.html', 'classes_diplomacy.html'];
+const DESTINOS_DEPOIS_DO_LOGIN = ['admin.html', 'extensao.html', 'classes_diplomacy.html', 'bolsa.html'];
 
 function destinoDepoisDoLogin() {
   let pedido = '';
@@ -213,6 +213,10 @@ function showSuccess(name, isNew = false) {
     : `Que bom te ver, ${name}! 🌿`;
   overlay.classList.remove('hidden');
 
+  if (isNew && destinoDepoisDoLogin() === 'bolsa.html') {
+    irParaDestino('bolsa.html');
+    return;
+  }
   // For new accounts always go to onboarding; for existing check profile
   if (isNew) {
     document.getElementById('success-sub').textContent = 'Vamos personalizar seu inglês…';
@@ -405,7 +409,7 @@ async function forgotPassword() {
     const r = await fetch('/api/auth/magic-link', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, next: destinoDepoisDoLogin() === 'bolsa.html' ? '/bolsa.html' : undefined }),
     });
     const data = await r.json();
 

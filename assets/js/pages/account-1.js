@@ -19,9 +19,11 @@ Components.mount('footer-placeholder', Components.renderFooter());
 })();
 
 // ── Load plan ────────────────────────────────────────────────────────────
+let planoDaConta = null;
 function renderPlan() {
-  const plan = (Store.state?.planType || 'free').toLowerCase();
-  const expiresAt = Store.state?.planExpiresAt;
+  const plan = (planoDaConta?.plan || Store.state?.planType || 'free').toLowerCase();
+  const expiresAt = planoDaConta ? planoDaConta.planExpiresAt : Store.state?.planExpiresAt;
+  const bolsa = planoDaConta?.bolsa === true;
   const isPro   = plan === 'pro';
   const isSuper = plan === 'super';
   const isPaid  = isPro || isSuper;
@@ -53,7 +55,10 @@ function renderPlan() {
   // Status line
   let statusText = '';
   let statusColor = 'text-slate-500';
-  if (isPaid && expiresAt) {
+  if (bolsa) {
+    statusText = 'Bolsa até ' + new Date(expiresAt).toLocaleDateString('pt-BR') + ' · Sem renovação automática' +
+      (planoDaConta.planoBase !== 'free' ? ' · Sua assinatura ' + planoDaConta.planoBase + ' continua separada.' : '');
+  } else if (isPaid && expiresAt) {
     const d = new Date(expiresAt);
     const daysLeft = Math.ceil((d - Date.now()) / 86400000);
     if (daysLeft > 60) {
@@ -104,7 +109,12 @@ function renderPlan() {
   }).join('');
 
   // Action buttons
-  if (!isPaid) {
+  if (bolsa && planoDaConta.planoBase === 'free') {
+    const link = document.createElement('a');
+    link.href = 'landing.html#pricing';
+    link.textContent = 'Conhecer os planos para depois da bolsa →';
+    actions.replaceChildren(link);
+  } else if (!isPaid) {
     actions.innerHTML = `
       <a href="https://pay.kiwify.com.br/7HYhJgk" target="_blank"
          class="block text-center bg-gradient-to-r from-[#FF9F1C] to-orange-400 text-white font-black py-3.5 rounded-2xl hover:scale-[1.02] active:scale-95 transition-all shadow-lg shadow-orange-500/20">
@@ -197,6 +207,7 @@ async function forceSyncPlan() {
   icon.textContent = '⏳';
   if (typeof Store.syncPlanFromServer === 'function') {
     await Store.syncPlanFromServer({ force: true });
+    await atualizarPlanoDaConta();
     renderPlan();
     icon.textContent = '✓';
     setTimeout(() => { icon.textContent = '↻'; }, 1800);
@@ -440,7 +451,7 @@ function montarAulas(aulas) {
 // emailComprovado === false: campo ausente (servidor antigo) não mostra nada.
 function mostrarConfirmarEmail(email) {
   const card = document.getElementById('confirmar-email');
-  if (!card) return;
+  if (!card || !card.hidden) return;
   document.getElementById('confirmar-email-endereco').textContent = email;
   card.hidden = false;
   const btn = document.getElementById('confirmar-email-btn');
@@ -472,12 +483,18 @@ function mostrarConfirmarEmail(email) {
   if (location.hash === '#confirmar-email') card.scrollIntoView({ block: 'center' });
 }
 
-(function carregarConfirmarEmail() {
+function atualizarPlanoDaConta() {
   let session = null;
   try { session = JSON.parse(localStorage.getItem('capySession') || 'null'); } catch (e) {}
   if (!session || !session.id || session.id === 'guest' || !session.email) return;
-  fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' })
+  return fetch('/api/me', { credentials: 'same-origin', cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
-    .then(d => { if (d && d.emailComprovado === false) mostrarConfirmarEmail(String(session.email)); })
+    .then(d => {
+      if (!d) return;
+      planoDaConta = d;
+      renderPlan();
+      if (d.emailComprovado === false) mostrarConfirmarEmail(String(session.email));
+    })
     .catch(() => { /* sem o cartão: o resto da conta segue */ });
-})();
+}
+atualizarPlanoDaConta();

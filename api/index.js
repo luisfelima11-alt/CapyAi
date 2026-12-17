@@ -256,6 +256,7 @@ const RATE_LIMITS = {
     'extensao-traduzir': { free: 30, pro: 300, super: 600 },
     'extensao-salvar':   { free: 100, pro: 300, super: 300 },
     // Formulário de aula particular da landing (/api/lead): público, por IP.
+    bolsa:        { free: 12, pro: 12, super: 12 },
     lead:         { free:   5, pro:   5, super:   5 },
 };
 
@@ -268,13 +269,40 @@ const TRACK_EVENTS = new Set([
     'home_ligar', 'home_super', 'home_chat', 'home_curso', 'home_plano',
 ]);
 
+// A nota é informativa. A oferta é pela conclusão das dez questões, não por desempenho.
+const gabaritoBolsa = '1022020210';
+function validarBolsa(body) {
+    if (!body || typeof body.respostas !== 'string' || !/^[012]{10}$/.test(body.respostas)
+        || !['viagem','trabalho','conversa','estudos'].includes(body.objetivo)
+        || typeof body.autorizado !== 'boolean' || typeof body.particular !== 'boolean') return null;
+    const telefone = body.autorizado ? body.whatsapp || '' : '';
+    if (typeof telefone !== 'string' || (telefone && !/^(55)?[1-9][0-9]{9,10}$/.test(telefone))) return null;
+    const tag = v => typeof v === 'string' && /^[a-z0-9_-]{1,40}$/.test(v) ? v : '';
+    return {
+        p_acertos: [...gabaritoBolsa].filter((n,i) => n === body.respostas[i]).length,
+        p_objetivo: body.objetivo, p_particular: body.particular,
+        p_autorizado: body.autorizado, p_whatsapp: telefone,
+        p_origem: tag(body.origem) || 'direto', p_campanha: tag(body.campanha),
+    };
+}
+
+// Uma compra durante a bolsa tem precedência na cobrança. O acesso mantém o
+// maior dos dois benefícios até o fim da bolsa, sem modificar a assinatura.
+function acessoBolsa(row = {}, agora = Date.now()) {
+    const pago = ['pro','super'].includes(row.plan) &&
+        (!row.plan_expires_at || Date.parse(row.plan_expires_at) > agora);
+    const ativo = Date.parse(row.bolsa_ate) > agora;
+    if (ativo && !(pago && row.plan === 'super' &&
+        (!row.plan_expires_at || Date.parse(row.plan_expires_at) >= Date.parse(row.bolsa_ate)))) {
+        return { plan: 'super', planExpiresAt: row.bolsa_ate, bolsa: true };
+    }
+    return { plan: pago ? row.plan : 'free', planExpiresAt: row.plan_expires_at || null, bolsa: false };
+}
+
 async function getUserPlan(userId) {
     if (!userId) return 'free';
-    const rows = await sb(`/user_profiles?id=eq.${encodeURIComponent(userId)}&select=plan,plan_expires_at`);
-    const row = rows?.[0];
-    if (!row) return 'free';
-    if (row.plan_expires_at && new Date(row.plan_expires_at) < new Date()) return 'free';
-    return (row.plan === 'pro' || row.plan === 'super') ? row.plan : 'free';
+    const rows = await sb(`/user_profiles?id=eq.${encodeURIComponent(userId)}&select=plan,plan_expires_at,bolsa_ate`);
+    return acessoBolsa(rows?.[0]).plan;
 }
 
 function requestIp(req) {
@@ -1902,7 +1930,7 @@ async function provedoresLigados() {
 // Para onde o aluno vai depois de entrar pelo Google. Lista FECHADA, igual à
 // DESTINOS_DEPOIS_DO_LOGIN da página de login: aceitar qualquer `next` seria
 // redirecionamento aberto.
-const DESTINOS_OAUTH = ['/learn.html', '/admin.html', '/extensao.html', '/classes_diplomacy.html'];
+const DESTINOS_OAUTH = ['/learn.html', '/admin.html', '/extensao.html', '/classes_diplomacy.html', '/bolsa.html'];
 function destinoOAuth(valor) {
     const bruto = String(valor || '').trim();
     const caminho = caminhoInterno(bruto.startsWith('/') ? bruto : '/' + bruto);
@@ -3866,6 +3894,33 @@ module.exports = async (req, res) => {
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-CSRF-Token');
     if (req.method === 'OPTIONS') { assertOrigin(req); res.status(204).end(); return; }
+
+    if (req.method === 'POST' && url === '/api/bolsa') {
+        assertCsrf(req);
+        const identity = await requireAppUser(req, res);
+        if (!emailComprovado(identity.session.user)) {
+            res.status(403).json({ error: 'confirmar_email' }); return;
+        }
+        const dados = validarBolsa(await readBody(req));
+        if (!dados) { res.status(400).json({ error: 'prova_invalida' }); return; }
+        const limite = await checkRateLimit(req, 'bolsa', identity);
+        if (!limite.ok) { rateLimitedResponse(res, limite); return; }
+        const resultado = await sb('/rpc/ativar_bolsa_super', {
+            method: 'POST', body: JSON.stringify({ ...dados, p_conta: identity.appUserId }),
+        });
+        if (!resultado?.estado) throw new HttpError(503, 'bolsa_indisponivel', 'Tente novamente.');
+        res.status(200).json({ ...resultado, acertos: dados.p_acertos });
+        return;
+    }
+
+    if (req.method === 'GET' && url === '/api/admin/bolsas') {
+        assertLeituraDoProprioSite(req);
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const lista = await sb('/bolsas_super?select=conta,inicio,fim,acertos,objetivo,particular,autorizado,origem,campanha,contato,compra_em,accounts(name)&order=inicio.desc&limit=1000');
+        if (!Array.isArray(lista)) throw new HttpError(503, 'bolsa_indisponivel', 'Tente novamente.');
+        res.status(200).json({ lista });
+        return;
+    }
 
     // Supabase Auth BFF: tokens remain in HttpOnly cookies.
     if (req.method === 'POST' && url === '/api/auth/login') {
@@ -6192,7 +6247,7 @@ Respond ONLY with valid JSON, no markdown:
     // addresses have accounts.
     if (req.method === 'POST' && url === '/api/auth/magic-link') {
         assertOrigin(req);
-        const { email } = await readBody(req);
+        const { email, next, prova, origem, campanha } = await readBody(req);
         const norm = String(email || '').toLowerCase().trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(norm)) {
             throw new HttpError(400, 'invalid_email', 'A valid email is required.');
@@ -6201,7 +6256,12 @@ Respond ONLY with valid JSON, no markdown:
         if (!limited.ok) { rateLimitedResponse(res, limited); return; }
 
         const appOrigin = String(process.env.APP_ORIGIN || 'https://www.capyenglish.com.br').replace(/\/$/, '');
-        const nextPath = '/learn.html';
+        // O link pode abrir em outro navegador. Transfere só as escolhas e tags limitadas,
+        // nunca dados de contato, permissão de marketing ou um destino arbitrário.
+        const tagBolsa = v => typeof v === 'string' && /^[a-z0-9_-]{1,40}$/.test(v) ? v : '';
+        const voltaBolsa = typeof prova === 'string' && /^[012]{10}$/.test(prova)
+            ? '#prova=' + prova + '.' + tagBolsa(origem) + '.' + tagBolsa(campanha) : '';
+        const nextPath = next === '/bolsa.html' ? '/bolsa.html' + voltaBolsa : '/learn.html';
 
         // ── Só quem JÁ tem conta recebe link (decisão do Luis, 23/set) ────────
         // O generate_link do tipo magiclink CRIA usuário no Auth para qualquer
@@ -6364,24 +6424,19 @@ Respond ONLY with valid JSON, no markdown:
 
     // GET /api/me?userId=xxx → returns subscription/plan info
     // Used by frontend to gate Pro/Super features in real time.
-    // Cache: private 60s (don't broadcast plan to CDN, but allow short browser cache).
+    // Não reutilizar o plano anterior após uma ativação.
     if (req.method === 'GET' && url.startsWith('/api/me')) {
         const identity = await requireAppUser(req, res);
-        const rows = await sbUser(identity, `/user_profiles?id=eq.${encodeURIComponent(identity.appUserId)}&select=plan,plan_expires_at`);
-        const row = rows?.[0] || {};
-        // Default to 'free' if no row or plan column doesn't exist yet
-        const plan = (row.plan === 'pro' || row.plan === 'super') ? row.plan : 'free';
-        // If plan expired, downgrade to free
-        let effectivePlan = plan;
-        if (plan !== 'free' && row.plan_expires_at) {
-            if (new Date(row.plan_expires_at) < new Date()) effectivePlan = 'free';
-        }
+        const rows = await sbUser(identity, `/user_profiles?id=eq.${encodeURIComponent(identity.appUserId)}&select=plan,plan_expires_at,bolsa_ate`);
+        const acesso = acessoBolsa(rows?.[0]);
+        const effectivePlan = acesso.plan;
         // A home mostra "1ª ligação: 3 min grátis" ou o convite ao Super.
         const vozTeste = effectivePlan === 'super' ? null : await estadoTesteDeVoz(identity.appUserId);
-        res.setHeader('Cache-Control', 'private, max-age=60');
+        res.setHeader('Cache-Control', 'private, no-store');
         res.status(200).json({
-            plan: effectivePlan,
-            planExpiresAt: row.plan_expires_at || null,
+            ...acesso,
+            planoBase: ['pro','super'].includes(rows?.[0]?.plan) &&
+                (!rows[0].plan_expires_at || Date.parse(rows[0].plan_expires_at)>Date.now()) ? rows[0].plan : 'free',
             vozTeste,
             emailComprovado: emailComprovado(identity.session?.user),
         });
@@ -8756,6 +8811,7 @@ Rules:
 
 // Pure helpers, exposed for tests only (tests/security.test.js and others).
 module.exports._internos = {
+    acessoBolsa, validarBolsa,
     corpoElevenLabs, vozElevenLabs,
     caminhoInterno, textoLivreParaPrompt, listaParaPrompt, limparCorpoIa, senhaVazada, rateLimitedResponse,
     buscarJsonExterno, checkRateLimit, icsDaAgenda,

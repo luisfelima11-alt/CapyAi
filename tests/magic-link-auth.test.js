@@ -245,6 +245,16 @@ test('PKCE callback exchanges the exact fallback verifier and returns HttpOnly s
 // 07/dez/2026 (caso do Jadson): o GET do link gastava o token na hora, sem toque
 // (robô de prévia do WhatsApp incluído), e o link vencido mostrava um JSON técnico.
 const FORM = { 'content-type': 'application/x-www-form-urlencoded' };
+test('bolsa: o link retoma respostas válidas e só aceita o destino fixo', async () => {
+  for (const next of ['/bolsa.html','//example.test']) {
+    const h = harness();
+    uniformSuccess(await h.call({body:{email:EMAIL,next,prova:'1022020210',origem:'instagram',campanha:'invalida&outra'}}));
+    const mail = h.calls.find(call => call.url.hostname === 'api.resend.com');
+    const link = new URL(mail.body.html.match(/href="([^"]+)"/)[1]);
+    assert.equal(link.searchParams.get('next'), next === '/bolsa.html' ? '/bolsa.html#prova=1022020210.instagram.' : '/learn.html');
+  }
+});
+
 const CORPO_LINK = 'token_hash=mock-hashed-token&type=magiclink&next=%2Flearn.html';
 
 test('GET do link de acesso NAO gasta o token: so mostra o botao Entrar', { timeout: 5_000 }, async () => {

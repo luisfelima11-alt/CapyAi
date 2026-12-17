@@ -1203,6 +1203,7 @@ Rules: keep every reply under 2 sentences; use beginner ${targetLanguage}; alway
     // Espelha a rota "^/$" do vercel.json — a raiz serve a página de vendas.
     // Espelha as rotas curtas do vercel.json (/ → landing, /apresentacao).
     const relativePath = urlPathname === '/' ? 'landing.html'
+        : /^\/bolsa\/?$/.test(urlPathname) ? 'bolsa.html'
         : /^\/apresentacao\/?$/.test(urlPathname) ? 'apresentacao.html'
         : urlPathname.replace(/^\/+/, '');
     const segments = relativePath.split('/').filter(Boolean);

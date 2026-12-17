@@ -1166,6 +1166,69 @@ const AULAS = typeof window.CapyAdminAulas === 'function'
   : null;
 if (AULAS) { Object.assign(TITULOS, AULAS.titulos); Object.assign(TELAS, AULAS.telas); }
 
+// Bolsas ficam separadas de vendas e cortesias. Contato só pelo CRM autorizado.
+TITULOS.bolsas = 'Bolsas Super';
+TELAS.bolsas = async function telaBolsas() {
+  const alvo = 'secao-bolsas';
+  carregando(alvo);
+  try {
+    const { lista } = await api('/api/admin/bolsas');
+    if (!aindaEm('bolsas')) return;
+    const ativa = b => Date.parse(b.fim) > Date.now();
+    // Sugestões de acompanhamento manual, sem enviar mensagens automaticamente.
+    function pauta(b) {
+      if (!b.autorizado || b.compra_em || !b.contato) return '';
+      const dia = Math.floor((Date.parse(hojeISO()) - Date.parse(new Date(b.inicio).toLocaleDateString('en-CA',{timeZone:FUSO}))) / 86400000);
+      return ({ 0:'Dar boas-vindas', 1:'Perguntar sobre a primeira aula', 3:'Incentivar a sequência',
+        7:'Revisar o progresso', 10:b.particular ? 'Oferecer aula experimental' : 'Perguntar sobre dúvidas',
+        15:'Conversar sobre o progresso', 21:'Apresentar planos', 25:'Lembrar a data de término',
+        29:'Convidar a continuar', 30:'Conferir o fim da bolsa e oferecer os planos' })[dia] || '';
+    }
+    const filtros = {
+      'Acompanhar hoje': pauta,
+      Todas: () => true,
+      Vigentes: ativa,
+      'Contato autorizado': b => b.autorizado,
+      'Particulares com autorização': b => b.particular && b.autorizado,
+      'Compra posterior': b => b.compra_em,
+    };
+    const seletor = el('select', { 'aria-label':'Filtrar bolsas' },
+      Object.keys(filtros).map(text => el('option', { text })));
+    seletor.value = 'Todas';
+    const busca = el('input', { type:'search', placeholder:'Aluno, origem ou campanha', 'aria-label':'Buscar bolsa' });
+    const linhas = el('div', { class:'bloco' });
+    const total = el('p', { class:'secao__sub' });
+    function atualizar() {
+      const termo = busca.value.trim().toLowerCase();
+      const itens = lista.filter(filtros[seletor.value]).filter(b =>
+        [b.accounts?.name,b.origem,b.campanha,b.objetivo].join(' ').toLowerCase().includes(termo));
+      const compras = itens.filter(b => b.compra_em).length;
+      total.textContent = 'Ativações • ' + itens.length + ' · No prazo • ' + itens.filter(ativa).length +
+        ' · Contatos autorizados • ' + itens.filter(b => b.autorizado).length + ' · Compras posteriores • ' + compras +
+        (itens.length ? ' (' + Math.round(compras * 100 / itens.length) + '%)' : '');
+      linhas.replaceChildren(...itens.map(b => el('div', { class:'linha' },
+        el('div', { class:'linha__texto' },
+          el('a', { class:'linha__titulo', href:'#aluno/' + encodeURIComponent(b.conta), text:b.accounts?.name || 'Aluno' }),
+          el('span', { class:'linha__sub', text:[b.acertos + '/10',b.objetivo,b.origem,b.campanha].filter(Boolean).join(' · ') }),
+          el('span', { class:'linha__sub', text:dataLonga(b.inicio) + ' a ' + dataLonga(b.fim) +
+            (ativa(b) ? ' · Vigente' : ' · Encerrada') + (b.compra_em ? ' · Compra em ' + dataLonga(b.compra_em) : '') }),
+          pauta(b) ? el('strong', { class:'linha__sub', text:'Hoje • ' + pauta(b) }) : null,
+          el('span', { class:'linha__sub', text:(b.particular ? 'Interesse em particular · ' : '') +
+            (b.autorizado ? 'Contato autorizado' : 'Sem autorização de contato') })),
+        b.autorizado && b.contato ? el('a', { class:'botao botao--pequeno', href:'#lead/' + encodeURIComponent(b.contato), text:'Ver lead' }) : null)));
+      if (!itens.length) linhas.append(el('p', { class:'vazio', text:'Nenhuma bolsa nesta seleção.' }));
+    }
+    busca.oninput = seletor.onchange = atualizar;
+    atualizar();
+    montar(alvo, el('div', { class:'bloco__topo' }, el('h2', { text:'Bolsas de 30 dias' }),
+      el('a', { href:'/bolsa?utm_source=instagram&utm_campaign=bolsa_super', target:'_blank', rel:'noopener', text:'Abrir prova' })),
+      el('button', { type:'button', class:'botao', text:'Copiar link para o Instagram',
+        onclick:async () => toast(await copiar(location.origin + '/bolsa?utm_source=instagram&utm_campaign=bolsa_super') ? 'Link copiado.' : 'Abra a prova e copie o endereço.') }),
+      el('div', { class:'campo' }, busca, seletor), total,
+      el('p', { class:'nota-meta', text:'Até 1.000 ativações recentes. Compra posterior indica registro da Kiwify, sem atribuir a venda à campanha.' }), linhas);
+  } catch (erro) { if (aindaEm('bolsas')) mostrarErro(alvo, erro, telaBolsas); }
+};
+
 // ── Boot ───────────────────────────────────────────────────────────────────
 Auth.ready().then(user => {
   if (!user || user.role === 'guest') showGate('deslogado');
