@@ -178,7 +178,7 @@ body.lg-home {
 
 /* ── Botão do meio: ligar para a Yara (redesign aprovado em 16/dez/2026).
       Bola rosa que sobe da barra; a barra deixa de cortar o que passa da borda. */
-.lg-barra:has(.lg-ligar) { overflow: visible; }
+.lg-barra:has(.lg-ligar), .lg-barra.lg-com-ligar { overflow: visible; }
 .lg-barra button.lg-ligar {
     background: transparent !important; box-shadow: none !important;
     color: var(--lg-rosa) !important; margin-top: -30px;

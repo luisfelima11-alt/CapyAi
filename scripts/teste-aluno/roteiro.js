@@ -107,15 +107,15 @@ let problemas = [];
     await page.waitForURL(u => !/4_Login/.test(String(u)), { timeout: 10000 });
     await page.waitForLoadState('load'); await page.waitForTimeout(1200);
   });
-  for (const [rotulo, re] of [['Início', /6_Home_Forest_Expedition/], ['Trilha', /learn\.html/], ['Cursos', /classes\.html/], ['Jogos', /5_Game_Pavilion_Forest_Edition/]]) {
+  for (const [rotulo, re] of [['Início', /6_Home_Forest_Expedition/], ['Trilha', /learn\.html/], ['Cursos', /classes\.html/]]) {
     await etapa(`barra de baixo: ${rotulo}`, async () => {
       await tocar(naBarra(rotulo));
       await page.waitForURL(re, { timeout: 8000 });
       await page.waitForLoadState('load'); await page.waitForTimeout(1200);
     });
   }
-  await etapa('barra de baixo: Mais', async () => {
-    await tocar(naBarra('Mais'));
+  await etapa('barra de baixo: Explorar', async () => {
+    await tocar(naBarra('Explorar'));
     await page.waitForTimeout(500);
   });
   await etapa('trilha: abrir o Dia 1 da lição 1', async () => {

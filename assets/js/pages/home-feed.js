@@ -72,7 +72,7 @@
         { q: '"pretend" quer dizer "pretender".', v: false, why: '"pretend" é fingir. Pretender é "intend".' },
         { q: '"deadline" quer dizer "prazo".', v: true, why: '"deadline" é o prazo final de uma tarefa.' },
         { q: '"push" quer dizer "puxar".', v: false, why: '"push" é empurrar. Puxar é "pull".' },
-        { q: '"library" quer dizer "biblioteca".', v: true, why: 'Isso! Livraria é "bookstore".' },
+        { q: '"library" quer dizer "biblioteca".', v: true, why: '"library" é biblioteca. Livraria é "bookstore".' },
     ];
     const CURSOS = [
         { em: '🌍', nome: 'English for Diplomacy', sub: 'Novo · A1+ → B1', img: 'assets/img/diplomacy01-dialogue.jpg', href: 'classes_diplomacy.html' },
@@ -306,7 +306,6 @@
         const premio = el('button', { type: 'button', class: 'lg-botao lg-rosa w-full mt-4', text: 'Pegar meu prêmio · +50 XP' });
         const seguir = el('button', { type: 'button', class: 'lg-botao lg-claro w-full mt-3', text: 'Continuar praticando' });
         const recado = el('p', { class: 'text-sm lg-sub mt-3', text: 'Feed novo amanhã. Quer seguir mais um pouco?' });
-        if (ler(chave)) premio.replaceWith(el('span'));
         premio.addEventListener('click', () => {
             if (ler(chave)) return;
             gravar(chave, '1');
@@ -324,7 +323,9 @@
             el('img', { src: 'yara-streak.jpg', alt: 'A Yara comemora com os braços para cima', class: 'w-32 h-32 rounded-[28px] object-cover mx-auto', loading: 'lazy' }),
             el('h2', { class: 'text-[26px] font-extrabold mt-3', text: 'Você fechou o dia!' }),
             el('p', { class: 'lg-sub', text: `${META} cartões hoje. Mandou bem.` }),
-            premio, recado, seguir);
+            // Quem já pegou o prêmio hoje vê o recado no lugar do botão.
+            ler(chave) ? el('p', { class: 'font-extrabold mt-4 text-pink-200', text: 'Prêmio de hoje já pego ✓' }) : premio,
+            recado, seguir);
         $('feed-mais').appendChild(caixa);
         desenharMeta();
     }
