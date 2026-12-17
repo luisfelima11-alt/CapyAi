@@ -429,7 +429,7 @@ ${patternCardsHtml}
 <script src="components.js?v=seg8"></script>
 <script>window.YARA_WIDGET={lang:'fr',lessonTitle:${JSON.stringify(l.title)},lessonNum:${l.num}};</script>
 <script src="tts-fr.js?v=fr2"></script>
-<script src="yara-widget.js?v=yw11"></script>
+<script src="yara-widget.js?v=yw12"></script>
 <script src="vocab-focus.js?v=vf3"></script>
 <script src="listening-lab.js?v=som1"></script>
 <script src="self-study.js?v=ss4"></script>
