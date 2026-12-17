@@ -307,9 +307,27 @@ test('mapas da Trilha não mostram atalhos flutuantes; a lição mantém chat e 
   await expect(page.locator('#yw-board')).toHaveCount(1);
 });
 
-test('Dia 2: o erro no Scramble não some antes da tentativa seguinte', async ({ page }) => {
+test('Dia 2 da Aula 1: completa as lacunas tocando nas opções, sem teclado', async ({ page }) => {
   await preparar(page);
   await page.goto('/lessons.html?lesson=1&mini=2&guided=1');
+  const painel = page.locator('#panel-typing');
+  const opcoes = painel.getByRole('group', { name: 'Opções de resposta' });
+  await expect(painel.getByText('I need ___ water.', { exact: true })).toBeVisible();
+  await expect(painel.getByText('Preciso de mais água.', { exact: true })).toBeVisible();
+  await expect(opcoes.getByRole('button')).toHaveCount(3);
+  await expect(painel.getByRole('textbox')).toHaveCount(0);
+  await opcoes.getByRole('button', { name: 'some', exact: true }).click();
+  await expect(painel.locator('#type-cloze-feedback')).toHaveText('Tente outra opção.');
+  expect(await page.evaluate(() => getLessonProgress(1).xpEarned)).toBe(0);
+  await opcoes.getByRole('button', { name: 'more', exact: true }).click();
+  await expect(painel.locator('#type-cloze-feedback')).toHaveText('I need more water.');
+  await expect(painel.getByText('2 / 15', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => getLessonProgress(1).xpEarned)).toBe(8);
+});
+
+test('Dia 2: o erro no Scramble não some antes da tentativa seguinte', async ({ page }) => {
+  await preparar(page);
+  await page.goto('/lessons.html?lesson=4&mini=2&guided=1');
   const painel = page.locator('#panel-scramble');
   const dica = painel.getByRole('button', { name: /Hint/ });
   await dica.click();

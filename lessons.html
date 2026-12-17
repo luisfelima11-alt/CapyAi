@@ -404,7 +404,7 @@ async function garantirLicao(id) {
   const custom = (window.Store && Store.state && Store.state.customLessons || []).find(l => l.id === id);
   if (custom) { LICOES_CARREGADAS.set(id, custom); return custom; }
   try {
-    const r = await fetch('data/lessons/' + id + '.json?v=fr1');
+    const r = await fetch('data/lessons/' + id + '.json?v=' + (Number(id) === 1 ? 'cloze2' : 'fr1'));
     if (!r.ok) return null;
     const licao = await r.json();
     LICOES_CARREGADAS.set(id, licao);
@@ -1662,7 +1662,7 @@ function showGameStep() {
   // currentLesson.vocab. O turco já fazia assim (startTurkishGame).
   // O id da lição escolhe qual, para o dia 2 não ser sempre igual.
   const JOGOS_DA_LICAO = ['speed', 'scramble', 'typing'];
-  let jogo = JOGOS_DA_LICAO[Number(currentLesson.id) % JOGOS_DA_LICAO.length];
+  let jogo = usesTypingCloze() ? 'typing' : JOGOS_DA_LICAO[Number(currentLesson.id) % JOGOS_DA_LICAO.length];
   // scramble precisa de palavras de uma só palavra e 3+ letras; se a lição
   // não tiver nenhuma, o painel ficaria vazio.
   if (jogo === 'scramble' && !getScrambleWords().length) jogo = 'speed';
@@ -2949,12 +2949,71 @@ function renderListenFinish(concluiuAgora = false) {
 // dar dica e saber quando acabou têm que olhar a MESMA lista: antes o
 // checkTyping e o useTypeHint liam currentLesson.vocab na ordem original e
 // cobravam outra palavra ("Informação" na tela, "water" como resposta).
+function usesTypingCloze() {
+  const clozes = currentLesson?.typingCloze;
+  return GUIDED_MODE && miniNum === 2 && _lessonLanguage() === 'en' && Array.isArray(clozes) && clozes.length > 0 && clozes.every(card =>
+    Array.isArray(card.choices) && card.choices.length === 3 && card.choices.includes(card.answer));
+}
+function clozeText(value) {
+  return String(value).replace(/[&<>]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[char]);
+}
+function renderClozeChoices() {
+  const cards = currentLesson.typingCloze;
+  const card = cards[typeIdx];
+  document.getElementById('panel-typing').innerHTML = `
+    <div class="space-y-4">
+      <div class="flex justify-between text-xs font-bold text-slate-600"><span>${typeIdx + 1} / ${cards.length}</span><span>${typeScore} corretas</span></div>
+      <div class="bg-gradient-to-br from-cyan-50 to-blue-50 rounded-3xl border border-cyan-100 p-5 text-center">
+        <h3 id="cloze-question" tabindex="-1" class="text-xs font-bold text-cyan-700 uppercase tracking-wide mb-2">Complete a frase em inglês</h3>
+        <p lang="en" class="font-headline text-3xl font-extrabold text-navy mb-1">${clozeText(card.prompt)}</p>
+        <p class="text-sm text-slate-600">${clozeText(card.cue)}</p>
+      </div>
+      <div id="cloze-choices" class="grid gap-2" aria-label="Opções de resposta" role="group">
+        ${card.choices.map((choice, i) => `<button type="button" lang="en" onclick="chooseCloze(${i},this)" class="w-full min-h-[48px] px-4 py-3 rounded-2xl bg-white border-2 border-cyan-200 text-navy font-bold focus-visible:ring-2 focus-visible:ring-cyan-500 disabled:opacity-60">${clozeText(choice)}</button>`).join('')}
+      </div>
+      <p id="type-cloze-feedback" class="min-h-8 text-center text-sm font-bold" role="status"></p>
+    </div>`;
+}
+function chooseCloze(index, button) {
+  if (typeChecked || !usesTypingCloze()) return;
+  const lesson = currentLesson;
+  const idx = typeIdx;
+  const card = lesson.typingCloze[idx];
+  const choice = card?.choices[index];
+  const feedback = document.getElementById('type-cloze-feedback');
+  if (!choice || !feedback || !button || button.disabled || !button.closest('#cloze-choices')) return;
+  const vocabCard = lesson.vocab.find(v => v.en.toLowerCase() === card.answer.toLowerCase()) || { en: card.answer, pt: card.cue };
+  if (choice !== card.answer) {
+    button.disabled = true;
+    button.classList.add('border-red-400');
+    feedback.textContent = 'Tente outra opção.';
+    recordWeakWord(lesson.id, vocabCard, 'typing');
+    return;
+  }
+  typeChecked = true;
+  typeScore++;
+  addXPToProgress(lesson.id, 8);
+  removeWeakWord(lesson.id, vocabCard.en);
+  document.querySelectorAll('#cloze-choices button').forEach(el => { el.disabled = true; });
+  button.classList.add('border-emerald-500', 'bg-emerald-50');
+  feedback.lang = 'en';
+  feedback.textContent = card.prompt.replace('___', card.answer);
+  setTimeout(() => {
+    if (currentLesson !== lesson || typeIdx !== idx || !usesTypingCloze()) return;
+    typeChecked = false;
+    typeIdx++;
+    if (typeIdx >= lesson.typingCloze.length) typeDone = true;
+    renderTyping();
+    document.getElementById('cloze-question')?.focus({ preventScroll: true });
+  }, 1350);
+}
 function typingVocab() {
   return shuffledVocab.length ? shuffledVocab : currentLesson.vocab;
 }
 function renderTyping() {
-  const vocab = typingVocab();
   if (typeDone) { renderTypingFinish(); return; }
+  if (usesTypingCloze()) { renderClozeChoices(); return; }
+  const vocab = typingVocab();
   const card = vocab[typeIdx];
   const isEnToPt = typeMode === 'en-to-pt';
   const prompt = isEnToPt ? card.en : card.pt;
@@ -3091,14 +3150,15 @@ function useTypeHint() {
   input.focus();
 }
 function renderTypingFinish() {
-  const total = typingVocab().length;
+  const isCloze = usesTypingCloze();
+  const total = isCloze ? currentLesson.typingCloze.length : typingVocab().length;
   const pct   = Math.round((typeScore / total) * 100);
   const stars  = pct === 100 ? 3 : pct >= 70 ? 2 : 1;
   markToolDone(currentLesson.id, 'typing', stars);
   document.getElementById('panel-typing').innerHTML = `
     <div class="text-center bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
       <div class="text-5xl mb-3">${pct===100?'🎉':pct>=70?'⌨️':'💪'}</div>
-      <h3 class="font-headline text-2xl font-extrabold text-navy mb-1">Typing Concluído!</h3>
+      <h3 class="font-headline text-2xl font-extrabold text-navy mb-1">${isCloze ? 'Frases concluídas!' : 'Typing Concluído!'}</h3>
       <p class="text-slate-500 mb-4">${typeScore} / ${total} corretas · ${pct}%</p>
       <div class="flex justify-center gap-2 mb-5">${[1,2,3].map(i=>`<span class="text-4xl">${i<=stars?'⭐':'☆'}</span>`).join('')}</div>
       <div class="flex gap-3 justify-center">
