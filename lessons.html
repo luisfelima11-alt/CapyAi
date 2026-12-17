@@ -2960,23 +2960,19 @@ function clozeText(value) {
 function renderClozeChoices() {
   const cards = currentLesson.typingCloze;
   const card = cards[typeIdx];
-  // Visual do design system da Capy: cartão branco sem borda, rosa como destaque
-  // e opções em pílula (sem as cores ciano, que não existem no resto do site).
+  // Mesmo visual do exercício A da trilha (quiz): cartão navy, opções com letra e
+  // retorno verde ou laranja. O ciano do primeiro rascunho não existia no site.
   document.getElementById('panel-typing').innerHTML = `
-    <div class="space-y-4">
-      <div class="flex justify-between items-center text-xs font-bold text-slate-500"><span>${typeIdx + 1} / ${cards.length}</span><span class="text-[#2E8B57]">${typeScore} corretas</span></div>
-      <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden" aria-hidden="true">
-        <div class="h-full bg-pink-500 rounded-full transition-all duration-300" style="width:${(typeIdx / cards.length) * 100}%"></div>
+    <div class="exa">
+      <div class="exa-topo"><span>${typeIdx + 1} / ${cards.length}</span><span class="exa-chip">✓ ${typeScore} corretas</span></div>
+      <div class="exa-barra" aria-hidden="true"><i style="width:${(typeIdx / cards.length) * 100}%"></i></div>
+      <h3 id="cloze-question" tabindex="-1" class="exc-dica">Complete a frase em inglês</h3>
+      <p lang="en" class="exa-pergunta" style="margin-bottom:4px">${clozeText(card.prompt)}</p>
+      <p style="margin:0 2px 14px;font-size:14px;font-weight:600;color:#a9bdd6">${clozeText(card.cue)}</p>
+      <div id="cloze-choices" class="exa-opcoes" aria-label="Opções de resposta" role="group">
+        ${card.choices.map((choice, i) => `<button type="button" lang="en" onclick="chooseCloze(${i},this)" class="choice-btn exa-op">${clozeText(choice)}</button>`).join('')}
       </div>
-      <div class="bg-white rounded-[2rem] px-5 py-7 text-center shadow-[0_16px_40px_-18px_rgba(0,31,63,0.18)]">
-        <h3 id="cloze-question" tabindex="-1" class="text-[11px] font-extrabold text-pink-500 uppercase tracking-[0.08em] mb-3">Complete a frase em inglês</h3>
-        <p lang="en" class="font-headline text-[1.75rem] leading-tight font-extrabold text-navy tracking-[-0.02em] mb-2">${clozeText(card.prompt)}</p>
-        <p class="text-sm text-slate-500 leading-relaxed">${clozeText(card.cue)}</p>
-      </div>
-      <div id="cloze-choices" class="grid gap-2.5" aria-label="Opções de resposta" role="group">
-        ${card.choices.map((choice, i) => `<button type="button" lang="en" onclick="chooseCloze(${i},this)" class="cloze-opt w-full min-h-[52px] px-5 py-3 rounded-full bg-white shadow-[0_8px_24px_-14px_rgba(0,31,63,0.25)] text-navy font-bold transition-all hover:bg-pink-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 disabled:cursor-default disabled:opacity-60">${clozeText(choice)}</button>`).join('')}
-      </div>
-      <p id="type-cloze-feedback" class="min-h-8 text-center text-sm font-bold text-navy" role="status"></p>
+      <p id="type-cloze-feedback" role="status"></p>
     </div>`;
 }
 function chooseCloze(index, button) {
@@ -2990,9 +2986,8 @@ function chooseCloze(index, button) {
   const vocabCard = lesson.vocab.find(v => v.en.toLowerCase() === card.answer.toLowerCase()) || { en: card.answer, pt: card.cue };
   if (choice !== card.answer) {
     button.disabled = true;
-    button.classList.remove('bg-white', 'hover:bg-pink-50');
-    button.classList.add('bg-[#ffdad6]', 'text-[#93000a]', 'line-through');
-    feedback.className = 'min-h-8 text-center text-sm font-bold text-[#ba1a1a]';
+    button.classList.add('wrong');
+    feedback.className = 'exa-fb quase';
     feedback.textContent = 'Tente outra opção.';
     recordWeakWord(lesson.id, vocabCard, 'typing');
     return;
@@ -3002,9 +2997,8 @@ function chooseCloze(index, button) {
   addXPToProgress(lesson.id, 8);
   removeWeakWord(lesson.id, vocabCard.en);
   document.querySelectorAll('#cloze-choices button').forEach(el => { el.disabled = true; });
-  button.classList.remove('bg-white', 'hover:bg-pink-50', 'disabled:opacity-60');
-  button.classList.add('bg-[#2E8B57]', 'text-white');
-  feedback.className = 'min-h-8 text-center text-base font-extrabold text-[#2E8B57]';
+  button.classList.add('correct');
+  feedback.className = 'exa-fb certo';
   feedback.lang = 'en';
   feedback.textContent = card.prompt.replace('___', card.answer);
   setTimeout(() => {
