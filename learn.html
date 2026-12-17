@@ -22,15 +22,16 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"/>
-  <script src="capy-skins.js?v=skins1"></script>
+  <script src="capy-skins.js?v=skins2"></script>
 <script src="auth-secure.js?v=cad1"></script>
   <script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
-  <script src="badge-toast.js?v=yn1" defer></script>
+  <script src="badge-toast.js?v=bt3" defer></script>
   <script src="levelup-overlay.js?v=yn1"></script>
   <script src="components.js?v=seg9"></script>
   <script src="lessons_tr_data.js?v=tr2"></script>
   <script src="trail-language-catalog.js?v=esit2"></script>
+  <link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg/>
   <script>
     tailwind.config = {
       darkMode:'class',
@@ -73,12 +74,13 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
 <script src="analytics.js?v=ga1" defer></script>
 </head>
-<body class="bg-navy text-white min-h-screen">
+<body class="lg-home text-white min-h-screen">
+<div class="lg-fundo" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <div id="top-nav-placeholder"></div>
 <div id="side-nav-placeholder"></div>
 
-<main class="md:pl-32 pt-24 pb-32 px-4 max-w-2xl mx-auto">
+<main class="relative z-10 md:pl-32 pt-24 pb-36 px-4 max-w-2xl mx-auto">
 
   <!-- ── HEADER ─────────────────────────────────────────── -->
   <div class="fade-up mb-8">
@@ -88,7 +90,7 @@
         <span id="level-emoji" class="text-xl inline-flex items-center">🌱</span>
         <span id="level-name" class="font-black text-sm text-white">Starter Level</span>
       </div>
-      <a id="trail-placement-link" href="placement_test.html" class="text-slate-500 hover:text-slate-300 text-xs underline">Retake test →</a>
+      <a id="trail-placement-link" href="placement_test.html" class="text-slate-300 hover:text-white text-xs font-semibold underline">Retake test →</a>
     </div>
 
     <!-- Continue CTA / Hero -->
@@ -165,10 +167,10 @@
 
     <div class="flex items-end justify-between mb-1">
       <div class="flex items-center gap-3">
-        <img src="yara.png?v=3" alt="Yara" class="w-12 h-12 rounded-full object-cover border-2 border-pink-400/60 shadow-lg shadow-pink-500/20"/>
+        <img src="yara-avatar.png?v=4" alt="Yara" class="w-12 h-12 rounded-full object-cover border-2 border-pink-400/70 shadow-lg shadow-pink-500/25"/>
         <h1 class="font-black text-2xl text-white">Your Learning Path</h1>
       </div>
-      <span id="trail-progress-label" class="text-slate-500 text-xs font-bold">0 / 24 done</span>
+      <span id="trail-progress-label" class="text-slate-300 text-xs font-extrabold">0 / 24 done</span>
     </div>
 
     <!-- Language toggle -->
@@ -187,6 +189,7 @@
         <li><a class="inline-flex min-h-10 items-center rounded-xl bg-white/10 px-3 py-2 hover:bg-white/20" href="learn_gpstronic.html">GPS Tronic</a></li>
         <li><a class="inline-flex min-h-10 items-center rounded-xl bg-white/10 px-3 py-2 hover:bg-white/20" href="learn_med.html">Medical English</a></li>
         <li><a class="inline-flex min-h-10 items-center rounded-xl bg-white/10 px-3 py-2 hover:bg-white/20" href="learn_interview.html">Entrevista de emprego</a></li>
+        <li><a class="inline-flex min-h-10 items-center rounded-xl bg-white/10 px-3 py-2 hover:bg-white/20" href="learn_fr.html">🇫🇷 Francês (por blocos)</a></li>
       </ul>
     </details>
     <!-- Free plan banner -->
@@ -200,10 +203,10 @@
       </button>
     </div>
     <!-- overall progress bar -->
-    <div class="bg-white/8 rounded-full h-1.5 mb-2 overflow-hidden">
+    <div class="bg-white/10 rounded-full h-2 mb-2 overflow-hidden">
       <div id="trail-progress-bar" class="h-full bg-gradient-to-r from-pink-500 to-pink-400 rounded-full transition-all" style="width:0%"></div>
     </div>
-    <p class="text-slate-500 text-xs">You can start any lesson and go at your own pace.</p>
+    <p class="text-slate-300 text-xs font-medium">Você pode começar por qualquer aula e seguir no seu ritmo.</p>
   </div>
 
   <!-- ── TRAIL ──────────────────────────────────────────── -->
@@ -2147,15 +2150,15 @@ function renderTrail() {
       const nextUnlocked = hasNext ? isMiniUnlocked(chMinis[i+1].lessonId, chMinis[i+1].miniNum) : false;
 
       const lineColor = (done && nextDone)
-        ? 'rgba(74,222,128,0.6)'
-        : (done || nextUnlocked)
-          ? 'rgba(236,72,153,0.5)'
-          : 'rgba(255,255,255,0.08)';
+        ? 'rgba(52,211,153,0.65)'
+        : (done || isTarget)
+          ? 'rgba(244,114,182,0.5)'
+          : 'rgba(255,255,255,0.14)';
 
       let nodeClass = 'lesson-node w-[72px] h-[72px] rounded-2xl flex flex-col items-center justify-center relative shadow-xl select-none ';
-      if (done)         nodeClass += 'bg-gradient-to-br from-green-400 to-emerald-600 border-4 border-green-300 cursor-pointer';
-      else if (current) nodeClass += 'bg-gradient-to-br from-pink-500 to-rose-600 border-4 border-pink-300 cursor-pointer' + (isTarget ? ' node-current' : '');
-      else if (unlocked)nodeClass += 'bg-white/10 border-2 border-white/25 hover:bg-white/18 cursor-pointer';
+      if (done)         nodeClass += 'bg-gradient-to-br from-emerald-400 to-green-600 border-4 border-emerald-300 cursor-pointer shadow-emerald-500/25';
+      else if (isTarget) nodeClass += 'bg-gradient-to-br from-pink-500 to-rose-600 border-4 border-pink-300 cursor-pointer node-current shadow-pink-500/40';
+      else if (unlocked) nodeClass += 'bg-white/[0.08] border border-white/20 hover:bg-white/[0.16] hover:border-pink-400/50 cursor-pointer backdrop-blur-md';
       else              nodeClass += 'bg-white/4 border border-white/8 opacity-50 cursor-pointer hover:opacity-70 transition-opacity';
 
       const miniStepCount = (MINI_STEP_INDICES[mini.miniNum] || []).length;
@@ -2167,23 +2170,23 @@ function renderTrail() {
         </div>` : '';
 
       // Day badge (shows D1/D2/D3/D4)
-      const dayBadge = `<div class="absolute -top-2 -right-2 min-w-[20px] h-[18px] rounded-full bg-[#001229] border border-white/20 flex items-center justify-center text-[7px] font-black text-white/70 px-1">D${mini.miniNum}</div>`;
+      const dayBadge = `<div class="absolute -top-2 -right-2 min-w-[20px] h-[18px] rounded-full bg-[#041026] border border-white/25 flex items-center justify-center text-[8px] font-black ${isTarget ? 'text-pink-200' : 'text-white/80'} px-1">D${mini.miniNum}</div>`;
 
-      const titleColor    = done ? 'text-green-300' : current ? 'text-pink-300' : unlocked ? 'text-white/65' : 'text-white/25';
-      const subtitleColor = done ? 'text-green-400/70' : current ? 'text-pink-400/80' : unlocked ? 'text-white/40' : 'text-white/15';
-      const statusLine    = done ? 'Complete ✓' : current ? 'Ready!' : !unlocked ? '🔒 Locked' : mini.dayIcons;
+      const titleColor    = done ? 'text-emerald-300' : isTarget ? 'text-pink-300' : unlocked ? 'text-white/90' : 'text-white/30';
+      const subtitleColor = done ? 'text-emerald-400/80' : isTarget ? 'text-pink-300/90' : unlocked ? 'text-slate-400' : 'text-white/20';
+      const statusLine    = done ? 'Complete ✓' : isTarget ? '▶ Próximo passo!' : !unlocked ? '🔒 Locked' : mini.dayIcons;
 
       const labelLeft = `
-        <div class="ml-3 max-w-[130px]">
-          <p class="text-[10px] font-bold leading-tight ${titleColor}">${mini.title}</p>
-          <p class="text-[9px] ${subtitleColor} mt-0.5">${mini.subtitle}</p>
-          <p class="text-[8px] ${subtitleColor}">${statusLine}</p>
+        <div class="ml-3 max-w-[140px]">
+          <p class="text-[11px] font-bold leading-tight ${titleColor}">${mini.title}</p>
+          <p class="text-[10px] ${subtitleColor} mt-0.5">${mini.subtitle}</p>
+          <p class="text-[9px] ${subtitleColor}">${statusLine}</p>
         </div>`;
       const labelRight = `
-        <div class="mr-3 max-w-[130px] text-right">
-          <p class="text-[10px] font-bold leading-tight ${titleColor}">${mini.title}</p>
-          <p class="text-[9px] ${subtitleColor} mt-0.5">${mini.subtitle}</p>
-          <p class="text-[8px] ${subtitleColor}">${statusLine}</p>
+        <div class="mr-3 max-w-[140px] text-right">
+          <p class="text-[11px] font-bold leading-tight ${titleColor}">${mini.title}</p>
+          <p class="text-[10px] ${subtitleColor} mt-0.5">${mini.subtitle}</p>
+          <p class="text-[9px] ${subtitleColor}">${statusLine}</p>
         </div>`;
 
       const balloon = isTarget ? `
@@ -2194,8 +2197,8 @@ function renderTrail() {
 
       const nodeInner = `
         <span class="text-[24px] leading-none">${done ? '✓' : !unlocked ? '🔒' : mini.emoji}</span>
-        ${done    ? '<span class="text-[10px] text-white font-black mt-0.5">Done</span>' : ''}
-        ${current ? '<span class="text-[9px] text-white font-black mt-0.5">▶ Go</span>'  : ''}
+        ${done     ? '<span class="text-[10px] text-white font-black mt-0.5">Done</span>' : ''}
+        ${isTarget ? '<span class="text-[9px] text-white font-black mt-0.5">▶ Go</span>'  : ''}
         ${dayBadge}${stepDots}${balloon}`;
 
       const nodeOnclick = `openPopup(${mini.lessonId},${mini.miniNum})`;
