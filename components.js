@@ -348,7 +348,7 @@ const Components = {
             <!-- Bottom Nav (5 abas, redesign aprovado pelo Luis em 16/dez/2026):
                  Início · Cursos · [Ligar para a Yara, no meio] · Trilha · Explorar.
                  Jogos e o resto das ferramentas ficam na página Explorar (explorar.html, por objetivo). -->
-            <nav class="lg-barra md:hidden fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-2 py-3 flex justify-around items-center z-50 border-t border-slate-100 dark:border-slate-800">
+            <nav class="lg-barra lg-com-ligar md:hidden fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-2 py-3 flex justify-around items-center z-50 border-t border-slate-100 dark:border-slate-800">
                 <button data-capy-href="6_Home_Forest_Expedition.html" class="${activeTab === 'home' ? 'text-pink-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'home' ? 'bg-pink-50' : ''} ${activeTab === 'home' ? 'lg-ativo' : ''}">
                     <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'home')}">home</span>
                     <span class="text-[10px] font-black">Início</span>

@@ -62,7 +62,7 @@
 .ex-conta a { border-radius: 20px; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #e2ecf8; text-decoration: none; font-weight: 700; font-size: 13px; text-align: center; }
 
 .ex-ficha-fundo { position: fixed; inset: 0; background: rgba(1,8,24,.6); z-index: 80; }
-.ex-ficha { position: fixed; left: 0; right: 0; top: 36px; bottom: 0; max-width: 560px; margin: 0 auto; border-radius: 32px 32px 0 0; overflow-y: auto; z-index: 81; background: linear-gradient(180deg,#0b2348,#03122b); color: #fff; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+.ex-ficha { overscroll-behavior: contain; position: fixed; left: 0; right: 0; top: 36px; bottom: 0; max-width: 560px; margin: 0 auto; border-radius: 32px 32px 0 0; overflow-y: auto; z-index: 81; background: linear-gradient(180deg,#0b2348,#03122b); color: #fff; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
 .ex-f-capa { height: 230px; position: relative; display: flex; align-items: flex-end; padding: 20px; box-sizing: border-box; overflow: hidden; }
 .ex-f-fechar { position: absolute; right: 14px; top: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; background: rgba(0,0,0,.3); color: #fff; font: inherit; font-size: 22px; font-weight: 800; z-index: 2; }
 .ex-f-icone { position: absolute; right: 20px; bottom: -8px; font-size: 120px; line-height: 1; }

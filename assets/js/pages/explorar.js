@@ -10,11 +10,11 @@
     { id: 'chat', nome: 'Yara AI', icone: '💬', obj: 'falar', url: 'ai_chat.html', cor: 'linear-gradient(135deg,#2f80ff,#1e3a8a)', curta: 'Converse por texto com a Yara sobre qualquer assunto.', min: '5 min', plano: 'Grátis, com limite por dia', treina: ['Escrever', 'Vocabulário'], passos: ['Escreva em inglês ou em português', 'A Yara responde e corrige com carinho', 'Toque numa palavra para salvar'], telas: ['How do I say "saudade"?', 'You can say "I miss you"…', 'Thanks, Yara!'] },
     { id: 'entrevista', nome: 'Entrevista', icone: '🎤', obj: 'falar', url: 'entrevista.html', cor: 'linear-gradient(135deg,#0ea5e9,#1e40af)', curta: 'Treine uma entrevista de emprego em inglês, por ligação.', min: '10 min', plano: 'Plano Super', treina: ['Falar', 'Trabalho'], passos: ['Escolha a vaga', 'Responda às perguntas em voz', 'Receba a devolutiva do recrutador'], telas: ['Tell me about yourself.', 'I am a nurse with 5 years…', 'Great answer!'] },
     { id: 'pronuncia', nome: 'Pronúncia', icone: '🗣️', obj: 'falar', url: 'pronun_practice.html', cor: 'linear-gradient(135deg,#f472b6,#be185d)', curta: 'Fale no microfone e veja o quanto acertou, palavra por palavra.', min: '5 min', plano: 'Grátis', treina: ['Pronúncia'], passos: ['Ouça a palavra', 'Fale no microfone', 'Veja o que soou bem'], telas: ['"Thought"', 'Você disse: "tought"', 'Quase! Língua entre os dentes'] },
-    { id: 'music', nome: 'Music Lab', icone: '🎵', obj: 'ouvir', url: 'music_lab.html', cor: 'linear-gradient(135deg,#a855f7,#ec4899)', curta: 'Aprenda com a letra das suas músicas favoritas.', min: '5 min', plano: 'Grátis', treina: ['Ouvir', 'Vocabulário'], passos: ['Busque uma música', 'Acompanhe a letra', 'Salve as palavras novas'], telas: ['I\'m on the ____ again', 'road', '✓ +10 XP'], novo: true },
+    { id: 'music', nome: 'Music Lab', icone: '🎵', obj: 'ouvir', url: 'music_lab.html', cor: 'linear-gradient(135deg,#a855f7,#ec4899)', curta: 'Aprenda com a letra das suas músicas favoritas.', min: '5 min', plano: 'Grátis, com limite por dia', treina: ['Ouvir', 'Vocabulário'], passos: ['Busque uma música', 'Acompanhe a letra', 'Salve as palavras novas'], telas: ['I\'m on the ____ again', 'road', '✓ +10 XP'], novo: true },
     { id: 'youtube', nome: 'YouTube Lab', icone: '▶️', obj: 'ouvir', url: 'youtube_lab.html', cor: 'linear-gradient(135deg,#ef4444,#9f1239)', curta: 'Aprenda com vídeos e converse com a Yara sobre eles.', min: '10 min', plano: 'Grátis, com limite por dia', treina: ['Ouvir', 'Vocabulário'], passos: ['Escolha um vídeo', 'Assista e anote as palavras', 'Converse com a Yara sobre o vídeo'], telas: ['…and that\'s a game changer', 'game changer = virada de jogo', 'Salvar'] },
     { id: 'story', nome: 'Story Time', icone: '📚', obj: 'ler', url: 'story_time.html', cor: 'linear-gradient(135deg,#10b981,#065f46)', curta: 'Histórias curtas no seu nível, com áudio.', min: '5 min', plano: 'Grátis, com limite por dia', treina: ['Ler', 'Ouvir'], passos: ['Escolha as palavras', 'Leia e ouça a história', 'Responda às perguntas'], telas: ['Once upon a time, a capybara…', '🔊', 'Where did she go?'] },
-    { id: 'reading', nome: 'Reading Room', icone: '📖', obj: 'ler', url: 'reading_room.html', cor: 'linear-gradient(135deg,#14b8a6,#0f766e)', curta: 'Textos para ler no seu ritmo, com tradução no toque.', min: '8 min', plano: 'Grátis', treina: ['Ler'], passos: ['Escolha tema e nível', 'Leia no seu ritmo', 'Toque para traduzir'], telas: ['The city never sleeps…', 'never sleeps = nunca dorme', '✓'] },
-    { id: 'desafio', nome: 'Desafio do dia', icone: '⭐', obj: 'ler', url: 'daily_challenge.html', cor: 'linear-gradient(135deg,#f59e0b,#c2410c)', curta: 'Um desafio por dia para escrever, corrigido com estrelas.', min: '2 min', plano: 'Grátis', treina: ['Escrever'], passos: ['Leia o desafio', 'Escreva a sua frase', 'Ganhe de 1 a 3 estrelas'], telas: ['Write about your weekend', 'I go to the beach', '⭐⭐ use "went"'] },
+    { id: 'reading', nome: 'Reading Room', icone: '📖', obj: 'ler', url: 'reading_room.html', cor: 'linear-gradient(135deg,#14b8a6,#0f766e)', curta: 'Textos para ler no seu ritmo, com tradução no toque.', min: '8 min', plano: 'Grátis, com limite por dia', treina: ['Ler'], passos: ['Escolha tema e nível', 'Leia no seu ritmo', 'Toque para traduzir'], telas: ['The city never sleeps…', 'never sleeps = nunca dorme', '✓'] },
+    { id: 'desafio', nome: 'Desafio do dia', icone: '⭐', obj: 'ler', url: 'daily_challenge.html', cor: 'linear-gradient(135deg,#f59e0b,#c2410c)', curta: 'Um desafio por dia para escrever, corrigido com estrelas.', min: '2 min', plano: 'Grátis, com limite por dia', treina: ['Escrever'], passos: ['Leia o desafio', 'Escreva a sua frase', 'Ganhe de 1 a 3 estrelas'], telas: ['Write about your weekend', 'I go to the beach', '⭐⭐ use "went"'] },
     { id: 'notebook', nome: 'Smart Notebook', icone: '📒', obj: 'palavras', url: 'smart_notebook.html', cor: 'linear-gradient(135deg,#6366f1,#312e81)', curta: 'As palavras que você salvou, com revisão no dia certo.', min: '3 min', plano: 'Grátis', treina: ['Vocabulário', 'Memória'], passos: ['Toque numa palavra em qualquer lugar', 'Ela vai para o caderno', 'Revise quando chegar o dia'], telas: ['breakthrough', 'avanço, virada', 'Revisar amanhã'] },
     { id: 'flash', nome: 'Flashcards', icone: '🃏', obj: 'palavras', url: '2_Flashcard_Journey_Expedition_Edition.html', cor: 'linear-gradient(135deg,#8b5cf6,#4c1d95)', curta: 'Cartões de vira-vira para fixar palavras.', min: '3 min', plano: 'Grátis', treina: ['Vocabulário'], passos: ['Escolha um baralho', 'Vire e diga se sabia', 'Os difíceis voltam'], telas: ['cheap', 'barato', 'Já sei ✓'] },
     { id: 'jogos', nome: 'Jogos', icone: '🎮', obj: 'jogar', url: '5_Game_Pavilion_Forest_Edition.html', cor: 'linear-gradient(135deg,#22c55e,#15803d)', curta: 'Jogos rápidos para treinar palavras e frases.', min: '2 a 5 min', plano: 'Grátis', treina: ['Vocabulário', 'Velocidade'], passos: ['Escolha um jogo', 'Jogue uma partida', 'Ganhe XP'], telas: ['Speed Match', '12 acertos!', '+30 XP'] },
@@ -37,7 +37,7 @@
   const CHAVE_OBJ = 'capyExplorarObjetivo';
   const $ = id => document.getElementById(id);
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-  const rastrear = (ev, id) => { try { if (typeof window.capyTrack === 'function') window.capyTrack(ev, { id }); } catch (e) { /* sem rede */ } };
+  const rastrear = (ev, id) => { try { if (typeof window.capyTrack === 'function') window.capyTrack(ev, { lessonId: id }); } catch (e) { /* sem rede */ } };
 
   function testados() { try { return JSON.parse(localStorage.getItem(CHAVE_TESTADOS)) || {}; } catch (e) { return {}; } }
   function marcarTestado(id) { const t = testados(); t[id] = new Date().toISOString().slice(0, 10); try { localStorage.setItem(CHAVE_TESTADOS, JSON.stringify(t)); } catch (e) {} }
@@ -127,6 +127,10 @@
   }
 
   /* ── ficha ── */
+  // Com a ficha aberta, o resto da página fica inerte: o Tab e o leitor de tela não saem da ficha.
+  const fundoDaPagina = () => [...document.body.children].filter(n => n.id !== 'ex-ficha' && n.id !== 'ex-ficha-fundo' && n.tagName !== 'SCRIPT');
+  function inerte(sim) { fundoDaPagina().forEach(n => { if (sim) n.setAttribute('inert', ''); else n.removeAttribute('inert'); }); }
+
   function abrirFicha(id, origem) {
     const r = RECURSOS.find(x => x.id === id);
     if (!r) return;
@@ -163,6 +167,7 @@
     ficha.classList.remove('hidden');
     ficha.scrollTop = 0;
     document.body.style.overflow = 'hidden';
+    inerte(true);
     $('ex-f-fechar').focus();
   }
 
@@ -171,6 +176,7 @@
     $('ex-ficha').classList.add('hidden');
     $('ex-ficha-fundo').classList.add('hidden');
     document.body.style.overflow = '';
+    inerte(false);
     if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
   }
 
