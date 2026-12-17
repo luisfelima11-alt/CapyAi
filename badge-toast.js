@@ -80,7 +80,7 @@
             toast.className = 'badge-toast';
             toast.innerHTML = `
                 <div style="width:46px;height:46px;border-radius:14px;overflow:hidden;flex-shrink:0;border:2px solid ${meta.color};box-shadow:0 0 14px ${meta.color}66;animation:badge-icon-pop 0.5s cubic-bezier(0.175,0.885,0.32,1.275) 0.15s both;">
-                    <img src="assets/img/badges/${badgeId}.jpg?v=b1" onerror="this.onerror=null;this.src='yara-avatar.png?v=3';" alt="${meta.label}" style="width:100%;height:100%;object-fit:cover;"/>
+                    <img src="assets/img/badges/${badgeId}.jpg?v=b1" onerror="this.onerror=null;this.src='yara-avatar.png?v=4';" alt="${meta.label}" style="width:100%;height:100%;object-fit:cover;"/>
                 </div>
                 <div class="badge-toast-text">
                     <span class="badge-toast-title" style="color:${meta.color};">🏅 Medalha Conquistada!</span>
@@ -118,7 +118,7 @@
         toast.className = 'badge-toast';
         toast.innerHTML = `
             <div style="width:44px;height:44px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid rgba(249,115,22,0.6);animation:badge-icon-pop 0.5s cubic-bezier(0.175,0.885,0.32,1.275) 0.15s both;">
-                <img src="yara-avatar.png?v=3" alt="Yara" style="width:100%;height:100%;object-fit:cover;"/>
+                <img src="yara-avatar.png?v=4" alt="Yara" style="width:100%;height:100%;object-fit:cover;"/>
             </div>
             <div class="badge-toast-text">
                 <span class="badge-toast-title" style="color:#fb923c;">🔥 ${days}-Day Streak!</span>

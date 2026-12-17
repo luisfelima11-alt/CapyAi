@@ -26,6 +26,10 @@ async function abrir(page) {
   await page.waitForFunction(() => typeof addCustomWord === 'function');
   // A conferência da sessão termina antes de o teste mexer na página.
   await page.waitForFunction(() => window.Auth && Auth.ready().then(() => true));
+  // Desde 16/dez/2026 a página abre com palavras sugeridas (coffee, shortcut…).
+  // Os testes começam do zero, como o aluno que toca em "Limpar".
+  await page.click('#btn-clear-words');
+  await expect.poll(() => page.evaluate(() => selectedWords)).toEqual([]);
 }
 
 async function adicionar(page, palavra) {

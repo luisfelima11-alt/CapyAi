@@ -99,6 +99,10 @@
         $('home-saudacao').textContent = saudacao();
         $('home-nome').textContent = nome ? `${nome}!` : 'explorador!';
         $('home-streak').textContent = String(s.streakDays || 0);
+        // Topo da home A (16/dez/2026): a inicial no avatar (o Perfil) e o recado da sequência.
+        if ($('home-inicial') && nome) $('home-inicial').textContent = nome.charAt(0).toUpperCase();
+        if ($('home-streak-msg')) $('home-streak-msg').textContent = s.lastPracticeDate === hojeBR()
+            ? 'Hoje já está garantido. Até amanhã!' : 'Pratique hoje para manter a chama acesa';
         $('home-nivel').textContent = String(window.Store && Store.getLevel ? Store.getLevel() : 1);
 
         const ol = $('home-semana');

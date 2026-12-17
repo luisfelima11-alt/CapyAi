@@ -123,7 +123,8 @@ test('server-verified signed guest stays on login instead of auto-redirecting', 
 test('continue as signed guest goes home without profile lookup or onboarding', async ({ page }) => {
   const guest = { id: 'guest_f00dcafe', name: 'Explorer', role: 'guest' };
   const calls = await mockLoginApi(page, { status: 401, guest });
-  await page.goto(LOGIN_PAGE);
+  // O visitante só aparece quando a entrada falha (16/dez/2026): aqui, a volta do Google com erro.
+  await page.goto(LOGIN_PAGE + '?reason=oauth_falhou');
   await page.evaluate(() => window.Auth.ready());
   // O botao foi traduzido na tela de login ("Entrar como visitante").
   await page.getByRole('button', { name: /Entrar como visitante/ }).click();
