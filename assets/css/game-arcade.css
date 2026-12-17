@@ -1,0 +1,213 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   Capy English — Arcade Liquid Glass Theme (Vibrant 3D Game Universe)
+   Shared stylesheet for multiplayer & solo games with per-game neon accents.
+   ════════════════════════════════════════════════════════════════════════════ */
+:root {
+  --a-bg: #020817;
+  --a-orb1: #ec4899;
+  --a-orb2: #38bdf8;
+  --a-orb3: #8b5cf6;
+  --a-accent: #f472b6;
+  --a-accent-2: #fbbf24;
+  --a-ring: rgba(244, 114, 182, 0.45);
+  --a-glow: rgba(236, 72, 153, 0.35);
+}
+
+/* Per-game vibrant neon palettes */
+body.theme-stop {
+  --a-orb1: #f59e0b; --a-orb2: #ec4899; --a-orb3: #8b5cf6;
+  --a-accent: #fbbf24; --a-accent-2: #f472b6;
+  --a-ring: rgba(251, 191, 36, 0.5); --a-glow: rgba(245, 158, 11, 0.36);
+}
+body.theme-potato {
+  --a-orb1: #f97316; --a-orb2: #f43f5e; --a-orb3: #facc15;
+  --a-accent: #fb923c; --a-accent-2: #f43f5e;
+  --a-ring: rgba(251, 146, 60, 0.55); --a-glow: rgba(249, 115, 22, 0.38);
+}
+body.theme-semdizer {
+  --a-orb1: #ec4899; --a-orb2: #a855f7; --a-orb3: #06b6d4;
+  --a-accent: #f472b6; --a-accent-2: #c084fc;
+  --a-ring: rgba(236, 72, 153, 0.52); --a-glow: rgba(236, 72, 153, 0.38);
+}
+body.theme-quemsoueu {
+  --a-orb1: #0ea5e9; --a-orb2: #6366f1; --a-orb3: #f59e0b;
+  --a-accent: #38bdf8; --a-accent-2: #fbbf24;
+  --a-ring: rgba(56, 189, 248, 0.52); --a-glow: rgba(14, 165, 233, 0.36);
+}
+body.theme-trivia {
+  --a-orb1: #2563eb; --a-orb2: #f59e0b; --a-orb3: #7c3aed;
+  --a-accent: #fbbf24; --a-accent-2: #60a5fa;
+  --a-ring: rgba(251, 191, 36, 0.52); --a-glow: rgba(37, 99, 235, 0.4);
+}
+body.theme-impostor {
+  --a-orb1: #8b5cf6; --a-orb2: #ec4899; --a-orb3: #06b6d4;
+  --a-accent: #a78bfa; --a-accent-2: #22d3ee;
+  --a-ring: rgba(167, 139, 250, 0.55); --a-glow: rgba(139, 92, 246, 0.4);
+}
+body.theme-velha {
+  --a-orb1: #ec4899; --a-orb2: #06b6d4; --a-orb3: #8b5cf6;
+  --a-accent: #f472b6; --a-accent-2: #38bdf8;
+  --a-ring: rgba(244, 114, 182, 0.5); --a-glow: rgba(6, 182, 212, 0.32);
+}
+
+body.arcade-page {
+  background: var(--a-bg) !important;
+  color: #f8fafc;
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Animated Ambient Neon Orbs */
+.arcade-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 0%, #0b224c 0%, #030c22 58%, #01040e 100%);
+}
+.arcade-bg i {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(88px);
+  opacity: 0.42;
+}
+.arcade-bg i:nth-child(1) {
+  background: var(--a-orb1);
+  width: 340px; height: 340px;
+  top: -100px; left: -80px;
+}
+.arcade-bg i:nth-child(2) {
+  background: var(--a-orb2);
+  width: 320px; height: 320px;
+  top: 26%; right: -110px;
+}
+.arcade-bg i:nth-child(3) {
+  background: var(--a-orb3);
+  width: 360px; height: 360px;
+  bottom: -120px; left: 25%;
+  opacity: 0.3;
+}
+
+body.arcade-page > header,
+body.arcade-page > .arcade-header,
+body.arcade-page > main {
+  position: relative;
+  z-index: 1;
+}
+
+/* Sticky Liquid Glass Header */
+.arcade-header {
+  background: linear-gradient(135deg, rgba(12, 22, 54, 0.86), rgba(5, 11, 30, 0.82)) !important;
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+}
+
+/* Glossy 3D Logo Badge in Header */
+.arcade-logo-sm {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid var(--a-ring);
+  box-shadow: 0 0 18px var(--a-glow), 0 6px 14px rgba(0, 0, 0, 0.45);
+  background: #06122c;
+}
+.arcade-logo-sm img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Vibrant Lobby Hero Strip */
+.arcade-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  padding: 1.15rem 1.25rem;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(15, 23, 56, 0.55));
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 16px 36px -18px var(--a-glow);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.arcade-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 0% 50%, var(--a-glow), transparent 55%);
+  opacity: 0.7;
+}
+.arcade-hero > * { position: relative; z-index: 1; }
+.arcade-logo-hero {
+  width: 74px;
+  height: 74px;
+  border-radius: 1.15rem;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid var(--a-ring);
+  box-shadow: 0 0 28px var(--a-glow), 0 10px 24px rgba(0, 0, 0, 0.5);
+  background: #06122c;
+}
+@media (min-width: 640px) {
+  .arcade-logo-hero { width: 88px; height: 88px; border-radius: 1.3rem; }
+}
+.arcade-logo-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Upgraded Liquid Glass Panels */
+body.arcade-page .glass-card {
+  background: linear-gradient(145deg, rgba(26, 38, 78, 0.66), rgba(7, 14, 38, 0.58)) !important;
+  backdrop-filter: blur(22px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(155%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 20px 44px -18px rgba(0, 0, 0, 0.68) !important;
+}
+
+/* Vibrant Tactile Arcade CTA */
+.arcade-cta {
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 12px 28px -8px var(--a-glow), 0 4px 0 rgba(0, 0, 0, 0.28);
+  transition: transform 0.16s cubic-bezier(.34,1.56,.64,1), filter 0.16s ease, box-shadow 0.16s ease;
+}
+.arcade-cta:hover {
+  filter: brightness(1.07);
+  transform: translateY(-2px);
+}
+.arcade-cta:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+/* Modal Backdrop Upgrade */
+body.arcade-page .fixed.inset-0 > div {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 24px 64px -12px rgba(0, 0, 0, 0.8), 0 0 40px -10px var(--a-glow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arcade-bg i { animation: arcadeFloat 20s ease-in-out infinite alternate; }
+  .arcade-bg i:nth-child(2) { animation-duration: 24s; animation-delay: -6s; }
+  .arcade-bg i:nth-child(3) { animation-duration: 28s; animation-delay: -12s; }
+  @keyframes arcadeFloat {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(36px, -24px) scale(1.1); }
+    100% { transform: translate(-26px, 30px) scale(0.95); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arcade-bg i { animation: none !important; }
+  .arcade-cta { transition: none !important; }
+}
