@@ -252,16 +252,17 @@ test('a revisão do curso de francês e sua trilha diária mantêm avanço e pro
   await page.goto('/classes_fr.html');
   await page.getByRole('link', { name: 'Escolher aula para revisar' }).click();
   await expect(page).toHaveURL(/course_review\.html\?course=fr$/);
-  await page.locator('.cr-tile').first().click();
-  await expect(page).toHaveURL(/course_review\.html\?course=fr&lesson=1$/);
+  // A Aula 1 virou a revisão em três dias (#128); a marcação simples segue a partir da Aula 2.
+  await page.locator('.cr-tile').nth(1).click();
+  await expect(page).toHaveURL(/course_review\.html\?course=fr&lesson=2$/);
   await page.getByRole('button', { name: 'Marcar como revisada' }).click();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Revisão concluída' })).toBeDisabled();
   await page.getByRole('link', { name: 'Próxima revisão' }).click();
-  await expect(page).toHaveURL(/course_review\.html\?course=fr&lesson=2$/);
+  await expect(page).toHaveURL(/course_review\.html\?course=fr&lesson=3$/);
   await page.getByRole('link', { name: 'Voltar ao curso' }).click();
   await expect(page).toHaveURL(/classes_fr\.html$/);
-  expect(await revisions()).toEqual([1]);
+  expect(await revisions()).toEqual([2]);
   expect(await daily()).toEqual(initial);
 
   await page.goto('/learn.html?lang=fr');
@@ -276,7 +277,7 @@ test('a revisão do curso de francês e sua trilha diária mantêm avanço e pro
   await page.reload();
   await expect(page.locator('#mini-node-201-4')).toContainText('Done');
   expect((await daily()).completedMinis).toEqual(expect.arrayContaining(['1_1', 'fr:201_4']));
-  expect(await revisions()).toEqual([1]);
+  expect(await revisions()).toEqual([2]);
   await page.locator('#trail-lang-toggle [data-lang="en"]').click();
   await expect(page.locator('#mini-node-1-1')).toContainText('Done');
   await expect(page.locator('#mini-node-1-4')).not.toContainText('Done');
