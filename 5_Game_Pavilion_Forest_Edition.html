@@ -123,6 +123,62 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+  .medal-card {
+    background: linear-gradient(155deg, rgba(28, 39, 80, 0.72), rgba(8, 15, 40, 0.62));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 14px 32px -16px rgba(0,0,0,0.65);
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: transform 0.22s cubic-bezier(.22,1,.36,1), border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .medal-card:hover { transform: translateY(-4px); }
+  .medal-card.rarity-comum.is-unlocked { border-color: rgba(52, 211, 153, 0.5); box-shadow: inset 0 1px 0 rgba(255,255,255,0.26), 0 16px 34px -14px rgba(16,185,129,0.42); }
+  .medal-card.rarity-rara.is-unlocked { border-color: rgba(244, 114, 182, 0.55); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 16px 34px -14px rgba(236,72,153,0.45); }
+  .medal-card.rarity-epica.is-unlocked { border-color: rgba(192, 132, 252, 0.6); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 16px 34px -14px rgba(168,85,247,0.5); }
+  .medal-card.rarity-lendaria.is-unlocked { border-color: rgba(251, 191, 36, 0.78); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 18px 40px -12px rgba(245,158,11,0.55); }
+  .medal-art-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, rgba(251,191,36,0.15), rgba(4,10,28,0.95));
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
+  }
+  .medal-art-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform 0.3s ease, filter 0.25s ease, opacity 0.25s ease;
+  }
+  .medal-card.is-locked .medal-art-wrap img {
+    filter: grayscale(0.75) brightness(0.68) contrast(0.95);
+    opacity: 0.72;
+  }
+  .medal-card.is-locked:hover .medal-art-wrap img {
+    filter: grayscale(0.2) brightness(0.9);
+    opacity: 0.92;
+    transform: scale(1.05);
+  }
+  .medal-card.is-unlocked:hover .medal-art-wrap img {
+    transform: scale(1.07);
+  }
+  .medal-filter-btn {
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.72);
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .medal-filter-btn.active {
+    background: linear-gradient(135deg, rgba(251,191,36,0.32), rgba(236,72,153,0.32));
+    border-color: rgba(251,191,36,0.75);
+    color: #fff;
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
   }
@@ -165,7 +221,7 @@
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/30 text-[11px] font-extrabold uppercase tracking-wider text-pink-200 mb-2.5">
         <span>🎮 Pavilhão Capy English</span>
         <span class="opacity-45">•</span>
-        <span>31 Jogos</span>
+        <span>32 Jogos</span>
       </div>
       <h1 class="font-headline text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
         Pavilhão de Jogos <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-300 via-amber-200 to-emerald-300">Forest Edition</span>
@@ -175,7 +231,7 @@
       </p>
       <div class="flex flex-wrap items-center gap-2.5 mt-4">
         <a href="#trophies" class="lg-botao lg-claro !py-2.5 !px-4 text-xs sm:text-sm">🏅 Ver medalhas</a>
-        <a href="#grupo-destaque" class="lg-botao lg-rosa !py-2.5 !px-4 text-xs sm:text-sm">👥 Jogos em Grupo (7)</a>
+        <a href="#grupo-destaque" class="lg-botao lg-rosa !py-2.5 !px-4 text-xs sm:text-sm">👥 Jogos em Grupo (8)</a>
       </div>
     </div>
     <div class="flex items-center gap-3.5 rounded-2xl bg-white/[0.08] px-4 py-3.5 border border-white/10 shrink-0 self-start sm:self-center">
@@ -218,7 +274,17 @@
         <p class="text-xs text-slate-300 mt-0.5">Perfeitos para aula particular, família, amigos e turma — com modo Adulto &amp; Kids.</p>
       </div>
     </div>
-    <div class="spotlight-strip flex lg:grid lg:grid-cols-7 gap-3 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x">
+    <div class="spotlight-strip flex lg:grid lg:grid-cols-4 gap-3 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x">
+      <a href="mimica_game.html" class="spotlight-card snap-start flex-none w-[158px] sm:w-[172px] lg:w-auto rounded-2xl p-2.5 flex flex-col gap-2 text-left no-underline">
+        <div class="game-art-wrap">
+          <img src="assets/img/games/mimica.jpg?v=g1" alt="Mímica em Inglês" loading="eager"/>
+          <span class="absolute top-2 right-2 bg-rose-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">NOVO</span>
+        </div>
+        <div class="px-0.5">
+          <strong class="block font-headline font-extrabold text-xs sm:text-sm text-white leading-tight">Mímica em Inglês</strong>
+          <span class="block text-[11px] text-rose-200/90 mt-0.5">120 cartas · 6 baralhos</span>
+        </div>
+      </a>
       <a href="stop_game.html" class="spotlight-card snap-start flex-none w-[158px] sm:w-[172px] lg:w-auto rounded-2xl p-2.5 flex flex-col gap-2 text-left no-underline">
         <div class="game-art-wrap">
           <img src="assets/img/games/stop.jpg?v=g1" alt="STOP! em Inglês" loading="eager"/>
@@ -296,7 +362,7 @@
   <section class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="font-headline text-lg sm:text-xl font-black text-white">Todos os jogos</h2>
-      <span id="visible-game-count" class="lg-chip text-xs">31 jogos</span>
+      <span id="visible-game-count" class="lg-chip text-xs">32 jogos</span>
     </div>
 
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -319,6 +385,10 @@
     </div>
 
     <div id="games-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-4">
+      <button type="button" onclick="window.location.href='mimica_game.html'" class="game-card game-card-multi group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="multi vocab arcade">
+        <div class="game-art-wrap"><img src="assets/img/games/mimica.jpg?v=g1" alt="Mímica em Inglês" loading="lazy"/><span class="absolute top-2 right-2 bg-rose-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">2–4 TIMES</span></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Mímica em Inglês</span><span class="text-[10px] font-bold text-rose-300 bg-rose-400/15 px-2 py-0.5 rounded-full w-fit">Grupo &amp; Kids</span></div>
+      </button>
       <button type="button" onclick="window.location.href='stop_game.html'" class="game-card game-card-multi group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="multi vocab arcade">
         <div class="game-art-wrap"><img src="assets/img/games/stop.jpg?v=g1" alt="STOP! em Inglês" loading="lazy"/><span class="absolute top-2 right-2 bg-amber-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">2+ P</span></div>
         <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">STOP! em Inglês</span><span class="text-[10px] font-bold text-amber-300 bg-amber-400/15 px-2 py-0.5 rounded-full w-fit">Grupo &amp; Kids</span></div>
@@ -483,14 +553,50 @@
     </div>
   </section>
 
-  <!-- Trophy Room Section (Fixed Mobile Sizing & Liquid Glass) -->
+  <!-- Trophy Room Section (3D Collectible Medals + Progress + Detail Modal) -->
   <section class="pt-8 pb-6 space-y-5" id="trophies">
-    <div class="flex items-center gap-4">
-      <h2 class="font-headline text-2xl sm:text-3xl font-black text-pink-300">🏅 Minhas medalhas</h2>
-      <div class="h-px flex-1 bg-white/15 rounded-full"></div>
+    <div class="lg-cartao p-5 sm:p-6 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-black uppercase tracking-[.18em] text-amber-300">✨ Sala de Conquistas 3D</span>
+          <h2 class="font-headline text-2xl sm:text-3xl font-black text-white mt-0.5">🏅 Minhas medalhas</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Toque em qualquer medalha para ver como desbloquear ou ir direto ao desafio!</p>
+        </div>
+        <div class="flex flex-col items-end gap-1.5">
+          <span id="badge-progress-pill" class="px-3.5 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-black text-xs sm:text-sm">0 / 16 conquistadas</span>
+          <div class="flex flex-wrap gap-1.5" id="badge-filter-bar">
+            <button type="button" class="medal-filter-btn active" data-bfilter="all">Todas (16)</button>
+            <button type="button" class="medal-filter-btn" data-bfilter="unlocked">✅ Conquistadas</button>
+            <button type="button" class="medal-filter-btn" data-bfilter="locked">🔒 Bloqueadas</button>
+          </div>
+        </div>
+      </div>
+      <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+        <div id="badge-progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-pink-500 to-emerald-400 transition-all duration-500" style="width:0%"></div>
+      </div>
     </div>
-    <div id="badge-vault" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-3.5 sm:gap-4"></div>
+
+    <div id="badge-vault" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4"></div>
   </section>
+
+  <!-- Medal Detail Modal -->
+  <div id="badge-modal" class="hidden fixed inset-0 z-[130] bg-black/75 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target===this) closeBadgeModal()">
+    <div class="lg-cartao rounded-[2rem] border border-white/20 w-full max-w-sm p-6 text-center flex flex-col items-center gap-4 shadow-2xl">
+      <div id="bm-art-box" class="w-36 h-36 rounded-2xl overflow-hidden border-2 border-amber-300/60 shadow-2xl bg-slate-950/70">
+        <img id="bm-img" src="" alt="" class="w-full h-full object-cover object-center"/>
+      </div>
+      <div class="space-y-1">
+        <span id="bm-rarity" class="inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full"></span>
+        <h3 id="bm-title" class="font-headline text-2xl font-black text-white"></h3>
+        <p id="bm-en" class="text-xs font-bold text-slate-400"></p>
+      </div>
+      <p id="bm-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed bg-white/5 border border-white/10 rounded-2xl px-4 py-3 w-full"></p>
+      <div class="flex flex-wrap justify-center gap-2.5 w-full pt-1">
+        <a id="bm-go" href="#" class="lg-botao lg-rosa flex-1 text-xs sm:text-sm no-underline">▶ Ir conquistar →</a>
+        <button type="button" onclick="closeBadgeModal()" class="lg-botao lg-claro !px-5 text-xs sm:text-sm">Fechar</button>
+      </div>
+    </div>
+  </div>
 
 </main>
 
@@ -516,46 +622,109 @@
   Components.mount('footer-placeholder', Components.renderFooter());
 
   const BADGE_CATALOG = [
-    { id: 'tree_warden',    icon: 'eco',                      color: 'bg-emerald-500',  shadow: 'shadow-emerald-500/35', label: 'Tree Warden'   },
-    { id: 'fast_tracker',   icon: 'rocket_launch',            color: 'bg-pink-500',     shadow: 'shadow-pink-500/35',    label: 'Fast Tracker'  },
-    { id: 'explorer',       icon: 'style',                    color: 'bg-pink-500',     shadow: 'shadow-pink-500/35',    label: 'Card Explorer' },
-    { id: 'chat_master',    icon: 'chat_bubble',              color: 'bg-emerald-500',  shadow: 'shadow-emerald-500/35', label: 'Chat Master'   },
-    { id: 'game_hero',      icon: 'sports_esports',           color: 'bg-pink-500',     shadow: 'shadow-pink-500/35',    label: 'Game Hero'     },
-    { id: 'forest_sage',    icon: 'auto_awesome',             color: 'bg-emerald-500',  shadow: 'shadow-emerald-500/35', label: 'Forest Sage'   },
-    { id: 'grammar_star',   icon: 'school',                   color: 'bg-cyan-500',     shadow: 'shadow-cyan-500/35',    label: 'Pattern Star'  },
-    { id: 'word_wizard',    icon: 'spellcheck',               color: 'bg-violet-500',   shadow: 'shadow-violet-500/35',  label: 'Word Wizard'   },
-    { id: 'number_wizard',  icon: '123',                      color: 'bg-amber-500',    shadow: 'shadow-amber-500/35',   label: 'Number Wizard' },
-    { id: 'story_teller',   icon: 'menu_book',                color: 'bg-rose-500',     shadow: 'shadow-rose-500/35',    label: 'Story Teller'  },
-    { id: 'week_warrior',   icon: 'local_fire_department',    color: 'bg-orange-500',   shadow: 'shadow-orange-500/35',  label: 'Week Warrior'  },
-    { id: 'fortnight_hero', icon: 'whatshot',                 color: 'bg-red-500',      shadow: 'shadow-red-500/35',     label: 'Fortnight Hero' },
-    { id: 'body_champ',     icon: 'directions_run',           color: 'bg-teal-500',     shadow: 'shadow-teal-500/35',    label: 'Body Champ'    },
-    { id: 'food_explorer',  icon: 'restaurant',               color: 'bg-yellow-500',   shadow: 'shadow-yellow-500/35',  label: 'Food Explorer' },
-    { id: 'emotion_star',   icon: 'sentiment_very_satisfied', color: 'bg-fuchsia-500',  shadow: 'shadow-fuchsia-500/35', label: 'Emotion Star'  },
-    { id: 'legend',         icon: 'emoji_events',             color: 'bg-yellow-400',   shadow: 'shadow-yellow-400/35',  label: 'Legend'        }
+    { id: 'tree_warden',    label: 'Guardião da Floresta', en: 'Tree Warden',    rarity: 'comum',    rarityText: 'Comum',    hint: 'Domine as palavras da floresta na trilha',           href: 'learn.html' },
+    { id: 'fast_tracker',   label: 'Velocista',            en: 'Fast Tracker',   rarity: 'rara',     rarityText: 'Rara',     hint: 'Complete desafios rápidos no ritmo turbo',           href: 'rapid_translate_game.html' },
+    { id: 'explorer',       label: 'Explorador de Cartas', en: 'Card Explorer',  rarity: 'comum',    rarityText: 'Comum',    hint: 'Complete um baralho inteiro de Flashcards',          href: '2_Flashcard_Journey_Expedition_Edition.html' },
+    { id: 'chat_master',    label: 'Mestre da Conversa',   en: 'Chat Master',    rarity: 'rara',     rarityText: 'Rara',     hint: 'Pratique conversação real com a Yara',               href: 'ai_chat.html' },
+    { id: 'game_hero',      label: 'Herói dos Jogos',      en: 'Game Hero',      rarity: 'comum',    rarityText: 'Comum',    hint: 'Vença uma rodada completa no Word Match',            href: 'word_match_game.html' },
+    { id: 'forest_sage',    label: 'Sábio da Floresta',    en: 'Forest Sage',    rarity: 'rara',     rarityText: 'Rara',     hint: 'Complete o desafio do Forest Puzzle',                href: 'forest_puzzle_game.html' },
+    { id: 'grammar_star',   label: 'Estrela dos Padrões',  en: 'Pattern Star',   rarity: 'rara',     rarityText: 'Rara',     hint: 'Acerte uma rodada no Sentence Builder',              href: 'sentence_builder_game.html' },
+    { id: 'word_wizard',    label: 'Mago das Palavras',    en: 'Word Wizard',    rarity: 'epica',    rarityText: 'Épica',    hint: 'Soletre tudo certo no Spelling Bee',                 href: 'spelling_bee_game.html' },
+    { id: 'number_wizard',  label: 'Mestre dos Números',   en: 'Number Wizard',  rarity: 'comum',    rarityText: 'Comum',    hint: 'Complete os desafios do Number Quest',               href: 'number_quest.html' },
+    { id: 'story_teller',   label: 'Contador de Histórias',en: 'Story Teller',   rarity: 'rara',     rarityText: 'Rara',     hint: 'Crie e leia uma aventura no Story Time',             href: 'story_time.html' },
+    { id: 'week_warrior',   label: 'Guerreiro de 7 Dias',  en: 'Week Warrior',   rarity: 'epica',    rarityText: 'Épica',    hint: 'Mantenha 7 dias seguidos de prática ativa',          href: 'learn.html' },
+    { id: 'fortnight_hero', label: 'Herói de 14 Dias',     en: 'Fortnight Hero', rarity: 'epica',    rarityText: 'Épica',    hint: 'Mantenha 14 dias seguidos sem perder o ritmo',       href: 'learn.html' },
+    { id: 'body_champ',     label: 'Campeão em Movimento', en: 'Body Champ',     rarity: 'comum',    rarityText: 'Comum',    hint: 'Domine vocabulário de partes do corpo',              href: 'word_match_game.html' },
+    { id: 'food_explorer',  label: 'Explorador Gourmet',   en: 'Food Explorer',  rarity: 'comum',    rarityText: 'Comum',    hint: 'Domine vocabulário de comidas e bebidas',            href: 'word_match_game.html' },
+    { id: 'emotion_star',   label: 'Estrela das Emoções',  en: 'Emotion Star',   rarity: 'rara',     rarityText: 'Rara',     hint: 'Domine palavras de sentimentos e emoções',           href: 'word_match_game.html' },
+    { id: 'legend',         label: 'Lenda da Capy',        en: 'Legend',         rarity: 'lendaria', rarityText: 'Lendária', hint: 'Chegue a 30 dias seguidos ou conquiste todas as medalhas!', href: 'progress.html' }
   ];
+
+  const RARITY_STYLES = {
+    comum:    'bg-emerald-400/20 text-emerald-200 border border-emerald-300/35',
+    rara:     'bg-pink-500/20 text-pink-200 border border-pink-400/35',
+    epica:    'bg-violet-500/25 text-violet-200 border border-violet-400/40',
+    lendaria: 'bg-amber-400/25 text-amber-200 border border-amber-300/50'
+  };
+
+  let badgeFilter = 'all';
+
+  function openBadgeModal(id) {
+    const b = BADGE_CATALOG.find(x => x.id === id);
+    if (!b) return;
+    const isUnlocked = (Store.state.badges || []).includes(b.id);
+    const img = document.getElementById('bm-img');
+    img.src = `assets/img/badges/${b.id}.jpg?v=b1`;
+    img.alt = b.label;
+    img.style.filter = isUnlocked ? '' : 'grayscale(0.6) brightness(0.75)';
+    const rar = document.getElementById('bm-rarity');
+    rar.className = `inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full ${RARITY_STYLES[b.rarity]}`;
+    rar.textContent = `${b.rarityText} · ${isUnlocked ? '✅ Conquistada' : '🔒 Bloqueada'}`;
+    document.getElementById('bm-title').textContent = b.label;
+    document.getElementById('bm-en').textContent = b.en;
+    document.getElementById('bm-desc').textContent = isUnlocked
+      ? `🎉 Você já conquistou esta medalha! (${b.hint})`
+      : `🎯 Como conquistar: ${b.hint}`;
+    const go = document.getElementById('bm-go');
+    go.href = b.href;
+    go.textContent = isUnlocked ? '▶ Praticar de novo' : '▶ Ir conquistar →';
+    document.getElementById('badge-modal').classList.remove('hidden');
+  }
+
+  function closeBadgeModal() {
+    document.getElementById('badge-modal').classList.add('hidden');
+  }
 
   function updateUI() {
     document.getElementById('stat-level-badge').textContent = 'Nível ' + Store.getLevel();
     const unlocked = Store.state.badges || [];
-    document.getElementById('badge-vault').innerHTML = BADGE_CATALOG.map(b => {
-      if (unlocked.includes(b.id)) {
-        return `<div class="lg-cartao rounded-2xl flex flex-col items-center justify-center p-4 sm:p-5 text-center gap-2.5 hover:scale-[1.03] transition-transform cursor-default" title="${b.label}">
-          <div class="w-16 h-16 sm:w-20 sm:h-20 ${b.color} rounded-full flex items-center justify-center shadow-lg ${b.shadow} ring-4 ring-white/20 shrink-0">
-            <span class="material-symbols-outlined text-white text-3xl sm:text-4xl" style="font-variation-settings: 'FILL' 1;">${b.icon}</span>
-          </div>
-          <span class="font-label text-xs sm:text-sm font-bold text-white leading-tight">${b.label}</span>
-          <span class="font-label text-[11px] font-bold text-emerald-300">✅ Conquistada</span>
-        </div>`;
-      }
-      return `<div class="rounded-2xl bg-white/[0.04] border border-dashed border-white/15 flex flex-col items-center justify-center p-4 sm:p-5 text-center gap-2.5 opacity-60 hover:opacity-85 transition-opacity cursor-default" title="Bloqueada — continue jogando!">
-        <div class="w-16 h-16 sm:w-20 sm:h-20 bg-slate-900/70 rounded-full flex items-center justify-center border border-white/10 shrink-0">
-          <span class="material-symbols-outlined text-slate-500 text-2xl sm:text-3xl">lock</span>
-        </div>
-        <span class="font-label text-xs sm:text-sm font-bold text-slate-300 leading-tight">${b.label}</span>
-        <span class="font-label text-[11px] text-slate-400">🔒 Bloqueada</span>
+    const earnedCount = BADGE_CATALOG.filter(b => unlocked.includes(b.id)).length;
+    const pct = Math.round((earnedCount / BADGE_CATALOG.length) * 100);
+    document.getElementById('badge-progress-pill').textContent = `${earnedCount} / ${BADGE_CATALOG.length} conquistadas`;
+    document.getElementById('badge-progress-bar').style.width = `${pct}%`;
+
+    const visibleBadges = BADGE_CATALOG.filter(b => {
+      const has = unlocked.includes(b.id);
+      if (badgeFilter === 'unlocked') return has;
+      if (badgeFilter === 'locked') return !has;
+      return true;
+    });
+
+    const vault = document.getElementById('badge-vault');
+    if (!visibleBadges.length) {
+      vault.innerHTML = `<div class="col-span-full lg-cartao p-8 text-center text-sm text-slate-300">
+        ${badgeFilter === 'unlocked' ? 'Nenhuma medalha conquistada ainda — escolha um jogo acima e desbloqueie a sua primeira! 🚀' : '🎉 Incrível! Você desbloqueou todas as 16 medalhas!'}
       </div>`;
+      return;
+    }
+
+    vault.innerHTML = visibleBadges.map(b => {
+      const has = unlocked.includes(b.id);
+      return `<button type="button" onclick="openBadgeModal('${b.id}')" class="medal-card rarity-${b.rarity} ${has ? 'is-unlocked' : 'is-locked'} group rounded-2xl p-2.5 flex flex-col gap-2 text-left cursor-pointer w-full">
+        <div class="medal-art-wrap">
+          <img src="assets/img/badges/${b.id}.jpg?v=b1" alt="${b.label}" loading="lazy"/>
+          <span class="absolute top-1.5 left-1.5 text-[9px] font-black uppercase px-2 py-0.5 rounded-full backdrop-blur-md ${RARITY_STYLES[b.rarity]}">${b.rarityText}</span>
+          ${has
+            ? '<span class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-emerald-400 text-slate-950 font-black text-xs grid place-items-center shadow">✓</span>'
+            : '<span class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-950/80 border border-white/20 text-slate-200 text-xs grid place-items-center">🔒</span>'
+          }
+        </div>
+        <div class="px-1 pb-0.5 flex flex-col gap-0.5">
+          <span class="font-label text-xs sm:text-sm font-extrabold text-white leading-tight line-clamp-2">${b.label}</span>
+          <span class="font-label text-[10px] font-bold ${has ? 'text-emerald-300' : 'text-slate-400'} truncate">${has ? '✅ Conquistada' : b.hint}</span>
+        </div>
+      </button>`;
     }).join('');
   }
+
+  document.querySelectorAll('.medal-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.medal-filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      badgeFilter = btn.dataset.bfilter;
+      updateUI();
+    });
+  });
 
   function checkLegend() {
     const others = BADGE_CATALOG.filter(b => b.id !== 'legend').map(b => b.id);
