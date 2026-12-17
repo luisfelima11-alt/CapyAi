@@ -139,6 +139,8 @@ body.lc { margin:0; min-height:100vh; min-height:100dvh; background:#001226; col
 .lc-folha .input-wrap .icon, .lc-folha .eye-btn { color:#9fb4d1; }
 .lc-folha .text-red-500 { color:#fca5a5; }
 .lc-folha .text-pink-brand { color:#f9a8d4; }
+/* Botão branco do aviso "Esse e-mail já tem conta": o rosa claro some no fundo branco. */
+.lc-folha #em-uso-link { color:#be185d; }
 .lc-folha .strength-seg.bg-slate-200 { background:rgba(255,255,255,.16); }
 .lc-folha #strength-label { color:#b5c8e0; }
 .lc-folha .btn-gradient { height:52px; background:linear-gradient(135deg,#ec4899,#db2777 55%,#be185d); box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 20px -6px rgba(236,72,153,.6); }
