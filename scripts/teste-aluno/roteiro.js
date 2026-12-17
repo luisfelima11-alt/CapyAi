@@ -55,7 +55,8 @@ let problemas = [];
     await page.goto(BASE + '/', { waitUntil: 'load' });
   });
   await etapa('abrir o login', async () => {
-    await page.goto(BASE + '/4_Login_Capy_Yara_Welcomes_You.html', { waitUntil: 'load' });
+    // O "Entrar como visitante" só aparece depois de uma falha na entrada.
+    await page.goto(BASE + '/4_Login_Capy_Yara_Welcomes_You.html?reason=oauth_falhou', { waitUntil: 'load' });
   });
   await etapa('entrar como visitante', async () => {
     await tocar(page.getByRole('button', { name: /Entrar como visitante/ }));
