@@ -93,6 +93,11 @@ global.fetch = async (url, opts = {}) => {
     banco.atividade_diaria.set(k, a);
     return resposta(204);
   }
+  if (tabela === 'rpc/ativar_bolsa_super') {
+    banco.bolsa = JSON.parse(opts.body);
+    return resposta(200, { estado: 'ativada', fim:'2099-01-01T00:00:00Z' });
+  }
+  if (tabela === 'bolsas_super') return resposta(200, []);
   if (tabela === 'accounts') return resposta(200, filtrar(banco.accounts, u));
   if (tabela === 'user_profiles') return resposta(200, metodo === 'GET' ? filtrar(banco.user_profiles, u) : undefined);
   if (tabela === 'turma_alunos') return resposta(200, filtrar(banco.turma_alunos, u));
@@ -200,6 +205,25 @@ const minutosVoz = aluno => [...banco.user_state.values()]
   .filter(l => l.user_id.startsWith(`__voz_${aluno}_`)).reduce((s, l) => s + (Number(l.data?.custo?.segundos) || 0), 0) / 60;
 
 test.beforeEach(() => { zerarBanco(); chamadasIa.length = 0; chamadasLetras.length = 0; iaTravada = false; iaStatus = 200; });
+
+test('bolsa exige sessão, CSRF e e-mail comprovado, usa apenas a conta da sessão', async () => {
+  const body = { objetivo:'viagem', autorizado:false, particular:false, respostas:'1022020210', userId:'acc-bia', dias:900 };
+  const rota = '/api/bolsa';
+  const headers = comSessao('tk-ana');
+  assert.equal((await chamar('POST', rota, {...headers,'x-csrf-token':''},body)).status,403);
+  assert.equal((await chamar('POST', rota, headers,body)).json.error,'confirmar_email');
+  USUARIOS['tk-ana'].app_metadata.email_comprovado = true;
+  try {
+    assert.equal((await chamar('POST', rota, headers,{...body,respostas:'1'})).status,400);
+    assert.equal((await chamar('POST', rota, headers,body)).json.acertos,10);
+    assert.equal(banco.bolsa.p_conta,'acc-ana');
+    assert.equal(banco.bolsa.dias,undefined);
+    banco.user_profiles.push({id:'acc-ana',plan:'free',bolsa_ate:'2099-01-01T00:00:00Z'});
+    assert.equal((await chamar('GET','/api/me',headers)).json.plan,'super');
+    assert.equal((await chamar('GET','/api/admin/bolsas',headers)).status,401);
+    assert.equal((await chamar('GET','/api/admin/bolsas',comSessao('tk-admin'))).status,200);
+  } finally { delete USUARIOS['tk-ana'].app_metadata.email_comprovado; }
+});
 
 // ── 1. Letras de música: o limite valia só para a URL exata ────────────────
 test('lyrics: no path variant reaches lyrics.ovh without passing the rate limit', async () => {

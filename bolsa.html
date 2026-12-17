@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desafio de inglês • 30 dias de Super | Capy English</title>
+<meta name="description" content="Responda a dez perguntas de inglês e ative 30 dias de Super na sua conta gratuita da Capy English. Sem cartão e sem nota mínima.">
+<meta property="og:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/css/pages/bolsa.css?v=bolsa1">
+<script src="analytics.js?v=ga1" defer></script>
+<script src="auth-secure.js?v=cad1" defer></script>
+<script src="assets/js/pages/bolsa.js?v=bolsa1" defer></script>
+</head>
+<body>
+<header><a href="/"><img src="yara.png?v=3" width="42" height="42" alt=""> Capy English</a><span>Programa de bolsas</span></header>
+<main>
+<section id="intro">
+  <div>
+    <small>Desafio de inglês</small>
+    <h1>10 perguntas.<br><em>30 dias de Super</em><br>por nossa conta.</h1>
+    <p>Faça o teste e pratique inglês com a Yara por um mês. Toda conta grátis, nova ou antiga, pode ativar a bolsa uma vez. Vale qualquer nota.</p>
+    <button id="iniciar">Começar o desafio →</button>
+    <p class="nota">Cerca de 3 minutos · Sem cartão · Sem renovação automática</p>
+  </div>
+  <figure><img src="yara-welcome.jpg" alt="Yara dá as boas-vindas ao desafio"><figcaption>Let’s go!</figcaption></figure>
+</section>
+<section id="prova" hidden>
+  <div class="etapa"><span id="numero"></span><span id="tema"></span></div>
+  <progress max="10" value="0" aria-label="Progresso"></progress>
+  <h2 tabindex="-1" id="pergunta"></h2>
+  <div id="opcoes"></div>
+  <button class="voltar" id="anterior">← Voltar</button>
+</section>
+<section id="acesso" hidden>
+  <small>10 de 10 respondidas</small>
+  <h2 tabindex="-1">Você concluiu o desafio!</h2>
+  <p>Entre para ver o resultado e ativar os 30 dias. Use uma conta grátis com e-mail confirmado.</p>
+  <a class="botao" href="4_Login_Capy_Yara_Welcomes_You.html?next=bolsa.html#signup">Criar conta grátis</a>
+  <a class="botao claro" href="4_Login_Capy_Yara_Welcomes_You.html?next=bolsa.html">Já tenho conta</a>
+</section>
+<section id="confirmar" hidden>
+  <h2 tabindex="-1">Confirme seu e-mail</h2>
+  <p id="endereco"></p>
+  <button id="enviar">Receber link de confirmação</button>
+  <p class="nota">O link é uma forma de entrar sem senha. Se você acabou de criar a conta, depois da confirmação use o link por e-mail para entrar ou defina uma nova senha.</p>
+  <button class="voltar" id="conferir">Já confirmei em outra aba</button>
+</section>
+<section id="ativar" hidden>
+  <small>Desafio concluído</small>
+  <h2 tabindex="-1" id="saudacao"></h2>
+  <form>
+    <label for="objetivo">Onde quer usar o inglês?</label>
+    <select id="objetivo" required>
+      <option value="">Escolha um objetivo</option>
+      <option value="conversa">Conversas do dia a dia</option>
+      <option value="viagem">Viagens</option>
+      <option value="trabalho">Trabalho</option>
+      <option value="estudos">Estudos</option>
+    </select>
+    <label><input id="particular" type="checkbox"> Tenho interesse em aulas particulares.</label>
+    <label><input id="autorizado" type="checkbox"> Aceito receber ofertas de cursos da CAP por e-mail e, se informado, WhatsApp. É opcional.</label>
+    <label id="telefone" hidden>WhatsApp com DDD (opcional)
+      <input type="tel" autocomplete="tel" id="whatsapp" maxlength="24" placeholder="(65) 99999-9999">
+    </label>
+    <p class="nota">Sua conta guarda a nota e a validade da bolsa. A autorização de contato não muda o resultado. <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
+    <button>Ver resultado e ativar minha bolsa</button>
+  </form>
+</section>
+<section id="resultado" hidden>
+  <small>Seu resultado</small>
+  <h2 tabindex="-1" id="nota"></h2>
+  <p id="dica"></p>
+  <strong id="situacao"></strong>
+  <p id="validade"></p>
+  <a href="learn.html" class="botao">Começar a praticar →</a>
+  <button class="voltar" id="refazer">Refazer só para praticar</button>
+</section>
+<p id="aviso" role="status"></p>
+</main>
+<footer>Uma ativação por conta gratuita com e-mail confirmado. Ao final, o acesso volta ao plano da conta. Assinaturas ativas continuam como estão. Valem os limites de uso do Super. <a href="termos.html">Termos</a> · <a href="privacidade.html">Privacidade</a></footer>
+</body></html>
