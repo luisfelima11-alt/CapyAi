@@ -10,6 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"/>
+  <link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg/>
   <script>
     tailwind.config = {
       theme: {
@@ -27,8 +28,11 @@
     .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
     .flip-front, .flip-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
     .flip-back { transform: rotateY(180deg); position: absolute; inset: 0; }
-    .tool-tab { cursor: pointer; transition: all .18s; }
-    .tool-tab.active { background: #001f3f; color: #fff; }
+    .tool-tab { cursor: pointer; transition: all .18s; background: rgba(255,255,255,.07); color: #cbd5e1; border: 0;
+                box-shadow: inset 0 1px 0 rgba(255,255,255,.14); }
+    .tool-tab:hover:not(.active) { background: rgba(255,255,255,.14); color: #fff; }
+    .tool-tab.active { background: linear-gradient(135deg,#ec4899,#8b5cf6); color: #fff;
+                       box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 22px -8px rgba(236,72,153,.7); }
     .tool-panel { display: none; }
     .tool-panel.active { display: block; animation: fadeUp .25s ease; }
     @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
@@ -85,6 +89,8 @@
     @media (prefers-reduced-motion: no-preference) {
       .exc-play.pulsa { animation:excPulso 1.6s ease-out infinite; }
       @keyframes excPulso { 0% { box-shadow:0 0 0 0 rgba(236,72,153,.6),0 12px 30px -8px rgba(236,72,153,.7); } 100% { box-shadow:0 0 0 18px rgba(236,72,153,0),0 12px 30px -8px rgba(236,72,153,.7); } }
+      .exa-mic.gravando { animation:exaMicPulso 1.15s ease-out infinite; }
+      @keyframes exaMicPulso { 0% { box-shadow:0 0 0 0 rgba(239,68,68,.65),0 12px 30px -6px rgba(239,68,68,.75); } 100% { box-shadow:0 0 0 22px rgba(239,68,68,0),0 12px 30px -6px rgba(239,68,68,.75); } }
       .exa.treme { animation:exaTreme .4s ease; }
       @keyframes exaTreme { 0%,100% { transform:translateX(0); } 20%,60% { transform:translateX(-8px); } 40%,80% { transform:translateX(8px); } }
       .exa-fb { animation:exaSobe .3s ease both; }
@@ -93,32 +99,103 @@
       @keyframes exaPop { 0% { transform:scale(.96); } 60% { transform:scale(1.03); } 100% { transform:scale(1); } }
       .ex-confete { animation:exCai 1.6s ease-in forwards; }
       @keyframes exCai { to { transform:translate(var(--dx,20px),520px) rotate(540deg); opacity:.2; } }
+      .exa-dot { animation:exaDotBounce 1.1s ease-in-out infinite; }
+      .exa-dot:nth-child(2) { animation-delay:.16s; }
+      .exa-dot:nth-child(3) { animation-delay:.32s; }
+      @keyframes exaDotBounce { 0%,80%,100%{transform:translateY(0);opacity:.45} 40%{transform:translateY(-5px);opacity:1} }
     }
+    /* Kit compartilhado .exa para Build, Speak, Speed, Scramble, AI Chat, Review & Finish */
+    .exa-eyebrow { font-size:11px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; color:#f9a8d4; }
+    .exa-slot { min-height:66px; border-radius:20px; padding:12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center;
+           background:rgba(0,0,0,.28); box-shadow:inset 0 2px 10px rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.12); }
+    .exa-bank { border-radius:20px; padding:12px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center;
+           background:rgba(255,255,255,.04); box-shadow:inset 0 1px 0 rgba(255,255,255,.08); }
+    .exa-tile { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:8px 16px; border-radius:14px; border:0;
+           font-weight:800; font-size:15px; color:#fff; cursor:pointer; user-select:none; transition:transform .14s ease, background .15s ease, box-shadow .15s ease, opacity .15s ease;
+           background:rgba(255,255,255,.12); box-shadow:inset 0 1px 0 rgba(255,255,255,.26), 0 4px 12px -4px rgba(0,0,0,.45); }
+    .exa-tile:hover:not(.used) { background:rgba(236,72,153,.28); box-shadow:inset 0 0 0 2px #f472b6, 0 6px 16px -6px rgba(236,72,153,.5); transform:translateY(-1px); }
+    .exa-tile:active:not(.used) { transform:scale(.95); }
+    .exa-tile.used { opacity:.24; pointer-events:none; box-shadow:none; }
+    .exa-tile-placed { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:7px 14px; border-radius:14px; border:0;
+           font-weight:800; font-size:15px; color:#fff; cursor:pointer; transition:all .15s ease;
+           background:linear-gradient(135deg,rgba(236,72,153,.42),rgba(139,92,246,.38)); box-shadow:inset 0 0 0 1.5px rgba(249,168,212,.75), 0 4px 12px -4px rgba(236,72,153,.45); }
+    .exa-tile-placed:hover { background:rgba(239,68,68,.38); box-shadow:inset 0 0 0 1.5px #fca5a5; transform:scale(.97); }
+    .exa-actions { display:flex; gap:10px; margin-top:14px; }
+    .exa-btn-sec { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:48px; padding:10px 16px; border-radius:16px; border:0;
+           background:rgba(255,255,255,.1); color:#e2e8f0; font-weight:800; font-size:14px; cursor:pointer; transition:all .15s ease;
+           box-shadow:inset 0 1px 0 rgba(255,255,255,.18); }
+    .exa-btn-sec:hover { background:rgba(255,255,255,.18); color:#fff; }
+    .exa-btn-sec:active { transform:scale(.97); }
+    .exa-btn-hint { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:48px; padding:10px 16px; border-radius:16px; border:0;
+           background:rgba(251,191,36,.18); color:#fde68a; font-weight:800; font-size:14px; cursor:pointer; transition:all .15s ease;
+           box-shadow:inset 0 0 0 1.5px rgba(251,191,36,.42); }
+    .exa-btn-hint:hover { background:rgba(251,191,36,.28); color:#fff; }
+    .exa-btn-hint:active { transform:scale(.97); }
+    .exa-btn-pri { flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:48px; padding:10px 18px; border-radius:16px; border:0;
+           background:linear-gradient(135deg,#ec4899,#db2777); color:#fff; font-weight:900; font-size:15px; cursor:pointer; transition:all .15s ease;
+           box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 10px 24px -8px rgba(236,72,153,.65); }
+    .exa-btn-pri:hover { filter:brightness(1.08); }
+    .exa-btn-pri:active { transform:scale(.97); }
+    .exa-mic { width:92px; height:92px; border-radius:50%; border:0; cursor:pointer; color:#fff; display:grid; place-items:center; margin:0 auto; transition:transform .15s ease, background .2s ease;
+           background:linear-gradient(135deg,#14b8a6,#0ea5e9); box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 12px 30px -8px rgba(20,184,166,.7); }
+    .exa-mic:active { transform:scale(.94); }
+    .exa-mic.gravando { background:linear-gradient(135deg,#ef4444,#ec4899); }
+    .exa-audio-pill { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:6px 14px; border-radius:9999px; border:0;
+           background:rgba(255,255,255,.11); color:#fff; font-weight:800; font-size:13px; cursor:pointer; transition:all .15s ease;
+           box-shadow:inset 0 1px 0 rgba(255,255,255,.22); }
+    .exa-audio-pill:hover { background:rgba(236,72,153,.28); box-shadow:inset 0 0 0 1.5px #f472b6; }
+    .exa-audio-pill:active { transform:scale(.96); }
+    .exa-fim { text-align:center; padding:28px 20px 24px; }
+    .exa-fim-xp { display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:18px; margin:16px 0 20px;
+           background:rgba(251,191,36,.16); box-shadow:inset 0 0 0 1.5px rgba(251,191,36,.42); color:#fde68a; font-weight:900; font-size:17px; }
+    .exa-chat-yara { background:rgba(255,255,255,.1); color:#f1f5f9; border-radius:18px 18px 18px 4px; padding:11px 14px; font-size:14px; line-height:1.45;
+           box-shadow:inset 0 1px 0 rgba(255,255,255,.16); max-width:84%; white-space:pre-wrap; }
+    .exa-chat-student { background:linear-gradient(135deg,#ec4899,#a855f7); color:#fff; border-radius:18px 18px 4px 18px; padding:11px 14px; font-size:14px; line-height:1.45;
+           box-shadow:0 6px 16px -6px rgba(236,72,153,.55); max-width:84%; white-space:pre-wrap; }
+    .exa-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#f9a8d4; margin:0 2px; }
+    .exa .scramble-tile { display:inline-flex; align-items:center; justify-content:center; min-width:44px; height:48px; padding:0 10px; border-radius:14px; border:0;
+           font-weight:900; font-size:19px; cursor:pointer; transition:all .14s ease; }
+    .exa .scramble-tile:not(.used) { background:rgba(255,255,255,.13); color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.26), 0 4px 12px -4px rgba(0,0,0,.5); }
+    .exa .scramble-tile:not(.used):hover { background:rgba(236,72,153,.3); box-shadow:inset 0 0 0 2px #f472b6; transform:translateY(-2px); }
+    .exa .scramble-tile.used { background:rgba(255,255,255,.04); color:rgba(255,255,255,.2); box-shadow:none; pointer-events:none; }
+    .exa .scramble-box { display:inline-flex; align-items:center; justify-content:center; min-width:40px; height:46px; padding:0 6px; border-radius:12px; border:0;
+           font-weight:900; font-size:20px; margin:2px; color:#fff; background:rgba(0,0,0,.32); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18); transition:all .15s ease; }
+    .exa .scramble-box.filled { background:linear-gradient(135deg,rgba(236,72,153,.38),rgba(139,92,246,.35)); box-shadow:inset 0 0 0 2px #f472b6, 0 4px 12px -4px rgba(236,72,153,.45); cursor:pointer; }
+    .exa .scramble-box.filled:hover { background:rgba(239,68,68,.38); box-shadow:inset 0 0 0 2px #fca5a5; }
     .word-tile { cursor:pointer; transition:all .15s; user-select:none; }
     .word-tile.used { opacity:.3; pointer-events:none; }
-    .lesson-item { transition: all .15s; cursor: pointer; }
-    .lesson-item.active { background: #001f3f; color: #fff; }
-    .lesson-item.done .lesson-num { background: #10b981; color: #fff; }
-    ::-webkit-scrollbar { width: 6px; }
+    .lesson-item { transition: all .16s ease; cursor: pointer; color: #cbd5e1; border: 0; }
+    .lesson-item:hover:not(.active) { background: rgba(255,255,255,.08); color: #fff; }
+    .lesson-item.active { background: linear-gradient(135deg,rgba(236,72,153,.28),rgba(139,92,246,.24)); color: #fff;
+                          box-shadow: inset 0 0 0 1.5px rgba(244,114,182,.62), 0 8px 18px -10px rgba(236,72,153,.55); }
+    .lesson-item.active .lesson-num { background: linear-gradient(135deg,#ec4899,#db2777); color: #fff; }
+    .lesson-item.done .lesson-num { background: rgba(16,185,129,.28); color: #6ee7b7; box-shadow: inset 0 0 0 1px rgba(52,211,153,.45); }
+    .lesson-item.active.done .lesson-num { background: #10b981; color: #fff; }
+    #lesson-sidebar { background: linear-gradient(180deg,rgba(11,23,54,.86),rgba(4,11,30,.92));
+                      -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%);
+                      box-shadow: inset -1px 0 0 rgba(255,255,255,.1), 10px 0 32px -14px rgba(0,0,0,.6); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.32); }
     .match-item { cursor: pointer; transition: all .18s; }
-    .match-item.selected { border-color: #ec4899; background: #fdf2f8; }
-    .match-item.matched { border-color: #10b981; background: #f0fdf4; pointer-events: none; }
-    .match-item.wrong-flash { border-color: #ef4444; background: #fef2f2; animation: shake .3s ease; }
+    .match-item.selected { border-color: #ec4899; background: rgba(236,72,153,.22); }
+    .match-item.matched { border-color: #10b981; background: rgba(16,185,129,.2); pointer-events: none; }
+    .match-item.wrong-flash { border-color: #ef4444; background: rgba(239,68,68,.22); animation: shake .3s ease; }
     @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
     /* Typing Practice */
-    .type-char { display:inline-block; min-width:1.5rem; height:2rem; text-align:center; line-height:2rem; font-weight:900; border-radius:6px; font-size:1rem; margin:0 1px; padding:0 2px; }
-    .type-char.hit  { background:#dcfce7; color:#15803d; }
-    .type-char.miss { background:#fee2e2; color:#b91c1c; }
+    .type-char { display:inline-flex; align-items:center; justify-content:center; min-width:1.75rem; height:2.15rem; font-weight:900; border-radius:8px; font-size:1rem; margin:2px; padding:0 4px; }
+    .type-char.hit  { background:rgba(16,185,129,.24); color:#6ee7b7; box-shadow:inset 0 0 0 1.5px rgba(52,211,153,.5); }
+    .type-char.miss { background:rgba(244,63,94,.24); color:#fda4af; box-shadow:inset 0 0 0 1.5px rgba(251,113,133,.5); }
     /* Speed Round */
     @keyframes countdown-shrink { from{stroke-dashoffset:0} to{stroke-dashoffset:188} }
     .speed-ring-fill { fill:none; stroke:#ec4899; stroke-width:6; stroke-linecap:round; stroke-dasharray:188; transform-origin:center; transform:rotate(-90deg); }
     /* Progress Dashboard */
-    .prog-pill { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:99px; font-size:.7rem; font-weight:700; border:1.5px solid; cursor:pointer; transition:all .15s; }
-    .prog-pill.done { background:#dcfce7; color:#16a34a; border-color:#86efac; }
-    .prog-pill.active-pill { background:#fdf2f8; color:#db2777; border-color:#f9a8d4; }
-    .prog-pill.todo { background:#f8fafc; color:#94a3b8; border-color:#e2e8f0; }
+    .prog-pill { display:inline-flex; align-items:center; gap:4px; padding:5px 11px; border-radius:99px; font-size:.72rem; font-weight:800; border:0; cursor:pointer; transition:all .15s; }
+    .prog-pill.done { background:rgba(16,185,129,.2); color:#6ee7b7; box-shadow:inset 0 0 0 1.5px rgba(52,211,153,.45); }
+    .prog-pill.active-pill { background:rgba(236,72,153,.24); color:#fbcfe8; box-shadow:inset 0 0 0 1.5px rgba(244,114,182,.65); }
+    .prog-pill.todo { background:rgba(255,255,255,.06); color:#94a3b8; box-shadow:inset 0 0 0 1px rgba(255,255,255,.1); }
+    .prog-pill:hover { transform:translateY(-1px); filter:brightness(1.12); }
     /* Scramble */
     .scramble-tile { display:inline-flex; align-items:center; justify-content:center; min-width:2.4rem; height:2.6rem; border-radius:10px; font-weight:900; font-size:1.1rem; cursor:pointer; transition:all .15s; border:2px solid; }
     .scramble-tile:not(.used) { background:#fff; border-color:#e2e8f0; color:#001f3f; }
@@ -156,29 +233,39 @@
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
 </head>
-<body class="bg-slate-50 min-h-screen">
+<body class="lg-home text-white min-h-screen">
+<div class="lg-fundo" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <div id="top-nav-placeholder"></div>
 
-<div class="flex min-h-screen pt-20">
+<div class="relative z-10 flex min-h-screen pt-20">
 
   <!-- ── Sidebar ───────────────────────────────────────── -->
-  <aside id="lesson-sidebar" class="hidden md:flex flex-col w-72 bg-white border-r border-slate-100 fixed top-20 bottom-0 overflow-y-auto z-30 shadow-sm">
-    <div class="p-5 border-b border-slate-100">
+  <aside id="lesson-sidebar" class="hidden md:flex flex-col w-72 fixed top-20 bottom-0 left-0 overflow-y-auto z-30">
+    <div class="p-5 border-b border-white/10">
       <div class="flex items-center gap-3 mb-3">
-        <img src="yara-quadrado-v1.jpg" alt="Yara Teacher" width="64" height="64"
-             class="w-16 h-16 rounded-2xl object-cover shadow-md border-2 border-pink-100 flex-shrink-0"/>
-        <div>
-          <h1 class="font-headline text-lg font-extrabold text-navy">📖 Biblioteca de lições</h1>
-          <p class="text-xs text-slate-400 mt-0.5">with Yara 🎓</p>
+        <img src="yara-avatar.png?v=4" alt="Yara Teacher" width="56" height="56"
+             class="w-14 h-14 rounded-2xl object-cover shadow-lg border-2 border-pink-400/60 flex-shrink-0"/>
+        <div class="min-w-0">
+          <h1 class="font-headline text-base font-black text-white leading-tight">📖 Biblioteca de lições</h1>
+          <p class="text-xs text-pink-200/80 font-semibold mt-0.5">com a Yara 🎓</p>
         </div>
       </div>
-      <p class="text-xs text-slate-400">Escolha uma lição para praticar</p>
       <!-- XP bar -->
-      <div class="mt-3 bg-slate-100 rounded-full h-2 overflow-hidden">
-        <div id="sidebar-xp-bar" class="h-full bg-gradient-to-r from-pink-400 to-pink-500 rounded-full transition-all" style="width:0%"></div>
+      <div class="mt-3 bg-white/10 rounded-full h-2 overflow-hidden">
+        <div id="sidebar-xp-bar" class="h-full bg-gradient-to-r from-pink-400 via-fuchsia-400 to-amber-300 rounded-full transition-all" style="width:0%"></div>
       </div>
-      <p id="sidebar-xp-label" class="text-[10px] text-slate-400 mt-1">0 XP total</p>
+      <div class="flex items-center justify-between mt-1.5">
+        <p class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-200/90">
+          <img src="assets/img/elements/xp-bolt-3d.png?v=y1" alt="" aria-hidden="true" class="w-3.5 h-3.5 object-contain" onerror="this.style.display='none'"/>
+          <span id="sidebar-xp-label">0 XP total</span>
+        </p>
+        <a href="learn.html" class="text-[11px] font-extrabold text-pink-300 hover:text-pink-200 transition-colors">Trilha →</a>
+      </div>
+      <div class="mt-3 relative">
+        <input id="sidebar-lesson-search" type="search" placeholder="Filtrar lição..." oninput="filterSidebarLessons(this.value)"
+               class="w-full bg-white/10 border border-white/15 rounded-xl px-3 py-2 text-xs font-semibold text-white placeholder-slate-400 focus:outline-none focus:border-pink-400 transition-colors"/>
+      </div>
     </div>
     <nav class="flex-1 p-3 space-y-1" id="lesson-list">
       <!-- Populated by JS -->
@@ -192,165 +279,180 @@
        pb-28 no celular: esta página não tem o menu de baixo, então os botões
        flutuantes (Yara e lousa) ficam no canto da tela e cobriam o último
        botão de cada ferramenta (o "Verificar" do Build, a 4ª opção do Quiz). -->
-  <main class="flex-1 min-w-0 md:ml-72 px-4 md:px-8 pt-8 pb-28 md:pb-8 max-w-4xl">
+  <main class="flex-1 min-w-0 md:ml-72 px-4 md:px-8 pt-6 md:pt-8 pb-28 md:pb-10 max-w-4xl">
 
     <!-- ── GUIDED MODE HEADER (hidden in free mode) ── -->
-    <div id="guided-header" class="hidden mb-6">
-      <div class="flex items-center gap-3 mb-4">
-        <button onclick="window.location.href=trilhaDoCurso()" class="flex items-center gap-1 text-slate-400 hover:text-navy text-sm font-bold transition-colors">
+    <div id="guided-header" class="hidden mb-4">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <button onclick="window.location.href=trilhaDoCurso()" class="inline-flex items-center gap-1.5 text-slate-300 hover:text-white text-xs sm:text-sm font-extrabold transition-colors">
           <span class="material-symbols-outlined text-base">arrow_back</span> Learning Path
         </button>
-        <span class="text-slate-300">·</span>
-        <span id="guided-lesson-label" class="text-slate-600 text-sm font-bold"></span>
+        <span id="guided-lesson-label" class="text-slate-300 text-xs sm:text-sm font-extrabold truncate max-w-[60%] text-right"></span>
       </div>
       <!-- Step progress bar -->
-      <div class="bg-white rounded-2xl border border-slate-100 p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Progress</span>
-          <span id="guided-step-label" class="text-xs font-black text-pink-500"></span>
+      <div class="rounded-2xl p-3.5 text-white" style="background:linear-gradient(135deg,#081d3d,#031026);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 26px -14px rgba(0,31,63,.6);">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-extrabold text-slate-300 uppercase tracking-wider">Progresso do dia</span>
+          <span id="guided-step-label" class="text-xs font-black text-pink-300"></span>
         </div>
         <div class="flex gap-2">
-          <div data-step="0" class="guided-step-dot flex-1 h-2 rounded-full bg-slate-100 transition-all"></div>
-          <div data-step="1" class="guided-step-dot flex-1 h-2 rounded-full bg-slate-100 transition-all"></div>
-          <div data-step="2" class="guided-step-dot flex-1 h-2 rounded-full bg-slate-100 transition-all"></div>
-          <div data-step="3" class="guided-step-dot flex-1 h-2 rounded-full bg-slate-100 transition-all"></div>
-          <div data-step="4" class="guided-step-dot flex-1 h-2 rounded-full bg-slate-100 transition-all"></div>
-          <div data-step="5" class="guided-step-dot flex-1 h-2 rounded-full bg-slate-100 transition-all"></div>
+          <div data-step="0" class="guided-step-dot flex-1 h-2 rounded-full bg-white/15 transition-all"></div>
+          <div data-step="1" class="guided-step-dot flex-1 h-2 rounded-full bg-white/15 transition-all"></div>
+          <div data-step="2" class="guided-step-dot flex-1 h-2 rounded-full bg-white/15 transition-all"></div>
+          <div data-step="3" class="guided-step-dot flex-1 h-2 rounded-full bg-white/15 transition-all"></div>
+          <div data-step="4" class="guided-step-dot flex-1 h-2 rounded-full bg-white/15 transition-all"></div>
+          <div data-step="5" class="guided-step-dot flex-1 h-2 rounded-full bg-white/15 transition-all"></div>
         </div>
         <div class="flex gap-2 mt-1.5">
-          <span data-step="0" class="guided-icon-label flex-1 text-center text-[9px] text-slate-400 font-bold">🔊</span>
-          <span data-step="1" class="guided-icon-label flex-1 text-center text-[9px] text-slate-400 font-bold">❓</span>
-          <span data-step="2" class="guided-icon-label flex-1 text-center text-[9px] text-slate-400 font-bold">🎮</span>
-          <span data-step="3" class="guided-icon-label flex-1 text-center text-[9px] text-slate-400 font-bold">🏗️</span>
-          <span data-step="4" class="guided-icon-label flex-1 text-center text-[9px] text-slate-400 font-bold">🎤</span>
-          <span data-step="5" class="guided-icon-label flex-1 text-center text-[9px] text-slate-400 font-bold">💬</span>
+          <span data-step="0" class="guided-icon-label flex-1 text-center text-xs text-slate-300 font-bold">🔊</span>
+          <span data-step="1" class="guided-icon-label flex-1 text-center text-xs text-slate-300 font-bold">❓</span>
+          <span data-step="2" class="guided-icon-label flex-1 text-center text-xs text-slate-300 font-bold">🎮</span>
+          <span data-step="3" class="guided-icon-label flex-1 text-center text-xs text-slate-300 font-bold">🏗️</span>
+          <span data-step="4" class="guided-icon-label flex-1 text-center text-xs text-slate-300 font-bold">🎤</span>
+          <span data-step="5" class="guided-icon-label flex-1 text-center text-xs text-slate-300 font-bold">💬</span>
         </div>
         <!-- Continue banner — shown when a step is done in guided mode -->
-        <div id="guided-continue-banner" style="display:none" class="mt-4 text-center">
+        <div id="guided-continue-banner" style="display:none" class="mt-3 text-center">
           <button onclick="guidedNextStep()"
-                  class="bg-pink-500 text-white font-black px-7 py-2.5 rounded-full text-sm shadow-lg hover:bg-pink-400 active:scale-95 transition-all">
+                  class="exa-btn-pri !rounded-full !px-7 !py-2.5 text-sm">
             ✅ Continue to Next Step →
-          </button>
-        </div>
-      </div>
-    </div>
-    <!-- ── GAME STEP PANEL (shown during game step in guided mode) ── -->
-    <div id="panel-game" class="tool-panel" style="display:none">
-      <div id="game-step-card" class="bg-white rounded-3xl border border-slate-100 shadow-sm p-8 text-center">
-        <div id="game-step-emoji" class="text-6xl mb-4"></div>
-        <h3 id="game-step-title" class="text-2xl font-black text-navy mb-2"></h3>
-        <p class="text-slate-500 mb-6 text-sm">Play this game to reinforce what you just learned!</p>
-        <a id="game-step-link" href="#"
-           class="inline-flex items-center gap-2 bg-navy text-white font-black px-8 py-4 rounded-2xl text-lg shadow-xl hover:scale-105 active:scale-95 transition-all mb-4">
-          <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">sports_esports</span>
-          Play Game
-        </a>
-        <p class="text-slate-400 text-xs mb-5">Jogue e use o botão voltar para retornar à trilha</p>
-        <button onclick="guidedGameDone()"
-                class="w-full bg-emerald-500 hover:bg-emerald-400 text-white font-black py-4 rounded-2xl text-base transition-all active:scale-95">
-          ✅ I Finished the Game — Continue
-        </button>
-      </div>
-    </div>
-
-    <!-- ── LESSON COMPLETE OVERLAY (guided mode) ── -->
-    <div id="guided-complete-overlay" style="display:none"
-         class="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center text-center px-6 py-10 overflow-y-auto">
-      <div class="text-8xl mb-4">🎉</div>
-      <h2 class="text-3xl font-black text-navy mb-2">Lesson Complete!</h2>
-      <p id="gco-lesson-label" class="text-slate-500 mb-3"></p>
-      <div class="flex gap-1 justify-center mb-6">⭐⭐⭐</div>
-      <div id="gco-reward" class="bg-yellow-50 border border-yellow-200 rounded-2xl px-8 py-4 mb-8 w-full max-w-xs">
-        <p id="gco-xp" class="font-black text-yellow-700 text-xl">+50 XP</p>
-        <p class="text-yellow-600 text-sm">earned this lesson</p>
-      </div>
-      <button id="gco-next-btn"
-              class="bg-navy text-white font-black px-8 py-4 rounded-2xl text-lg shadow-xl hover:scale-105 active:scale-95 transition-all mb-3 w-full max-w-xs">
-        Next Lesson →
-      </button>
-      <button onclick="window.location.href=trilhaDoCurso()"
-              class="bg-pink-500 text-white font-black px-8 py-4 rounded-2xl text-lg shadow-xl hover:scale-105 active:scale-95 transition-all w-full max-w-xs">
-        🗺️ Back to Learning Path
-      </button>
-    </div>
-
-    <!-- ── AI CHAT PANEL (7th guided step) ── -->
-    <div id="panel-aichat" class="tool-panel" style="display:none">
-      <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-        <!-- Header -->
-        <div class="bg-gradient-to-r from-pink-500 to-violet-500 p-5 flex items-center gap-3">
-          <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-2xl flex-shrink-0">🐾</div>
-          <div class="flex-1">
-            <p class="text-white font-black text-lg leading-tight">Chat with Yara</p>
-            <p id="aichat-topic" class="text-white/70 text-xs mt-0.5"></p>
-          </div>
-          <div id="ai-remaining-badge" class="text-white/70 text-xs font-bold bg-white/15 px-2.5 py-1 rounded-full"></div>
-        </div>
-        <!-- Messages -->
-        <div id="aichat-messages" class="p-4 space-y-3 min-h-[200px] max-h-80 overflow-y-auto bg-slate-50/50"></div>
-        <!-- Input -->
-        <div id="aichat-compose" class="border-t border-slate-100 p-4 flex gap-2 bg-white">
-          <input id="aichat-input" type="text" placeholder="Type your answer in English…"
-                 class="flex-1 border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium focus:outline-none focus:border-pink-400 transition-colors"
-                 onkeydown="if(event.key==='Enter')sendChat()"/>
-          <button onclick="sendChat()"
-                  class="bg-pink-500 text-white font-black px-5 py-2 rounded-xl text-sm hover:bg-pink-400 active:scale-95 transition-all flex-shrink-0">
-            Send →
-          </button>
-        </div>
-        <div id="aichat-writing-option" hidden class="px-4 pb-4 bg-white text-sm text-slate-700">
-          <p id="aichat-writing-notice" role="status"></p>
-          <button type="button" onclick="openChatWritingPractice()" class="mt-2 font-bold text-violet-700 underline">Fazer prática escrita</button>
-        </div>
-        <form id="aichat-writing-form" hidden onsubmit="finishChatWritingPractice(event)" class="p-4 border-t border-slate-100 bg-white space-y-3">
-          <p id="aichat-writing-instructions" class="font-bold text-slate-800"></p>
-          <p class="text-sm text-slate-600">Use o vocabulário da lição. Esta prática é independente e não oferece correção automática.</p>
-          <label class="block text-sm font-bold">Escreva uma frase sobre o tema da lição.
-            <textarea required rows="2" class="block w-full border border-slate-300 rounded-xl p-2"></textarea>
-          </label>
-          <label class="block text-sm font-bold">Faça uma pergunta que você usaria numa conversa sobre esse tema.
-            <textarea required rows="2" class="block w-full border border-slate-300 rounded-xl p-2"></textarea>
-          </label>
-          <label class="block text-sm font-bold">Responda à sua pergunta com uma frase completa.
-            <textarea required rows="2" class="block w-full border border-slate-300 rounded-xl p-2"></textarea>
-          </label>
-          <button type="submit" class="w-full bg-emerald-600 text-white font-black rounded-xl p-3">Concluir prática escrita</button>
-        </form>
-        <!-- Done button (appears after three successful exchanges) -->
-        <div id="aichat-done-row" style="display:none" class="px-4 pb-5 bg-white">
-          <button onclick="markToolDone(currentLesson.id,'aichat',3)"
-                  class="w-full bg-emerald-500 text-white font-black py-3 rounded-xl text-sm hover:bg-emerald-400 active:scale-95 transition-all">
-            ✅ Great chat! Finish Conversation
           </button>
         </div>
       </div>
     </div>
 
     <!-- Mobile lesson picker -->
-    <div class="md:hidden mb-5">
+    <div class="md:hidden mb-4">
       <select id="mobile-lesson-select" onchange="loadLesson(parseInt(this.value))"
-              class="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 font-bold text-navy shadow-sm">
+              class="w-full bg-[#0b1b3a] border border-white/15 rounded-2xl px-4 py-3 font-extrabold text-white shadow-lg focus:outline-none focus:border-pink-400">
       </select>
     </div>
 
-    <!-- Lesson header -->
-    <div id="lesson-header" class="mb-6"></div>
+    <!-- Lesson header (sempre ACIMA de todos os painéis, inclusive Dia 2 Turco e Dia 4 Chat) -->
+    <div id="lesson-header" class="mb-4"></div>
+
+    <!-- ── GAME STEP PANEL (shown during game step in guided mode) ── -->
+    <div id="panel-game" class="tool-panel" style="display:none">
+      <div id="game-step-card" class="exa p-6 sm:p-8 text-center">
+        <div id="game-step-emoji" class="text-6xl mb-3"></div>
+        <h3 id="game-step-title" class="text-2xl font-black text-white mb-2"></h3>
+        <p class="text-slate-300 mb-6 text-sm">Pratique jogando para fixar o vocabulário desta aula!</p>
+        <a id="game-step-link" href="#"
+           class="exa-btn-pri !inline-flex !px-8 !py-4 text-base mb-4 no-underline">
+          <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">sports_esports</span>
+          Play Game
+        </a>
+        <p class="text-slate-400 text-xs mb-5">Jogue e use o botão voltar para retornar à trilha</p>
+        <button onclick="guidedGameDone()"
+                class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-4 rounded-2xl text-base transition-all active:scale-95">
+          ✅ I Finished the Game — Continue
+        </button>
+      </div>
+    </div>
+
+    <!-- ── LESSON COMPLETE OVERLAY (guided mode) ── -->
+    <div id="guided-complete-overlay" style="display:none;background:rgba(1,8,24,.92);backdrop-filter:blur(14px)"
+         class="fixed inset-0 z-50 flex flex-col items-center justify-center text-center px-6 py-10 overflow-y-auto text-white">
+      <div class="exa w-full max-w-md p-7 sm:p-8 flex flex-col items-center">
+        <img src="assets/img/elements/crown-3d.png?v=y1" alt="" aria-hidden="true" class="w-12 h-12 object-contain -mb-2 relative z-10 drop-shadow-xl" onerror="this.style.display='none'"/>
+        <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-pink-400/75 shadow-2xl mb-3">
+          <img src="yara-avatar.png?v=4" alt="Yara comemorando" class="w-full h-full object-cover"/>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black text-white mb-1">Lesson Complete!</h2>
+        <p id="gco-lesson-label" class="text-slate-300 text-sm mb-3"></p>
+        <div class="flex gap-1.5 justify-center text-2xl mb-4">⭐⭐⭐</div>
+        <div id="gco-reward" class="exa-fim-xp !mt-0 !mb-6 w-full justify-center">
+          <img src="assets/img/elements/xp-bolt-3d.png?v=y1" alt="" aria-hidden="true" class="w-6 h-6 object-contain" onerror="this.style.display='none'"/>
+          <div>
+            <p id="gco-xp" class="font-black text-amber-200 text-xl leading-tight">+50 XP</p>
+            <p class="text-amber-200/80 text-xs font-bold">earned this lesson</p>
+          </div>
+        </div>
+        <button id="gco-next-btn"
+                class="exa-btn-pri w-full !py-4 text-base mb-3">
+          Next Lesson →
+        </button>
+        <button onclick="window.location.href=trilhaDoCurso()"
+                class="exa-btn-sec w-full !py-3.5 text-sm">
+          🗺️ Back to Learning Path
+        </button>
+      </div>
+    </div>
+
+    <!-- ── AI CHAT PANEL (Dia 4) ── -->
+    <div id="panel-aichat" class="tool-panel" style="display:none">
+      <div class="exa !p-0 overflow-hidden">
+        <!-- Header -->
+        <div class="px-5 py-4 flex items-center gap-3 border-b border-white/10" style="background:linear-gradient(135deg,rgba(236,72,153,.28),rgba(139,92,246,.24))">
+          <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-pink-300/75 shadow-lg flex-shrink-0">
+            <img src="yara-avatar.png?v=4" alt="Yara" class="w-full h-full object-cover"/>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="text-white font-black text-base sm:text-lg leading-tight">Chat with Yara</p>
+              <span id="aichat-turn-badge" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-white/15 text-pink-200">0 / 3 trocas</span>
+            </div>
+            <p id="aichat-topic" class="text-slate-200/85 text-xs mt-0.5 truncate"></p>
+          </div>
+          <div id="ai-remaining-badge" class="text-pink-100 text-[11px] font-extrabold bg-white/15 px-2.5 py-1 rounded-full shrink-0"></div>
+        </div>
+        <!-- Quick vocab helper chips -->
+        <div id="aichat-vocab-chips" class="px-4 py-2.5 flex items-center gap-1.5 overflow-x-auto border-b border-white/10 bg-black/20"></div>
+        <!-- Messages -->
+        <div id="aichat-messages" class="p-4 space-y-3 min-h-[220px] max-h-80 overflow-y-auto"></div>
+        <!-- Input -->
+        <div id="aichat-compose" class="border-t border-white/10 p-3.5 flex gap-2 bg-black/25">
+          <input id="aichat-input" type="text" placeholder="Type your answer in English…"
+                 class="flex-1 bg-white/10 border border-white/15 text-white placeholder-slate-400 rounded-2xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-pink-400 transition-colors"
+                 onkeydown="if(event.key==='Enter')sendChat()"/>
+          <button onclick="sendChat()"
+                  class="exa-btn-pri !flex-none !px-5 !py-2.5 text-sm">
+            Send →
+          </button>
+        </div>
+        <div id="aichat-writing-option" hidden class="px-4 py-3.5 bg-amber-400/15 border-t border-amber-300/25 text-sm text-amber-100">
+          <p id="aichat-writing-notice" role="status" class="font-semibold"></p>
+          <button type="button" onclick="openChatWritingPractice()" class="mt-2 font-black text-amber-300 hover:text-amber-200 underline">Fazer prática escrita</button>
+        </div>
+        <form id="aichat-writing-form" hidden onsubmit="finishChatWritingPractice(event)" class="p-4 border-t border-white/10 bg-black/25 space-y-3 text-slate-100">
+          <p id="aichat-writing-instructions" class="font-extrabold text-white"></p>
+          <p class="text-xs text-slate-300">Use o vocabulário da lição. Esta prática é independente e não oferece correção automática.</p>
+          <label class="block text-xs sm:text-sm font-bold text-slate-200">Escreva uma frase sobre o tema da lição.
+            <textarea required rows="2" class="mt-1 block w-full bg-white/10 border border-white/20 text-white rounded-xl p-2.5 text-sm focus:outline-none focus:border-pink-400"></textarea>
+          </label>
+          <label class="block text-xs sm:text-sm font-bold text-slate-200">Faça uma pergunta que você usaria numa conversa sobre esse tema.
+            <textarea required rows="2" class="mt-1 block w-full bg-white/10 border border-white/20 text-white rounded-xl p-2.5 text-sm focus:outline-none focus:border-pink-400"></textarea>
+          </label>
+          <label class="block text-xs sm:text-sm font-bold text-slate-200">Responda à sua pergunta com uma frase completa.
+            <textarea required rows="2" class="mt-1 block w-full bg-white/10 border border-white/20 text-white rounded-xl p-2.5 text-sm focus:outline-none focus:border-pink-400"></textarea>
+          </label>
+          <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-2xl p-3.5 transition-all">Concluir prática escrita</button>
+        </form>
+        <!-- Done button (appears after three successful exchanges) -->
+        <div id="aichat-done-row" style="display:none" class="px-4 pb-4 pt-2 bg-black/25">
+          <button onclick="markToolDone(currentLesson.id,'aichat',3)"
+                  class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 rounded-2xl text-sm active:scale-95 transition-all shadow-lg">
+            ✅ Great chat! Finish Conversation
+          </button>
+        </div>
+      </div>
+    </div>
 
     <!-- Progress Dashboard -->
     <div id="progress-dashboard" class="mb-5"></div>
 
     <!-- Tool tabs -->
-    <div class="flex gap-2 md:flex-wrap flex-nowrap overflow-x-auto snap-x pb-1 mb-5 [&>button]:snap-start [&>button]:flex-shrink-0" id="tool-tabs">
-      <button class="tool-tab active px-4 py-2 rounded-2xl font-bold text-sm bg-navy text-white border-2 border-transparent" data-tool="vocab" onclick="switchTool('vocab')">🃏 Flashcards</button>
-      <button class="tool-tab px-4 py-2 rounded-2xl font-bold text-sm bg-white text-slate-500 border-2 border-slate-100" data-tool="quiz"  onclick="switchTool('quiz')">❓ Quiz</button>
-      <button class="tool-tab px-4 py-2 rounded-2xl font-bold text-sm bg-white text-slate-500 border-2 border-slate-100" data-tool="build" onclick="switchTool('build')">🏗️ Build</button>
-      <button class="tool-tab px-4 py-2 rounded-2xl font-bold text-sm bg-white text-slate-500 border-2 border-slate-100" data-tool="expr"  onclick="switchTool('expr')">💬 Expressions</button>
-      <button class="tool-tab px-4 py-2 rounded-2xl font-bold text-sm bg-white text-slate-500 border-2 border-slate-100" data-tool="gram"  onclick="switchTool('gram')">🧩 Patterns</button>
-      <button class="tool-tab px-4 py-2 rounded-2xl font-bold text-sm bg-white text-slate-500 border-2 border-slate-100" data-tool="speak" onclick="switchTool('speak')">🎤 Speak</button>
-      <button class="tool-tab px-4 py-2 rounded-2xl font-bold text-sm bg-white text-slate-500 border-2 border-slate-100" data-tool="listen" onclick="switchTool('listen')">🔊 Listen</button>
-      <button class="tool-tab px-4 py-2 rounded-2xl font-bold text-sm bg-white text-slate-500 border-2 border-slate-100" data-tool="typing" onclick="switchTool('typing')">⌨️ Typing</button>
-      <button class="tool-tab px-4 py-2 rounded-2xl font-bold text-sm bg-white text-slate-500 border-2 border-slate-100" data-tool="speed" onclick="switchTool('speed')">⏱️ Speed</button>
-      <button class="tool-tab px-4 py-2 rounded-2xl font-bold text-sm bg-white text-slate-500 border-2 border-slate-100" data-tool="scramble" onclick="switchTool('scramble')">🧩 Scramble</button>
+    <div class="flex gap-2 md:flex-wrap flex-nowrap overflow-x-auto snap-x pb-1.5 mb-5 [&>button]:snap-start [&>button]:flex-shrink-0" id="tool-tabs">
+      <button class="tool-tab active px-4 py-2.5 rounded-2xl font-extrabold text-sm" data-tool="vocab" onclick="switchTool('vocab')">🃏 Flashcards</button>
+      <button class="tool-tab px-4 py-2.5 rounded-2xl font-extrabold text-sm" data-tool="quiz"  onclick="switchTool('quiz')">❓ Quiz</button>
+      <button class="tool-tab px-4 py-2.5 rounded-2xl font-extrabold text-sm" data-tool="build" onclick="switchTool('build')">🏗️ Build</button>
+      <button class="tool-tab px-4 py-2.5 rounded-2xl font-extrabold text-sm" data-tool="expr"  onclick="switchTool('expr')">💬 Expressions</button>
+      <button class="tool-tab px-4 py-2.5 rounded-2xl font-extrabold text-sm" data-tool="gram"  onclick="switchTool('gram')">📐 Patterns</button>
+      <button class="tool-tab px-4 py-2.5 rounded-2xl font-extrabold text-sm" data-tool="speak" onclick="switchTool('speak')">🎤 Speak</button>
+      <button class="tool-tab px-4 py-2.5 rounded-2xl font-extrabold text-sm" data-tool="listen" onclick="switchTool('listen')">🔊 Listen</button>
+      <button class="tool-tab px-4 py-2.5 rounded-2xl font-extrabold text-sm" data-tool="typing" onclick="switchTool('typing')">⌨️ Typing</button>
+      <button class="tool-tab px-4 py-2.5 rounded-2xl font-extrabold text-sm" data-tool="speed" onclick="switchTool('speed')">⏱️ Speed</button>
+      <button class="tool-tab px-4 py-2.5 rounded-2xl font-extrabold text-sm" data-tool="scramble" onclick="switchTool('scramble')">🧩 Scramble</button>
     </div>
 
     <!-- Tool panels -->
@@ -664,7 +766,7 @@ function initReviewMode() {
   // só chegam pela sincronização do CapyMemory, que o memory.js faz 1,5 s depois
   // de abrir. Quem chega aqui direto (botão "Revisar minhas palavras" da
   // extensão) veria a fila sem elas: espera a sincronização, até 2,5 s.
-  container.innerHTML = '<p class="text-center text-white/60 font-bold py-10">Carregando suas palavras…</p>';
+  container.innerHTML = `<div class="exa text-center py-12 px-6"><div class="text-4xl mb-3">🔁</div><p class="text-white font-black text-base">Carregando suas palavras de revisão…</p><p class="text-slate-300 text-xs mt-1">Sincronizando seu progresso com a Yara</p></div>`;
   const sincronizada = window.CapyMemory
     ? Promise.race([Promise.resolve(CapyMemory.sync({ forcar: true })).catch(() => null), new Promise(r => setTimeout(r, 2500))])
     : Promise.resolve();
@@ -682,11 +784,11 @@ function renderReviewStep() {
   if (!container) return;
   if (!reviewWords.length) {
     container.innerHTML = `
-      <div class="bg-white rounded-3xl shadow-sm p-8 text-center">
-        <div class="text-5xl mb-3">🎉</div>
-        <h2 class="text-xl font-black text-navy mb-2">Nenhuma palavra para revisar!</h2>
-        <p class="text-slate-500 text-sm mb-6">Continue estudando para acumular palavras de revisão.</p>
-        <button onclick="window.location.href='learn.html'" class="w-full bg-pink-500 hover:bg-pink-400 text-white font-black py-4 rounded-2xl text-base transition-all active:scale-95 min-h-[44px]">🗺️ Voltar à trilha</button>
+      <div class="exa exa-fim">
+        <div class="text-6xl mb-3">🎉</div>
+        <h2 class="text-2xl font-black text-white mb-2">Nenhuma palavra para revisar!</h2>
+        <p class="text-slate-300 text-sm mb-6">Continue estudando para acumular palavras de revisão com a Yara.</p>
+        <button onclick="window.location.href='learn.html'" class="exa-btn-pri w-full !py-4 text-base">🗺️ Voltar à trilha</button>
       </div>`;
     return;
   }
@@ -696,44 +798,57 @@ function renderReviewStep() {
   const pool = reviewWords.filter((_, i) => i !== reviewIdx).map(w => w.pt);
   const distractors = shuffle([...new Set(pool)]).filter(pt => pt !== item.pt).slice(0, 3);
   const opts = shuffle([item.pt, ...distractors]);
-  const isListening = reviewIdx % 2 === 1; // alterna quiz escrito / listening
+  const isListening = reviewIdx % 2 === 1;
+  const ttsLang = item.lang === 'fr' ? 'fr-FR' : item.lang === 'es' ? 'es-ES' : item.lang === 'it' ? 'it-IT' : item.lang === 'tr' ? 'tr-TR' : 'en-US';
+  const safeEn = String(item.en || '').replace(/'/g, "\\'");
+  const safePt = String(item.pt || '').replace(/'/g, "\\'");
 
   container.innerHTML = `
-    <div class="space-y-3">
-      <div class="flex justify-between items-center">
-        <span class="text-xs font-bold text-white/60">🔁 Revisão da Yara · ${reviewIdx + 1} / ${reviewWords.length}</span>
-        <span class="text-xs font-bold text-emerald-400">${reviewScore} ✓</span>
+    <div id="review-card" class="exa">
+      <div class="exa-topo">
+        <span>🔁 Revisão da Yara · ${reviewIdx + 1} / ${reviewWords.length}</span>
+        <span class="exa-chip">✓ ${reviewScore}</span>
       </div>
-      <div class="w-full bg-white/10 rounded-full h-1.5 overflow-hidden">
-        <div class="h-full bg-gradient-to-r from-pink-400 to-pink-500 rounded-full transition-all duration-300" style="width:${((reviewIdx + 1) / reviewWords.length) * 100}%"></div>
-      </div>
-      <div class="bg-white rounded-3xl shadow-sm p-6 text-center">
+      <div class="exa-barra"><i style="width:${Math.round(((reviewIdx + 1) / reviewWords.length) * 100)}%"></i></div>
+      <div class="text-center py-3 mb-4">
         ${isListening ? `
-          <p class="text-slate-400 text-xs font-bold uppercase tracking-wide mb-3">🔊 Ouça e escolha a tradução</p>
-          <button onclick="speakWord('${item.en.replace(/'/g, "\\'")}', 'en-US')" class="mx-auto mb-2 w-16 h-16 rounded-full bg-navy text-white text-2xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all min-h-[44px]">🔊</button>
-          <p class="text-slate-400 text-xs">Toque para ouvir novamente</p>
+          <p class="exc-dica mb-3">Ouça e escolha a tradução</p>
+          <button type="button" onclick="this.classList.remove('pulsa');speakWord('${safeEn}', '${ttsLang}')" class="exc-play pulsa mx-auto" aria-label="Ouvir palavra">
+            <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">volume_up</span>
+          </button>
+          <div id="review-reveal" class="mt-3 min-h-[1.6rem] text-xs font-bold text-slate-300">Toque para ouvir novamente</div>
         ` : `
-          <p class="text-slate-400 text-xs font-bold uppercase tracking-wide mb-2">Qual é a tradução?</p>
-          <p class="font-headline text-2xl font-black text-navy">${item.en}</p>
+          <p class="exa-eyebrow mb-2">Qual é a tradução?</p>
+          <p class="font-headline text-3xl font-black text-white">${item.en}</p>
+          <button type="button" onclick="speakWord('${safeEn}', '${ttsLang}')" class="exa-audio-pill mt-3">
+            <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1;">volume_up</span> Ouvir pronúncia
+          </button>
         `}
       </div>
-      <div class="grid grid-cols-2 gap-2" id="review-opts">
+      <div class="exa-opcoes" id="review-opts">
         ${opts.map((o, i) => `
-          <button id="ropt-${i}" class="choice-btn bg-white border-2 border-slate-200 rounded-2xl px-3 py-3 font-bold text-navy text-sm hover:border-pink-300 hover:bg-pink-50 shadow-sm transition-all min-h-[44px]"
-                  onclick="answerReview(this,'${o.replace(/'/g, "\\'")}','${item.pt.replace(/'/g, "\\'")}','${item.en.replace(/'/g, "\\'")}',${item.lessonId})">
+          <button id="ropt-${i}" class="choice-btn exa-op"
+                  onclick="answerReview(this,'${String(o).replace(/'/g, "\\'")}','${safePt}','${safeEn}',${item.lessonId || 0},'${ttsLang}')">
             ${o}
           </button>
         `).join('')}
       </div>
+      <div id="review-fb" class="hidden"></div>
     </div>
   `;
-  if (isListening) setTimeout(() => speakWord(item.en, 'en-US'), 150);
+  if (isListening) setTimeout(() => speakWord(item.en, ttsLang), 150);
 }
 
-function answerReview(btn, chosen, correct, en, lessonId) {
+function answerReview(btn, chosen, correct, en, lessonId, ttsLang) {
   document.querySelectorAll('#review-opts .choice-btn').forEach(b => b.setAttribute('disabled', ''));
   const isCorrect = chosen === correct;
+  const card = document.getElementById('review-card');
+  const rev = document.getElementById('review-reveal');
+  const fb = document.getElementById('review-fb');
   if (window.CapySound) isCorrect ? CapySound.correct() : CapySound.wrong();
+  if (rev) {
+    rev.innerHTML = `<span class="block font-black text-lg text-white">${en}</span><span class="block text-xs font-bold text-pink-300">${correct}</span>`;
+  }
   if (isCorrect) {
     btn.classList.add('correct');
     reviewScore++;
@@ -742,12 +857,17 @@ function answerReview(btn, chosen, correct, en, lessonId) {
     if (srsResult.dominated) reviewDominated++;
     else if (srsResult.scheduled) reviewScheduled++;
     if (window.Store) Store.addXP(3);
+    if (fb) { fb.className = 'exa-fb certo'; fb.textContent = '✨ Mandou bem! +3 XP'; }
+    exConfete(card, 18);
   } else {
     btn.classList.add('wrong');
     document.querySelectorAll('#review-opts .choice-btn').forEach(b => { if (b.textContent.trim() === correct) b.classList.add('correct'); });
     updateWeakWordSRS(lessonId, en, false);
+    if (fb) { fb.className = 'exa-fb quase'; fb.innerHTML = `<span>Quase! A tradução é:</span><span>${en} = ${correct}</span>`; }
+    if (card) { card.classList.remove('treme'); void card.offsetWidth; card.classList.add('treme'); }
   }
-  setTimeout(() => { reviewIdx++; renderReviewStep(); }, isCorrect ? 600 : 1300);
+  if (ttsLang) speakWord(en, ttsLang);
+  setTimeout(() => { reviewIdx++; renderReviewStep(); }, isCorrect ? 1050 : 1850);
 }
 
 function renderReviewFinish() {
@@ -755,25 +875,27 @@ function renderReviewFinish() {
   if (!container) return;
   const total = reviewWords.length;
   const pct = total ? Math.round((reviewScore / total) * 100) : 0;
-  // Analytics: review session finished
   if (window.capyTrack) capyTrack('review_finish');
   if (pct >= 70 && window.CapyJuice) CapyJuice.celebrate();
   container.innerHTML = `
-    <div class="bg-white rounded-3xl shadow-sm p-8 text-center">
+    <div id="review-fim" class="exa exa-fim">
       <div class="text-6xl mb-3">${pct >= 70 ? '🏆' : '💪'}</div>
-      <h2 class="text-xl font-black text-navy mb-1">Revisão concluída!</h2>
-      <p class="text-slate-500 text-sm mb-5">${reviewScore} / ${total} acertos</p>
-      <div class="bg-yellow-50 border border-yellow-200 rounded-2xl px-6 py-3 mb-4 inline-block">
-        <p class="font-black text-yellow-700">+${reviewXP} XP</p>
+      <h2 class="text-2xl font-black text-white mb-1">Revisão concluída!</h2>
+      <p class="text-slate-300 text-sm">${reviewScore} / ${total} acertos · ${pct}%</p>
+      <div class="exa-fim-xp">
+        <img src="assets/img/elements/xp-bolt-3d.png?v=y1" alt="" aria-hidden="true" class="w-6 h-6 object-contain" onerror="this.style.display='none'"/>
+        <span>+<span id="review-fim-xp">${reviewXP}</span> XP ganhos!</span>
       </div>
       ${(reviewDominated > 0 || reviewScheduled > 0) ? `
-      <div class="flex justify-center gap-2 flex-wrap mb-6 text-xs font-bold">
-        ${reviewDominated > 0 ? `<span class="bg-emerald-50 text-emerald-700 rounded-full px-3 py-2">${reviewDominated} palavra${reviewDominated > 1 ? 's' : ''} dominada${reviewDominated > 1 ? 's' : ''} 🏆</span>` : ''}
-        ${reviewScheduled > 0 ? `<span class="bg-blue-50 text-blue-700 rounded-full px-3 py-2">${reviewScheduled} volta${reviewScheduled > 1 ? 'm' : ''} em breve ⏳</span>` : ''}
-      </div>` : `<div class="mb-6"></div>`}
-      <button onclick="window.location.href='learn.html'" class="w-full bg-pink-500 hover:bg-pink-400 text-white font-black py-4 rounded-2xl text-base transition-all active:scale-95 min-h-[44px]">🗺️ Voltar à trilha</button>
+      <div class="flex justify-center gap-2 flex-wrap mb-6 text-xs font-extrabold">
+        ${reviewDominated > 0 ? `<span class="bg-emerald-400/20 text-emerald-200 border border-emerald-400/35 rounded-full px-3.5 py-2">${reviewDominated} palavra${reviewDominated > 1 ? 's' : ''} dominada${reviewDominated > 1 ? 's' : ''} 🏆</span>` : ''}
+        ${reviewScheduled > 0 ? `<span class="bg-sky-400/20 text-sky-200 border border-sky-400/35 rounded-full px-3.5 py-2">${reviewScheduled} volta${reviewScheduled > 1 ? 'm' : ''} em breve ⏳</span>` : ''}
+      </div>` : `<div class="mb-4"></div>`}
+      <button onclick="window.location.href='learn.html'" class="exa-btn-pri w-full !py-4 text-base">🗺️ Voltar à trilha</button>
     </div>
   `;
+  exContar(document.getElementById('review-fim-xp'), reviewXP);
+  if (pct >= 70) exConfete(document.getElementById('review-fim'), 42);
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -841,21 +963,30 @@ async function initBossMode(chapterId, lessonIdsParam) {
   }
 
   container.innerHTML = `
-    <div class="bg-gradient-to-br from-fuchsia-600 to-purple-700 rounded-3xl overflow-hidden shadow-2xl shadow-fuchsia-500/20">
-      <div class="p-5 flex items-center gap-3">
-        <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-2xl flex-shrink-0">👑</div>
+    <div class="exa !p-0 overflow-hidden" style="box-shadow:inset 0 1px 0 rgba(251,191,36,.35),0 22px 46px -18px rgba(0,31,63,.8)">
+      <div class="px-5 py-4 flex items-center gap-3 border-b border-white/10" style="background:linear-gradient(135deg,rgba(245,158,11,.26),rgba(192,38,211,.28))">
+        <div class="relative shrink-0">
+          <img src="assets/img/elements/crown-3d.png?v=y1" alt="" aria-hidden="true" class="w-7 h-7 object-contain absolute -top-3 left-1/2 -translate-x-1/2 drop-shadow-lg" onerror="this.style.display='none'"/>
+          <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-amber-300/80 shadow-lg">
+            <img src="yara-avatar.png?v=4" alt="Yara" class="w-full h-full object-cover"/>
+          </div>
+        </div>
         <div class="flex-1 min-w-0">
-          <p class="text-white font-black text-lg leading-tight">Desafio da Yara</p>
-          <p class="text-white/70 text-xs mt-0.5">Converse com a Yara para dominar o capítulo</p>
+          <div class="flex items-center gap-2 flex-wrap">
+            <p class="text-white font-black text-base sm:text-lg leading-tight">👑 Desafio da Yara</p>
+            <span id="boss-turn-pill" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/35">Turno 0 / ${BOSS_TOTAL_TURNS}</span>
+          </div>
+          <p class="text-slate-200/85 text-xs mt-0.5 truncate">Converse com a Yara para dominar o capítulo</p>
         </div>
       </div>
-      <div id="boss-messages" class="bg-white p-4 space-y-3 min-h-[260px] max-h-[420px] overflow-y-auto"></div>
-      <div id="boss-input-row" class="border-t border-white/10 bg-white p-4 flex gap-2">
+      <div class="h-1.5 bg-white/10 w-full"><div id="boss-prog-bar" class="h-full bg-gradient-to-r from-amber-400 via-pink-500 to-fuchsia-500 transition-all duration-300" style="width:0%"></div></div>
+      <div id="boss-messages" class="p-4 space-y-3 min-h-[260px] max-h-[420px] overflow-y-auto"></div>
+      <div id="boss-input-row" class="border-t border-white/10 bg-black/25 p-3.5 flex gap-2">
         <input id="boss-input" type="text" placeholder="Answer in English…"
-               class="flex-1 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:outline-none focus:border-fuchsia-400 transition-colors min-h-[44px]"
+               class="flex-1 bg-white/10 border border-white/15 text-white placeholder-slate-400 rounded-2xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-amber-400 transition-colors min-h-[44px]"
                onkeydown="if(event.key==='Enter')sendBossMessage()"/>
         <button onclick="sendBossMessage()"
-                class="bg-fuchsia-600 text-white font-black px-5 py-3 rounded-xl text-sm hover:bg-fuchsia-500 active:scale-95 transition-all flex-shrink-0 min-h-[44px]">
+                class="exa-btn-pri !flex-none !px-5 !py-3 text-sm min-h-[44px]">
           Send →
         </button>
       </div>
@@ -878,12 +1009,12 @@ function renderBossPaywall() {
     if (main) main.appendChild(container);
   }
   container.innerHTML = `
-    <div class="bg-white rounded-3xl shadow-sm p-8 text-center">
+    <div class="exa exa-fim">
       <div class="text-5xl mb-3">🔒</div>
-      <h2 class="text-xl font-black text-navy mb-2">Sem créditos de IA hoje</h2>
-      <p class="text-slate-500 text-sm mb-6">Faça upgrade para desbloquear mais conversas com a Yara e enfrentar o Desafio!</p>
-      <button onclick="window.location.href='landing.html'" class="w-full bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-black py-4 rounded-2xl text-base transition-all active:scale-95 min-h-[44px] mb-2">✨ Fazer upgrade</button>
-      <button onclick="window.location.href='learn.html'" class="w-full bg-slate-100 hover:bg-slate-200 text-navy font-black py-4 rounded-2xl text-base transition-all active:scale-95 min-h-[44px]">🗺️ Voltar à trilha</button>
+      <h2 class="text-2xl font-black text-white mb-2">Sem créditos de IA hoje</h2>
+      <p class="text-slate-300 text-sm mb-6">Faça upgrade para desbloquear mais conversas com a Yara e enfrentar o Desafio!</p>
+      <button onclick="window.location.href='landing.html'" class="exa-btn-pri w-full !py-4 text-base mb-3">✨ Fazer upgrade</button>
+      <button onclick="window.location.href='learn.html'" class="exa-btn-sec w-full !py-3.5 text-sm">🗺️ Voltar à trilha</button>
     </div>`;
 }
 
@@ -892,12 +1023,13 @@ function appendBossMsg(who, text) {
   if (!el) return;
   const div = document.createElement('div');
   if (who === 'yara') {
-    div.className = 'flex gap-2 items-start';
-    div.innerHTML = `<span class="text-xl mt-0.5 flex-shrink-0">🐾</span>
-      <div class="bg-fuchsia-50 border border-fuchsia-100 rounded-2xl rounded-tl-sm px-4 py-2.5 text-sm text-slate-800 max-w-[80%]"></div>`;
+    div.className = 'flex gap-2.5 items-start';
+    // Sem <img> dentro de #boss-messages (contrato do teste XSS de trilha-dias.spec.js)
+    div.innerHTML = `<span class="w-8 h-8 rounded-full bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-sm mt-0.5 flex-shrink-0" aria-hidden="true">👑</span>
+      <div class="exa-chat-yara"></div>`;
   } else {
     div.className = 'flex gap-2 items-start justify-end';
-    div.innerHTML = `<div class="bg-navy text-white rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm max-w-[80%]"></div>`;
+    div.innerHTML = `<div class="exa-chat-student"></div>`;
   }
   // Fala do aluno e resposta da IA são texto: entram por textContent, nunca HTML.
   div.querySelector('div').textContent = text;
@@ -914,12 +1046,16 @@ async function sendBossMessage() {
   appendBossMsg('student', msg);
   bossHistory.push({ role: 'user', text: msg });
   bossTurns++;
+  const turnPill = document.getElementById('boss-turn-pill');
+  const progBar = document.getElementById('boss-prog-bar');
+  if (turnPill) turnPill.textContent = `Turno ${Math.min(bossTurns, BOSS_TOTAL_TURNS)} / ${BOSS_TOTAL_TURNS}`;
+  if (progBar) progBar.style.width = `${Math.min(100, Math.round((bossTurns / BOSS_TOTAL_TURNS) * 100))}%`;
 
   const el = document.getElementById('boss-messages');
   const typing = document.createElement('div');
   typing.id = 'boss-typing-indicator';
-  typing.className = 'flex gap-2 items-start';
-  typing.innerHTML = `<span class="text-xl mt-0.5">🐾</span><div class="bg-fuchsia-50 border border-fuchsia-100 rounded-2xl rounded-tl-sm px-4 py-2.5 text-sm text-slate-400">...</div>`;
+  typing.className = 'flex gap-2.5 items-start';
+  typing.innerHTML = `<span class="w-8 h-8 rounded-full bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-sm mt-0.5 flex-shrink-0" aria-hidden="true">👑</span><div class="exa-chat-yara flex items-center py-3"><i class="exa-dot"></i><i class="exa-dot"></i><i class="exa-dot"></i></div>`;
   el.appendChild(typing);
   el.scrollTop = el.scrollHeight;
 
@@ -1017,23 +1153,25 @@ function finishBossChallenge(resultado) {
       if (window.CapySound) CapySound.fanfare();
     }
     container.innerHTML = `
-      <div class="bg-white rounded-3xl shadow-sm p-8 text-center">
-        <div class="text-7xl mb-3">👑</div>
-        <h2 class="text-2xl font-black text-navy mb-2">Capítulo dominado!</h2>
-        <p id="boss-feedback" class="text-slate-500 text-sm mb-5"></p>
-        <div class="bg-yellow-50 border border-yellow-200 rounded-2xl px-6 py-3 mb-6 inline-block">
-          <p class="font-black text-yellow-700">+50 XP</p>
+      <div id="boss-fim" class="exa exa-fim">
+        <img src="assets/img/elements/crown-3d.png?v=y1" alt="" aria-hidden="true" class="w-16 h-16 object-contain mx-auto mb-2 drop-shadow-xl" onerror="this.style.display='none'"/>
+        <h2 class="text-2xl font-black text-white mb-2">👑 Capítulo dominado!</h2>
+        <p id="boss-feedback" class="text-slate-200 text-sm mb-4"></p>
+        <div class="exa-fim-xp">
+          <img src="assets/img/elements/xp-bolt-3d.png?v=y1" alt="" aria-hidden="true" class="w-6 h-6 object-contain" onerror="this.style.display='none'"/>
+          <span>+50 XP ganhos!</span>
         </div>
-        <button onclick="window.location.href='learn.html'" class="w-full bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-black py-4 rounded-2xl text-base transition-all active:scale-95 min-h-[44px]">🗺️ Voltar à trilha</button>
+        <button onclick="window.location.href='learn.html'" class="exa-btn-pri w-full !py-4 text-base">🗺️ Voltar à trilha</button>
       </div>`;
+    exConfete(document.getElementById('boss-fim'), 48);
   } else {
     container.innerHTML = `
-      <div class="bg-white rounded-3xl shadow-sm p-8 text-center">
+      <div class="exa exa-fim">
         <div class="text-6xl mb-3">💪</div>
-        <h2 class="text-xl font-black text-navy mb-2">Quase lá!</h2>
-        <p id="boss-feedback" class="text-slate-500 text-sm mb-6"></p>
-        <button onclick="initBossMode(bossChapterId, lastBossLessons)" class="w-full bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-black py-4 rounded-2xl text-base transition-all active:scale-95 min-h-[44px] mb-2">🔁 Tentar de novo</button>
-        <button onclick="window.location.href='learn.html'" class="w-full bg-slate-100 hover:bg-slate-200 text-navy font-black py-4 rounded-2xl text-base transition-all active:scale-95 min-h-[44px]">🗺️ Voltar à trilha</button>
+        <h2 class="text-2xl font-black text-white mb-2">Quase lá!</h2>
+        <p id="boss-feedback" class="text-slate-200 text-sm mb-6"></p>
+        <button onclick="initBossMode(bossChapterId, lastBossLessons)" class="exa-btn-pri w-full !py-4 text-base mb-3">🔁 Tentar de novo</button>
+        <button onclick="window.location.href='learn.html'" class="exa-btn-sec w-full !py-3.5 text-sm">🗺️ Voltar à trilha</button>
       </div>`;
   }
   // O retorno vem da IA: texto, nunca HTML.
@@ -1151,6 +1289,16 @@ function renderAIChat() {
   });
   panel.style.display = 'block';
   document.getElementById('aichat-topic').textContent = '📖 ' + currentLesson.title;
+  const turnBadge = document.getElementById('aichat-turn-badge');
+  if (turnBadge) turnBadge.textContent = '0 / 3 trocas';
+  const chipsWrap = document.getElementById('aichat-vocab-chips');
+  if (chipsWrap && currentLesson.vocab) {
+    chipsWrap.innerHTML = `<span class="text-[10px] font-black uppercase tracking-wider text-slate-400 shrink-0 mr-1">Palavras:</span>` +
+      currentLesson.vocab.slice(0, 6).map(v => {
+        const w = String(v.en || '').replace(/'/g, "\\'");
+        return `<button type="button" onclick="const inp=document.getElementById('aichat-input');if(inp&&!inp.disabled){inp.value=(inp.value?inp.value+' ':'')+'${w}';inp.focus();}" class="shrink-0 text-xs font-extrabold px-2.5 py-1 rounded-full bg-white/10 hover:bg-pink-500/30 text-pink-100 transition-colors">${v.en}</button>`;
+      }).join('');
+  }
   document.getElementById('aichat-messages').innerHTML = '';
   document.getElementById('aichat-done-row').style.display = 'none';
   const writingForm = document.getElementById('aichat-writing-form');
@@ -1191,12 +1339,12 @@ function appendChatMsg(who, text) {
   const el = document.getElementById('aichat-messages');
   const div = document.createElement('div');
   if (who === 'yara') {
-    div.className = 'flex gap-2 items-start';
-    div.innerHTML = `<span class="text-xl mt-0.5 flex-shrink-0">🐾</span>
-      <div class="bg-pink-50 border border-pink-100 rounded-2xl rounded-tl-sm px-4 py-2.5 text-sm text-slate-800 max-w-[80%] whitespace-pre-wrap"></div>`;
+    div.className = 'flex gap-2.5 items-start';
+    div.innerHTML = `<img src="yara-avatar.png?v=4" alt="Yara" class="w-8 h-8 rounded-full object-cover border border-pink-300/60 mt-0.5 flex-shrink-0"/>
+      <div class="exa-chat-yara"></div>`;
   } else {
     div.className = 'flex gap-2 items-start justify-end';
-    div.innerHTML = `<div class="bg-navy text-white rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm max-w-[80%] whitespace-pre-wrap"></div>`;
+    div.innerHTML = `<div class="exa-chat-student"></div>`;
   }
   div.querySelector('div').textContent = text;
   el.appendChild(div);
@@ -1275,8 +1423,8 @@ async function sendChat() {
   const el = document.getElementById('aichat-messages');
   const typing = document.createElement('div');
   typing.id = 'typing-indicator';
-  typing.className = 'flex gap-2 items-start';
-  typing.innerHTML = `<span class="text-xl mt-0.5">🐾</span><div class="bg-pink-50 border border-pink-100 rounded-2xl rounded-tl-sm px-4 py-2.5 text-sm text-slate-400">...</div>`;
+  typing.className = 'flex gap-2.5 items-start';
+  typing.innerHTML = `<img src="yara-avatar.png?v=4" alt="Yara" class="w-8 h-8 rounded-full object-cover border border-pink-300/60 mt-0.5 flex-shrink-0"/><div class="exa-chat-yara flex items-center py-3"><i class="exa-dot"></i><i class="exa-dot"></i><i class="exa-dot"></i></div>`;
   el.appendChild(typing);
   el.scrollTop = el.scrollHeight;
   try {
@@ -1295,6 +1443,11 @@ async function sendChat() {
     appendChatMsg('yara', reply);
     chatHistory.push({ role: 'model', text: reply });
     chatExchanges++;
+    const turnBadge = document.getElementById('aichat-turn-badge');
+    if (turnBadge) {
+      turnBadge.textContent = `${Math.min(chatExchanges, 3)} / 3 trocas`;
+      if (chatExchanges >= 3) turnBadge.className = 'text-[11px] font-black px-2 py-0.5 rounded-full bg-emerald-400/25 text-emerald-200';
+    }
     if (chatExchanges >= 3) {
       document.getElementById('aichat-done-row').style.display = 'block';
       document.getElementById('aichat-writing-option').hidden = true;
@@ -1595,15 +1748,19 @@ function updateGuidedHeader() {
       return;
     }
     dot.style.display = '';
-    if (s < guidedStep)        { dot.style.background = '#10b981'; }  // done = green
-    else if (s === guidedStep) { dot.style.background = '#ec4899'; }  // current = pink
-    else                       { dot.style.background = '#e2e8f0'; }  // future = gray
+    if (s < guidedStep)        { dot.style.background = '#10b981'; }
+    else if (s === guidedStep) { dot.style.background = 'linear-gradient(90deg,#f472b6,#ec4899)'; }
+    else                       { dot.style.background = 'rgba(255,255,255,.16)'; }
   });
 
-  // Hide emoji icon labels beyond active step count
+  // Update each icon label to match the REAL active step (fixes wrong icons on Days 2-4)
+  const STEP_ICONS = { listen: '🔊', quiz: '❓', game: '🎮', build: '🏗️', speak: '🎤', aichat: '💬' };
   document.querySelectorAll('.guided-icon-label').forEach(el => {
     const s = parseInt(el.dataset.step);
-    el.style.display = s >= total ? 'none' : '';
+    if (s >= total) { el.style.display = 'none'; return; }
+    el.style.display = '';
+    el.textContent = STEP_ICONS[steps[s]] || '✨';
+    el.style.opacity = s === guidedStep ? '1' : s < guidedStep ? '0.85' : '0.45';
   });
 }
 
@@ -1683,26 +1840,53 @@ function startTurkishGame() {
 function renderTurkishGame() {
   const cardEl = document.getElementById('game-step-card');
   if (trGameIndex >= trGameCards.length) {
-    cardEl.innerHTML = `<div class="text-6xl mb-4">${trGameScore===trGameCards.length?'🏆':'🧿'}</div><p class="text-xs font-black uppercase tracking-widest text-teal-600">Mini desafio concluído</p><h3 class="text-3xl font-black text-navy mt-2">${trGameScore}/${trGameCards.length} corretas</h3><p class="text-slate-500 text-sm mt-3 mb-6">Você treinou o vocabulário de “${currentLesson.title}” em turco.</p><button onclick="guidedGameDone()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-white font-black py-4 rounded-2xl">Continuar na trilha →</button>`;
+    cardEl.className = 'exa exa-fim';
+    cardEl.innerHTML = `<div class="text-6xl mb-3">${trGameScore===trGameCards.length?'🏆':'🧿'}</div><p class="exa-eyebrow">Mini desafio concluído</p><h3 class="text-3xl font-black text-white mt-2">${trGameScore}/${trGameCards.length} corretas</h3><p class="text-slate-300 text-sm mt-2 mb-6">Você treinou o vocabulário de “${currentLesson.title}” em turco.</p><button onclick="guidedGameDone()" class="exa-btn-pri w-full !py-4 text-base">Continuar na trilha →</button>`;
+    if (trGameScore >= Math.ceil(trGameCards.length * 0.6)) exConfete(cardEl, 36);
     return;
   }
   const card = trGameCards[trGameIndex];
   const distractors = trShuffle(currentLesson.vocab.filter(v=>v.en!==card.en)).slice(0,3).map(v=>v.pt);
   trGameOptions = trShuffle([card.pt,...distractors]);
   trGameLocked = false;
-  cardEl.innerHTML = `<div class="flex justify-between items-center mb-6"><span class="text-xs font-black text-teal-600 bg-teal-50 px-3 py-1.5 rounded-full">Türkçe eşleştirme</span><span class="text-xs font-bold text-slate-400">${trGameIndex+1}/${trGameCards.length}</span></div><button onclick="speakWord(trGameCards[trGameIndex].en,'tr-TR')" class="w-20 h-20 rounded-[1.75rem] bg-red-50 text-3xl mx-auto hover:scale-105 transition-transform" aria-label="Ouvir palavra em turco">🔊</button><h3 class="font-black text-navy text-3xl mt-4">${card.en}</h3><p class="text-slate-400 text-sm mt-1 mb-6">Escolha o significado em português</p><div class="grid sm:grid-cols-2 gap-3">${trGameOptions.map((opt,i)=>`<button data-tr-answer="${i}" onclick="answerTurkishGame(${i})" class="text-left bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold p-4 rounded-2xl transition-colors">${opt}</button>`).join('')}</div><p id="tr-game-feedback" class="h-6 mt-4 text-sm font-black"></p>`;
+  cardEl.className = 'exa';
+  cardEl.innerHTML = `
+    <div class="exa-topo">
+      <span>🧿 Türkçe eşleştirme · ${trGameIndex+1} / ${trGameCards.length}</span>
+      <span class="exa-chip">✓ ${trGameScore}</span>
+    </div>
+    <div class="exa-barra"><i style="width:${Math.round(((trGameIndex+1)/trGameCards.length)*100)}%"></i></div>
+    <div class="text-center py-2 mb-4">
+      <button type="button" onclick="speakWord(trGameCards[trGameIndex].en,'tr-TR')" class="exc-play mx-auto mb-3" style="width:76px;height:76px" aria-label="Ouvir palavra em turco">
+        <span class="material-symbols-outlined" style="font-size:36px;font-variation-settings:'FILL' 1;">volume_up</span>
+      </button>
+      <h3 class="font-headline font-black text-white text-3xl">${card.en}</h3>
+      <p class="text-slate-300 text-xs font-bold mt-1">Escolha o significado em português</p>
+    </div>
+    <div class="exa-opcoes">${trGameOptions.map((opt,i)=>`<button data-tr-answer="${i}" onclick="answerTurkishGame(${i})" class="choice-btn exa-op">${opt}</button>`).join('')}</div>
+    <div id="tr-game-feedback" class="hidden"></div>`;
 }
 function answerTurkishGame(index) {
   if (trGameLocked) return; trGameLocked = true;
   const chosen = trGameOptions[index];
   const correct = trGameCards[trGameIndex].pt;
   const ok = chosen === correct; if (ok) trGameScore++;
+  if (window.CapySound) ok ? CapySound.correct() : CapySound.wrong();
+  document.querySelectorAll('[data-tr-answer]').forEach((b, i) => {
+    b.setAttribute('disabled', '');
+    if (trGameOptions[i] === correct) b.classList.add('correct');
+  });
   const btn = document.querySelector(`[data-tr-answer="${index}"]`);
-  if (btn) btn.className = `text-left text-white font-bold p-4 rounded-2xl ${ok?'bg-emerald-500':'bg-red-500'}`;
+  if (btn && !ok) btn.classList.add('wrong');
+  const cardEl = document.getElementById('game-step-card');
   const feedback = document.getElementById('tr-game-feedback');
-  feedback.textContent = ok ? 'Doğru! Correto! ✓' : `Resposta: ${correct}`;
-  feedback.className = `h-6 mt-4 text-sm font-black ${ok?'text-emerald-600':'text-red-600'}`;
-  setTimeout(()=>{trGameIndex++;renderTurkishGame()},850);
+  if (feedback) {
+    feedback.className = ok ? 'exa-fb certo' : 'exa-fb quase';
+    feedback.textContent = ok ? '✨ Doğru! Correto! ✓' : `Quase! Resposta: ${correct}`;
+  }
+  if (ok) exConfete(cardEl, 18);
+  else if (cardEl) { cardEl.classList.remove('treme'); void cardEl.offsetWidth; cardEl.classList.add('treme'); }
+  setTimeout(()=>{trGameIndex++;renderTurkishGame()}, ok ? 1050 : 1650);
 }
 
 function guidedGameDone() {
@@ -1898,6 +2082,14 @@ function updateSidebarXP() {
   if (lbl) lbl.textContent = xp + ' XP total';
 }
 
+function filterSidebarLessons(query) {
+  const q = String(query || '').trim().toLowerCase();
+  document.querySelectorAll('#lesson-list .lesson-item').forEach(btn => {
+    const txt = (btn.dataset.search || btn.textContent || '').toLowerCase();
+    btn.style.display = (!q || txt.includes(q)) ? '' : 'none';
+  });
+}
+
 function buildSidebar() {
   const list   = document.getElementById('lesson-list');
   const select = document.getElementById('mobile-lesson-select');
@@ -1908,13 +2100,14 @@ function buildSidebar() {
     // Sidebar item
     const btn = document.createElement('button');
     // currentLesson só existe depois de loadLesson(), e buildSidebar() roda antes.
-    btn.className = `lesson-item w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-2xl hover:bg-slate-50 ${currentLesson && l.id === currentLesson.id ? 'active' : ''}`;
+    btn.className = `lesson-item w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-2xl ${done ? 'done' : ''} ${currentLesson && l.id === currentLesson.id ? 'active' : ''}`;
     btn.id = `lesson-btn-${l.id}`;
+    btn.dataset.search = `${l.id} ${l.title}`;
     btn.innerHTML = `
-      <span class="lesson-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold flex-shrink-0 ${done ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500'}">
+      <span class="lesson-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-black flex-shrink-0 ${done ? '' : 'bg-white/10 text-slate-300'}">
         ${done ? '✓' : l.id}
       </span>
-      <span class="text-sm font-semibold leading-snug truncate">${l.emoji} ${l.title}</span>
+      <span class="text-sm font-bold leading-snug truncate">${l.emoji} ${l.title}</span>
     `;
     btn.onclick = () => loadLesson(l.id);
     list.appendChild(btn);
@@ -1979,15 +2172,27 @@ async function loadLesson(id) {
 function renderHeader() {
   const l = currentLesson;
   const { pos, total } = posicaoNoCurso(l.id);
-  document.getElementById('lesson-header').innerHTML = `
-    <div class="bg-gradient-to-r from-navy to-blue-900 rounded-3xl p-6 text-white">
+  const compact = GUIDED_MODE;
+  document.getElementById('lesson-header').innerHTML = compact ? `
+    <div class="rounded-2xl px-4 py-3 text-white flex items-center gap-3" style="background:linear-gradient(135deg,#092147,#04132b);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 24px -14px rgba(0,31,63,.55);">
+      <span class="text-2xl shrink-0">${l.emoji}</span>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-[10px] font-black uppercase tracking-widest text-pink-300">Aula ${pos} de ${total}</span>
+          <span class="text-white/25">·</span>
+          <h2 class="font-headline text-sm sm:text-base font-extrabold truncate">${l.title}</h2>
+        </div>
+      </div>
+    </div>
+  ` : `
+    <div class="lg-cartao p-5 sm:p-6 text-white overflow-hidden">
       <div class="flex items-center gap-4">
-        <span class="text-5xl">${l.emoji}</span>
-        <div>
-          <p class="text-blue-200 text-xs font-bold uppercase tracking-widest mb-1">Aula ${pos} de ${total}</p>
-          <h2 class="font-headline text-xl font-extrabold">${l.title}</h2>
-          <div class="flex flex-wrap gap-2 mt-2">
-            ${l.verbs.map(v => `<span class="bg-white/10 border border-white/20 text-xs font-bold px-2.5 py-1 rounded-full">${v}</span>`).join('')}
+        <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-4xl shrink-0 bg-white/10" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.25)">${l.emoji}</div>
+        <div class="min-w-0 flex-1">
+          <p class="text-pink-300 text-[11px] font-black uppercase tracking-widest mb-1">Aula ${pos} de ${total}</p>
+          <h2 class="font-headline text-xl sm:text-2xl font-black text-white leading-tight">${l.title}</h2>
+          <div class="flex flex-wrap gap-1.5 mt-2.5">
+            ${l.verbs.map(v => `<span class="bg-white/10 text-pink-100 text-xs font-bold px-2.5 py-1 rounded-full" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.18)">${v}</span>`).join('')}
           </div>
         </div>
       </div>
@@ -2004,12 +2209,6 @@ function switchTool(tool, force = false) {
   document.querySelectorAll('.tool-tab').forEach(t => {
     const isActive = t.dataset.tool === tool;
     t.classList.toggle('active', isActive);
-    t.classList.toggle('bg-navy', isActive);
-    t.classList.toggle('text-white', isActive);
-    t.classList.toggle('bg-white', !isActive);
-    t.classList.toggle('text-slate-500', !isActive);
-    t.classList.toggle('border-slate-100', !isActive);
-    t.classList.toggle('border-transparent', isActive);
   });
   document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
   const panel = document.getElementById(`panel-${tool}`);
@@ -2030,70 +2229,93 @@ function switchTool(tool, force = false) {
   if (tool === 'speed')    renderSpeed();
   if (tool === 'scramble') renderScramble();
   if (tool === 'aichat')   renderAIChat();
+  if (!GUIDED_MODE && currentLesson) renderProgressDashboard();
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
 // TOOL 1: FLASHCARDS
 // ══════════════════════════════════════════════════════════════════════════════
+let vocabKnown = new Set();
 function renderVocab() {
   const vocab = shuffledVocab.length ? shuffledVocab : currentLesson.vocab;
   const card  = vocab[vocabIdx];
+  const safeEn = card.en.replace(/'/g, "\\'");
+  const safePt = card.pt.replace(/'/g, "\\'");
+  const pctBar = Math.round(((vocabIdx + 1) / vocab.length) * 100);
   document.getElementById('panel-vocab').innerHTML = `
-    <div class="space-y-3">
-      <!-- progress dots + counter -->
-      <div class="flex items-center gap-2">
-        <div class="flex gap-1 flex-wrap flex-1">
-          ${vocab.map((_, i) => `<button onclick="vocabGoTo(${i})" class="w-2 h-2 rounded-full transition-all ${i < vocabIdx ? 'bg-emerald-400' : i === vocabIdx ? 'bg-pink-500' : 'bg-slate-200'}"></button>`).join('')}
-        </div>
-        <span class="text-xs font-bold text-slate-400 flex-shrink-0">${vocabIdx + 1} / ${vocab.length}</span>
+    <div class="exa">
+      <div class="exa-topo">
+        <span>🃏 Flashcard ${vocabIdx + 1} / ${vocab.length}</span>
+        <span class="exa-chip">✓ ${vocabKnown.size} dominadas</span>
       </div>
+      <div class="exa-barra"><i style="width:${pctBar}%"></i></div>
 
-      <!-- flip card — compact -->
-      <div class="flip-card h-40 mx-auto w-full max-w-sm cursor-pointer" id="flip-card" onclick="document.getElementById('flip-card').classList.toggle('flipped')">
+      <!-- 3D Flip Card -->
+      <div class="flip-card h-56 mx-auto w-full max-w-md cursor-pointer my-3" id="flip-card"
+           onclick="document.getElementById('flip-card').classList.toggle('flipped')">
         <div class="flip-inner w-full h-full">
-          <div class="flip-front absolute inset-0 bg-white rounded-2xl shadow-lg border-2 border-slate-100 flex flex-col items-center justify-center p-4">
-            <p class="font-headline text-3xl font-extrabold text-navy mb-1">${card.en}</p>
-            <p class="text-slate-300 text-xs">Toque para ver a tradução 👆</p>
+          <div class="flip-front absolute inset-0 rounded-3xl flex flex-col items-center justify-center p-6 text-center"
+               style="background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 30px -12px rgba(0,0,0,.55)">
+            <span class="exa-eyebrow mb-2">${_lessonLanguageName()}</span>
+            <p class="font-headline text-3xl sm:text-4xl font-black text-white leading-tight mb-3">${exEsc(card.en)}</p>
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-slate-300 bg-white/10 px-3 py-1 rounded-full">👆 Toque para virar</span>
           </div>
-          <div class="flip-back bg-gradient-to-br from-pink-50 to-purple-50 rounded-2xl shadow-lg border-2 border-pink-100 flex flex-col items-center justify-center p-4">
-            <p class="text-pink-500 font-bold text-xs mb-1">Tradução</p>
-            <p class="font-headline text-2xl font-extrabold text-navy">${card.pt}</p>
+          <div class="flip-back rounded-3xl flex flex-col items-center justify-center p-6 text-center"
+               style="background:linear-gradient(155deg,rgba(236,72,153,.35),rgba(139,92,246,.32));box-shadow:inset 0 0 0 2px rgba(249,168,212,.65),0 14px 30px -12px rgba(236,72,153,.45)">
+            <span class="text-xs font-black uppercase tracking-widest text-pink-200 mb-2">🇧🇷 Tradução</span>
+            <p class="font-headline text-3xl font-black text-white leading-tight mb-2">${exEsc(card.pt)}</p>
+            <span class="text-xs font-semibold text-pink-100/80">${exEsc(card.en)}</span>
           </div>
         </div>
       </div>
 
-      <!-- action buttons -->
-      <div class="flex gap-2 justify-center flex-wrap">
-        <button onclick="speakWord('${card.en.replace(/'/g,"\\'")}','${CUR_TTS_LANG}')" class="flex items-center gap-1 px-3 py-2 bg-white border-2 border-slate-100 rounded-2xl font-bold text-slate-600 text-xs shadow-sm hover:border-pink-200">
-          <span class="material-symbols-outlined text-pink-500 text-sm" style="font-variation-settings:'FILL' 1;">volume_up</span> ${_lessonLanguage().toUpperCase()}
+      <!-- Audio controls -->
+      <div class="flex flex-wrap items-center justify-center gap-2 mb-4">
+        <button type="button" onclick="speakWord('${safeEn}','${CUR_TTS_LANG}')" class="exa-audio-pill">
+          <span class="material-symbols-outlined text-base text-pink-300" style="font-variation-settings:'FILL' 1;">volume_up</span> ${_lessonLanguage().toUpperCase()}
         </button>
-        <button onclick="speakWord('${card.pt.replace(/'/g,"\\'")}','pt-BR')" class="flex items-center gap-1 px-3 py-2 bg-white border-2 border-slate-100 rounded-2xl font-bold text-slate-600 text-xs shadow-sm hover:border-emerald-200">
-          <span class="material-symbols-outlined text-emerald-500 text-sm" style="font-variation-settings:'FILL' 1;">volume_up</span> PT
+        <button type="button" onclick="if(window.CapyVoz&&CapyVoz.falar){CapyVoz.falar('${safeEn}',{lang:'${CUR_TTS_LANG}',rate:0.72});}else{speakWord('${safeEn}','${CUR_TTS_LANG}');}" class="exa-audio-pill">
+          🐢 Devagar
         </button>
-        ${vocabIdx > 0 ? `<button onclick="vocabGoTo(${vocabIdx-1})" class="px-3 py-2 bg-white border-2 border-slate-100 rounded-2xl font-bold text-slate-500 text-xs shadow-sm hover:bg-slate-50">‹</button>` : ''}
+        <button type="button" onclick="speakWord('${safePt}','pt-BR')" class="exa-audio-pill">
+          <span class="material-symbols-outlined text-base text-emerald-300" style="font-variation-settings:'FILL' 1;">volume_up</span> PT
+        </button>
+      </div>
+
+      <!-- Navigation & Mastery actions -->
+      <div class="exa-actions">
+        ${vocabIdx > 0 ? `<button type="button" onclick="vocabGoTo(${vocabIdx-1})" class="exa-btn-sec">‹ Anterior</button>` : ''}
         ${vocabIdx < vocab.length - 1
-          ? `<button onclick="vocabGoTo(${vocabIdx+1})" class="px-4 py-2 bg-navy text-white rounded-2xl font-bold text-xs shadow-md">Próxima →</button>
-             <button onclick="vocabGoTo(${vocabIdx+1})" class="px-4 py-2 bg-emerald-500 text-white rounded-2xl font-bold text-xs shadow-md hover:bg-emerald-400 active:scale-95 transition-all">Sei essa ✓</button>`
-          : `<button onclick="markToolDone(currentLesson.id,'vocab'); if (!GUIDED_MODE) switchTool('quiz')" class="px-4 py-2 bg-emerald-500 text-white rounded-2xl font-bold text-xs shadow-md hover:bg-emerald-400 active:scale-95 transition-all">✓ Concluir</button>`
+          ? `<button type="button" onclick="vocabGoTo(${vocabIdx+1})" class="exa-btn-sec flex-1">🔄 Rever depois</button>
+             <button type="button" onclick="vocabMarkKnown(${vocabIdx})" class="exa-btn-pri">✓ Já sei →</button>`
+          : `<button type="button" onclick="vocabKnown.add('${safeEn}');markToolDone(currentLesson.id,'vocab');if(!GUIDED_MODE)switchTool('quiz')" class="exa-btn-pri">✓ Concluir &amp; ir pro Quiz →</button>`
         }
       </div>
 
-      <!-- compact word grid -->
-      <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-3">
-        <p class="font-bold text-slate-500 text-xs uppercase tracking-wide mb-2">Palavras da aula</p>
-        <div class="grid grid-cols-3 gap-1.5">
+      <!-- Collapsible word index (no spoilers by default!) -->
+      <details class="mt-4 pt-3 border-t border-white/10">
+        <summary class="cursor-pointer select-none text-xs font-extrabold text-slate-300 hover:text-white flex items-center justify-between py-1">
+          <span>📚 Ver todas as ${vocab.length} palavras desta aula</span>
+          <span class="text-pink-300">Abrir ▾</span>
+        </summary>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3">
           ${vocab.map((v,i) => `
-            <button onclick="vocabGoTo(${i})" class="flex flex-col px-2 py-1.5 rounded-xl text-left text-xs ${i===vocabIdx ? 'bg-navy text-white' : 'bg-slate-50 hover:bg-slate-100'} transition-all">
-              <span class="font-bold truncate">${v.en}</span>
-              <span class="${i===vocabIdx ? 'text-blue-200' : 'text-slate-400'} truncate">${v.pt}</span>
+            <button type="button" onclick="vocabGoTo(${i})" class="flex flex-col px-3 py-2 rounded-xl text-left text-xs transition-all ${i===vocabIdx ? 'bg-pink-500/30 text-white ring-1 ring-pink-400' : 'bg-white/[0.06] hover:bg-white/12 text-slate-200'}">
+              <span class="font-extrabold truncate">${exEsc(v.en)}</span>
+              <span class="text-[11px] ${i===vocabIdx ? 'text-pink-100' : 'text-slate-400'} truncate">${exEsc(v.pt)}</span>
             </button>
           `).join('')}
         </div>
-      </div>
+      </details>
     </div>
   `;
-  // Auto-speak English word on card load
   setTimeout(() => speakWord(card.en, CUR_TTS_LANG), 150);
+}
+function vocabMarkKnown(i) {
+  const vocab = shuffledVocab.length ? shuffledVocab : currentLesson.vocab;
+  if (vocab[i]) vocabKnown.add(vocab[i].en);
+  if (window.CapySound) CapySound.correct();
+  vocabGoTo(i + 1);
 }
 function vocabGoTo(i) {
   vocabIdx = i;
@@ -2113,6 +2335,9 @@ function speakWord(text, lang) {
 function shuffle(a) { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
 
 // Exercícios A/C (16/dez/2026): pequenos ajudantes de "dopamina" sem dependência.
+function exEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
 function exEl(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 function exReduzir() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
 function exConfete(caixa, n) {
@@ -2274,19 +2499,19 @@ function renderQuizFinish(concluiuAgora = false) {
     }
   }
   document.getElementById('panel-quiz').innerHTML = `
-    <div id="quiz-fim" class="relative overflow-hidden text-center bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+    <div id="quiz-fim" class="exa exa-fim">
       <div class="text-5xl mb-3">${pct===100?'🎉':pct>=60?'👍':'💪'}</div>
-      <h3 class="font-headline text-2xl font-extrabold text-navy mb-1">Quiz Concluído!</h3>
-      <p class="text-slate-500 mb-4">${quizScore} / ${qLen} corretas · ${pct}%</p>
-      <div class="flex justify-center gap-2 mb-5">
+      <h3 class="font-headline text-2xl font-extrabold text-white mb-1">Quiz Concluído!</h3>
+      <p class="text-slate-300 text-sm mb-3">${quizScore} / ${qLen} corretas · ${pct}%</p>
+      <div class="flex justify-center gap-2 mb-2">
         ${[1,2,3].map(i=>`<span class="text-4xl">${i<=stars?'⭐':'☆'}</span>`).join('')}
       </div>
-      <div class="inline-flex items-center gap-2 bg-yellow-50 border border-yellow-200 rounded-2xl px-5 py-2.5 mb-5">
-        <span class="text-xl">✨</span>
-        <span class="font-bold text-yellow-600">+<span class="ex-xp" id="quiz-fim-xp">${quizScore*5}</span> XP ganhos!</span>
+      <div class="exa-fim-xp">
+        <img src="assets/img/elements/xp-bolt-3d.png?v=y1" alt="" aria-hidden="true" class="w-6 h-6 object-contain" onerror="this.style.display='none'"/>
+        <span>+<span class="ex-xp" id="quiz-fim-xp">${quizScore*5}</span> XP ganhos!</span>
       </div>
-      <div class="flex gap-3 justify-center">
-        <button onclick="quizIdx=0;quizScore=0;quizDone=false;quizStreak=0;renderQuiz()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition-all">🔄 Refazer</button>
+      <div class="flex flex-wrap gap-3 justify-center">
+        <button onclick="quizIdx=0;quizScore=0;quizDone=false;quizStreak=0;renderQuiz()" class="exa-btn-sec">🔄 Refazer</button>
         ${botaoSeguir('quiz', 'build','🏗️ Build →')}
       </div>
     </div>
@@ -2298,37 +2523,48 @@ function renderQuizFinish(concluiuAgora = false) {
 // ══════════════════════════════════════════════════════════════════════════════
 // TOOL 3: SENTENCE BUILDER
 // ══════════════════════════════════════════════════════════════════════════════
+let buildStreak = 0;
 function renderBuild() {
   const sents = shuffledSentences.length ? shuffledSentences : currentLesson.sentences;
   if (buildSentIdx >= sents.length) { renderBuildDone(); return; }
   const sent = sents[buildSentIdx];
   const words = shuffle(sent.split(' '));
   buildBuilt = [];
+  const pctBar = Math.round(((buildSentIdx + 1) / sents.length) * 100);
   document.getElementById('panel-build').innerHTML = `
-    <div class="space-y-4">
-      <div class="flex justify-between text-xs font-bold text-slate-400">
+    <div id="build-card" class="exa">
+      <div class="exa-topo">
         <span>${buildSentIdx+1} / ${sents.length} frases</span>
-        <span>Frase ${buildSentIdx+1}</span>
+        <span class="flex items-center gap-1.5">
+          ${buildStreak >= 2 ? `<span class="exa-chip fogo">🔥 ${buildStreak}x</span>` : ''}
+          <span class="exa-chip">✓ ${buildSentIdx}</span>
+        </span>
+      </div>
+      <div class="exa-barra"><i style="width:${pctBar}%"></i></div>
+
+      <div class="text-center mb-4">
+        <p class="exa-eyebrow mb-1">🏗️ Monte a frase em ${_lessonLanguageName()}</p>
+        <p class="text-slate-300 text-xs font-semibold">Toque nas palavras na ordem certa (ou toque na palavra montada para remover)</p>
       </div>
 
-      <div class="bg-white rounded-3xl border-2 border-slate-200 p-4 min-h-14 flex flex-wrap gap-2 items-center justify-center" id="build-answer">
-        <span class="text-slate-300 text-sm" id="build-placeholder">Toque nas palavras para montar a frase...</span>
+      <div class="exa-slot mb-3.5" id="build-answer">
+        <span class="text-slate-400 text-sm font-semibold" id="build-placeholder">Toque nas palavras abaixo para montar a frase…</span>
       </div>
 
-      <div class="flex flex-wrap gap-2 justify-center p-4 bg-slate-50 rounded-3xl" id="build-tiles">
+      <div class="exa-bank" id="build-tiles">
         ${words.map((w,i) => `
-          <button id="build-tile-${i}" class="word-tile bg-white border-2 border-slate-200 rounded-2xl px-4 py-2 font-bold text-navy text-sm shadow-sm hover:border-pink-300 hover:bg-pink-50"
-                  data-word="${w}" data-idx="${i}" onclick="buildAdd(this)">
-            ${w}
+          <button type="button" id="build-tile-${i}" class="word-tile exa-tile"
+                  data-word="${exEsc(w)}" data-idx="${i}" onclick="buildAdd(this)">
+            ${exEsc(w)}
           </button>
         `).join('')}
       </div>
 
-      <div id="build-feedback" class="hidden text-center py-2.5 rounded-2xl font-bold text-sm"></div>
+      <div id="build-feedback" class="hidden"></div>
 
-      <div class="flex gap-3">
-        <button onclick="buildClear()" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-2xl transition-all text-sm">✕ Limpar</button>
-        <button onclick="buildCheck('${sent.replace(/'/g,"\\'")}',${buildSentIdx})" class="flex-1 py-3 bg-navy text-white font-bold rounded-2xl shadow-md hover:bg-navy/90 transition-all">✓ Verificar</button>
+      <div class="exa-actions">
+        <button type="button" onclick="buildClear()" class="exa-btn-sec">✕ Limpar</button>
+        <button type="button" onclick="buildCheck('${sent.replace(/'/g,"\\'")}',${buildSentIdx})" class="exa-btn-pri">✓ Verificar</button>
       </div>
     </div>
   `;
@@ -2340,95 +2576,139 @@ function buildAdd(btn) {
   const area = document.getElementById('build-answer');
   const ph   = document.getElementById('build-placeholder');
   if (ph) ph.remove();
-  const tag = document.createElement('span');
-  tag.className = 'word-tile bg-pink-50 border-2 border-pink-200 rounded-2xl px-4 py-2 font-bold text-navy text-sm cursor-pointer hover:bg-red-50 hover:border-red-200 transition-all';
+  const tag = document.createElement('button');
+  tag.type = 'button';
+  tag.className = 'word-tile exa-tile-placed';
   tag.textContent = btn.dataset.word;
   tag.dataset.idx = btn.dataset.idx;
-  tag.onclick = () => { buildBuilt = buildBuilt.filter(x=>x.i!==tag.dataset.idx); document.getElementById(`build-tile-${tag.dataset.idx}`).classList.remove('used'); tag.remove(); if(!document.getElementById('build-answer').children.length) document.getElementById('build-answer').innerHTML='<span class="text-slate-300 text-sm" id="build-placeholder">Toque nas palavras para montar a frase...</span>'; };
+  tag.title = 'Toque para remover esta palavra';
+  tag.onclick = () => {
+    buildBuilt = buildBuilt.filter(x=>x.i!==tag.dataset.idx);
+    document.getElementById(`build-tile-${tag.dataset.idx}`)?.classList.remove('used');
+    tag.remove();
+    if (!document.getElementById('build-answer').children.length) {
+      document.getElementById('build-answer').innerHTML = '<span class="text-slate-400 text-sm font-semibold" id="build-placeholder">Toque nas palavras abaixo para montar a frase…</span>';
+    }
+  };
   area.appendChild(tag);
 }
 function buildClear() {
   buildBuilt = [];
-  document.querySelectorAll('.word-tile.used').forEach(t => t.classList.remove('used'));
-  document.getElementById('build-answer').innerHTML = '<span class="text-slate-300 text-sm" id="build-placeholder">Toque nas palavras para montar a frase...</span>';
+  document.querySelectorAll('#panel-build .word-tile.used').forEach(t => t.classList.remove('used'));
+  document.getElementById('build-answer').innerHTML = '<span class="text-slate-400 text-sm font-semibold" id="build-placeholder">Toque nas palavras abaixo para montar a frase…</span>';
   const fb = document.getElementById('build-feedback');
-  if (fb) { fb.classList.add('hidden'); fb.textContent=''; }
+  if (fb) { fb.className = 'hidden'; fb.textContent=''; }
 }
 let buildTentativas = {};
 function buildCheck(sent, idx) {
   const built = buildBuilt.map(x=>x.w).join(' ');
   const fb = document.getElementById('build-feedback');
+  const card = document.getElementById('build-card');
   if (built === sent) {
-    fb.className = 'text-center py-2.5 rounded-2xl font-bold text-sm bg-emerald-100 text-emerald-700';
-    fb.textContent = '✨ Correto! Muito bem!';
-    fb.classList.remove('hidden');
+    buildStreak++;
+    if (window.CapySound) CapySound.correct();
+    fb.className = 'exa-fb certo';
+    fb.textContent = '✨ Correto! Muito bem! (+5 XP)';
     speakWord(sent, CUR_TTS_LANG);
     if (window.Store) Store.addXP(5);
+    exConfete(card, 22);
     setTimeout(() => { buildSentIdx++; renderBuild(); }, 1200);
   } else {
+    buildStreak = 0;
+    if (window.CapySound) CapySound.wrong();
+    if (card) { card.classList.remove('treme'); void card.offsetWidth; card.classList.add('treme'); }
     // Errar e continuar sem saber a resposta trava o aluno. Depois de 3
     // tentativas a frase certa aparece — ele copia uma vez e aprende a ordem.
     buildTentativas[idx] = (buildTentativas[idx] || 0) + 1;
     const revelar = buildTentativas[idx] >= 3;
-    fb.className = 'text-center py-2.5 px-3 rounded-2xl font-bold text-sm ' +
-      (revelar ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-red-100 text-red-600');
+    fb.className = 'exa-fb quase';
     fb.textContent = '';
     const l1 = document.createElement('span');
-    l1.textContent = revelar ? '💡 A frase é:' : '🔄 Tente novamente!';
+    l1.textContent = revelar ? '💡 A frase correta é:' : '🔄 Quase! Tente outra ordem!';
     fb.appendChild(l1);
     if (revelar) {
       const l2 = document.createElement('span');
-      l2.className = 'block text-navy font-black mt-0.5';
+      l2.style.fontWeight = '900';
       l2.textContent = sent;
       fb.appendChild(l2);
     }
-    fb.classList.remove('hidden');
   }
 }
 function renderBuildDone() {
   markToolDone(currentLesson.id, 'build');
+  const totalSents = (shuffledSentences.length || currentLesson.sentences.length);
   document.getElementById('panel-build').innerHTML = `
-    <div class="text-center bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+    <div id="build-fim" class="exa exa-fim">
       <div class="text-5xl mb-3">🏆</div>
-      <h3 class="font-headline text-2xl font-extrabold text-navy mb-2">Todas as frases montadas!</h3>
-      <p class="text-slate-500 mb-5">Você completou todas as ${(shuffledSentences.length || currentLesson.sentences.length)} frases desta aula.</p>
-      <div class="flex gap-3 justify-center">
-        <button onclick="buildSentIdx=0;renderBuild()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl">🔄 Refazer</button>
+      <h3 class="font-headline text-2xl font-extrabold text-white mb-1">Todas as frases montadas!</h3>
+      <p class="text-slate-300 text-sm mb-3">Você completou todas as ${totalSents} frases desta aula.</p>
+      <div class="flex justify-center gap-2 mb-2"><span class="text-4xl">⭐</span><span class="text-4xl">⭐</span><span class="text-4xl">⭐</span></div>
+      <div class="exa-fim-xp">
+        <img src="assets/img/elements/xp-bolt-3d.png?v=y1" alt="" aria-hidden="true" class="w-6 h-6 object-contain" onerror="this.style.display='none'"/>
+        <span>+<span class="ex-xp" id="build-fim-xp">${totalSents * 5}</span> XP ganhos!</span>
+      </div>
+      <div class="flex flex-wrap gap-3 justify-center">
+        <button onclick="buildSentIdx=0;buildStreak=0;renderBuild()" class="exa-btn-sec">🔄 Refazer</button>
         ${botaoSeguir('build', 'expr','💬 Expressões →')}
       </div>
     </div>
   `;
+  exContar(document.getElementById('build-fim-xp'), totalSents * 5);
+  exConfete(document.getElementById('build-fim'), 40);
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
 // TOOL 4: EXPRESSIONS
 // ══════════════════════════════════════════════════════════════════════════════
+let exprViewMode = 'study';
+let exprMatchRight = null;
+function setExprViewMode(mode) {
+  exprViewMode = mode;
+  document.getElementById('expr-study-view')?.classList.toggle('hidden', mode !== 'study');
+  document.getElementById('expr-game-view')?.classList.toggle('hidden', mode !== 'game');
+  document.querySelectorAll('.expr-mode-btn').forEach(b => {
+    const on = b.dataset.emode === mode;
+    b.style.background = on ? 'linear-gradient(135deg,#ec4899,#db2777)' : 'rgba(255,255,255,.08)';
+    b.style.color = on ? '#fff' : '#cbd5e1';
+  });
+}
 function renderExpr() {
   const exprs = currentLesson.expressions;
-  // Cards view
+  exprViewMode = 'study';
   document.getElementById('panel-expr').innerHTML = `
-    <div class="space-y-5">
-      <div class="grid sm:grid-cols-2 gap-4">
-        ${exprs.map((e,i) => `
-          <div class="bg-white rounded-3xl border-2 border-slate-100 p-5 shadow-sm hover:border-pink-200 transition-all group">
-            <div class="flex items-start justify-between gap-3 mb-3">
-              <p class="font-headline text-lg font-extrabold text-navy">"${e.expr}"</p>
-              <button onclick="speakWord('${e.expr.replace(/'/g,"\\'")}','${CUR_TTS_LANG}')" class="flex-shrink-0 w-8 h-8 bg-pink-50 rounded-full flex items-center justify-center hover:bg-pink-100 transition-all">
-                <span class="material-symbols-outlined text-pink-500 text-sm" style="font-variation-settings:'FILL' 1;">volume_up</span>
-              </button>
-            </div>
-            <p class="text-sm font-bold text-pink-500 mb-2">→ ${e.meaning}</p>
-            <div class="bg-slate-50 rounded-2xl px-4 py-3">
-              <p class="text-sm text-slate-600 italic">"${e.example}"</p>
-            </div>
-          </div>
-        `).join('')}
+    <div id="expr-card" class="exa">
+      <div class="exa-topo mb-3">
+        <span>💬 Expressões da Aula (${exprs.length})</span>
+        <div class="flex gap-1.5">
+          <button type="button" data-emode="study" onclick="setExprViewMode('study')" class="expr-mode-btn px-3 py-1.5 rounded-full text-xs font-extrabold text-white transition-all" style="background:linear-gradient(135deg,#ec4899,#db2777)">📖 Estudar</button>
+          <button type="button" data-emode="game" onclick="setExprViewMode('game')" class="expr-mode-btn px-3 py-1.5 rounded-full text-xs font-extrabold text-slate-300 transition-all" style="background:rgba(255,255,255,.08)">🔗 Jogo de Pares</button>
+        </div>
       </div>
 
-      <!-- Match game -->
-      <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-5">
-        <p class="font-bold text-slate-700 mb-1">🎮 Jogo de Combinação</p>
-        <p class="text-xs text-slate-400 mb-4">Combine a expressão com o seu significado em português</p>
+      <!-- Sub-view 1: Study expressions -->
+      <div id="expr-study-view" class="space-y-3">
+        <div class="grid sm:grid-cols-2 gap-3">
+          ${exprs.map(e => `
+            <div class="rounded-2xl p-4" style="background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)">
+              <div class="flex items-start justify-between gap-2.5 mb-2">
+                <p class="font-headline text-base sm:text-lg font-black text-white leading-snug">"${exEsc(e.expr)}"</p>
+                <button type="button" onclick="speakWord('${e.expr.replace(/'/g,"\\'")}','${CUR_TTS_LANG}')" class="w-10 h-10 rounded-full bg-pink-500/25 hover:bg-pink-500/45 text-pink-200 flex items-center justify-center flex-shrink-0 transition-all" aria-label="Ouvir expressão">
+                  <span class="material-symbols-outlined text-lg" style="font-variation-settings:'FILL' 1;">volume_up</span>
+                </button>
+              </div>
+              <p class="text-sm font-extrabold text-pink-300 mb-2">→ ${exEsc(e.meaning)}</p>
+              <div class="rounded-xl px-3.5 py-2.5 bg-black/25">
+                <p class="text-xs sm:text-sm text-slate-200 italic">"${exEsc(e.example)}"</p>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <button type="button" onclick="setExprViewMode('game')" class="exa-btn-pri w-full mt-2">🔗 Praticar no Jogo de Pares →</button>
+      </div>
+
+      <!-- Sub-view 2: Match game (sem spoiler acima!) -->
+      <div id="expr-game-view" class="hidden">
+        <p class="text-xs text-slate-300 font-semibold mb-3">Toque em uma expressão e depois no significado correspondente em português:</p>
         <div id="expr-match-game"></div>
       </div>
     </div>
@@ -2438,97 +2718,127 @@ function renderExpr() {
 
 function renderExprMatch() {
   const exprs = currentLesson.expressions;
-  exprMatchLeft = null; exprMatched = new Set();
+  exprMatchLeft = null; exprMatchRight = null; exprMatched = new Set();
   const lefts  = shuffle(exprs.map(e => e.expr));
   const rights = shuffle(exprs.map(e => e.meaning));
   const container = document.getElementById('expr-match-game');
   if (!container) return;
   container.innerHTML = `
-    <div class="grid grid-cols-2 gap-2" id="match-grid">
+    <div class="grid grid-cols-2 gap-2.5" id="match-grid">
       <div class="space-y-2" id="match-left">
         ${lefts.map((l,i) => `
-          <button id="ml-${i}" class="match-item w-full text-left px-3 py-2.5 rounded-2xl border-2 border-slate-200 bg-slate-50 font-bold text-navy text-xs hover:border-pink-300 transition-all"
-                  data-val="${l.replace(/"/g,'&quot;')}" onclick="exprSelectLeft(this,'${l.replace(/'/g,"\\'")}')">
-            ${l}
+          <button type="button" id="ml-${i}" class="match-item exa-tile !w-full !justify-start !text-left !text-xs sm:!text-sm !px-3.5 !py-3"
+                  data-val="${exEsc(l)}" onclick="exprSelectLeft(this,'${l.replace(/'/g,"\\'")}')">
+            ${exEsc(l)}
           </button>
         `).join('')}
       </div>
       <div class="space-y-2" id="match-right">
         ${rights.map((r,i) => `
-          <button id="mr-${i}" class="match-item w-full text-left px-3 py-2.5 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-600 text-xs hover:border-emerald-300 transition-all"
-                  data-val="${r.replace(/"/g,'&quot;')}" onclick="exprSelectRight(this,'${r.replace(/'/g,"\\'")}')">
-            ${r}
+          <button type="button" id="mr-${i}" class="match-item exa-tile !w-full !justify-start !text-left !text-xs sm:!text-sm !px-3.5 !py-3 !font-semibold"
+                  data-val="${exEsc(r)}" onclick="exprSelectRight(this,'${r.replace(/'/g,"\\'")}')">
+            ${exEsc(r)}
           </button>
         `).join('')}
       </div>
     </div>
-    <div id="match-result" class="hidden text-center mt-4 py-3 rounded-2xl bg-emerald-100 text-emerald-700 font-bold text-sm">🎉 Parabéns! Você combinou tudo!</div>
+    <div id="match-result" class="hidden exa-fb certo text-center mt-4">🎉 Parabéns! Você combinou todas as expressões!</div>
   `;
 }
 
-function exprSelectLeft(btn, val) {
-  document.querySelectorAll('#match-left .match-item:not(.matched)').forEach(b => b.classList.remove('selected'));
-  btn.classList.add('selected');
-  exprMatchLeft = val;
-}
-function exprSelectRight(btn, val) {
-  if (!exprMatchLeft) return;
+function exprTryPair() {
+  if (!exprMatchLeft || !exprMatchRight) return;
   const exprs = currentLesson.expressions;
   const match = exprs.find(e => e.expr === exprMatchLeft);
-  if (match && match.meaning === val) {
-    btn.classList.add('matched');
-    document.querySelectorAll('#match-left .match-item').forEach(b => { if(b.textContent.trim()===exprMatchLeft){b.classList.add('matched');b.classList.remove('selected');} });
+  const leftBtn = [...document.querySelectorAll('#match-left .match-item')].find(b => b.textContent.trim() === exprMatchLeft);
+  const rightBtn = [...document.querySelectorAll('#match-right .match-item')].find(b => b.textContent.trim() === exprMatchRight);
+  const card = document.getElementById('expr-card');
+  if (match && match.meaning === exprMatchRight) {
+    if (window.CapySound) CapySound.correct();
+    [leftBtn, rightBtn].forEach(b => {
+      if (!b) return;
+      b.classList.remove('selected');
+      b.classList.add('matched');
+      b.style.background = '#d6f5e7';
+      b.style.color = '#003d27';
+      b.style.boxShadow = 'inset 0 0 0 2px #10b981';
+    });
     exprMatched.add(exprMatchLeft);
-    exprMatchLeft = null;
+    exprMatchLeft = null; exprMatchRight = null;
     if (window.Store) Store.addXP(3);
     if (exprMatched.size === exprs.length) {
-      document.getElementById('match-result').classList.remove('hidden');
+      document.getElementById('match-result')?.classList.remove('hidden');
       markToolDone(currentLesson.id, 'expr');
+      exConfete(card, 36);
     }
   } else {
-    btn.classList.add('wrong-flash');
-    setTimeout(() => btn.classList.remove('wrong-flash'), 400);
+    if (window.CapySound) CapySound.wrong();
+    if (card) { card.classList.remove('treme'); void card.offsetWidth; card.classList.add('treme'); }
+    [leftBtn, rightBtn].forEach(b => {
+      if (!b) return;
+      b.classList.remove('selected');
+      b.style.background = '#ffe4d1'; b.style.color = '#5a2400';
+      setTimeout(() => { b.style.background = ''; b.style.color = ''; }, 420);
+    });
+    exprMatchLeft = null; exprMatchRight = null;
   }
 }
 
+function exprSelectLeft(btn, val) {
+  document.querySelectorAll('#match-left .match-item:not(.matched)').forEach(b => { b.classList.remove('selected'); b.style.boxShadow = ''; });
+  btn.classList.add('selected');
+  btn.style.boxShadow = 'inset 0 0 0 2px #f472b6';
+  exprMatchLeft = val;
+  exprTryPair();
+}
+function exprSelectRight(btn, val) {
+  document.querySelectorAll('#match-right .match-item:not(.matched)').forEach(b => { b.classList.remove('selected'); b.style.boxShadow = ''; });
+  btn.classList.add('selected');
+  btn.style.boxShadow = 'inset 0 0 0 2px #34d399';
+  exprMatchRight = val;
+  exprTryPair();
+}
+
 // ══════════════════════════════════════════════════════════════════════════════
-// TOOL 5: GRAMMAR
+// TOOL 5: PATTERNS
 // ══════════════════════════════════════════════════════════════════════════════
 function renderGram() {
   const g = currentLesson.grammar;
-  if (!g) { document.getElementById('panel-gram').innerHTML = '<p class="text-center text-slate-400 py-10">Padrões em breve.</p>'; return; }
+  if (!g) { document.getElementById('panel-gram').innerHTML = '<div class="exa text-center text-slate-300 py-10">Padrões em breve.</div>'; return; }
   markToolDone(currentLesson.id, 'gram');
   document.getElementById('panel-gram').innerHTML = `
-    <div class="space-y-5">
-      <!-- Header -->
-      <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-3xl p-5 border border-blue-100">
+    <div class="exa space-y-5">
+      <div>
         <div class="flex items-center gap-3 mb-4">
-          <div class="w-10 h-10 bg-blue-500 rounded-2xl flex items-center justify-center text-white font-bold">📐</div>
-          <h3 class="font-headline text-lg font-extrabold text-navy">${g.title}</h3>
+          <div class="w-11 h-11 rounded-2xl bg-sky-500/25 border border-sky-400/35 flex items-center justify-center text-xl shrink-0">📐</div>
+          <div>
+            <p class="exa-eyebrow !text-sky-300">Padrões da Aula</p>
+            <h3 class="font-headline text-lg sm:text-xl font-black text-white">${exEsc(g.title)}</h3>
+          </div>
         </div>
         <div class="space-y-2.5">
           ${g.rules.map((r,i) => `
-            <div class="flex gap-3 items-start">
-              <span class="w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">${i+1}</span>
-              <p class="text-navy text-sm leading-relaxed">${r}</p>
+            <div class="flex gap-3 items-start rounded-2xl p-3 bg-white/[0.06]">
+              <span class="w-6 h-6 bg-pink-500 text-white rounded-full flex items-center justify-center text-xs font-black flex-shrink-0 mt-0.5">${i+1}</span>
+              <p class="text-slate-100 text-sm leading-relaxed font-medium">${r}</p>
             </div>
           `).join('')}
         </div>
       </div>
 
       <!-- Table -->
-      <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+      <div class="rounded-2xl overflow-hidden bg-black/25" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.12)">
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
-              <tr class="bg-navy text-white">
-                ${g.table.headers.map(h => `<th class="px-4 py-3 text-left font-bold text-xs uppercase tracking-wide">${h}</th>`).join('')}
+              <tr class="bg-white/10 text-pink-200">
+                ${g.table.headers.map(h => `<th class="px-4 py-3 text-left font-black text-xs uppercase tracking-wider">${exEsc(h)}</th>`).join('')}
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody class="divide-y divide-white/10">
               ${g.table.rows.map((row,i) => `
-                <tr class="${i%2===0?'bg-slate-50/50':'bg-white'} hover:bg-blue-50/30 transition-colors">
-                  ${row.map((cell,j) => `<td class="px-4 py-3 ${j===0?'font-bold text-navy':'text-slate-700'}">${cell}</td>`).join('')}
+                <tr class="${i%2===0?'bg-white/[0.03]':''} hover:bg-white/[0.07] transition-colors">
+                  ${row.map((cell,j) => `<td class="px-4 py-3 ${j===0?'font-extrabold text-white':'text-slate-200'}">${cell}</td>`).join('')}
                 </tr>
               `).join('')}
             </tbody>
@@ -2536,17 +2846,17 @@ function renderGram() {
         </div>
       </div>
 
-      <!-- Fill blank exercise -->
-      <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-5">
-        <p class="font-bold text-slate-700 mb-1">✏️ Pratique com as frases da aula</p>
-        <p class="text-xs text-slate-400 mb-4">Leia em voz alta e grave no modo 🎤 Speak</p>
+      <!-- Practice sentences -->
+      <div>
+        <p class="font-black text-white text-sm mb-0.5">🎧 Pratique com as frases da aula</p>
+        <p class="text-xs text-slate-300 mb-3">Ouça, repita em voz alta e depois grave no modo 🎤 Speak</p>
         <div class="space-y-2">
           ${currentLesson.sentences.map((s,i) => `
-            <div class="flex items-start gap-3 p-3 bg-slate-50 rounded-2xl">
-              <span class="w-6 h-6 bg-slate-200 text-slate-500 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">${i+1}</span>
-              <p class="text-navy font-medium text-sm">${s}</p>
-              <button onclick="speakWord('${s.replace(/'/g,"\\'")}','${CUR_TTS_LANG}')" class="flex-shrink-0 w-7 h-7 bg-pink-50 rounded-full flex items-center justify-center hover:bg-pink-100 ml-auto">
-                <span class="material-symbols-outlined text-pink-500 text-xs" style="font-variation-settings:'FILL' 1;">volume_up</span>
+            <div class="flex items-center gap-3 p-3 rounded-2xl bg-white/[0.06]">
+              <span class="w-6 h-6 bg-white/15 text-pink-200 rounded-full flex items-center justify-center text-xs font-black flex-shrink-0">${i+1}</span>
+              <p class="text-white font-semibold text-sm flex-1">${exEsc(s)}</p>
+              <button type="button" onclick="speakWord('${s.replace(/'/g,"\\'")}','${CUR_TTS_LANG}')" class="flex-shrink-0 w-10 h-10 bg-pink-500/25 hover:bg-pink-500/45 text-pink-200 rounded-full flex items-center justify-center transition-all" aria-label="Ouvir frase">
+                <span class="material-symbols-outlined text-lg" style="font-variation-settings:'FILL' 1;">volume_up</span>
               </button>
             </div>
           `).join('')}
@@ -2578,44 +2888,59 @@ function renderSpeak() {
   const phrase  = phrases[speakIdx];
   const finalSkip = canSkipFinalSpeech();
   const skipped = i => isEnglishDay3Speech() && skippedEnglishPhrases.has(i);
+  const doneCount = phrases.reduce((acc, _, i) => acc + (i < speakIdx && !skipped(i) ? 1 : 0), 0);
+  const pctBar = Math.round(((speakIdx + 1) / phrases.length) * 100);
+  const safePhrase = phrase.replace(/'/g, "\\'");
   document.getElementById('panel-speak').innerHTML = `
-    <div class="space-y-5">
-      <div class="text-center bg-gradient-to-br from-teal-50 to-cyan-50 rounded-3xl border border-teal-100 p-6">
-        <p class="text-xs font-bold text-teal-500 uppercase tracking-wide mb-3">Diga em ${_lessonLanguageName()} 🎤</p>
-        <p class="font-headline text-2xl font-extrabold text-navy mb-4">"${phrase}"</p>
-        <button onclick="speakWord('${phrase.replace(/'/g,"\\'")}','${CUR_TTS_LANG}')" class="inline-flex items-center gap-2 px-4 py-2 bg-white rounded-2xl border border-teal-200 text-teal-600 font-bold text-sm hover:bg-teal-50 transition-all mb-4">
-          <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1;">volume_up</span> Ouvir exemplo
-        </button>
-        <div>
-          <button id="mic-btn" onclick="toggleMic('${phrase.replace(/'/g,"\\'")}')"
-                  class="w-20 h-20 rounded-full bg-teal-500 hover:bg-teal-600 text-white flex items-center justify-center mx-auto shadow-xl shadow-teal-500/30 transition-all active:scale-95">
-            <span class="material-symbols-outlined text-3xl" style="font-variation-settings:'FILL' 1;">mic</span>
+    <div id="speak-card" class="exa">
+      <div class="exa-topo">
+        <span>${speakIdx+1} / ${phrases.length} frases</span>
+        <span class="exa-chip">🎤 ${doneCount} faladas</span>
+      </div>
+      <div class="exa-barra"><i style="width:${pctBar}%"></i></div>
+
+      <div class="text-center py-2">
+        <p class="exa-eyebrow mb-2">Diga em ${_lessonLanguageName()} 🎤</p>
+        <p class="font-headline text-2xl sm:text-3xl font-black text-white leading-snug mb-4">"${exEsc(phrase)}"</p>
+
+        <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
+          <button type="button" onclick="speakWord('${safePhrase}','${CUR_TTS_LANG}')" class="exa-audio-pill">
+            <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1;">volume_up</span> Ouvir exemplo
           </button>
-          <p id="mic-hint" class="text-xs text-teal-600 mt-2 font-bold">Toque para falar</p>
+          <button type="button" onclick="if(window.CapyVoz&&CapyVoz.falar){CapyVoz.falar('${safePhrase}',{lang:'${CUR_TTS_LANG}',rate:0.72});}else{speakWord('${safePhrase}','${CUR_TTS_LANG}');}" class="exa-audio-pill">
+            🐢 Devagar
+          </button>
+        </div>
+
+        <div class="py-1">
+          <button type="button" id="mic-btn" onclick="toggleMic('${safePhrase}')" class="exa-mic" aria-label="Gravar pronúncia">
+            <span class="material-symbols-outlined text-4xl" style="font-variation-settings:'FILL' 1;">mic</span>
+          </button>
+          <p id="mic-hint" class="text-xs text-teal-200 mt-3 font-extrabold tracking-wide uppercase">Toque para falar</p>
         </div>
       </div>
 
-      <div id="speak-feedback" class="hidden bg-white rounded-3xl border border-slate-100 p-5 text-center shadow-sm"></div>
+      <div id="speak-feedback" class="hidden"></div>
 
-      <!-- Progress -->
-      <div class="bg-white rounded-3xl border border-slate-100 p-4 shadow-sm">
-        <p class="text-xs font-bold text-slate-400 mb-3">${speakIdx+1} / ${phrases.length} frases</p>
-        <div class="space-y-2">
-          ${phrases.map((p,i) => `
-            <div class="flex items-center gap-3">
-              <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 ${i<speakIdx&&!skipped(i)?'bg-emerald-500 text-white':i===speakIdx?'bg-teal-500 text-white':'bg-slate-100 text-slate-400'}">${i<speakIdx&&!skipped(i)?'✓':i+1}</span>
-              <span class="text-sm ${i===speakIdx?'font-bold text-navy':'text-slate-500'}">${p}</span>
-              ${i < speakIdx ? (skipped(i) ? '<span class="ml-auto text-slate-500 text-xs font-bold">Pulada</span>' : '<span class="ml-auto text-emerald-500 text-xs font-bold">✓ Feito</span>') : ''}
-            </div>
+      <!-- Compact phrase stepper -->
+      <div class="mt-5 pt-4 border-t border-white/10">
+        <div class="flex flex-wrap gap-1.5 justify-center">
+          ${phrases.map((p, i) => `
+            <span title="${exEsc(p)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold ${
+              i < speakIdx && !skipped(i) ? 'bg-emerald-400/20 text-emerald-200'
+              : i < speakIdx && skipped(i) ? 'bg-white/5 text-slate-400'
+              : i === speakIdx ? 'bg-pink-500/30 text-white ring-1 ring-pink-400'
+              : 'bg-white/5 text-slate-400'
+            }">${i < speakIdx && !skipped(i) ? '✓' : i + 1}${i === speakIdx ? ' · Atual' : ''}</span>
           `).join('')}
         </div>
       </div>
 
-      <div class="flex gap-3">
-        ${speakIdx > 0 ? `<button onclick="speakIdx--;renderSpeak()" class="px-4 py-3 bg-slate-100 text-slate-600 font-bold rounded-2xl text-sm hover:bg-slate-200">‹ Anterior</button>` : ''}
-        <button onclick="skipSpeak()" class="flex-1 py-3 bg-white border-2 border-slate-200 text-slate-500 font-bold rounded-2xl text-sm hover:bg-slate-50">${finalSkip ? 'Pular esta última frase' : 'Pular →'}</button>
+      <div class="exa-actions">
+        ${speakIdx > 0 ? `<button type="button" onclick="speakIdx--;renderSpeak()" class="exa-btn-sec">‹ Anterior</button>` : ''}
+        <button type="button" onclick="skipSpeak()" class="exa-btn-sec flex-1">${finalSkip ? 'Pular esta última frase' : 'Pular →'}</button>
       </div>
-      ${finalSkip ? '<p class="text-center text-sm text-slate-600">O dia será concluído pelo exercício de montar frases. Pular não dá XP nem conta na missão de fala.</p>' : ''}
+      ${finalSkip ? '<p class="text-center text-xs text-slate-300 mt-3">O dia será concluído pelo exercício de montar frases. Pular não dá XP nem conta na missão de fala.</p>' : ''}
     </div>
   `;
 }
@@ -2628,32 +2953,22 @@ async function toggleMic(phrase) {
   // Segundo toque: já está gravando → para e transcreve com Whisper
   if (isListening) {
     isListening = false;
-    if (btn)  { btn.style.background = ''; btn.style.boxShadow = ''; }
+    if (btn)  { btn.classList.remove('gravando'); btn.style.background = ''; btn.style.boxShadow = ''; }
     if (hint) hint.textContent = 'Toque para falar';
     const fb = document.getElementById('speak-feedback');
     if (fb) {
-      fb.classList.remove('hidden');
-      fb.className = 'bg-teal-50 border border-teal-200 rounded-3xl p-5 text-center shadow-sm';
-      fb.innerHTML = '<div class="text-teal-600 font-bold text-sm">🎧 Processando sua fala...</div>';
+      fb.className = 'exa-fb mt-4 text-center';
+      fb.style.background = 'rgba(20,184,166,.2)';
+      fb.style.color = '#99f6e4';
+      fb.innerHTML = '🎧 Processando sua fala…';
     }
     const lang = _lessonLanguage();
     const { text, empty, error } = await CapyMic.stopAndTranscribe({ lang });
-    if (turn !== englishSpeechTurn) return; // resposta tardia de uma tentativa pulada
-    // Nada de fala (áudio mudo, toque duplo, frase inventada cortada no
-    // servidor): pede de novo, sem "Quase!", sem "Faltou:" e sem marcar
-    // palavra fraca. Antes isto caía no caminho de erro de pronúncia.
+    if (turn !== englishSpeechTurn) return;
+    // Sem fala (áudio mudo, toque duplo, frase inventada cortada no servidor):
+    // pede de novo, sem "Quase!", sem "Faltou:" e sem marcar palavra fraca.
     if (empty)  { showSpeakError('Não ouvi sua voz. Toque no microfone, fale a frase e toque de novo para enviar.', phrase); return; }
-    // Falha TÉCNICA (limite diário, rede, etc.) — nunca compara isto com a
-    // frase-alvo. Antes, o texto do erro entrava em showSpeakFeedback como se
-    // fosse a fala do aluno, e o CapyFala comparava "Erro ao processar áudio"
-    // contra a frase francesa palavra por palavra, produzindo um "Faltou: a,
-    // quelle, heure, tu, arrives" sem sentido nenhum — e sempre a MESMA
-    // mensagem genérica, mesmo quando a causa real era limite diário atingido.
     if (error) { showSpeakError(error, phrase); return; }
-    // CapyFala põe os dois lados no mesmo formato antes de comparar: o Whisper
-    // transcreve número como ALGARISMO ("j'ai 25 ans") e a frase-alvo está por
-    // extenso ("J'ai vingt-cinq ans") — comparando cru, quem pronunciou certo
-    // levava "Quase! Tente novamente".
     const spoken = String(text || '').trim();
     const ok = window.CapyFala
       ? CapyFala.passou(phrase, spoken, lang)
@@ -2666,46 +2981,45 @@ async function toggleMic(phrase) {
 
   // Primeiro toque: começa a gravar
   isListening = true;
-  if (btn)  { btn.style.background = '#ef4444'; btn.style.boxShadow = '0 0 0 8px rgba(239,68,68,0.2)'; }
-  if (hint) hint.textContent = 'Toque de novo para enviar';
+  if (btn)  { btn.classList.add('gravando'); }
+  if (hint) hint.textContent = '🔴 Gravando — toque de novo para enviar';
   const started = await CapyMic.start({
     onError: (kind) => {
       if (turn !== englishSpeechTurn) return;
       isListening = false;
-      if (btn)  { btn.style.background = ''; btn.style.boxShadow = ''; }
+      if (btn)  { btn.classList.remove('gravando'); btn.style.background = ''; btn.style.boxShadow = ''; }
       if (hint) hint.textContent = 'Toque para falar';
       showSpeakError(kind === 'not_supported' ? 'Microfone não suportado neste navegador.' : 'Permita o microfone para praticar a fala.', phrase);
     },
-    // A trava de 15s parou o gravador: segue como se o aluno tivesse tocado de novo.
     onAutoStop: () => { if (turn === englishSpeechTurn && isListening) toggleMic(phrase); }
   });
   if (turn !== englishSpeechTurn) {
     if (started && !isListening) CapyMic.cancel();
     return;
   }
-  if (!started) isListening = false;
+  if (!started) {
+    isListening = false;
+    if (btn) btn.classList.remove('gravando');
+  }
 }
 
-// Falha técnica — mic recusado, sem áudio processável, limite diário do plano.
-// Visualmente distinta de "errou a pronúncia": sem comparação de palavras,
-// sem "Faltou:", e mostra a mensagem REAL (não uma genérica sempre igual).
 function showSpeakError(message, target) {
   const fb = document.getElementById('speak-feedback');
   if (!fb) return;
-  fb.classList.remove('hidden');
-  fb.className = 'bg-amber-50 border border-amber-200 rounded-3xl p-5 text-center shadow-sm';
-  fb.innerHTML = `<div class="text-amber-600 font-bold text-base mb-1">⚠️ Não deu para ouvir</div>
-                  <p class="text-xs text-slate-500">${message}</p>`;
+  fb.style.background = ''; fb.style.color = '';
+  fb.className = 'exa-fb quase text-center';
+  fb.innerHTML = `<span>⚠️ Não deu para ouvir</span><span>${exEsc(message)}</span>`;
 }
 
 function showSpeakFeedback(ok, spoken, target) {
   const fb = document.getElementById('speak-feedback');
+  const card = document.getElementById('speak-card');
   if (!fb) return;
-  fb.classList.remove('hidden');
+  fb.style.background = ''; fb.style.color = '';
   if (ok) {
-    fb.innerHTML = `<div class="text-emerald-500 font-extrabold text-xl mb-1">🎉 Excelente!</div>
-                    <p class="text-sm text-slate-500">Você disse: "<span class="font-bold text-navy">${spoken}</span>"</p>`;
-    fb.className = 'bg-emerald-50 border border-emerald-200 rounded-3xl p-5 text-center shadow-sm';
+    fb.className = 'exa-fb certo text-center';
+    fb.innerHTML = `<span>🎉 Excelente! (+8 XP)</span><span>Você disse: "${exEsc(spoken)}"</span>`;
+    exConfete(card, 24);
     if (isEnglishDay3Speech()) skippedEnglishPhrases.delete(speakIdx);
     const turn = englishSpeechTurn;
     const nextIdx = speakIdx + 1;
@@ -2715,15 +3029,13 @@ function showSpeakFeedback(ok, spoken, target) {
     }
     setTimeout(() => { if (turn !== englishSpeechTurn) return; speakIdx = Math.min(nextIdx, (shuffledSpeak.length || currentLesson.speak.length)-1); renderSpeak(); }, 1500);
   } else {
-    // Record the phrase word as weak (find matching vocab)
+    if (card) { card.classList.remove('treme'); void card.offsetWidth; card.classList.add('treme'); }
     const wv = currentLesson.vocab.find(v => _lessonLower(target).includes(_lessonLower(v.en)));
     if (wv) recordWeakWord(currentLesson.id, wv, 'speak');
     const faltou = window.CapyFala ? CapyFala.acerto(target, spoken, _lessonLanguage()).faltando : [];
-    fb.innerHTML = `<div class="text-red-500 font-bold text-base mb-1">Quase! Tente novamente.</div>
-                    <p class="text-xs text-slate-400">Você disse: "${spoken}"</p>
-                    <p class="text-xs text-slate-500 mt-1">Meta: "<b>${target}</b>"</p>
-                    ${faltou.length ? `<p class="text-xs text-red-400 mt-1">Faltou: <b>${faltou.join(', ')}</b></p>` : ''}`;
-    fb.className = 'bg-red-50 border border-red-200 rounded-3xl p-5 text-center shadow-sm';
+    fb.className = 'exa-fb quase text-center';
+    fb.innerHTML = `<span>Quase! Tente novamente.</span>
+                    <span>Você disse: "${exEsc(spoken)}" · Meta: "${exEsc(target)}"${faltou.length ? ` · Faltou: ${exEsc(faltou.join(', '))}` : ''}</span>`;
   }
 }
 
@@ -2757,16 +3069,17 @@ function renderProgressDashboard() {
   const pct   = Math.round((done / total) * 100);
   const toolLabels = {
     vocab:'🃏 Cards', quiz:'❓ Quiz', build:'🏗️ Build', expr:'💬 Expr',
-    gram:'🧩 Patterns', speak:'🎤 Speak', listen:'🔊 Listen',
+    gram:'📐 Patterns', speak:'🎤 Speak', listen:'🔊 Listen',
     typing:'⌨️ Typing', speed:'⏱️ Speed', scramble:'🧩 Scramble'
   };
   const nextTool = TOOL_KEYS.find(k => !p.tools[k]);
   const weakHtml = p.weakWords.length ? `
-    <div class="mt-3 pt-3 border-t border-slate-100">
-      <p class="text-[10px] font-bold text-orange-500 uppercase tracking-wide mb-1.5">⚠️ Palavras Fracas</p>
+    <div class="mt-3 pt-3 border-t border-white/10">
+      <p class="text-[10px] font-black text-amber-300 uppercase tracking-wider mb-2">⚠️ Palavras para reforçar</p>
       <div class="flex flex-wrap gap-1.5">
         ${p.weakWords.slice(0,8).map(w => `
-          <span class="inline-flex items-center gap-1 bg-orange-50 border border-orange-200 text-orange-700 text-[10px] font-bold px-2 py-0.5 rounded-full"
+          <span class="inline-flex items-center gap-1 bg-amber-400/15 text-amber-100 text-[11px] font-bold px-2.5 py-0.5 rounded-full"
+                style="box-shadow:inset 0 0 0 1px rgba(251,191,36,.35)"
                 title="${w.source}">
             ${w.en} · ${w.pt}
           </span>
@@ -2774,19 +3087,19 @@ function renderProgressDashboard() {
       </div>
     </div>` : '';
   document.getElementById('progress-dashboard').innerHTML = `
-    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-4">
-      <div class="flex items-center justify-between mb-3">
+    <div class="lg-cartao p-4 sm:p-5">
+      <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
         <div class="flex items-center gap-2">
-          <span class="text-sm font-extrabold text-navy">Maestria da Aula</span>
-          <span class="text-xs font-bold text-slate-400">${done}/${total} ferramentas</span>
+          <span class="text-sm font-black text-white">Maestria da Aula</span>
+          <span class="text-xs font-bold text-slate-300">${done}/${total} ferramentas</span>
         </div>
         <div class="flex items-center gap-2">
-          ${p.xpEarned ? `<span class="text-xs font-bold text-yellow-600 bg-yellow-50 border border-yellow-200 px-2 py-0.5 rounded-full">+${p.xpEarned} XP</span>` : ''}
-          ${nextTool ? `<button onclick="switchTool('${nextTool}')" class="text-xs font-bold bg-pink-500 text-white px-3 py-1 rounded-full hover:bg-pink-600 transition-all">Continuar →</button>` : `<span class="text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">✓ Completo!</span>`}
+          ${p.xpEarned ? `<span class="inline-flex items-center gap-1 text-xs font-black text-amber-200 bg-amber-400/15 px-2.5 py-1 rounded-full" style="box-shadow:inset 0 0 0 1px rgba(251,191,36,.38)"><img src="assets/img/elements/xp-bolt-3d.png?v=y1" alt="" aria-hidden="true" class="w-3.5 h-3.5 object-contain" onerror="this.style.display='none'"/>+${p.xpEarned} XP</span>` : ''}
+          ${nextTool ? `<button onclick="switchTool('${nextTool}')" class="text-xs font-black text-white px-3.5 py-1.5 rounded-full transition-all hover:brightness-110 active:scale-95" style="background:linear-gradient(135deg,#ec4899,#db2777);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)">Continuar →</button>` : `<span class="text-xs font-black text-emerald-200 bg-emerald-500/20 px-3 py-1 rounded-full" style="box-shadow:inset 0 0 0 1px rgba(52,211,153,.45)">✓ Completo!</span>`}
         </div>
       </div>
-      <div class="w-full bg-slate-100 rounded-full h-2 mb-3 overflow-hidden">
-        <div class="h-full bg-gradient-to-r from-pink-400 to-emerald-400 rounded-full transition-all duration-500" style="width:${pct}%"></div>
+      <div class="w-full bg-white/10 rounded-full h-2 mb-3 overflow-hidden">
+        <div class="h-full bg-gradient-to-r from-pink-400 via-fuchsia-400 to-emerald-400 rounded-full transition-all duration-500" style="width:${pct}%"></div>
       </div>
       <div class="flex flex-wrap gap-1.5">
         ${TOOL_KEYS.map(k => {
@@ -2928,16 +3241,17 @@ function renderListenFinish(concluiuAgora = false) {
     addXPToProgress(currentLesson.id, listenScore * 5);
   }
   document.getElementById('panel-listen').innerHTML = `
-    <div id="listen-fim" class="relative overflow-hidden text-center bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+    <div id="listen-fim" class="exa exa-fim">
       <div class="text-5xl mb-3">${pct===100?'🎉':pct>=70?'👂':'💪'}</div>
-      <h3 class="font-headline text-2xl font-extrabold text-navy mb-1">Listening Concluído!</h3>
-      <p class="text-slate-500 mb-4">${listenScore} / ${total} corretas · ${pct}%</p>
-      <div class="flex justify-center gap-2 mb-5">${[1,2,3].map(i=>`<span class="text-4xl">${i<=stars?'⭐':'☆'}</span>`).join('')}</div>
-      <div class="inline-flex items-center gap-2 bg-yellow-50 border border-yellow-200 rounded-2xl px-5 py-2.5 mb-5">
-        <span class="text-xl">✨</span><span class="font-bold text-yellow-600">+<span class="ex-xp" id="listen-fim-xp">${listenScore*5}</span> XP ganhos!</span>
+      <h3 class="font-headline text-2xl font-extrabold text-white mb-1">Listening Concluído!</h3>
+      <p class="text-slate-300 text-sm mb-3">${listenScore} / ${total} corretas · ${pct}%</p>
+      <div class="flex justify-center gap-2 mb-2">${[1,2,3].map(i=>`<span class="text-4xl">${i<=stars?'⭐':'☆'}</span>`).join('')}</div>
+      <div class="exa-fim-xp">
+        <img src="assets/img/elements/xp-bolt-3d.png?v=y1" alt="" aria-hidden="true" class="w-6 h-6 object-contain" onerror="this.style.display='none'"/>
+        <span>+<span class="ex-xp" id="listen-fim-xp">${listenScore*5}</span> XP ganhos!</span>
       </div>
-      <div class="flex gap-3 justify-center">
-        <button onclick="listenIdx=0;listenScore=0;listenDone=false;listenStreak=0;renderListen()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl">🔄 Refazer</button>
+      <div class="flex flex-wrap gap-3 justify-center">
+        <button onclick="listenIdx=0;listenScore=0;listenDone=false;listenStreak=0;renderListen()" class="exa-btn-sec">🔄 Refazer</button>
         ${botaoSeguir('listen', 'typing','⌨️ Typing →')}
       </div>
     </div>
@@ -2961,45 +3275,50 @@ function renderTyping() {
   const card = vocab[typeIdx];
   const isEnToPt = typeMode === 'en-to-pt';
   const prompt = isEnToPt ? card.en : card.pt;
+  const safePrompt = prompt.replace(/'/g, "\\'");
+  const promptLang = isEnToPt ? CUR_TTS_LANG : 'pt-BR';
   const langCode = _lessonLanguage().toUpperCase();
   const answerLang = isEnToPt ? 'PT' : langCode;
+  const pctBar = Math.round(((typeIdx + 1) / vocab.length) * 100);
   document.getElementById('panel-typing').innerHTML = `
-    <div class="space-y-4">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-400">${typeIdx+1} / ${vocab.length}</span>
-        <button onclick="typeMode = typeMode==='pt-to-en'?'en-to-pt':'pt-to-en'; renderTyping()"
-                class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1.5 rounded-full">
+    <div id="typing-card" class="exa">
+      <div class="exa-topo">
+        <span>⌨️ ${typeIdx+1} / ${vocab.length}</span>
+        <button type="button" onclick="typeMode = typeMode==='pt-to-en'?'en-to-pt':'pt-to-en'; renderTyping()"
+                class="exa-chip hover:bg-white/20 cursor-pointer border-0 transition-colors">
           Modo: ${isEnToPt ? langCode + ' → PT 🔄' : 'PT → ' + langCode + ' 🔄'}
         </button>
       </div>
-      <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-        <div class="h-full bg-gradient-to-r from-cyan-400 to-blue-400 rounded-full" style="width:${(typeIdx/vocab.length)*100}%"></div>
+      <div class="exa-barra"><i style="width:${pctBar}%;background:linear-gradient(90deg,#38bdf8,#818cf8)"></i></div>
+
+      <div class="rounded-2xl p-6 text-center mb-3 bg-white/5" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.12)">
+        <p class="exa-eyebrow !text-sky-300 mb-2">Digite em ${answerLang}</p>
+        <p class="font-headline text-2xl sm:text-3xl font-black text-white mb-3 leading-snug">${prompt}</p>
+        <div class="flex items-center justify-center gap-2 flex-wrap">
+          <button type="button" onclick="speakWord('${safePrompt}','${promptLang}')" class="exa-audio-pill">
+            <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1;">volume_up</span> Ouvir
+          </button>
+          <button type="button" onclick="speakWord('${safePrompt}','${promptLang}',0.72)" class="exa-audio-pill">
+            🐢 Devagar
+          </button>
+        </div>
       </div>
 
-      <div class="bg-gradient-to-br from-cyan-50 to-blue-50 rounded-3xl border border-cyan-100 p-6 text-center">
-        <p class="text-xs font-bold text-cyan-500 uppercase tracking-wide mb-2">Digite em ${answerLang}</p>
-        <p class="font-headline text-3xl font-extrabold text-navy mb-1">${prompt}</p>
-        <button onclick="speakWord('${prompt.replace(/'/g,"\\'")}','${isEnToPt?CUR_TTS_LANG:'pt-BR'}')"
-                class="inline-flex items-center gap-1 text-xs text-cyan-500 font-bold hover:text-cyan-700 mt-1">
-          <span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1;">volume_up</span> Ouvir
-        </button>
-      </div>
+      <div id="type-feedback-chars" class="flex flex-wrap justify-center items-center min-h-10 py-1.5 mb-2"></div>
 
-      <div id="type-feedback-chars" class="text-center min-h-8 py-2"></div>
-
-      <div class="flex gap-2">
-        <input id="type-input" type="text" placeholder="Digite aqui..."
-               class="flex-1 border-2 border-cyan-200 rounded-2xl px-4 py-3 font-bold text-navy text-sm focus:outline-none focus:border-cyan-400 bg-white"
+      <div class="flex gap-2 mb-3">
+        <input id="type-input" type="text" placeholder="Digite aqui..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+               class="flex-1 min-w-0 bg-white/10 border-2 border-white/15 focus:border-sky-400 text-white placeholder-slate-400 rounded-2xl px-4 py-3.5 font-bold text-base focus:outline-none transition-colors"
                onkeydown="if(event.key==='Enter')checkTyping()"
                ${typeChecked ? 'disabled' : ''} />
-        <button onclick="useTypeHint()" class="px-4 py-3 bg-amber-100 border-2 border-amber-200 text-amber-700 font-bold rounded-2xl text-sm hover:bg-amber-200 transition-all">
+        <button type="button" onclick="useTypeHint()" class="exa-btn-hint shrink-0">
           💡 Hint
         </button>
       </div>
-      <button onclick="checkTyping()" class="w-full py-3 bg-navy text-white font-bold rounded-2xl shadow-md hover:bg-navy/90 transition-all">
+      <button type="button" onclick="checkTyping()" class="exa-btn-pri w-full">
         ✓ Verificar
       </button>
-      <p class="text-center text-xs font-bold text-emerald-600">✓ ${typeScore} corretas · 💡 <span id="type-hint-count" role="status">${typeHintLabel()}</span></p>
+      <p class="text-center text-xs font-extrabold text-emerald-300 mt-3">✓ ${typeScore} corretas · 💡 <span id="type-hint-count" role="status">${typeHintLabel()}</span></p>
     </div>
   `;
   if (!typeChecked) setTimeout(() => document.getElementById('type-input')?.focus(), 100);
@@ -3066,11 +3385,15 @@ function checkTyping() {
   }
   if (ok) {
     typeScore++;
+    if (window.CapySound) CapySound.correct();
     if (typeHints === 0) addXPToProgress(currentLesson.id, 8);
     else addXPToProgress(currentLesson.id, 4);
     removeWeakWord(currentLesson.id, card.en);
     setTimeout(() => { typeChecked=false; typeIdx++; if(typeIdx>=vocab.length){typeDone=true;renderTypingFinish();}else renderTyping(); }, 1500);
   } else {
+    if (window.CapySound) CapySound.wrong();
+    const tc = document.getElementById('typing-card');
+    if (tc) { tc.classList.remove('treme'); void tc.offsetWidth; tc.classList.add('treme'); }
     recordWeakWord(currentLesson.id, card, 'typing');
     setTimeout(() => { typeChecked=false; renderTyping(); }, 2000);
   }
@@ -3097,19 +3420,21 @@ function renderTypingFinish() {
   const total = typingVocab().length;
   const pct   = Math.round((typeScore / total) * 100);
   const stars  = pct === 100 ? 3 : pct >= 70 ? 2 : 1;
+  const concluiuAgora = !getLessonProgress(currentLesson.id).tools.typing;
   markToolDone(currentLesson.id, 'typing', stars);
   document.getElementById('panel-typing').innerHTML = `
-    <div class="text-center bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
-      <div class="text-5xl mb-3">${pct===100?'🎉':pct>=70?'⌨️':'💪'}</div>
-      <h3 class="font-headline text-2xl font-extrabold text-navy mb-1">Typing Concluído!</h3>
-      <p class="text-slate-500 mb-4">${typeScore} / ${total} corretas · ${pct}%</p>
-      <div class="flex justify-center gap-2 mb-5">${[1,2,3].map(i=>`<span class="text-4xl">${i<=stars?'⭐':'☆'}</span>`).join('')}</div>
-      <div class="flex gap-3 justify-center">
-        <button onclick="typeIdx=0;typeScore=0;typeHints=0;typeDone=false;renderTyping()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl">🔄 Refazer</button>
+    <div id="typing-fim" class="exa exa-fim">
+      <img src="assets/img/elements/crown-3d.png?v=y1" alt="" aria-hidden="true" class="w-16 h-16 mx-auto mb-2 object-contain drop-shadow-xl" onerror="this.style.display='none'"/>
+      <h3 class="font-headline text-2xl sm:text-3xl font-black text-white mb-1">Typing Concluído!</h3>
+      <p class="text-slate-300 text-sm mb-3">${typeScore} / ${total} corretas · ${pct}%</p>
+      <div class="flex justify-center gap-2 mb-4">${[1,2,3].map(i=>`<span class="text-3xl">${i<=stars?'⭐':'☆'}</span>`).join('')}</div>
+      <div class="exa-actions justify-center">
+        <button type="button" onclick="typeIdx=0;typeScore=0;typeHints=0;typeDone=false;renderTyping()" class="exa-btn-sec">🔄 Refazer</button>
         ${botaoSeguir('typing', 'speed','⏱️ Speed →')}
       </div>
     </div>
   `;
+  if (concluiuAgora) exConfete(document.getElementById('typing-fim'), 40);
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -3121,46 +3446,47 @@ function renderSpeed() {
   const card  = vocab[speedIdx];
   const others = shuffle(vocab.filter((_,i) => i !== speedIdx)).slice(0,3);
   const opts   = shuffle([card, ...others]);
-  const multLabel = speedMultiplier > 1 ? `<span class="bg-orange-100 text-orange-600 font-extrabold px-2 py-0.5 rounded-full text-sm">${speedMultiplier}× XP!</span>` : '';
-  const streakBar = speedStreak > 0 ? `<div class="flex items-center gap-1 text-xs font-bold text-orange-500">🔥 ${speedStreak} seguidos ${multLabel}</div>` : '';
+  const pctBar = Math.round(((speedIdx + 1) / vocab.length) * 100);
+  const safeEn = card.en.replace(/'/g, "\\'");
+  const safePt = card.pt.replace(/'/g, "\\'");
   document.getElementById('panel-speed').innerHTML = `
-    <div class="space-y-4">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-400">${speedIdx+1} / ${vocab.length}</span>
-        <span class="text-xs font-bold text-emerald-600">✓ ${speedScore}</span>
+    <div id="speed-card" class="exa">
+      <div class="exa-topo">
+        <span>⚡ ${speedIdx+1} / ${vocab.length}</span>
+        <span class="flex items-center gap-1.5">
+          ${speedStreak >= 2 ? `<span class="exa-chip fogo">🔥 ${speedStreak}x${speedMultiplier > 1 ? ` · ${speedMultiplier}× XP` : ''}</span>` : ''}
+          <span class="exa-chip">✓ ${speedScore}</span>
+        </span>
       </div>
-      ${streakBar}
-      <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-        <div class="h-full bg-gradient-to-r from-orange-400 to-red-400 rounded-full" style="width:${(speedIdx/vocab.length)*100}%"></div>
-      </div>
+      <div class="exa-barra"><i style="width:${pctBar}%;background:linear-gradient(90deg,#f97316,#ec4899)"></i></div>
 
-      <div class="flex flex-col items-center bg-gradient-to-br from-orange-50 to-red-50 rounded-3xl border border-orange-100 p-6">
-        <!-- Circular timer -->
-        <div class="relative w-20 h-20 mb-4">
+      <div class="flex flex-col items-center py-2 mb-4 text-center">
+        <!-- Circular neon timer -->
+        <div class="relative w-20 h-20 mb-3">
           <svg class="w-full h-full" viewBox="0 0 64 64">
-            <circle cx="32" cy="32" r="30" fill="none" stroke="#f1f5f9" stroke-width="6"/>
-            <circle id="speed-ring" class="speed-ring-fill" cx="32" cy="32" r="30"
-                    style="animation: countdown-shrink ${6}s linear forwards;"></circle>
+            <circle cx="32" cy="32" r="28" fill="rgba(0,0,0,.28)" stroke="rgba(255,255,255,.14)" stroke-width="5"/>
+            <circle id="speed-ring" class="speed-ring-fill" cx="32" cy="32" r="28"
+                    style="stroke-dasharray:176;animation: countdown-shrink 6s linear forwards;"></circle>
           </svg>
-          <span id="speed-secs" class="absolute inset-0 flex items-center justify-center font-extrabold text-2xl text-navy">6</span>
+          <span id="speed-secs" class="absolute inset-0 flex items-center justify-center font-black text-2xl text-white">6</span>
         </div>
-        <p class="font-headline text-3xl font-extrabold text-navy">${card.en}</p>
-        <button onclick="speakWord('${card.en.replace(/'/g,"\\'")}','${CUR_TTS_LANG}')"
-                class="mt-2 text-xs text-orange-500 font-bold flex items-center gap-1 hover:text-orange-700">
-          <span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1;">volume_up</span>
+        <p class="font-headline text-3xl font-black text-white leading-tight">${exEsc(card.en)}</p>
+        <button type="button" onclick="speakWord('${safeEn}','${CUR_TTS_LANG}')" class="exa-audio-pill mt-3" aria-label="Ouvir palavra">
+          <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1;">volume_up</span> Ouvir
         </button>
       </div>
 
-      <div class="grid grid-cols-2 gap-3" id="speed-opts">
+      <div class="exa-opcoes" id="speed-opts">
         ${opts.map(o => {
           const isCorrect = o.en === card.en;
-          return `<button class="choice-btn bg-white border-2 border-slate-200 rounded-2xl px-4 py-4 font-bold text-navy text-sm hover:border-orange-300 hover:bg-orange-50 shadow-sm"
+          return `<button type="button" class="choice-btn exa-op"
                           data-correct="${isCorrect}"
-                          onclick="answerSpeed(this,${isCorrect},'${card.en.replace(/'/g,"\\'")}','${card.pt.replace(/'/g,"\\'")}')">
-                    ${o.pt}
+                          onclick="answerSpeed(this,${isCorrect},'${safeEn}','${safePt}')">
+                    ${exEsc(o.pt)}
                   </button>`;
         }).join('')}
       </div>
+      <div id="speed-fb" class="hidden"></div>
     </div>
   `;
   startSpeedTimer(card.en, card.pt);
@@ -3172,7 +3498,12 @@ function startSpeedTimer(en, pt) {
   const tick = () => {
     speedSecsLeft--;
     const el = document.getElementById('speed-secs');
+    const ring = document.getElementById('speed-ring');
     if (el) el.textContent = speedSecsLeft;
+    if (ring) {
+      if (speedSecsLeft <= 2) { ring.style.stroke = '#ef4444'; if (el) el.style.color = '#fca5a5'; }
+      else if (speedSecsLeft <= 3) { ring.style.stroke = '#f59e0b'; if (el) el.style.color = '#fde68a'; }
+    }
     if (speedSecsLeft <= 0) {
       clearInterval(speedTimer); speedTimer = null;
       if (!speedAnswered) handleSpeedTimeout(en, pt);
@@ -3184,6 +3515,10 @@ function answerSpeed(btn, isCorrect, en, pt) {
   if (speedAnswered) return;
   speedAnswered = true;
   if (speedTimer) { clearInterval(speedTimer); speedTimer = null; }
+  const ring = document.getElementById('speed-ring');
+  if (ring) ring.style.animationPlayState = 'paused';
+  const card = document.getElementById('speed-card');
+  const fb = document.getElementById('speed-fb');
   document.querySelectorAll('#speed-opts .choice-btn').forEach(b => b.setAttribute('disabled',''));
   if (window.CapySound) isCorrect ? CapySound.correct() : CapySound.wrong();
   if (isCorrect) {
@@ -3191,8 +3526,11 @@ function answerSpeed(btn, isCorrect, en, pt) {
     speedScore++;
     speedStreak++;
     speedMultiplier = speedStreak >= 5 ? 3 : speedStreak >= 3 ? 2 : 1;
-    addXPToProgress(currentLesson.id, 10 * speedMultiplier);
+    const xp = 10 * speedMultiplier;
+    addXPToProgress(currentLesson.id, xp);
     removeWeakWord(currentLesson.id, en);
+    if (fb) { fb.className = 'exa-fb certo'; fb.textContent = `⚡ Mandou bem! +${xp} XP${speedMultiplier > 1 ? ` (${speedMultiplier}× combo!)` : ''}`; }
+    exConfete(card, speedStreak >= 3 ? 26 : 14);
     proximoSpeed(900);
   } else {
     btn.classList.add('wrong');
@@ -3201,7 +3539,9 @@ function answerSpeed(btn, isCorrect, en, pt) {
     document.querySelectorAll('#speed-opts .choice-btn').forEach(b => {
       if (b.dataset.correct === 'true') b.classList.add('correct');
     });
-    proximoSpeed(1200);
+    if (fb) { fb.className = 'exa-fb quase'; fb.innerHTML = `<span>Quase!</span><span>${exEsc(en)} = ${exEsc(pt)}</span>`; }
+    if (card) { card.classList.remove('treme'); void card.offsetWidth; card.classList.add('treme'); }
+    proximoSpeed(1300);
   }
 }
 function handleSpeedTimeout(en, pt) {
@@ -3209,35 +3549,43 @@ function handleSpeedTimeout(en, pt) {
   speedAnswered = true;
   speedStreak = 0; speedMultiplier = 1;
   recordWeakWord(currentLesson.id, {en, pt}, 'speed');
+  if (window.CapySound) CapySound.wrong();
   document.querySelectorAll('#speed-opts .choice-btn').forEach(b => {
     b.setAttribute('disabled','');
     if (b.dataset.correct === 'true') b.classList.add('correct');
   });
-  proximoSpeed(1200);
+  const card = document.getElementById('speed-card');
+  const fb = document.getElementById('speed-fb');
+  if (fb) { fb.className = 'exa-fb quase'; fb.innerHTML = `<span>⏱️ Tempo esgotado!</span><span>${exEsc(en)} = ${exEsc(pt)}</span>`; }
+  if (card) { card.classList.remove('treme'); void card.offsetWidth; card.classList.add('treme'); }
+  proximoSpeed(1300);
 }
 function proximoSpeed(ms) {
   speedIdx++;
   const acabou = speedIdx >= (shuffledVocab.length || currentLesson.vocab.length);
   if (acabou) speedDone = true;
-  avancarDepois('speed', ms, acabou && renderSpeedFinish, renderSpeed);
+  avancarDepois('speed', ms, acabou && (() => renderSpeedFinish(true)), renderSpeed);
 }
-function renderSpeedFinish() {
+function renderSpeedFinish(concluiuAgora = false) {
   const total = shuffledVocab.length || currentLesson.vocab.length;
   const pct   = Math.round((speedScore / total) * 100);
   const stars  = pct === 100 ? 3 : pct >= 70 ? 2 : 1;
-  markToolDone(currentLesson.id, 'speed', stars);
+  if (concluiuAgora || !getLessonProgress(currentLesson.id).tools?.speed) {
+    markToolDone(currentLesson.id, 'speed', stars);
+  }
   document.getElementById('panel-speed').innerHTML = `
-    <div class="text-center bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+    <div id="speed-fim" class="exa exa-fim">
       <div class="text-5xl mb-3">${pct===100?'⚡':'⏱️'}</div>
-      <h3 class="font-headline text-2xl font-extrabold text-navy mb-1">Speed Round!</h3>
-      <p class="text-slate-500 mb-4">${speedScore} / ${total} corretas · ${pct}%</p>
+      <h3 class="font-headline text-2xl font-extrabold text-white mb-1">Speed Round!</h3>
+      <p class="text-slate-300 text-sm mb-3">${speedScore} / ${total} corretas · ${pct}%</p>
       <div class="flex justify-center gap-2 mb-5">${[1,2,3].map(i=>`<span class="text-4xl">${i<=stars?'⭐':'☆'}</span>`).join('')}</div>
-      <div class="flex gap-3 justify-center">
-        <button onclick="speedIdx=0;speedScore=0;speedDone=false;speedStreak=0;speedMultiplier=1;renderSpeed()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl">🔄 Refazer</button>
+      <div class="flex flex-wrap gap-3 justify-center">
+        <button onclick="speedIdx=0;speedScore=0;speedDone=false;speedStreak=0;speedMultiplier=1;renderSpeed()" class="exa-btn-sec">🔄 Refazer</button>
         ${botaoSeguir('speed', 'scramble','🧩 Scramble →')}
       </div>
     </div>
   `;
+  if (concluiuAgora && pct >= 60) exConfete(document.getElementById('speed-fim'), 42);
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -3250,7 +3598,7 @@ function getScrambleWords() {
 function renderScramble() {
   const words = getScrambleWords();
   if (!words.length) {
-    document.getElementById('panel-scramble').innerHTML = '<p class="text-center text-slate-400 py-10">Sem palavras disponíveis para este jogo nesta aula.</p>';
+    document.getElementById('panel-scramble').innerHTML = '<div class="exa text-center py-10 text-slate-300">Sem palavras disponíveis para este jogo nesta aula.</div>';
     return;
   }
   if (scrambleDone || scrambleIdx >= words.length) { renderScrambleFinish(); return; }
@@ -3258,46 +3606,45 @@ function renderScramble() {
   const letters = shuffle(card.en.split(''));
   scrambleInput = [];
   scrambleAnswered = false;
+  const pctBar = Math.round(((scrambleIdx + 1) / words.length) * 100);
+  const safeEn = card.en.replace(/'/g, "\\'");
   document.getElementById('panel-scramble').innerHTML = `
-    <div class="space-y-4">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-400">${scrambleIdx+1} / ${words.length}</span>
-        <span class="text-xs font-bold text-slate-600" role="status">💡 <span id="scramble-hint-count">${scrambleHints} ${scrambleHints === 1 ? 'dica usada' : 'dicas usadas'}</span></span>
+    <div id="scramble-card" class="exa">
+      <div class="exa-topo">
+        <span>🧩 ${scrambleIdx+1} / ${words.length}</span>
+        <span class="exa-chip" role="status">💡 <span id="scramble-hint-count">${scrambleHints} ${scrambleHints === 1 ? 'dica usada' : 'dicas usadas'}</span></span>
       </div>
-      <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-        <div class="h-full bg-gradient-to-r from-purple-400 to-pink-400 rounded-full" style="width:${(scrambleIdx/words.length)*100}%"></div>
-      </div>
+      <div class="exa-barra"><i style="width:${pctBar}%"></i></div>
 
-      <div class="bg-gradient-to-br from-purple-50 to-pink-50 rounded-3xl border border-purple-100 p-6 text-center">
-        <p class="text-xs font-bold text-purple-500 uppercase tracking-wide mb-2">Monte a palavra em ${_lessonLanguageName()}</p>
-        <p class="text-lg font-extrabold text-navy mb-1">${card.pt}</p>
-        <button onclick="speakWord('${card.en.replace(/'/g,"\\'")}','${CUR_TTS_LANG}')"
-                class="text-xs text-purple-400 font-bold flex items-center gap-1 mx-auto hover:text-purple-600">
-          <span class="material-symbols-outlined text-sm" style="font-variation-settings:'FILL' 1;">volume_up</span> Ouvir
+      <div class="text-center py-2 mb-4">
+        <p class="exa-eyebrow mb-1.5">Monte a palavra em ${_lessonLanguageName()}</p>
+        <p class="font-headline text-2xl sm:text-3xl font-black text-white">${exEsc(card.pt)}</p>
+        <button type="button" onclick="speakWord('${safeEn}','${CUR_TTS_LANG}')" class="exa-audio-pill mt-3">
+          <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1;">volume_up</span> Ouvir pronúncia
         </button>
       </div>
 
-      <!-- Answer boxes -->
-      <div id="scramble-boxes" class="flex flex-wrap gap-1 justify-center py-3 min-h-14">
-        ${card.en.split('').map((_,i) => `<span class="scramble-box" id="sbox-${i}"> </span>`).join('')}
+      <!-- Answer boxes (tap filled letter to undo it) -->
+      <div id="scramble-boxes" class="exa-slot mb-3.5">
+        ${card.en.split('').map((_,i) => `<button type="button" class="scramble-box" id="sbox-${i}" onclick="scrambleUndoAt(${i})" aria-label="Letra ${i+1}"> </button>`).join('')}
       </div>
 
       <!-- Shuffled letter tiles -->
-      <div id="scramble-tiles" class="flex flex-wrap gap-2 justify-center py-3 bg-slate-50 rounded-3xl">
+      <div id="scramble-tiles" class="exa-bank">
         ${letters.map((l,i) => `
-          <button id="stile-${i}" class="scramble-tile" data-letter="${l}" data-idx="${i}"
-                  onclick="scramblePressLetter(${i},'${l}')">
-            ${l}
+          <button type="button" id="stile-${i}" class="scramble-tile" data-letter="${exEsc(l)}" data-idx="${i}"
+                  onclick="scramblePressLetter(${i},'${l.replace(/'/g,"\\'")}')">
+            ${exEsc(l)}
           </button>
         `).join('')}
       </div>
 
-      <div id="scramble-feedback" role="status" class="hidden text-center py-2.5 rounded-2xl font-bold text-sm"></div>
+      <div id="scramble-feedback" role="status" class="hidden"></div>
 
-      <div class="flex gap-3">
-        <button onclick="scrambleClear()" class="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-2xl text-sm">✕ Limpar</button>
-        <button onclick="scrambleHintFn()" class="px-4 py-3 bg-amber-100 border border-amber-200 text-amber-700 font-bold rounded-2xl text-sm hover:bg-amber-200">💡 Hint</button>
-        <button onclick="scrambleCheckNow()" class="flex-1 py-3 bg-navy text-white font-bold rounded-2xl shadow-md hover:bg-navy/90 text-sm">✓ Verificar</button>
+      <div class="exa-actions">
+        <button type="button" onclick="scrambleClear()" class="exa-btn-sec">✕ Limpar</button>
+        <button type="button" onclick="scrambleHintFn()" class="exa-btn-hint">💡 Hint</button>
+        <button type="button" onclick="scrambleCheckNow()" class="exa-btn-pri">✓ Verificar</button>
       </div>
     </div>
   `;
@@ -3315,15 +3662,20 @@ function renderScrambleBoxes(len) {
     }
   });
 }
+function scrambleUndoAt(pos) {
+  if (scrambleAnswered || !scrambleInput[pos]) return;
+  const removed = scrambleInput.splice(pos, 1)[0];
+  document.getElementById(`stile-${removed.tileIdx}`)?.classList.remove('used');
+  renderScrambleBoxes();
+}
 function scramblePressLetter(idx, letter) {
-  if (scrambleAnswered) return;   // palavra já certa: o índice já aponta para a próxima
+  if (scrambleAnswered) return;
   const tile = document.getElementById(`stile-${idx}`);
   if (!tile || tile.classList.contains('used')) return;
   tile.classList.add('used');
   document.getElementById('scramble-feedback')?.classList.add('hidden');
   scrambleInput.push({ letter, tileIdx: idx });
   renderScrambleBoxes();
-  // Auto-check when all boxes filled
   const words = getScrambleWords();
   const card = words[scrambleIdx];
   if (scrambleInput.length === card.en.length) {
@@ -3336,7 +3688,7 @@ function scrambleClear() {
   document.querySelectorAll('.scramble-tile').forEach(t => t.classList.remove('used'));
   renderScrambleBoxes();
   const fb = document.getElementById('scramble-feedback');
-  if (fb) { fb.classList.add('hidden'); }
+  if (fb) { fb.className = 'hidden'; }
 }
 function scrambleHintFn() {
   if (scrambleAnswered) return;
@@ -3345,7 +3697,6 @@ function scrambleHintFn() {
   const nextPos = scrambleInput.length;
   if (nextPos >= card.en.length) return;
   const correctLetter = card.en[nextPos];
-  // Find a tile with this letter that is not used yet
   const tiles = document.querySelectorAll('.scramble-tile:not(.used)');
   for (const t of tiles) {
     if (t.dataset.letter === correctLetter) {
@@ -3363,79 +3714,81 @@ function scrambleCheckNow() {
   const card  = words[scrambleIdx];
   const built = scrambleInput.map(x => x.letter).join('');
   const fb    = document.getElementById('scramble-feedback');
+  const cardEl = document.getElementById('scramble-card');
   if (built === card.en) {
     scrambleAnswered = true;
     const xpEarned = Math.max(2, 8 - scrambleHints);
     addXPToProgress(currentLesson.id, xpEarned);
     removeWeakWord(currentLesson.id, card.en);
+    if (window.CapySound) CapySound.correct();
     speakWord(card.en, CUR_TTS_LANG);
     if (fb) {
-      fb.className = 'text-center py-2.5 rounded-2xl font-bold text-sm bg-emerald-100 text-emerald-700';
+      fb.className = 'exa-fb certo text-center';
       fb.textContent = `✨ Correto! +${xpEarned} XP`;
-      fb.classList.remove('hidden');
     }
+    exConfete(cardEl, 22);
     scrambleIdx++;
     scrambleHints = 0;
     const acabou = scrambleIdx >= words.length;
     if (acabou) scrambleDone = true;
-    avancarDepois('scramble', 1200, acabou && renderScrambleFinish, renderScramble);
+    avancarDepois('scramble', 1200, acabou && (() => renderScrambleFinish(true)), renderScramble);
   } else {
+    if (window.CapySound) CapySound.wrong();
+    if (cardEl) { cardEl.classList.remove('treme'); void cardEl.offsetWidth; cardEl.classList.add('treme'); }
     recordWeakWord(currentLesson.id, card, 'scramble');
     scrambleClear();
     if (fb) {
-      fb.className = 'text-center py-2.5 rounded-2xl font-bold text-sm bg-red-100 text-red-600';
+      fb.className = 'exa-fb quase text-center';
       fb.textContent = '🔄 Tente novamente!';
-      fb.classList.remove('hidden');
     }
   }
 }
-function renderScrambleFinish() {
+function renderScrambleFinish(concluiuAgora = false) {
   const words = getScrambleWords();
-  markToolDone(currentLesson.id, 'scramble', 3);
+  if (concluiuAgora || !getLessonProgress(currentLesson.id).tools?.scramble) {
+    markToolDone(currentLesson.id, 'scramble', 3);
+  }
   document.getElementById('panel-scramble').innerHTML = `
-    <div class="text-center bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+    <div id="scramble-fim" class="exa exa-fim">
       <div class="text-5xl mb-3">🧩</div>
-      <h3 class="font-headline text-2xl font-extrabold text-navy mb-1">Scramble Concluído!</h3>
-      <p class="text-slate-500 mb-4">Você montou todas as ${words.length} palavras!</p>
+      <h3 class="font-headline text-2xl font-extrabold text-white mb-1">Scramble Concluído!</h3>
+      <p class="text-slate-300 text-sm mb-3">Você montou todas as ${words.length} palavras!</p>
       <div class="flex justify-center gap-2 mb-5"><span class="text-4xl">⭐</span><span class="text-4xl">⭐</span><span class="text-4xl">⭐</span></div>
-      <div class="flex gap-3 justify-center">
-        <button onclick="scrambleIdx=0;scrambleHints=0;scrambleDone=false;renderScramble()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl">🔄 Refazer</button>
+      <div class="flex flex-wrap gap-3 justify-center">
+        <button onclick="scrambleIdx=0;scrambleHints=0;scrambleDone=false;renderScramble()" class="exa-btn-sec">🔄 Refazer</button>
         ${botaoSeguir('scramble', 'vocab','🃏 Início →')}
       </div>
     </div>
   `;
+  if (concluiuAgora) exConfete(document.getElementById('scramble-fim'), 42);
 }
 </script>
 
 <!-- ── PAYWALL MODAL ────────────────────────────────────────────────────── -->
-<div id="paywall-modal" class="hidden fixed inset-0 z-[200] flex items-center justify-center p-4" style="background:rgba(0,0,0,.65);backdrop-filter:blur(8px)">
-  <div class="bg-[#001a35] border border-white/10 rounded-3xl p-8 max-w-sm w-full shadow-2xl text-center">
-    <div class="text-5xl mb-4">🐾</div>
-    <h2 class="font-black text-2xl text-white mb-2">Yara needs a break!</h2>
-    <p class="text-slate-400 text-sm mb-6">You've used all your AI conversations for today.<br>Come back tomorrow or get more now.</p>
+<div id="paywall-modal" class="hidden fixed inset-0 z-[200] flex items-center justify-center p-4" style="background:rgba(1,8,24,.82);backdrop-filter:blur(12px)">
+  <div class="exa max-w-sm w-full p-7 text-center">
+    <div class="w-20 h-20 rounded-full overflow-hidden border-2 border-pink-400/70 shadow-xl mx-auto mb-4">
+      <img src="yara-avatar.png?v=4" alt="Yara" class="w-full h-full object-cover"/>
+    </div>
+    <h2 class="font-headline font-black text-2xl text-white mb-2">A Yara precisa de uma pausa!</h2>
+    <p class="text-slate-300 text-sm mb-6">Você usou suas conversas de IA de hoje.<br>Volte amanhã ou veja os planos para conversar muito mais.</p>
 
     <!-- Option A: Wait -->
-    <div class="bg-white/5 rounded-2xl p-4 mb-3 text-left">
-      <p class="text-white font-bold text-sm">⏰ Wait until tomorrow</p>
-      <p class="text-slate-500 text-xs mt-0.5">Your daily chats reset at midnight.</p>
+    <div class="bg-white/8 rounded-2xl p-4 mb-3 text-left" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.14)">
+      <p class="text-white font-extrabold text-sm">⏰ Esperar até amanhã</p>
+      <p class="text-slate-300 text-xs mt-0.5">Sua cota diária de conversas renova automaticamente.</p>
     </div>
 
-    <!-- Option B: Buy credits (one-time) -->
-    <a href="https://pay.kiwify.com.br/SEU-LINK-CREDITOS" target="_blank"
-       class="block bg-amber-500/20 border border-amber-500/40 rounded-2xl p-4 mb-3 text-left hover:bg-amber-500/30 transition-all cursor-pointer">
-      <p class="text-amber-300 font-bold text-sm">⚡ Buy +10 chat credits — R$4,90</p>
-      <p class="text-slate-500 text-xs mt-0.5">One-time, no subscription needed.</p>
+    <!-- Option B: Upgrade / Plans -->
+    <a href="landing.html#pricing"
+       class="block rounded-2xl p-4 text-left hover:brightness-110 transition-all cursor-pointer no-underline"
+       style="background:linear-gradient(135deg,#ec4899,#db2777);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -8px rgba(236,72,153,.65)">
+      <p class="text-white font-black text-sm">✨ Conhecer os planos Capy English →</p>
+      <p class="text-pink-100 text-xs mt-0.5">Mais conversas com a Yara, voz em tempo real e todas as aulas liberadas.</p>
     </a>
 
-    <!-- Option C: Upgrade -->
-    <a href="landing.html"
-       class="block bg-gradient-to-r from-pink-600 to-pink-500 rounded-2xl p-4 text-left hover:opacity-90 transition-all cursor-pointer">
-      <p class="text-white font-black text-sm">✨ Upgrade to Plus — R$19,90/mês</p>
-      <p class="text-pink-200 text-xs mt-0.5">15 AI chats/day + all 24 lessons + lesson creator.</p>
-    </a>
-
-    <button onclick="document.getElementById('paywall-modal').classList.add('hidden')"
-      class="mt-5 text-slate-500 text-xs underline hover:text-slate-400 transition-colors">Maybe later</button>
+    <button type="button" onclick="document.getElementById('paywall-modal').classList.add('hidden')"
+      class="mt-5 text-slate-300 text-xs font-bold underline hover:text-white transition-colors">Talvez depois</button>
   </div>
 </div>
 
