@@ -51,7 +51,7 @@ let problemas = [];
   });
   await etapa('passo 1: ouvir e escolher (15 palavras)', async () => {
     for (let i = 0; i < 40; i++) {
-      const certa = page.locator('#listen-opts button[onclick*="true"]:not([disabled])').first();
+      const certa = page.locator('#listen-opts button[data-certa="1"]:not([disabled])').first();
       if (await certa.count()) { await tocar(certa); await page.waitForTimeout(1800); continue; }
       if (!(await page.locator('#listen-opts').count())) break;
       await page.waitForTimeout(500);
@@ -62,14 +62,13 @@ let problemas = [];
     await page.waitForTimeout(1500);
   });
   await etapa('passo 2: responder', async () => {
-    // Quiz: a certa é o botão cujo answerQuiz(this,'opção','resposta') tem as duas iguais.
+    // Quiz e ouvir: a certa é o botão com data-certa="1".
     let semBotao = 0;
     for (let i = 0; i < 60 && semBotao < 12; i++) {
       if (await page.getByRole('button', { name: /Continuar na trilha|Voltar à trilha/ }).count()) break;
       const id = await page.evaluate(() => {
         const bs = [...document.querySelectorAll('button.choice-btn:not([disabled])')].filter(b => b.offsetParent);
-        const certa = bs.find(b => { const m = /answerQuiz\(this,'((?:[^'\\]|\\.)*)','((?:[^'\\]|\\.)*)'\)/.exec(b.getAttribute('onclick') || ''); return m && m[1] === m[2]; });
-        const alvo = certa || bs.find(b => /true\)/.test(b.getAttribute('onclick') || ''));
+        const alvo = bs.find(b => b.dataset.certa === '1');
         if (!alvo) return null;
         if (!alvo.id) alvo.id = 'alvo-' + Math.random().toString(36).slice(2);
         return alvo.id;

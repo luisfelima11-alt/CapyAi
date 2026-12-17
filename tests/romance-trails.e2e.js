@@ -47,7 +47,7 @@ const {chromium}=require('playwright');
    assert.equal(await page.evaluate(()=>currentLesson.lang),lang);
    assert.equal(await page.evaluate(()=>CUR_TTS_LANG),locale);
    await page.locator('#listen-opts button').first().waitFor();
-   await page.locator('#listen-opts button[onclick*="true"]').click();
+   await page.locator('#listen-opts button[data-certa="1"]').click();
    await page.waitForFunction(()=>listenIdx===1);
    await page.evaluate(()=>switchTool('quiz',true));
    const answer=await page.evaluate(()=>(aiQuizQuestions.length ? aiQuizQuestions : shuffledQuiz)[quizIdx].a);

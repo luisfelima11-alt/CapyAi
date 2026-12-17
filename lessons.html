@@ -2174,6 +2174,7 @@ function renderQuiz() {
     const b = exEl('button', 'choice-btn exa-op', o);
     b.type = 'button';
     b.id = 'qopt-' + i;
+    b.dataset.certa = o === answer ? '1' : '0';
     b.addEventListener('click', () => answerQuiz(b, o, answer));
     grade.append(b);
   });
