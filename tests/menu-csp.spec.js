@@ -56,9 +56,9 @@ test.describe('celular', () => {
 
   test('Minha conta: o "Mais" abre e fecha, e leva à Yara', async ({ page }) => {
     await abrir(page, 'account.html');
-    await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Mais/ }).tap();
-    await expect(page.locator('#more-sheet-overlay')).toBeVisible();
-    await page.locator('#more-sheet').getByRole('button', { name: /Yara/ }).first().tap();
+    await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Explorar/ }).tap();
+    await page.waitForURL(/\/explorar\.html$/);
+    await page.locator('#ex-todos').getByRole('link', { name: /Yara AI/ }).tap();
     await page.waitForURL(/\/ai_chat\.html$/);
   });
 
@@ -105,8 +105,9 @@ test.describe('Mais (celular): Preparação, Story Time e Ranking', () => {
   for (const item of NOVOS) {
     test(`o Mais leva a ${item.nome.source}`, async ({ page }) => {
       await abrir(page, 'classes.html');
-      await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Mais/ }).tap();
-      await page.locator('#more-sheet').getByRole('button', { name: item.nome }).tap();
+      await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Explorar/ }).tap();
+      await page.waitForURL(/\/explorar\.html$/);
+      await page.locator('#ex-todos').getByRole('link', { name: item.nome }).tap();
       await page.waitForURL(item.pagina);
     });
   }

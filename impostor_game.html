@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html class="dark" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>O Impostor em Inglês (Word Spy) — Capy English</title>
+<meta name="description" content="Jogo de dedução social em inglês para 3 a 12 jogadores: todos recebem uma palavra secreta em inglês, exceto o Impostor! Dê dicas em inglês e descubra quem está blefando."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+  body {
+    background: radial-gradient(circle at top center, #26124d 0%, #07142e 55%, #020814 100%);
+    color: #f8fafc;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+  }
+  .pill-opt { transition: all 0.16s ease; }
+  .pill-opt.active {
+    background: linear-gradient(135deg, #8b5cf6, #ec4899);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(139, 92, 246, 0.35);
+  }
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga1"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
+<script src="analytics.js?v=ga1" defer></script>
+</head>
+<body class="arcade-page theme-impostor pb-16">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="sticky top-0 z-40 arcade-header">
+  <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button type="button" onclick="capyVoltar()" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold text-white">← Jogos</button>
+      <div class="flex items-center gap-2.5">
+        <div class="arcade-logo-sm"><img src="assets/img/games/impostor.jpg?v=g1" alt="O Impostor em Inglês"/></div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black text-white leading-none">O Impostor em Inglês</h1>
+          <p class="text-[11px] text-violet-200 font-semibold">Dedução &amp; Dicas em Inglês (3 a 12 jogadores)</p>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="round-pill" class="px-3 py-1.5 rounded-full bg-violet-500/20 border border-violet-400/35 text-violet-200 font-black text-xs">Rodada 1</span>
+      <button id="btn-sound" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-extrabold text-white">🔊 Som ON</button>
+      <button type="button" onclick="backToSetup()" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-bold text-slate-300">⚙️ Configurar</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 pt-6 flex flex-col gap-6">
+
+  <!-- SETUP PANEL -->
+  <section id="setup-panel" class="glass-card rounded-3xl p-5 sm:p-7 flex flex-col gap-6">
+    <div class="arcade-hero">
+      <div class="arcade-logo-hero"><img src="assets/img/games/impostor.jpg?v=g1" alt="O Impostor"/></div>
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-violet-500/25 text-violet-200 border border-violet-400/35">3 a 12 Jogadores</span>
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-cyan-400/20 text-cyan-200 border border-cyan-300/35">60 Pares Secretos</span>
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-200 border border-pink-400/35">Disfarçado ou Cego</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-black text-white leading-tight">Quem Está <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-300 via-pink-300 to-cyan-300">Blefando</span> na Rodada?</h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Passe a tela em segredo, dê pistas sutis em inglês e vote para desmascarar o Impostor!</p>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- Players -->
+      <div class="flex flex-col gap-3">
+        <h2 class="text-sm font-black uppercase tracking-wider text-violet-300">1. Jogadores (3 a 12 pessoas)</h2>
+        <div class="flex gap-2">
+          <input id="player-input" type="text" maxlength="20" placeholder="Nome do jogador..."
+                 class="flex-1 rounded-2xl bg-slate-950/60 border border-white/20 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:border-violet-400 focus:ring-0"/>
+          <button type="button" onclick="addPlayer()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-violet-600 to-pink-500 text-white font-black text-sm shrink-0">+ Adicionar</button>
+        </div>
+        <div id="setup-players" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Mode & Pack -->
+      <div class="flex flex-col gap-4">
+        <div>
+          <span class="text-xs font-black uppercase tracking-wider text-pink-300 block mb-2">2. Estilo do Impostor</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="style-undercover" onclick="setSpyStyle('undercover')" class="pill-opt active p-3 rounded-2xl border border-white/15 bg-white/5 text-left">
+              <p class="font-black text-xs text-white">🎭 Disfarçado</p>
+              <p class="text-[10px] text-slate-200/80 mt-0.5">Impostor recebe palavra parecida (ex.: Tea vs Coffee)</p>
+            </button>
+            <button type="button" id="style-blind" onclick="setSpyStyle('blind')" class="pill-opt p-3 rounded-2xl border border-white/15 bg-white/5 text-left">
+              <p class="font-black text-xs text-white">👁️ Clássico (Cego)</p>
+              <p class="text-[10px] text-slate-200/80 mt-0.5">Impostor vê só a categoria e precisa blefar!</p>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-black uppercase tracking-wider text-amber-300">3. Impostores:</span>
+          <button type="button" id="imp-1" onclick="setImpostorCount(1)" class="pill-opt active px-3.5 py-1.5 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">1 Impostor</button>
+          <button type="button" id="imp-2" onclick="setImpostorCount(2)" class="pill-opt px-3.5 py-1.5 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">2 Impostores (6+ jog.)</button>
+        </div>
+
+        <div>
+          <span class="text-xs font-black uppercase tracking-wider text-sky-300 block mb-2">4. Pacote de Palavras (60 pares)</span>
+          <div id="pack-chips" class="flex flex-wrap gap-1.5">
+            <button type="button" data-pack="all" onclick="setPack('all')" class="pack-btn pill-opt active px-3 py-1.5 rounded-full text-xs font-extrabold border border-white/15 bg-white/5">🌟 Todos (60)</button>
+            <button type="button" data-pack="kids" onclick="setPack('kids')" class="pack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-extrabold border border-white/15 bg-white/5">🎈 Kids</button>
+            <button type="button" data-pack="daily" onclick="setPack('daily')" class="pack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-extrabold border border-white/15 bg-white/5">☕ Cotidiano</button>
+            <button type="button" data-pack="travel" onclick="setPack('travel')" class="pack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-extrabold border border-white/15 bg-white/5">✈️ Viagem</button>
+            <button type="button" data-pack="work" onclick="setPack('work')" class="pack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-extrabold border border-white/15 bg-white/5">💼 Trabalho</button>
+            <button type="button" data-pack="pro" onclick="setPack('pro')" class="pack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-extrabold border border-white/15 bg-white/5">🚜 Agro &amp; Saúde</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" onclick="startRound()" class="arcade-cta w-full py-4 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 text-white font-black text-base sm:text-lg">
+      🕵️ Distribuir Papéis Secretos!
+    </button>
+  </section>
+
+  <!-- PHASE 1: PASS-AND-REVEAL PRIVACY SCREEN -->
+  <section id="reveal-panel" class="hidden max-w-lg mx-auto w-full glass-card rounded-[2rem] p-6 sm:p-8 text-center flex flex-col items-center gap-5">
+    <span id="reveal-progress" class="text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/35">Jogador 1 de 4</span>
+
+    <!-- Hidden state -->
+    <div id="reveal-locked" class="w-full flex flex-col items-center gap-4 py-4">
+      <div id="reveal-avatar" class="text-6xl">🦊</div>
+      <h2 id="reveal-player-name" class="text-2xl sm:text-3xl font-black text-white">Passe para Jogador 1</h2>
+      <p class="text-xs sm:text-sm text-slate-300">Garanta que ninguém esteja espiando a tela antes de revelar sua palavra secreta!</p>
+      <button type="button" onclick="revealCurrentRole()" class="mt-2 w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-base shadow-xl transition active:scale-95">
+        👁️ Tocar para Ver Meu Papel
+      </button>
+    </div>
+
+    <!-- Shown state -->
+    <div id="reveal-open" class="hidden w-full flex flex-col items-center gap-4 py-2">
+      <span id="role-badge" class="px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider"></span>
+      <div class="w-full rounded-3xl bg-slate-950/65 border-2 border-violet-400/45 p-6 flex flex-col items-center gap-2">
+        <p id="role-caption" class="text-xs font-bold text-slate-300"></p>
+        <h3 id="secret-word-en" class="text-3xl sm:text-4xl font-black text-amber-300"></h3>
+        <p id="secret-word-pt" class="text-sm font-bold text-emerald-300"></p>
+        <button id="btn-speak-secret" type="button" onclick="speakSecretWord()" class="mt-2 px-3.5 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 text-xs font-extrabold">🔊 Ouvir pronúncia</button>
+      </div>
+      <p id="role-tip" class="text-xs text-slate-300 leading-relaxed"></p>
+      <button type="button" onclick="hideAndNextPlayer()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-base shadow-xl transition active:scale-95">
+        🙈 Esconder &amp; Passar para o Próximo →
+      </button>
+    </div>
+  </section>
+
+  <!-- PHASE 2: DISCUSSION & VOTING -->
+  <section id="discuss-panel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="lg:col-span-8 glass-card rounded-3xl p-6 sm:p-7 flex flex-col gap-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span id="discuss-cat-pill" class="text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/35">Categoria</span>
+          <h2 class="text-2xl font-black text-white mt-2">🗣️ Hora das Dicas em Inglês!</h2>
+        </div>
+        <div class="text-right">
+          <p class="text-[11px] font-bold text-slate-400">Quem começa falando:</p>
+          <p id="first-speaker" class="text-sm font-black text-amber-300"></p>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-white/5 border border-white/10 p-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+        <strong>Como jogar esta fase:</strong> Em ordem, cada pessoa dá <strong>1 dica curta ou 1 frase em inglês</strong> sobre a sua palavra (sem ser óbvio demais para o Impostor não adivinhar!). Depois de 1 ou 2 voltas de dicas, <strong>votem abaixo em quem vocês acham que é o Impostor!</strong>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-black uppercase tracking-wider text-rose-300 mb-3">🗳️ Clique no suspeito mais votado para revelar:</h3>
+        <div id="vote-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Result Banner after Vote -->
+      <div id="vote-result-box" class="hidden rounded-3xl border-2 p-5 flex flex-col gap-4">
+        <div class="text-center">
+          <div id="res-emoji" class="text-5xl mb-2">🎭</div>
+          <h3 id="res-title" class="text-2xl font-black text-white"></h3>
+          <p id="res-desc" class="text-xs sm:text-sm text-slate-200 mt-1"></p>
+        </div>
+        <div id="res-words-summary" class="rounded-2xl bg-black/30 border border-white/10 p-4 text-xs sm:text-sm flex flex-wrap justify-around gap-3 text-center"></div>
+
+        <!-- Impostor Last Chance Guess -->
+        <div id="impostor-guess-box" class="hidden rounded-2xl bg-amber-500/15 border border-amber-400/40 p-4 text-center flex flex-col gap-2">
+          <p class="text-xs font-black text-amber-200">🎯 CHANCE DE VIRADA DO IMPOSTOR!</p>
+          <p class="text-xs text-slate-200">Se o Impostor acertou em voz alta a palavra secreta dos Agentes em inglês, clique abaixo para dar a virada!</p>
+          <button type="button" onclick="impostorGuessedCorrectly()" class="mx-auto px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">🎭 Impostor acertou a palavra! (+2 pts)</button>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button type="button" onclick="startRound()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-violet-500 to-pink-500 text-white font-black text-sm shadow-lg">
+            🔄 Próxima Rodada (Nova Palavra)
+          </button>
+          <button type="button" onclick="backToSetup()" class="px-5 py-3 rounded-2xl bg-white/10 border border-white/15 font-extrabold text-sm text-white">
+            ⚙️ Mudar Jogadores / Pacote
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scoreboard -->
+    <aside class="lg:col-span-4 glass-card rounded-3xl p-5 flex flex-col gap-4">
+      <h3 class="text-sm font-black text-white">🏆 Placar Acumulado</h3>
+      <div id="scoreboard-list" class="flex flex-col gap-2"></div>
+      <div class="pt-3 border-t border-white/10 text-[11px] text-slate-400 leading-relaxed">
+        • Agentes pegaram o Impostor: <strong>+1 pt</strong> cada Agente.<br/>
+        • Impostor escapou ou acertou a palavra secreta: <strong>+2 pts</strong> para o Impostor!
+      </div>
+    </aside>
+  </section>
+
+</main>
+
+<script src="capy-skins.js?v=skins1"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
+<script src="streak-overlay.js?v=land1"></script>
+<script src="components.js?v=seg9"></script>
+<script src="celebration.js?v=cel3"></script>
+<script>
+const WORD_PAIRS = [
+  // Kids (12)
+  { id:'i01', pack:'kids', cat:'🎈 Animais', main:'Dog', mainPt:'Cachorro', spy:'Wolf', spyPt:'Lobo' },
+  { id:'i02', pack:'kids', cat:'🎈 Animais', main:'Lion', mainPt:'Leão', spy:'Tiger', spyPt:'Tigre' },
+  { id:'i03', pack:'kids', cat:'🎈 Comidas', main:'Pizza', mainPt:'Pizza', spy:'Hamburger', spyPt:'Hambúrguer' },
+  { id:'i04', pack:'kids', cat:'🎈 Doces', main:'Ice Cream', mainPt:'Sorvete', spy:'Milkshake', spyPt:'Milk-shake' },
+  { id:'i05', pack:'kids', cat:'🎈 Esportes', main:'Soccer', mainPt:'Futebol', spy:'Basketball', spyPt:'Basquete' },
+  { id:'i06', pack:'kids', cat:'🎈 Frutas', main:'Apple', mainPt:'Maçã', spy:'Pear', spyPt:'Pera' },
+  { id:'i07', pack:'kids', cat:'🎈 Escola', main:'Pencil', mainPt:'Lápis', spy:'Pen', spyPt:'Caneta' },
+  { id:'i08', pack:'kids', cat:'🎈 Natureza', main:'Sun', mainPt:'Sol', spy:'Moon', spyPt:'Lua' },
+  { id:'i09', pack:'kids', cat:'🎈 Transporte', main:'Bicycle', mainPt:'Bicicleta', spy:'Skateboard', spyPt:'Skate' },
+  { id:'i10', pack:'kids', cat:'🎈 Animais', main:'Shark', mainPt:'Tubarão', spy:'Dolphin', spyPt:'Golfinho' },
+  { id:'i11', pack:'kids', cat:'🎈 Fantasia', main:'Dragon', mainPt:'Dragão', spy:'Dinosaur', spyPt:'Dinossauro' },
+  { id:'i12', pack:'kids', cat:'🎈 Música', main:'Guitar', mainPt:'Violão / Guitarra', spy:'Violin', spyPt:'Violino' },
+
+  // Cotidiano (12)
+  { id:'i13', pack:'daily', cat:'☕ Bebidas', main:'Coffee', mainPt:'Café', spy:'Tea', spyPt:'Chá' },
+  { id:'i14', pack:'daily', cat:'☕ Clima', main:'Umbrella', mainPt:'Guarda-chuva', spy:'Raincoat', spyPt:'Capa de chuva' },
+  { id:'i15', pack:'daily', cat:'☕ Compras', main:'Bakery', mainPt:'Padaria', spy:'Supermarket', spyPt:'Supermercado' },
+  { id:'i16', pack:'daily', cat:'☕ Casa', main:'Sofa', mainPt:'Sofá', spy:'Bed', spyPt:'Cama' },
+  { id:'i17', pack:'daily', cat:'☕ Objetos', main:'Sunglasses', mainPt:'Óculos de sol', spy:'Glasses', spyPt:'Óculos de grau' },
+  { id:'i18', pack:'daily', cat:'☕ Comida', main:'Breakfast', mainPt:'Café da manhã', spy:'Lunch', spyPt:'Almoço' },
+  { id:'i19', pack:'daily', cat:'☕ Lazer', main:'Cinema', mainPt:'Cinema', spy:'Theater', spyPt:'Teatro' },
+  { id:'i20', pack:'daily', cat:'☕ Saúde', main:'Gym', mainPt:'Academia', spy:'Park', spyPt:'Parque' },
+  { id:'i21', pack:'daily', cat:'☕ Casa', main:'Elevator', mainPt:'Elevador', spy:'Stairs', spyPt:'Escada' },
+  { id:'i22', pack:'daily', cat:'☕ Dinheiro', main:'Credit Card', mainPt:'Cartão de crédito', spy:'Cash', spyPt:'Dinheiro vivo' },
+  { id:'i23', pack:'daily', cat:'☕ Rotina', main:'Alarm Clock', mainPt:'Despertador', spy:'Watch', spyPt:'Relógio de pulso' },
+  { id:'i24', pack:'daily', cat:'☕ Bebidas', main:'Orange Juice', mainPt:'Suco de laranja', spy:'Lemonade', spyPt:'Limonada' },
+
+  // Viagem (12)
+  { id:'i25', pack:'travel', cat:'✈️ Transporte', main:'Airport', mainPt:'Aeroporto', spy:'Train Station', spyPt:'Estação de trem' },
+  { id:'i26', pack:'travel', cat:'✈️ Hospedagem', main:'Hotel', mainPt:'Hotel', spy:'Camping', spyPt:'Acampamento' },
+  { id:'i27', pack:'travel', cat:'✈️ Férias', main:'Beach', mainPt:'Praia', spy:'Swimming Pool', spyPt:'Piscina' },
+  { id:'i28', pack:'travel', cat:'✈️ Documentos', main:'Passport', mainPt:'Passaporte', spy:'Boarding Pass', spyPt:'Cartão de embarque' },
+  { id:'i29', pack:'travel', cat:'✈️ Bagagem', main:'Suitcase', mainPt:'Mala', spy:'Backpack', spyPt:'Mochila' },
+  { id:'i30', pack:'travel', cat:'✈️ Cidades', main:'Paris', mainPt:'Paris', spy:'London', spyPt:'Londres' },
+  { id:'i31', pack:'travel', cat:'✈️ Transporte', main:'Subway', mainPt:'Metrô', spy:'Bus', spyPt:'Ônibus' },
+  { id:'i32', pack:'travel', cat:'✈️ Passeio', main:'Museum', mainPt:'Museu', spy:'Library', spyPt:'Biblioteca' },
+  { id:'i33', pack:'travel', cat:'✈️ Avião', main:'Window Seat', mainPt:'Assento na janela', spy:'Aisle Seat', spyPt:'Assento no corredor' },
+  { id:'i34', pack:'travel', cat:'✈️ Transporte', main:'Taxi', mainPt:'Táxi', spy:'Uber', spyPt:'Carro por app' },
+  { id:'i35', pack:'travel', cat:'✈️ Turismo', main:'Map', mainPt:'Mapa', spy:'GPS', spyPt:'GPS' },
+  { id:'i36', pack:'travel', cat:'✈️ Férias', main:'Mountain', mainPt:'Montanha', spy:'Island', spyPt:'Ilha' },
+
+  // Trabalho & Tech (12)
+  { id:'i37', pack:'work', cat:'💼 Tech', main:'Laptop', mainPt:'Notebook', spy:'Tablet', spyPt:'Tablet' },
+  { id:'i38', pack:'work', cat:'💼 Escritório', main:'Meeting', mainPt:'Reunião', spy:'Interview', spyPt:'Entrevista' },
+  { id:'i39', pack:'work', cat:'💼 Tech', main:'Headphones', mainPt:'Fones de ouvido', spy:'Speaker', spyPt:'Caixa de som' },
+  { id:'i40', pack:'work', cat:'💼 Carreira', main:'Boss', mainPt:'Chefe', spy:'Colleague', spyPt:'Colega' },
+  { id:'i41', pack:'work', cat:'💼 Comunicação', main:'Email', mainPt:'E-mail', spy:'Text Message', spyPt:'Mensagem de texto' },
+  { id:'i42', pack:'work', cat:'💼 Tempo', main:'Deadline', mainPt:'Prazo final', spy:'Schedule', spyPt:'Agenda' },
+  { id:'i43', pack:'work', cat:'💼 Finanças', main:'Salary', mainPt:'Salário', spy:'Bonus', spyPt:'Bônus' },
+  { id:'i44', pack:'work', cat:'💼 Tech', main:'Password', mainPt:'Senha', spy:'Username', spyPt:'Nome de usuário' },
+  { id:'i45', pack:'work', cat:'💼 Trabalho', main:'Office', mainPt:'Escritório', spy:'Home Office', spyPt:'Escritório em casa' },
+  { id:'i46', pack:'work', cat:'💼 Mídia', main:'Podcast', mainPt:'Podcast', spy:'Radio', spyPt:'Rádio' },
+  { id:'i47', pack:'work', cat:'💼 Documentos', main:'Resume', mainPt:'Currículo', spy:'Contract', spyPt:'Contrato' },
+  { id:'i48', pack:'work', cat:'💼 Projetos', main:'Spreadsheet', mainPt:'Planilha', spy:'Slides', spyPt:'Apresentação de slides' },
+
+  // Agro & Saúde (12)
+  { id:'i49', pack:'pro', cat:'🚜 Campo', main:'Tractor', mainPt:'Trator', spy:'Combine Harvester', spyPt:'Colheitadeira' },
+  { id:'i50', pack:'pro', cat:'🚜 Lavoura', main:'Soybean', mainPt:'Soja', spy:'Corn', spyPt:'Milho' },
+  { id:'i51', pack:'pro', cat:'🚜 Irrigação', main:'Rain', mainPt:'Chuva', spy:'Center Pivot', spyPt:'Pivô central' },
+  { id:'i52', pack:'pro', cat:'🛰️ Tech', main:'Antenna', mainPt:'Antena', spy:'Satellite', spyPt:'Satélite' },
+  { id:'i53', pack:'pro', cat:'🛠️ Oficina', main:'Wrench', mainPt:'Chave de boca', spy:'Screwdriver', spyPt:'Chave de fenda' },
+  { id:'i54', pack:'pro', cat:'🛠️ Elétrica', main:'Battery', mainPt:'Bateria', spy:'Charger', spyPt:'Carregador' },
+  { id:'i55', pack:'pro', cat:'🩺 Saúde', main:'Doctor', mainPt:'Médico(a)', spy:'Nurse', spyPt:'Enfermeiro(a)' },
+  { id:'i56', pack:'pro', cat:'🩺 Saúde', main:'Hospital', mainPt:'Hospital', spy:'Pharmacy', spyPt:'Farmácia' },
+  { id:'i57', pack:'pro', cat:'🩺 Sintomas', main:'Fever', mainPt:'Febre', spy:'Headache', spyPt:'Dor de cabeça' },
+  { id:'i58', pack:'pro', cat:'🩺 Cuidados', main:'Bandage', mainPt:'Curativo', spy:'Stitches', spyPt:'Pontos cirúrgicos' },
+  { id:'i59', pack:'pro', cat:'🩺 Exames', main:'Blood Test', mainPt:'Exame de sangue', spy:'X-Ray', spyPt:'Raio-X' },
+  { id:'i60', pack:'pro', cat:'🩺 Remédios', main:'Prescription', mainPt:'Receita médica', spy:'Vaccine', spyPt:'Vacina' }
+];
+
+const AVATARS = ['🦊','🐼','🦁','🐸','🐙','🦄','🐯','🐨','🦉','🐝','🐧','🦋'];
+
+let players = [
+  { id:'p1', name:'Jogador 1', avatar:'🦊', score:0 },
+  { id:'p2', name:'Jogador 2', avatar:'🐼', score:0 },
+  { id:'p3', name:'Jogador 3', avatar:'🦁', score:0 },
+  { id:'p4', name:'Jogador 4', avatar:'🐸', score:0 }
+];
+let spyStyle = 'undercover'; // 'undercover' | 'blind'
+let impostorCount = 1;
+let selectedPack = 'all';
+let soundOn = true;
+
+let roundNum = 1;
+let usedPairIds = new Set();
+let currentPair = null;
+let impostorIds = new Set();
+let revealIdx = 0;
+let voteDone = false;
+let audioCtx = null;
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+function tone(freq, dur = 0.14, type = 'sine', vol = 0.15, delay = 0) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime + delay;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + dur + 0.02);
+  } catch (_) {}
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('btn-sound').textContent = soundOn ? '🔊 Som ON' : '🔇 Som OFF';
+}
+
+function renderSetupPlayers() {
+  document.getElementById('setup-players').innerHTML = players.map(p => `
+    <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-extrabold text-white">
+      <span>${p.avatar}</span><span>${esc(p.name)}</span>
+      <button type="button" onclick="removePlayer('${p.id}')" class="text-slate-400 hover:text-rose-300">✕</button>
+    </span>
+  `).join('');
+}
+
+function addPlayer() {
+  const inp = document.getElementById('player-input');
+  const name = (inp.value || '').trim();
+  if (!name || players.length >= 12) return;
+  players.push({ id:'p'+Date.now()+Math.random(), name, avatar: AVATARS[players.length % AVATARS.length], score: 0 });
+  inp.value = '';
+  renderSetupPlayers();
+}
+
+function removePlayer(id) {
+  if (players.length <= 3) { alert('O Impostor precisa de pelo menos 3 jogadores!'); return; }
+  players = players.filter(p => p.id !== id);
+  if (players.length < 6 && impostorCount > 1) setImpostorCount(1);
+  renderSetupPlayers();
+}
+
+function setSpyStyle(st) {
+  spyStyle = st;
+  document.getElementById('style-undercover').classList.toggle('active', st === 'undercover');
+  document.getElementById('style-blind').classList.toggle('active', st === 'blind');
+}
+
+function setImpostorCount(n) {
+  if (n === 2 && players.length < 6) {
+    alert('Para jogar com 2 Impostores, adicione pelo menos 6 jogadores!');
+    return;
+  }
+  impostorCount = n;
+  document.getElementById('imp-1').classList.toggle('active', n === 1);
+  document.getElementById('imp-2').classList.toggle('active', n === 2);
+}
+
+function setPack(p) {
+  selectedPack = p;
+  document.querySelectorAll('.pack-btn').forEach(b => b.classList.toggle('active', b.dataset.pack === p));
+}
+
+function drawPair() {
+  const pool = selectedPack === 'all' ? WORD_PAIRS : WORD_PAIRS.filter(x => x.pack === selectedPack);
+  let avail = pool.filter(x => !usedPairIds.has(x.id));
+  if (!avail.length) { usedPairIds.clear(); avail = [...pool]; }
+  const pair = avail[Math.floor(Math.random() * avail.length)];
+  usedPairIds.add(pair.id);
+  return pair;
+}
+
+function showPanel(id) {
+  ['setup-panel', 'reveal-panel', 'discuss-panel'].forEach(p => {
+    document.getElementById(p).classList.toggle('hidden', p !== id);
+  });
+}
+
+function backToSetup() {
+  showPanel('setup-panel');
+  renderSetupPlayers();
+}
+
+function startRound() {
+  if (players.length < 3) { alert('Adicione pelo menos 3 jogadores!'); return; }
+  currentPair = drawPair();
+  impostorIds.clear();
+  const shuffledIds = players.map(p => p.id).sort(() => Math.random() - 0.5);
+  const numImp = (impostorCount === 2 && players.length >= 6) ? 2 : 1;
+  for (let i = 0; i < numImp; i++) impostorIds.add(shuffledIds[i]);
+
+  revealIdx = 0;
+  voteDone = false;
+  document.getElementById('round-pill').textContent = `Rodada ${roundNum}`;
+  showPanel('reveal-panel');
+  showRevealLocked();
+}
+
+function showRevealLocked() {
+  const p = players[revealIdx];
+  document.getElementById('reveal-progress').textContent = `Jogador ${revealIdx + 1} de ${players.length}`;
+  document.getElementById('reveal-avatar').textContent = p.avatar;
+  document.getElementById('reveal-player-name').textContent = `Passe para ${p.name}`;
+  document.getElementById('reveal-locked').classList.remove('hidden');
+  document.getElementById('reveal-open').classList.add('hidden');
+}
+
+function revealCurrentRole() {
+  const p = players[revealIdx];
+  const isImp = impostorIds.has(p.id);
+  tone(isImp ? 310 : 620, 0.14);
+
+  const badge = document.getElementById('role-badge');
+  const caption = document.getElementById('role-caption');
+  const wordEn = document.getElementById('secret-word-en');
+  const wordPt = document.getElementById('secret-word-pt');
+  const speakBtn = document.getElementById('btn-speak-secret');
+  const tip = document.getElementById('role-tip');
+
+  if (isImp && spyStyle === 'blind') {
+    badge.textContent = '🎭 VOCÊ É O IMPOSTOR!';
+    badge.className = 'px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-rose-500/25 border border-rose-400/50 text-rose-200';
+    caption.textContent = `Categoria da rodada: ${currentPair.cat}`;
+    wordEn.textContent = '??? (IMPOSTOR)';
+    wordPt.textContent = 'Ouça as dicas e tente descobrir a palavra secreta!';
+    speakBtn.classList.add('hidden');
+    tip.textContent = 'Blefe com inteligência em inglês sem entregar que você não sabe a palavra!';
+  } else if (isImp && spyStyle === 'undercover') {
+    badge.textContent = '🕵️ SUA PALAVRA SECRETA';
+    badge.className = 'px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-violet-500/25 border border-violet-400/50 text-violet-200';
+    caption.textContent = `Categoria: ${currentPair.cat}`;
+    wordEn.textContent = currentPair.spy;
+    wordPt.textContent = `🇧🇷 ${currentPair.spyPt}`;
+    speakBtn.classList.remove('hidden');
+    tip.textContent = 'Dê dicas em inglês sobre esta palavra — fique atento às dicas dos outros para perceber se a sua palavra é diferente!';
+  } else {
+    badge.textContent = '🕵️ SUA PALAVRA SECRETA';
+    badge.className = 'px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/25 border border-emerald-400/50 text-emerald-200';
+    caption.textContent = `Categoria: ${currentPair.cat}`;
+    wordEn.textContent = currentPair.main;
+    wordPt.textContent = `🇧🇷 ${currentPair.mainPt}`;
+    speakBtn.classList.remove('hidden');
+    tip.textContent = 'Dê dicas inteligentes em inglês: claras para os outros Agentes, mas sem entregar de bandeja para o Impostor!';
+  }
+
+  document.getElementById('reveal-locked').classList.add('hidden');
+  document.getElementById('reveal-open').classList.remove('hidden');
+}
+
+function speakSecretWord() {
+  const p = players[revealIdx];
+  const isImp = impostorIds.has(p.id);
+  const w = isImp ? currentPair.spy : currentPair.main;
+  if (!w) return;
+  if (window.CapyTTS && typeof window.CapyTTS.speak === 'function') window.CapyTTS.speak(w, 'en');
+  else if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(w); u.lang = 'en-US'; window.speechSynthesis.speak(u); } catch (_) {}
+  }
+}
+
+function hideAndNextPlayer() {
+  revealIdx++;
+  if (revealIdx < players.length) {
+    showRevealLocked();
+  } else {
+    openDiscussionPhase();
+  }
+}
+
+function openDiscussionPhase() {
+  showPanel('discuss-panel');
+  document.getElementById('discuss-cat-pill').textContent = `Categoria: ${currentPair.cat}`;
+  const starter = players[Math.floor(Math.random() * players.length)];
+  document.getElementById('first-speaker').textContent = `${starter.avatar} ${starter.name}`;
+  document.getElementById('vote-result-box').classList.add('hidden');
+  document.getElementById('impostor-guess-box').classList.add('hidden');
+
+  document.getElementById('vote-grid').innerHTML = players.map(p => `
+    <button type="button" onclick="voteSuspect('${p.id}')" class="vote-btn rounded-2xl bg-white/6 hover:bg-rose-500/20 border border-white/15 hover:border-rose-400/50 p-4 flex flex-col items-center gap-1.5 transition active:scale-95">
+      <span class="text-3xl">${p.avatar}</span>
+      <span class="font-black text-sm text-white">${esc(p.name)}</span>
+      <span class="text-[10px] font-bold text-slate-400">Votar como Impostor</span>
+    </button>
+  `).join('');
+  renderScoreboard();
+}
+
+function voteSuspect(suspectId) {
+  if (voteDone) return;
+  voteDone = true;
+  document.querySelectorAll('.vote-btn').forEach(b => b.disabled = true);
+
+  const suspect = players.find(p => p.id === suspectId);
+  const caught = impostorIds.has(suspectId);
+  const realImpostors = players.filter(p => impostorIds.has(p.id));
+
+  const box = document.getElementById('vote-result-box');
+  box.classList.remove('hidden');
+
+  if (caught) {
+    players.forEach(p => { if (!impostorIds.has(p.id)) p.score += 1; });
+    [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, 'sine', 0.15, i * 0.08));
+    box.className = 'rounded-3xl border-2 border-emerald-400/50 bg-emerald-500/15 p-5 flex flex-col gap-4';
+    document.getElementById('res-emoji').textContent = '🎉';
+    document.getElementById('res-title').textContent = `Agentes Venceram! ${suspect.avatar} ${suspect.name} ERA o Impostor!`;
+    document.getElementById('res-desc').textContent = '+1 ponto para cada Agente! (Mas o Impostor ainda pode tentar o Chute Final abaixo!)';
+    document.getElementById('impostor-guess-box').classList.remove('hidden');
+    if (window.CapyCelebrate && typeof window.CapyCelebrate.confetti === 'function') window.CapyCelebrate.confetti();
+  } else {
+    realImpostors.forEach(p => p.score += 2);
+    tone(260, 0.3, 'sawtooth', 0.14); tone(190, 0.4, 'sawtooth', 0.14, 0.18);
+    box.className = 'rounded-3xl border-2 border-rose-400/50 bg-rose-500/15 p-5 flex flex-col gap-4';
+    document.getElementById('res-emoji').textContent = '🎭';
+    document.getElementById('res-title').textContent = `O Impostor Escapou! ${suspect.avatar} ${suspect.name} era inocente!`;
+    document.getElementById('res-desc').textContent = `Impostor(es) real(is): ${realImpostors.map(p => `${p.avatar} ${p.name}`).join(', ')} (+2 pts)!`;
+  }
+
+  document.getElementById('res-words-summary').innerHTML = `
+    <div>
+      <p class="text-[10px] font-black uppercase text-emerald-300">Palavra dos Agentes</p>
+      <p class="text-lg font-black text-white">${esc(currentPair.main)} <span class="text-xs text-slate-300">(${esc(currentPair.mainPt)})</span></p>
+    </div>
+    <div>
+      <p class="text-[10px] font-black uppercase text-rose-300">${spyStyle === 'undercover' ? 'Palavra do Impostor' : 'Modo do Impostor'}</p>
+      <p class="text-lg font-black text-white">${spyStyle === 'undercover' ? `${esc(currentPair.spy)} <span class="text-xs text-slate-300">(${esc(currentPair.spyPt)})</span>` : '👁️ Impostor Cego'}</p>
+    </div>
+  `;
+
+  roundNum++;
+  renderScoreboard();
+
+  if (window.Store) {
+    try {
+      Store.addXP(15);
+      Store.completeActivity('games'); if (typeof Store.unlockBadge === 'function') { Store.unlockBadge('party_star'); Store.unlockBadge('spy_hunter'); }
+      if (typeof Store.activateStreak === 'function') Store.activateStreak();
+    } catch (_) {}
+  }
+}
+
+function impostorGuessedCorrectly() {
+  players.forEach(p => { if (impostorIds.has(p.id)) p.score += 2; });
+  tone(880, 0.2);
+  document.getElementById('impostor-guess-box').classList.add('hidden');
+  document.getElementById('res-desc').textContent = '🎯 Virada incrível! O Impostor acertou a palavra secreta e levou +2 pontos!';
+  renderScoreboard();
+}
+
+function renderScoreboard() {
+  const sorted = [...players].sort((a, b) => b.score - a.score);
+  const medals = ['🥇','🥈','🥉'];
+  document.getElementById('scoreboard-list').innerHTML = sorted.map((p, i) => `
+    <div class="rounded-2xl p-3 bg-white/6 border border-white/10 flex items-center justify-between">
+      <span class="font-extrabold text-sm text-white">${medals[i] || `#${i+1}`} ${p.avatar} ${esc(p.name)}</span>
+      <span class="font-black text-amber-300">${p.score} pts</span>
+    </div>
+  `).join('');
+}
+
+document.getElementById('player-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addPlayer(); } });
+function capyVoltar() { window.location.href = '5_Game_Pavilion_Forest_Edition.html'; }
+renderSetupPlayers();
+</script>
+<script src="game-celebra.js?v=gc1"></script>
+</body>
+</html>

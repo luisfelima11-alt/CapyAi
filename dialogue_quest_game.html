@@ -102,8 +102,10 @@ tailwind.config = {
 <meta name="twitter:description" content="Domine 124+ diálogos reais em inglês: dia a dia, viagem, reuniões, entrevistas, Agro English, GPS Tronic e saúde!"/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga2"/>
 </head>
-<body class="bg-[#001f3f] text-white min-h-screen flex flex-col">
+<body class="arcade-page theme-emerald bg-[#001f3f] text-white min-h-screen flex flex-col">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <div id="top-nav-placeholder"></div>
 <div id="side-nav-placeholder"></div>
@@ -133,6 +135,7 @@ tailwind.config = {
 
   <!-- Title Header -->
   <header class="text-center mt-5 mb-4">
+    <div class="arcade-solo-logo"><img src="assets/img/games/dialogue-quest.jpg?v=g1" alt="Dialogue Quest"/></div>
     <p class="text-emerald-300 text-xs font-black uppercase tracking-[.2em]">Simulador de Conversa Real · 124+ Cenários</p>
     <h1 class="text-3xl sm:text-5xl font-black mt-1.5">Dialogue Quest 💬</h1>
     <p class="text-slate-300 text-sm mt-1.5 max-w-xl mx-auto">Entre na cena, ouça a pessoa falar e escolha a resposta mais natural em inglês para cada situação.</p>
@@ -267,7 +270,8 @@ tailwind.config = {
 <script src="capy-skins.js?v=skins1"></script>
 <script src="auth-secure.js?v=cad1"></script>
 <script src="store.js?v=st8"></script>
-<script src="components.js?v=seg6"></script>
+<script src="components.js?v=seg9"></script>
+<script src="voz-capy.js?v=vc2"></script>
 <script>
 Components.mount('top-nav-placeholder', Components.renderTopNav('games'));
 Components.mount('side-nav-placeholder', Components.renderSideNav('games'));
@@ -486,6 +490,7 @@ const shuffle = a => {
 
 // ── Síntese de Voz (TTS) ────────────────────────────────────────────────────
 function speakText(text, rate = 0.94) {
+  if (window.CapyVoz && text) { CapyVoz.falar(String(text), { rate }); return; }
   if (!text || !('speechSynthesis' in window)) return;
   try {
     window.speechSynthesis.cancel();

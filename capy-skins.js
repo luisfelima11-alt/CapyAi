@@ -107,6 +107,90 @@
     "name": "Pizza express",
     "color": "#ffd9c9",
     "src": "assets/skins/pizza.png"
+  },
+  {
+    "id": "capy-racer",
+    "name": "Piloto F1",
+    "color": "#ffd8cc",
+    "rarity": "rara",
+    "src": "assets/skins/racer.png"
+  },
+  {
+    "id": "capy-rocker",
+    "name": "Rock Star",
+    "color": "#f5cff2",
+    "rarity": "rara",
+    "src": "assets/skins/rocker.png"
+  },
+  {
+    "id": "capy-gamer",
+    "name": "Gamer Neon",
+    "color": "#d8d6ff",
+    "rarity": "epica",
+    "src": "assets/skins/gamer.png"
+  },
+  {
+    "id": "capy-agro",
+    "name": "Agro Capy",
+    "color": "#d8f3d0",
+    "rarity": "comum",
+    "src": "assets/skins/agro.png"
+  },
+  {
+    "id": "capy-doctor",
+    "name": "Doutora Capy",
+    "color": "#c7f2f0",
+    "rarity": "comum",
+    "src": "assets/skins/doctor.png"
+  },
+  {
+    "id": "capy-paris",
+    "name": "Viajante Paris",
+    "color": "#ffd9e6",
+    "rarity": "rara",
+    "src": "assets/skins/paris.png"
+  },
+  {
+    "id": "capy-ninja",
+    "name": "Capy Ninja",
+    "color": "#d3dcf7",
+    "rarity": "epica",
+    "src": "assets/skins/ninja.png"
+  },
+  {
+    "id": "capy-scientist",
+    "name": "Cientista",
+    "color": "#cdeeff",
+    "rarity": "rara",
+    "src": "assets/skins/scientist.png"
+  },
+  {
+    "id": "capy-surfer",
+    "name": "Surfista",
+    "color": "#c8f4ec",
+    "rarity": "comum",
+    "src": "assets/skins/surfer.png"
+  },
+  {
+    "id": "capy-hero",
+    "name": "Super Capy",
+    "color": "#f8d2f4",
+    "rarity": "epica",
+    "src": "assets/skins/hero.png"
+  },
+  {
+    "id": "capy-mime",
+    "name": "Artista da Mímica",
+    "color": "#ffebd2",
+    "rarity": "rara",
+    "src": "assets/skins/mime.png"
+  },
+  {
+    "id": "capy-gold",
+    "name": "Campeã Dourada",
+    "color": "#fff1bf",
+    "rarity": "lendaria",
+    "src": "assets/skins/gold.png"
   }
 ].map(Object.freeze));
   const defaultId = 'capy-astronaut';

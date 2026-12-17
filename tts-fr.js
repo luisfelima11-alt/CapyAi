@@ -1,5 +1,6 @@
 /**
- * tts-fr.js — voz da OpenAI (gpt-4o-mini-tts, sotaque francês) nas aulas de francês.
+ * tts-fr.js — a voz das aulas de francês: a ElevenLabs com uma voz francesa nativa (14/dez/2026),
+ * pelo /api/tts; a OpenAI (gpt-4o-mini-tts, sotaque francês) fica de reserva no servidor.
  * Include DEPOIS do components.js (usa o CapyAudio, o áudio que o primeiro toque libera no
  * iPhone) e do lesson-engine.js, para trocar window.speak. Se a voz da OpenAI falhar, cai na
  * voz do navegador (fr-FR), uma vez só.
@@ -12,6 +13,8 @@
  * A voz lê só a frase em francês: o que está entre parênteses (tradução em português,
  * "(e)" de Enchanté(e), "(de)" de Avoir peur (de)) é pulado e continua na tela.
  * O áudio fica no mesmo cache do CapyTTS (capy-tts-v1), então a frase é paga uma vez só.
+ * vz=fr2 e a chave fr2/: endereço novo para a voz francesa, porque o CDN e o aparelho
+ * guardam, no endereço antigo, a mesma frase lida pela voz americana.
  */
 (function () {
   const CACHE = 'capy-tts-v1';
@@ -41,7 +44,7 @@
   }
 
   async function baixa(clean) {
-    const chave = '/__capy-tts-cache/fr/' + encodeURIComponent(clean.toLowerCase());
+    const chave = '/__capy-tts-cache/fr2/' + encodeURIComponent(clean.toLowerCase());
     let cache = null, blob = null;
     try {
       if (window.caches) {
@@ -51,7 +54,7 @@
       }
     } catch (e) { cache = null; }
     if (!blob) {
-      const r = await fetch('/api/tts?text=' + encodeURIComponent(clean) + '&voice=nova&lang=fr');
+      const r = await fetch('/api/tts?text=' + encodeURIComponent(clean) + '&voice=nova&lang=fr&vz=fr2');
       if (!r.ok) throw new Error('tts_http_' + r.status);
       blob = await r.blob();
       if (cache && blob.size > 500) {

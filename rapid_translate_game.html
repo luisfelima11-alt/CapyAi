@@ -104,8 +104,10 @@ tailwind.config = {
 <meta name="twitter:description" content="Aprenda inglês (e francês) conversando com a Yara: trilha diária, cursos completos, jogos e correção por IA. Comece de graça."/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga2"/>
 </head>
-<body class="bg-[#001f3f] text-white min-h-screen flex flex-col">
+<body class="arcade-page theme-amber bg-[#001f3f] text-white min-h-screen flex flex-col">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <div id="top-nav-placeholder"></div>
 <div id="side-nav-placeholder"></div>
@@ -137,6 +139,7 @@ tailwind.config = {
 
   <!-- Header -->
   <header class="text-center mb-6">
+    <div class="arcade-solo-logo"><img src="assets/img/games/rapid-translate.jpg?v=g1" alt="Rapid Translate"/></div>
     <p class="text-orange-300 text-xs font-black uppercase tracking-[.22em]">Tradução Relâmpago • 160 Expressões Reais</p>
     <h1 class="text-3xl sm:text-5xl font-black mt-1 bg-gradient-to-r from-orange-300 via-amber-200 to-yellow-300 bg-clip-text text-transparent">Rapid Translate</h1>
     <p class="text-slate-300 text-sm sm:text-base mt-1.5 max-w-2xl mx-auto">Treine reflexo rápido entre Inglês e Português com vocabulário real do dia a dia, viagem, trabalho, Agro English, GPS Tronic e saúde.</p>
@@ -300,7 +303,8 @@ tailwind.config = {
 <script src="capy-skins.js?v=skins1"></script>
 <script src="auth-secure.js?v=cad1"></script>
 <script src="store.js?v=st8"></script>
-<script src="components.js?v=seg6"></script>
+<script src="components.js?v=seg9"></script>
+<script src="voz-capy.js?v=vc2"></script>
 <script>
 Components.mount('top-nav-placeholder', Components.renderTopNav('games'));
 Components.mount('side-nav-placeholder', Components.renderSideNav('games'));
@@ -564,6 +568,7 @@ const summaryCardEl   = document.getElementById('summary-card');
 
 // ── Áudio Web Speech API ─────────────────────────────────────────────────────
 function speakEnglish(text, rate = 0.92) {
+  if (window.CapyVoz && text) { CapyVoz.falar(text, { rate }); return; }
   if (!('speechSynthesis' in window) || !text) return;
   try {
     window.speechSynthesis.cancel();

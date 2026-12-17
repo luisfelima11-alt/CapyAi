@@ -109,8 +109,10 @@ tailwind.config = {
 <meta name="twitter:description" content="O alfabeto em inglês de A a Z: ouça o som de cada letra, aprenda palavras que começam com ela, fale no microfone e faça o quiz."/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga2"/>
 </head>
-<body class="bg-primary font-body text-white min-h-screen flex flex-col">
+<body class="arcade-page theme-sky bg-primary font-body text-white min-h-screen flex flex-col">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <!-- Header -->
 <header class="flex items-center gap-4 px-6 py-4 border-b border-white/10 bg-primary/90 backdrop-blur flex-shrink-0 sticky top-0 z-50">
@@ -118,6 +120,7 @@ tailwind.config = {
           class="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-all">
     <span class="material-symbols-outlined text-xl">arrow_back</span>
   </button>
+  <div class="arcade-logo-sm"><img src="assets/img/games/alphabet.jpg?v=g1" alt="Alphabet Explorer"/></div>
   <div>
     <p class="font-label text-xs text-indigo-400 uppercase tracking-widest font-bold">Alphabet Explorer</p>
     <h1 class="font-headline font-bold text-white text-lg leading-none">Aprenda de A a Z! 🔤</h1>
@@ -328,8 +331,8 @@ tailwind.config = {
 <script src="auth-secure.js?v=cad1"></script>
     <script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="levelup-overlay.js?v=land1"></script>
-<script src="badge-toast.js?v=c52d7db"></script>
+<script src="levelup-overlay.js?v=yn1"></script>
+<script src="badge-toast.js?v=yn1"></script>
 <script>
 // ── Alphabet Data ─────────────────────────────────────────────────────────────
 const ALPHABET = [
@@ -429,6 +432,7 @@ function speakLetter() {
 }
 
 function speakWord(word) {
+  if (window.CapyVoz) { CapyVoz.falar(word, { rate: 0.8 }); return; }
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(word);
   utter.rate = 0.8; utter.pitch = 1.0;
@@ -537,6 +541,7 @@ function showSpeakWord() {
 }
 
 function speakWordTTS() {
+  if (window.CapyVoz) { CapyVoz.falar(speakWords[speakIdx].w, { rate: 0.75 }); return; }
   const w = speakWords[speakIdx];
   window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(w.w);
@@ -610,9 +615,10 @@ function gradeSpeak(transcript) {
     document.getElementById('feedback-msg').textContent  = ['Muito bem!','Excellent!','Perfect!','Spot on!','Amazing!'][Math.floor(Math.random()*5)];
     document.getElementById('feedback-sub').textContent  = `You said "${transcript}" — that's correct! 🎤`;
     fb.classList.add('bg-emerald-500/15', 'border', 'border-emerald-500/30', 'rounded-2xl', 'px-6', 'py-5');
-    window.speechSynthesis.cancel();
+    if (window.CapyVoz) CapyVoz.falar('Correct! ' + speakWords[speakIdx].w);
+    else { window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance('Correct! ' + speakWords[speakIdx].w);
-    u.rate = 0.9; window.speechSynthesis.speak(u);
+    u.rate = 0.9; window.speechSynthesis.speak(u); }
   } else {
     document.getElementById('feedback-emoji').textContent = '🤔';
     document.getElementById('feedback-msg').textContent  = 'Tente de novo na próxima!';
@@ -751,9 +757,10 @@ function answerQuiz(chosen, correct, btn) {
   if (chosen === correct) {
     btn.classList.add('bg-emerald-500/40','border-emerald-400');
     quizScoreQ += 10;
-    window.speechSynthesis.cancel();
+    if (window.CapyVoz) CapyVoz.falar('Correct!');
+    else { window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance('Correct!');
-    u.rate=1.1; window.speechSynthesis.speak(u);
+    u.rate=1.1; window.speechSynthesis.speak(u); }
   } else {
     btn.classList.add('bg-red-500/30','border-red-400');
     // Highlight correct
@@ -827,5 +834,6 @@ function showComplete() {
   }));
 }
 </script>
+<script src="voz-capy.js?v=vc2"></script>
 </body>
 </html>

@@ -1,122 +1,189 @@
 <!DOCTYPE html>
-
-<html class="light" lang="pt-BR"><head>
+<html class="dark" lang="pt-BR"><head>
 <meta charset="utf-8"/>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
   <meta http-equiv="Pragma" content="no-cache"/>
   <meta http-equiv="Expires" content="0"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Jogos — Capy English</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Be+Vietnam+Pro:wght@400;500;700&amp;family=Lexend:wght@400;500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800;900&amp;family=Be+Vietnam+Pro:wght@400;500;700&amp;family=Lexend:wght@500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "navy": "#001f3f",
-                        "navy-light": "#002d5c",
-                        "pink-brand": "#ec4899",
-                        "pink-brand-dim": "#db2777",
-                        "green-brand": "#10b981",
-                        "green-brand-dim": "#059669",
-                        "surface": "#ffffff",
-                        "on-surface": "#001f3f",
-                        "on-surface-variant": "#475569"
-                    },
-                    fontFamily: {
-                        "headline": ["Plus Jakarta Sans"],
-                        "body": ["Be Vietnam Pro"],
-                        "label": ["Lexend"]
-                    },
-                    borderRadius: {
-                        "DEFAULT": "1rem",
-                        "lg": "2rem",
-                        "xl": "3rem",
-                        "full": "9999px"
-                    },
-                },
-            },
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "navy": "#001f3f",
+          "navy-light": "#002d5c",
+          "pink-brand": "#ec4899",
+          "pink-brand-dim": "#db2777",
+          "green-brand": "#10b981",
+          "green-brand-dim": "#059669",
+          "surface": "#ffffff",
+          "on-surface": "#001f3f",
+          "on-surface-variant": "#475569"
+        },
+        fontFamily: {
+          "headline": ["Plus Jakarta Sans", "sans-serif"],
+          "body": ["Be Vietnam Pro", "Plus Jakarta Sans", "sans-serif"],
+          "label": ["Lexend", "Plus Jakarta Sans", "sans-serif"]
         }
-    </script>
+      }
+    }
+  };
+</script>
+<link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg/>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga3"/>
 <style>
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-        }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(12px);
-        }
-        .navy-gradient {
-            background: linear-gradient(180deg, #001f3f 0%, #001122 100%);
-        }
-        .filter-btn {
-            padding: 0.35rem 0.9rem;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            border: 1.5px solid rgba(255,255,255,0.12);
-            background: rgba(255,255,255,0.06);
-            color: rgba(255,255,255,0.6);
-            cursor: pointer;
-            transition: all 0.18s;
-            font-family: 'Lexend', sans-serif;
-            line-height: 1;
-        }
-        .filter-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
-        .filter-btn.active {
-            background: rgba(236,72,153,0.2);
-            border-color: #ec4899;
-            color: #f9a8d4;
-        }
-        .mission-card {
-            background: radial-gradient(circle at 90% 15%, rgba(236,72,153,.2), transparent 15rem),
-                        linear-gradient(135deg, rgba(16,185,129,.2), rgba(255,255,255,.06));
-            box-shadow: 0 24px 70px rgba(0,0,0,.22);
-        }
-        .game-search:focus { outline: 3px solid rgba(56,189,248,.65); outline-offset: 3px; }
-        #games-grid > button:focus-visible { outline: 3px solid #38bdf8; outline-offset: 3px; }
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
-        }
-
-/* Pavilhões: cartão de nível em fluxo normal, sem sobrepor o título. */
-.capy-games-header {
-    max-width: 80rem; margin-inline: auto;
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
-    gap: clamp(1rem, 3vw, 2rem); padding: clamp(1rem, 3.5vw, 2rem);
-    background: #241b40; border: 1px solid #594675; border-radius: 1.5rem;
-    box-shadow: inset 0 1px 0 #ffffff12;
-}
-.capy-games-header h1 { margin: 0; color: #fff5ff; font-size: clamp(1.55rem, 4vw, 2.55rem); line-height: 1.08; }
-.capy-games-header h1 span { color: #e3caff; }
-.capy-games-header p { margin: .55rem 0 0; color: #d8cbe7; }
-.capy-games-header .capy-games-badges {
-    display: inline-flex; align-items: center; gap: .4rem; margin-top: .95rem;
-    min-height: 44px; padding: .4rem .85rem; border: 1px solid #725b8d;
-    border-radius: .75rem; background: #33264c; color: #fff5ff;
-    text-decoration: none; font-size: .86rem; font-weight: 700;
-}
-.capy-games-header .capy-games-badges:hover { background: #433263; }
-.capy-games-header .capy-games-badges:focus-visible { outline: 2px solid #f6cafa; outline-offset: 3px; }
-.capy-games-header .capy-games-progress {
-    display: flex; align-items: center; gap: .85rem; min-width: 0;
-    border: 1px solid #725b8d; border-radius: 1rem; padding: .75rem .9rem;
-    background: #33264c;
-}
-.capy-games-header .capy-games-icon {
-    flex: 0 0 2.6rem; width: 2.6rem; height: 2.6rem;
-    display: grid; place-items: center; border-radius: .75rem; background: #4b3566; color: #f0dcff;
-}
-.capy-games-header .capy-games-progress > div:last-child { min-width: 0; }
-.capy-games-header .capy-games-progress span { display: block; color: #e1d5ec; font-size: .75rem; }
-.capy-games-header #stat-level-badge { display: block; color: #fff5ff; font-size: 1.05rem; overflow-wrap: anywhere; }
-@media (max-width: 640px) {
-    .capy-games-header { grid-template-columns: minmax(0, 1fr); }
-    .capy-games-header .capy-games-progress { width: 100%; box-sizing: border-box; }
-}
-    </style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .filter-btn {
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.78);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-family: 'Lexend', sans-serif;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .filter-btn:hover { background: rgba(255,255,255,0.14); color: #fff; }
+  .filter-btn.active {
+    background: linear-gradient(135deg, rgba(236,72,153,0.38), rgba(168,85,247,0.34));
+    border-color: rgba(244,114,182,0.85);
+    color: #fff;
+    box-shadow: 0 6px 18px -6px rgba(236,72,153,0.55);
+  }
+  .game-card {
+    background: linear-gradient(160deg, rgba(30, 41, 82, 0.72), rgba(8, 15, 40, 0.62));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 12px 30px -14px rgba(0,0,0,0.65);
+    border: 1px solid rgba(255,255,255,0.09);
+    transition: transform 0.22s cubic-bezier(.22,1,.36,1), border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .game-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(244,114,182,0.45);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 18px 38px -12px rgba(236,72,153,0.32);
+  }
+  .game-card-multi {
+    border-color: rgba(251,191,36,0.3);
+  }
+  .game-card-multi:hover {
+    border-color: rgba(251,191,36,0.75);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 18px 38px -12px rgba(245,158,11,0.35);
+  }
+  .game-art-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 1.05rem;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, rgba(56,189,248,0.18), rgba(4,10,28,0.95));
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
+  }
+  .game-art-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform 0.32s cubic-bezier(.22,1,.36,1);
+  }
+  .game-card:hover .game-art-wrap img,
+  .spotlight-card:hover .game-art-wrap img {
+    transform: scale(1.06);
+  }
+  .spotlight-strip {
+    scrollbar-width: none;
+  }
+  .spotlight-strip::-webkit-scrollbar { display: none; }
+  .spotlight-card {
+    background: linear-gradient(155deg, rgba(35, 44, 92, 0.78), rgba(10, 18, 46, 0.68));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 14px 32px -14px rgba(0,0,0,0.6);
+    border: 1px solid rgba(251,191,36,0.24);
+    transition: transform 0.22s cubic-bezier(.22,1,.36,1), border-color 0.2s ease;
+  }
+  .spotlight-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(251,191,36,0.65);
+  }
+  .mission-card {
+    background: radial-gradient(circle at 92% 15%, rgba(236,72,153,.24), transparent 18rem),
+                linear-gradient(135deg, rgba(16,185,129,.22), rgba(20,30,66,.75));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 22px 54px -18px rgba(0,0,0,.55);
+  }
+  .game-search:focus { outline: 2px solid rgba(244,114,182,.75); outline-offset: 2px; }
+  #games-grid > button:focus-visible { outline: 3px solid #38bdf8; outline-offset: 3px; }
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .medal-card {
+    background: linear-gradient(155deg, rgba(28, 39, 80, 0.72), rgba(8, 15, 40, 0.62));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 14px 32px -16px rgba(0,0,0,0.65);
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: transform 0.22s cubic-bezier(.22,1,.36,1), border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .medal-card:hover { transform: translateY(-4px); }
+  .medal-card.rarity-comum.is-unlocked { border-color: rgba(52, 211, 153, 0.5); box-shadow: inset 0 1px 0 rgba(255,255,255,0.26), 0 16px 34px -14px rgba(16,185,129,0.42); }
+  .medal-card.rarity-rara.is-unlocked { border-color: rgba(244, 114, 182, 0.55); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 16px 34px -14px rgba(236,72,153,0.45); }
+  .medal-card.rarity-epica.is-unlocked { border-color: rgba(192, 132, 252, 0.6); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 16px 34px -14px rgba(168,85,247,0.5); }
+  .medal-card.rarity-lendaria.is-unlocked { border-color: rgba(251, 191, 36, 0.78); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 18px 40px -12px rgba(245,158,11,0.55); }
+  .medal-art-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 35%, rgba(251,191,36,0.15), rgba(4,10,28,0.95));
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
+  }
+  .medal-art-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform 0.3s ease, filter 0.25s ease, opacity 0.25s ease;
+  }
+  .medal-card.is-locked .medal-art-wrap img {
+    filter: grayscale(0.75) brightness(0.68) contrast(0.95);
+    opacity: 0.72;
+  }
+  .medal-card.is-locked:hover .medal-art-wrap img {
+    filter: grayscale(0.2) brightness(0.9);
+    opacity: 0.92;
+    transform: scale(1.05);
+  }
+  .medal-card.is-unlocked:hover .medal-art-wrap img {
+    transform: scale(1.07);
+  }
+  .medal-filter-btn {
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.72);
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .medal-filter-btn.active {
+    background: linear-gradient(135deg, rgba(251,191,36,0.32), rgba(236,72,153,0.32));
+    border-color: rgba(251,191,36,0.75);
+    color: #fff;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  }
+</style>
 <link rel="icon" href="/favicon.ico" sizes="any"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
@@ -126,328 +193,668 @@
 <meta property="og:locale" content="pt_BR"/>
 <meta property="og:url" content="https://www.capyenglish.com.br/5_Game_Pavilion_Forest_Edition.html"/>
 <meta property="og:title" content="Jogos — Capy English"/>
-<meta property="og:description" content="Aprenda inglês (e francês) conversando com a Yara: trilha diária, cursos completos, jogos e correção por IA. Comece de graça."/>
+<meta property="og:description" content="Aprenda inglês (e francês) conversando com a Yara: trilha diária, cursos completos, 31 jogos ilustrados e correção por IA."/>
 <meta property="og:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <meta property="og:image:width" content="1200"/>
 <meta property="og:image:height" content="630"/>
 <meta property="og:image:alt" content="A Yara, capivara professora, ao lado da frase Aprenda inglês conversando."/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Jogos — Capy English"/>
-<meta name="twitter:description" content="Aprenda inglês (e francês) conversando com a Yara: trilha diária, cursos completos, jogos e correção por IA. Comece de graça."/>
+<meta name="twitter:description" content="Aprenda inglês (e francês) conversando com a Yara: trilha diária, cursos completos, jogos e correção por IA."/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
 </head>
-<body class="bg-navy font-body text-slate-100 selection:bg-pink-brand selection:text-white">
-<!-- Component Placeholders -->
+<body class="lg-home font-body text-slate-100 selection:bg-pink-brand selection:text-white">
+<div class="lg-fundo" aria-hidden="true">
+  <i style="background:#ec4899;left:-80px;top:-60px;width:280px;height:280px"></i>
+  <i style="background:#10b981;right:-90px;top:380px;width:270px;height:270px"></i>
+  <i style="background:#7c3aed;left:-100px;top:880px;width:310px;height:310px"></i>
+</div>
+
 <div id="top-nav-placeholder"></div>
 <div id="side-nav-placeholder"></div>
-<main class="relative min-h-screen pt-32 pb-12 px-4 md:pl-32 md:pr-12 overflow-hidden">
-<!-- Forest Elements Background (Recolored) -->
-<div class="absolute top-40 left-10 opacity-10 pointer-events-none">
-<span class="material-symbols-outlined text-[120px] text-green-brand" data-icon="forest">forest</span>
-</div>
-<div class="absolute bottom-20 right-10 opacity-10 pointer-events-none">
-<span class="material-symbols-outlined text-[100px] text-pink-brand" data-icon="local_florist">local_florist</span>
-</div>
-<!-- Hero Section -->
-<header class="max-w-7xl mx-auto mb-6 relative z-10 capy-games-header">
-<div>
-<h1 class="font-headline font-black tracking-tight">Pavilhão de Jogos: <span>Forest Edition</span></h1>
-<p class="font-body text-sm">Complete missões e ganhe medalhas raras!</p>
-<a href="#trophies" class="capy-games-badges"><svg aria-hidden="true" focusable="false" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="m8.5 13-2 8 5.5-3 5.5 3-2-8"/></svg> Ver medalhas</a>
-</div>
-<div class="capy-games-progress">
-<div class="capy-games-icon"><svg aria-hidden="true" focusable="false" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a3.5 3.5 0 0 1 3.4 2.8l1 4.8a2.5 2.5 0 0 1-4.3 2.2L15 15H9l-2.1 1.8a2.5 2.5 0 0 1-4.3-2.2l1-4.8A3.5 3.5 0 0 1 7 7Z"/><path d="M7 9.8v3.4M5.3 11.5h3.4m6.9.7h.1m2.1-1.9h.1"/></svg></div>
-<div><span>Seu progresso</span><strong id="stat-level-badge">Nível</strong></div>
-</div>
-</header>
-<!-- Daily Forest Mission -->
-<section class="max-w-7xl mx-auto mb-7 relative z-10" aria-labelledby="daily-mission-title">
-<div class="mission-card rounded-[2rem] p-5 md:p-7 overflow-hidden relative">
-<div class="flex flex-col md:flex-row md:items-center gap-5">
-<div class="w-20 h-20 rounded-[1.5rem] bg-emerald-400/15 flex items-center justify-center text-5xl flex-shrink-0" aria-hidden="true">🧭</div>
-<div class="flex-1 min-w-0">
-<p class="font-label text-[10px] font-black uppercase tracking-[.2em] text-emerald-300">Missão da floresta · muda todo dia</p>
-<h2 id="daily-mission-title" class="font-headline text-xl md:text-3xl font-black text-white mt-1">A Yara escolheu um desafio para você</h2>
-<p id="daily-mission-copy" class="text-slate-300 text-sm mt-2">Uma prática curta para manter sua sequência ativa.</p>
-</div>
-<div class="flex flex-wrap gap-2 md:justify-end">
-<button id="daily-mission-btn" class="bg-pink-brand hover:bg-pink-brand-dim text-white rounded-full px-6 py-3 font-label font-black text-sm active:scale-95 transition-all">Jogar missão</button>
-<button id="surprise-game-btn" class="bg-white/10 hover:bg-white/20 text-white rounded-full px-5 py-3 font-label font-black text-sm active:scale-95 transition-all">🎲 Surpresa</button>
-</div>
-</div>
-</div>
-</section>
-<!-- Games Grid -->
-<section class="max-w-7xl mx-auto relative z-10">
-<div class="flex items-center justify-between mb-3">
-<h2 class="font-headline text-base font-extrabold text-white">Escolha um jogo</h2>
-<span id="visible-game-count" class="text-slate-500 text-xs font-label">25 jogos</span>
-</div>
-<div class="flex gap-2 flex-wrap mb-4" id="filter-bar">
-<button class="filter-btn active" data-filter="all">Todos</button>
-<button class="filter-btn" data-filter="vocab">📝 Palavras</button>
-<button class="filter-btn" data-filter="math">🔢 Matemática</button>
-<button class="filter-btn" data-filter="grammar">🔬 Padrões</button>
-<button class="filter-btn" data-filter="arcade">🕹️ Arcade</button>
-<button class="filter-btn" data-filter="ai">🤖 IA</button>
-</div>
-<label class="block mb-4 max-w-xl">
-<span class="sr-only">Buscar jogo</span>
-<span class="relative block">
-<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">search</span>
-<input id="game-search" class="game-search w-full rounded-full bg-white/10 text-white placeholder:text-slate-500 pl-12 pr-5 py-3 border-0 font-label text-sm" type="search" placeholder="Buscar por nome: verbos, listening, palavras..." autocomplete="off">
-</span>
-</label>
-<div id="games-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
-<button onclick="window.location.href='word_match_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-blue-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🔤</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Word Match</span>
-<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Words</span>
-</button>
-<button onclick="window.location.href='color_catch_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="arcade">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-pink-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🎨</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Color Catch</span>
-<span class="text-[9px] font-bold text-pink-300 bg-pink-500/15 px-2 py-0.5 rounded-full leading-none">Arcade</span>
-</button>
-<button onclick="window.location.href='forest_puzzle_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="arcade">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-emerald-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🌿</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Forest Puzzle</span>
-<span class="text-[9px] font-bold text-pink-300 bg-pink-500/15 px-2 py-0.5 rounded-full leading-none">Arcade</span>
-</button>
-<button onclick="window.location.href='berry_math_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="math">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-red-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🍓</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Berry Math</span>
-<span class="text-[9px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full leading-none">Math</span>
-</button>
-<button onclick="window.location.href='sound_seekers_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-violet-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🔊</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Sound Seekers</span>
-<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Words</span>
-</button>
-<button onclick="window.location.href='sentence_builder_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="grammar">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-purple-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🏗️</span><span class="absolute top-1 right-1 bg-purple-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Sentence Builder</span>
-<span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full leading-none">Padrões</span>
-</button>
-<button onclick="window.location.href='matching_pairs_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="arcade">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-cyan-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🃏</span><span class="absolute top-1 right-1 bg-cyan-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Matching Pairs</span>
-<span class="text-[9px] font-bold text-pink-300 bg-pink-500/15 px-2 py-0.5 rounded-full leading-none">Arcade</span>
-</button>
-<button onclick="window.location.href='spelling_bee_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-yellow-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🐝</span><span class="absolute top-1 right-1 bg-yellow-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Spelling Bee</span>
-<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Words</span>
-</button>
-<button onclick="window.location.href='fill_blank_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="grammar">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-orange-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">✏️</span><span class="absolute top-1 right-1 bg-orange-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Fill in the Blank</span>
-<span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full leading-none">Padrões</span>
-</button>
-<button onclick="window.location.href='alphabet.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-indigo-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-2xl font-black text-white/60 group-hover:scale-110 transition-transform duration-200 select-none">Aa</span><span class="absolute top-1 right-1 bg-indigo-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Alphabet Explorer</span>
-<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Words</span>
-</button>
-<button onclick="window.location.href='daily_challenge.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="ai">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-rose-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">⚡</span><span class="absolute top-1 right-1 bg-rose-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">AI</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">AI Daily Challenge</span>
-<span class="text-[9px] font-bold text-rose-300 bg-rose-500/15 px-2 py-0.5 rounded-full leading-none">AI</span>
-</button>
-<button onclick="window.location.href='word_search_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-teal-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🔍</span><span class="absolute top-1 right-1 bg-teal-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Word Search</span>
-<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Words</span>
-</button>
-<button onclick="window.location.href='hangman_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-emerald-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🌿</span><span class="absolute top-1 right-1 bg-emerald-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Hangman</span>
-<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Words</span>
-</button>
-<button onclick="window.location.href='flappy_yara_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="arcade">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-pink-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🐦</span><span class="absolute top-1 right-1 bg-pink-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Flappy Yara</span>
-<span class="text-[9px] font-bold text-pink-300 bg-pink-500/15 px-2 py-0.5 rounded-full leading-none">Arcade</span>
-</button>
-<button onclick="window.location.href='reading_room.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-violet-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">📖</span><span class="absolute top-1 right-1 bg-violet-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">AI</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Reading Room</span>
-<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Words</span>
-</button>
-<button onclick="window.location.href='word_scramble_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-amber-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🔀</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Word Scramble</span>
-<span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full leading-none">Words</span>
-</button>
-<button onclick="window.location.href='grammar_lab.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="grammar">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-cyan-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🔬</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Laboratório de Padrões</span>
-<span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full leading-none">Padrões</span>
-</button>
-<button onclick="window.location.href='number_quest.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="math">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-violet-900 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">🔢</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Number Quest</span>
-<span class="text-[9px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full leading-none">Math</span>
-</button>
-<button onclick="window.location.href='tictactoe_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="arcade">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-slate-700 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform duration-200 select-none">⭕</span><span class="absolute top-1 right-1 bg-slate-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full leading-none">NEW</span></div>
-<span class="font-label font-bold text-white text-[11px] text-center leading-tight w-full px-0.5">Tic Tac Toe</span>
-<span class="text-[9px] font-bold text-slate-300 bg-slate-500/15 px-2 py-0.5 rounded-full leading-none">Arcade</span>
-</button>
-<button onclick="window.location.href='listening_sprint_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-sky-700 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">🎧</span><span class="absolute top-1 right-1 bg-sky-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Listening Sprint</span><span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full">Words</span>
-</button>
-<button onclick="window.location.href='phrase_path_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="grammar">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-fuchsia-800 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">🧩</span><span class="absolute top-1 right-1 bg-fuchsia-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Phrase Path</span><span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full">Padrões</span>
-</button>
-<button onclick="window.location.href='rapid_translate_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="vocab">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-orange-700 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">⚡</span><span class="absolute top-1 right-1 bg-orange-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Rapid Translate</span><span class="text-[9px] font-bold text-green-400 bg-green-400/15 px-2 py-0.5 rounded-full">Words</span>
-</button>
-<button onclick="window.location.href='dialogue_quest_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="grammar">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-emerald-700 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">💬</span><span class="absolute top-1 right-1 bg-emerald-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Dialogue Quest</span><span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full">Padrões</span>
-</button>
-<button onclick="window.location.href='verb_voyage_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="grammar">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-sky-700 via-violet-800 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">⛵</span><span class="absolute top-1 right-1 bg-pink-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Verb Voyage</span><span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full">Padrões</span>
-</button>
-<button onclick="window.location.href='preposition_picnic_game.html'" class="group flex flex-col items-center gap-1.5 p-2.5 rounded-2xl bg-white/5 border border-white/[0.08] hover:bg-white/10 hover:scale-[1.06] hover:border-white/20 transition-all cursor-pointer w-full" data-category="grammar">
-<div class="w-full aspect-square rounded-xl bg-gradient-to-br from-emerald-600 via-teal-800 to-[#001f3f] flex items-center justify-center overflow-hidden relative"><span class="text-3xl group-hover:scale-110 transition-transform">🧺</span><span class="absolute top-1 right-1 bg-pink-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full">NEW</span></div><span class="font-label font-bold text-white text-[11px] text-center leading-tight">Preposition Picnic</span><span class="text-[9px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full">Padrões</span>
-</button>
-</div>
-<div id="games-empty" class="hidden mt-5 rounded-[2rem] bg-white/5 px-6 py-10 text-center">
-<div class="text-5xl" aria-hidden="true">🔎</div>
-<h3 class="font-headline text-xl font-black text-white mt-3">Nenhum jogo encontrado</h3>
-<p class="text-slate-400 text-sm mt-2">Tente outro nome ou volte a mostrar todas as missões.</p>
-<button id="clear-game-search" class="mt-5 rounded-full bg-pink-brand hover:bg-pink-brand-dim px-6 py-3 text-white font-label font-black text-sm active:scale-95 transition-all">Limpar busca</button>
-</div>
-</section>
-<!-- Trophy Room Section -->
-<section class="max-w-7xl mx-auto pt-14 pb-10 relative z-10" id="trophies">
-<div class="mb-8 flex items-center gap-4">
-<h2 class="font-headline text-2xl md:text-3xl font-black text-pink-brand">Minhas medalhas</h2>
-<div class="h-px flex-1 bg-white/10 rounded-full"></div>
-</div>
-<div id="badge-vault" class="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-4"></div>
-</section>
+
+<main class="relative z-10 min-h-screen pt-24 md:pt-28 pb-32 md:pb-16 px-4 md:pl-32 md:pr-10 max-w-7xl mx-auto space-y-7">
+
+  <!-- Hero Header (Liquid Glass) -->
+  <header class="lg-cartao p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+    <div class="min-w-0">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/30 text-[11px] font-extrabold uppercase tracking-wider text-pink-200 mb-2.5">
+        <span>🎮 Pavilhão Capy English</span>
+        <span class="opacity-45">•</span>
+        <span>32 Jogos</span>
+      </div>
+      <h1 class="font-headline text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+        Pavilhão de Jogos <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-300 via-amber-200 to-emerald-300">Forest Edition</span>
+      </h1>
+      <p class="text-sm text-slate-300 mt-1.5 max-w-xl">
+        Pratique sozinho ou chame a turma para jogar em grupo — cada partida rende XP e desbloqueia medalhas!
+      </p>
+      <div class="flex flex-wrap items-center gap-2.5 mt-4">
+        <a href="#trophies" class="lg-botao lg-claro !py-2.5 !px-4 text-xs sm:text-sm">🏅 Ver medalhas</a>
+        <a href="#grupo-destaque" class="lg-botao lg-rosa !py-2.5 !px-4 text-xs sm:text-sm">👥 Jogos em Grupo (8)</a>
+      </div>
+    </div>
+    <div class="flex items-center gap-3.5 rounded-2xl bg-white/[0.08] px-4 py-3.5 border border-white/10 shrink-0 self-start sm:self-center">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500/35 to-violet-600/40 border border-pink-300/30 grid place-items-center text-2xl shrink-0" aria-hidden="true">🏆</div>
+      <div class="min-w-0">
+        <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-300">Seu progresso</span>
+        <strong id="stat-level-badge" class="block text-lg font-black text-white">Nível 1</strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- Daily Forest Mission -->
+  <section aria-labelledby="daily-mission-title">
+    <div class="mission-card rounded-[2rem] p-5 sm:p-6 overflow-hidden relative">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-slate-900/60 border border-white/20 shadow-xl flex-shrink-0">
+          <img id="daily-mission-img" src="assets/img/games/stop.jpg?v=g1" alt="Missão de hoje" class="w-full h-full object-cover object-center"/>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="font-label text-[11px] font-black uppercase tracking-[.18em] text-emerald-300">✨ Missão da floresta · muda todo dia</p>
+          <h2 id="daily-mission-title" class="font-headline text-xl sm:text-2xl font-black text-white mt-1 leading-snug">A Yara escolheu um desafio para você</h2>
+          <p id="daily-mission-copy" class="text-slate-300 text-xs sm:text-sm mt-1">Complete uma partida, ganhe XP e mantenha sua sequência ativa.</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5 sm:justify-end shrink-0">
+          <button id="daily-mission-btn" type="button" class="lg-botao lg-rosa !px-6 !py-3 text-sm">▶ Jogar missão</button>
+          <button id="surprise-game-btn" type="button" class="lg-botao lg-claro !px-5 !py-3 text-sm">🎲 Surpresa</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Multiplayer Spotlight Strip -->
+  <section id="grupo-destaque" aria-labelledby="grupo-heading" class="space-y-3">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <h2 id="grupo-heading" class="font-headline text-lg sm:text-xl font-black text-white flex items-center gap-2">
+          <span>👥 Jogue em Grupo</span>
+          <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">2 a 12 jogadores</span>
+        </h2>
+        <p class="text-xs text-slate-300 mt-0.5">Perfeitos para aula particular, família, amigos e turma — com modo Adulto &amp; Kids.</p>
+      </div>
+    </div>
+    <div class="spotlight-strip flex lg:grid lg:grid-cols-4 gap-3 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x">
+      <a href="mimica_game.html" class="spotlight-card snap-start flex-none w-[158px] sm:w-[172px] lg:w-auto rounded-2xl p-2.5 flex flex-col gap-2 text-left no-underline">
+        <div class="game-art-wrap">
+          <img src="assets/img/games/mimica.jpg?v=g1" alt="Mímica em Inglês" loading="eager"/>
+          <span class="absolute top-2 right-2 bg-rose-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">NOVO</span>
+        </div>
+        <div class="px-0.5">
+          <strong class="block font-headline font-extrabold text-xs sm:text-sm text-white leading-tight">Mímica em Inglês</strong>
+          <span class="block text-[11px] text-rose-200/90 mt-0.5">120 cartas · 6 baralhos</span>
+        </div>
+      </a>
+      <a href="stop_game.html" class="spotlight-card snap-start flex-none w-[158px] sm:w-[172px] lg:w-auto rounded-2xl p-2.5 flex flex-col gap-2 text-left no-underline">
+        <div class="game-art-wrap">
+          <img src="assets/img/games/stop.jpg?v=g1" alt="STOP! em Inglês" loading="eager"/>
+          <span class="absolute top-2 right-2 bg-amber-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">2–16 P</span>
+        </div>
+        <div class="px-0.5">
+          <strong class="block font-headline font-extrabold text-xs sm:text-sm text-white leading-tight">STOP! em Inglês</strong>
+          <span class="block text-[11px] text-amber-200/90 mt-0.5">Roleta, placar &amp; Kids</span>
+        </div>
+      </a>
+      <a href="hot_potato_game.html" class="spotlight-card snap-start flex-none w-[158px] sm:w-[172px] lg:w-auto rounded-2xl p-2.5 flex flex-col gap-2 text-left no-underline">
+        <div class="game-art-wrap">
+          <img src="assets/img/games/hot-potato.jpg?v=g1" alt="Batata Quente" loading="eager"/>
+          <span class="absolute top-2 right-2 bg-orange-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">2–12 P</span>
+        </div>
+        <div class="px-0.5">
+          <strong class="block font-headline font-extrabold text-xs sm:text-sm text-white leading-tight">Batata Quente</strong>
+          <span class="block text-[11px] text-orange-200/90 mt-0.5">Com revisão</span>
+        </div>
+      </a>
+      <a href="sem_dizer_game.html" class="spotlight-card snap-start flex-none w-[158px] sm:w-[172px] lg:w-auto rounded-2xl p-2.5 flex flex-col gap-2 text-left no-underline">
+        <div class="game-art-wrap">
+          <img src="assets/img/games/sem-dizer.jpg?v=g1" alt="Sem Dizer!" loading="eager"/>
+          <span class="absolute top-2 right-2 bg-pink-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">TIMES</span>
+        </div>
+        <div class="px-0.5">
+          <strong class="block font-headline font-extrabold text-xs sm:text-sm text-white leading-tight">Sem Dizer!</strong>
+          <span class="block text-[11px] text-pink-200/90 mt-0.5">Sem palavras proibidas</span>
+        </div>
+      </a>
+      <a href="quem_sou_eu_game.html" class="spotlight-card snap-start flex-none w-[158px] sm:w-[172px] lg:w-auto rounded-2xl p-2.5 flex flex-col gap-2 text-left no-underline">
+        <div class="game-art-wrap">
+          <img src="assets/img/games/quem-sou-eu.jpg?v=g1" alt="Quem Sou Eu?" loading="eager"/>
+          <span class="absolute top-2 right-2 bg-sky-300 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">2–10 P</span>
+        </div>
+        <div class="px-0.5">
+          <strong class="block font-headline font-extrabold text-xs sm:text-sm text-white leading-tight">Quem Sou Eu?</strong>
+          <span class="block text-[11px] text-sky-200/90 mt-0.5">Adivinhe na testa</span>
+        </div>
+      </a>
+      <a href="trivia_show_game.html" class="spotlight-card snap-start flex-none w-[158px] sm:w-[172px] lg:w-auto rounded-2xl p-2.5 flex flex-col gap-2 text-left no-underline">
+        <div class="game-art-wrap">
+          <img src="assets/img/games/trivia-show.jpg?v=g1" alt="Show do Conhecimento" loading="eager"/>
+          <span class="absolute top-2 right-2 bg-amber-300 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">TIMES</span>
+        </div>
+        <div class="px-0.5">
+          <strong class="block font-headline font-extrabold text-xs sm:text-sm text-white leading-tight">Show do Conhecimento</strong>
+          <span class="block text-[11px] text-amber-200/90 mt-0.5">Painel 5×5 &amp; roubo</span>
+        </div>
+      </a>
+      <a href="impostor_game.html" class="spotlight-card snap-start flex-none w-[158px] sm:w-[172px] lg:w-auto rounded-2xl p-2.5 flex flex-col gap-2 text-left no-underline">
+        <div class="game-art-wrap">
+          <img src="assets/img/games/impostor.jpg?v=g1" alt="O Impostor" loading="eager"/>
+          <span class="absolute top-2 right-2 bg-violet-300 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">3–12 P</span>
+        </div>
+        <div class="px-0.5">
+          <strong class="block font-headline font-extrabold text-xs sm:text-sm text-white leading-tight">O Impostor</strong>
+          <span class="block text-[11px] text-violet-200/90 mt-0.5">Descubra o infiltrado</span>
+        </div>
+      </a>
+      <a href="tictactoe_game.html" class="spotlight-card snap-start flex-none w-[158px] sm:w-[172px] lg:w-auto rounded-2xl p-2.5 flex flex-col gap-2 text-left no-underline">
+        <div class="game-art-wrap">
+          <img src="assets/img/games/tictactoe.jpg?v=g1" alt="Jogo da Velha" loading="eager"/>
+          <span class="absolute top-2 right-2 bg-pink-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow">2P + IA</span>
+        </div>
+        <div class="px-0.5">
+          <strong class="block font-headline font-extrabold text-xs sm:text-sm text-white leading-tight">Jogo da Velha</strong>
+          <span class="block text-[11px] text-pink-200/90 mt-0.5">150 perguntas · 5 níveis</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Full Catalog Grid -->
+  <section class="space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="font-headline text-lg sm:text-xl font-black text-white">Todos os jogos</h2>
+      <span id="visible-game-count" class="lg-chip text-xs">32 jogos</span>
+    </div>
+
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex gap-2 flex-wrap" id="filter-bar">
+        <button type="button" class="filter-btn active" data-filter="all">Todos</button>
+        <button type="button" class="filter-btn" data-filter="multi">👥 2+ Jogadores</button>
+        <button type="button" class="filter-btn" data-filter="vocab">📝 Vocabulário</button>
+        <button type="button" class="filter-btn" data-filter="grammar">🔬 Padrões</button>
+        <button type="button" class="filter-btn" data-filter="arcade">🕹️ Arcade</button>
+        <button type="button" class="filter-btn" data-filter="math">🔢 Matemática</button>
+        <button type="button" class="filter-btn" data-filter="ai">🤖 IA</button>
+      </div>
+      <label class="block w-full md:w-80 shrink-0">
+        <span class="sr-only">Buscar jogo</span>
+        <span class="relative block">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl" aria-hidden="true">search</span>
+          <input id="game-search" class="game-search w-full rounded-full bg-white/10 text-white placeholder:text-slate-400 pl-11 pr-4 py-2.5 border border-white/10 font-label text-sm" type="search" placeholder="Buscar jogo (ex.: stop, verbos, ouvir...)" autocomplete="off">
+        </span>
+      </label>
+    </div>
+
+    <div id="games-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-4">
+      <button type="button" onclick="window.location.href='mimica_game.html'" class="game-card game-card-multi group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="multi vocab arcade">
+        <div class="game-art-wrap"><img src="assets/img/games/mimica.jpg?v=g1" alt="Mímica em Inglês" loading="lazy"/><span class="absolute top-2 right-2 bg-rose-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">2–4 TIMES</span></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Mímica em Inglês</span><span class="text-[10px] font-bold text-rose-300 bg-rose-400/15 px-2 py-0.5 rounded-full w-fit">Grupo &amp; Kids</span></div>
+      </button>
+      <button type="button" onclick="window.location.href='stop_game.html'" class="game-card game-card-multi group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="multi vocab arcade">
+        <div class="game-art-wrap"><img src="assets/img/games/stop.jpg?v=g1" alt="STOP! em Inglês" loading="lazy"/><span class="absolute top-2 right-2 bg-amber-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">2+ P</span></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">STOP! em Inglês</span><span class="text-[10px] font-bold text-amber-300 bg-amber-400/15 px-2 py-0.5 rounded-full w-fit">Grupo &amp; Kids</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='hot_potato_game.html'" class="game-card game-card-multi group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="multi vocab arcade">
+        <div class="game-art-wrap"><img src="assets/img/games/hot-potato.jpg?v=g1" alt="Batata Quente" loading="lazy"/><span class="absolute top-2 right-2 bg-orange-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">2–12 P</span></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Batata Quente</span><span class="text-[10px] font-bold text-orange-300 bg-orange-400/15 px-2 py-0.5 rounded-full w-fit">Grupo &amp; Kids</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='sem_dizer_game.html'" class="game-card game-card-multi group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="multi vocab">
+        <div class="game-art-wrap"><img src="assets/img/games/sem-dizer.jpg?v=g1" alt="Sem Dizer!" loading="lazy"/><span class="absolute top-2 right-2 bg-pink-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">TIMES</span></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Sem Dizer!</span><span class="text-[10px] font-bold text-pink-300 bg-pink-400/15 px-2 py-0.5 rounded-full w-fit">2–4 Times</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='quem_sou_eu_game.html'" class="game-card game-card-multi group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="multi vocab arcade">
+        <div class="game-art-wrap"><img src="assets/img/games/quem-sou-eu.jpg?v=g1" alt="Quem Sou Eu?" loading="lazy"/><span class="absolute top-2 right-2 bg-sky-300 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">2+ P</span></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Quem Sou Eu?</span><span class="text-[10px] font-bold text-sky-300 bg-sky-400/15 px-2 py-0.5 rounded-full w-fit">Na Testa</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='trivia_show_game.html'" class="game-card game-card-multi group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="multi grammar">
+        <div class="game-art-wrap"><img src="assets/img/games/trivia-show.jpg?v=g1" alt="Show do Conhecimento" loading="lazy"/><span class="absolute top-2 right-2 bg-amber-300 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">TIMES</span></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Show do Conhecimento</span><span class="text-[10px] font-bold text-amber-300 bg-amber-400/15 px-2 py-0.5 rounded-full w-fit">2–4 Times</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='impostor_game.html'" class="game-card game-card-multi group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="multi vocab arcade">
+        <div class="game-art-wrap"><img src="assets/img/games/impostor.jpg?v=g1" alt="O Impostor" loading="lazy"/><span class="absolute top-2 right-2 bg-violet-300 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">3–12 P</span></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">O Impostor</span><span class="text-[10px] font-bold text-violet-300 bg-violet-400/15 px-2 py-0.5 rounded-full w-fit">Em Grupo</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='tictactoe_game.html'" class="game-card game-card-multi group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="multi arcade">
+        <div class="game-art-wrap"><img src="assets/img/games/tictactoe.jpg?v=g1" alt="Jogo da Velha" loading="lazy"/><span class="absolute top-2 right-2 bg-pink-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow">2P + IA</span></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Jogo da Velha</span><span class="text-[10px] font-bold text-pink-300 bg-pink-500/15 px-2 py-0.5 rounded-full w-fit">2 Jogadores</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='word_match_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="vocab">
+        <div class="game-art-wrap"><img src="assets/img/games/word-match.jpg?v=g1" alt="Word Match" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Word Match</span><span class="text-[10px] font-bold text-emerald-300 bg-emerald-400/15 px-2 py-0.5 rounded-full w-fit">Vocabulário</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='color_catch_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="arcade">
+        <div class="game-art-wrap"><img src="assets/img/games/color-catch.jpg?v=g1" alt="Color Catch" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Color Catch</span><span class="text-[10px] font-bold text-pink-300 bg-pink-500/15 px-2 py-0.5 rounded-full w-fit">Arcade</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='forest_puzzle_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="arcade">
+        <div class="game-art-wrap"><img src="assets/img/games/forest-puzzle.jpg?v=g1" alt="Forest Puzzle" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Forest Puzzle</span><span class="text-[10px] font-bold text-pink-300 bg-pink-500/15 px-2 py-0.5 rounded-full w-fit">Arcade</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='berry_math_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="math">
+        <div class="game-art-wrap"><img src="assets/img/games/berry-math.jpg?v=g1" alt="Berry Math" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Berry Math</span><span class="text-[10px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full w-fit">Matemática</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='sound_seekers_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="vocab">
+        <div class="game-art-wrap"><img src="assets/img/games/sound-seekers.jpg?v=g1" alt="Sound Seekers" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Sound Seekers</span><span class="text-[10px] font-bold text-emerald-300 bg-emerald-400/15 px-2 py-0.5 rounded-full w-fit">Vocabulário</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='sentence_builder_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="grammar">
+        <div class="game-art-wrap"><img src="assets/img/games/sentence-builder.jpg?v=g1" alt="Sentence Builder" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Sentence Builder</span><span class="text-[10px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full w-fit">Padrões</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='matching_pairs_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="arcade">
+        <div class="game-art-wrap"><img src="assets/img/games/matching-pairs.jpg?v=g1" alt="Matching Pairs" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Matching Pairs</span><span class="text-[10px] font-bold text-pink-300 bg-pink-500/15 px-2 py-0.5 rounded-full w-fit">Arcade</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='spelling_bee_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="vocab">
+        <div class="game-art-wrap"><img src="assets/img/games/spelling-bee.jpg?v=g1" alt="Spelling Bee" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Spelling Bee</span><span class="text-[10px] font-bold text-emerald-300 bg-emerald-400/15 px-2 py-0.5 rounded-full w-fit">Vocabulário</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='fill_blank_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="grammar">
+        <div class="game-art-wrap"><img src="assets/img/games/fill-blank.jpg?v=g1" alt="Fill in the Blank" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Fill in the Blank</span><span class="text-[10px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full w-fit">Padrões</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='alphabet.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="vocab">
+        <div class="game-art-wrap"><img src="assets/img/games/alphabet.jpg?v=g1" alt="Alphabet Explorer" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Alphabet Explorer</span><span class="text-[10px] font-bold text-emerald-300 bg-emerald-400/15 px-2 py-0.5 rounded-full w-fit">Vocabulário</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='daily_challenge.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="ai">
+        <div class="game-art-wrap"><img src="assets/img/games/daily-challenge.jpg?v=g1" alt="AI Daily Challenge" loading="lazy"/><span class="absolute top-2 right-2 bg-rose-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow">IA</span></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">AI Daily Challenge</span><span class="text-[10px] font-bold text-rose-300 bg-rose-500/15 px-2 py-0.5 rounded-full w-fit">IA</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='word_search_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="vocab">
+        <div class="game-art-wrap"><img src="assets/img/games/word-search.jpg?v=g1" alt="Word Search" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Word Search</span><span class="text-[10px] font-bold text-emerald-300 bg-emerald-400/15 px-2 py-0.5 rounded-full w-fit">Vocabulário</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='hangman_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="vocab">
+        <div class="game-art-wrap"><img src="assets/img/games/hangman.jpg?v=g1" alt="Hangman" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Hangman</span><span class="text-[10px] font-bold text-emerald-300 bg-emerald-400/15 px-2 py-0.5 rounded-full w-fit">Vocabulário</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='flappy_yara_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="arcade">
+        <div class="game-art-wrap"><img src="assets/img/games/flappy-yara.jpg?v=g1" alt="Flappy Yara" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Flappy Yara</span><span class="text-[10px] font-bold text-pink-300 bg-pink-500/15 px-2 py-0.5 rounded-full w-fit">Arcade</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='reading_room.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="vocab">
+        <div class="game-art-wrap"><img src="assets/img/games/reading-room.jpg?v=g1" alt="Reading Room" loading="lazy"/><span class="absolute top-2 right-2 bg-violet-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow">IA</span></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Reading Room</span><span class="text-[10px] font-bold text-emerald-300 bg-emerald-400/15 px-2 py-0.5 rounded-full w-fit">Leitura</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='word_scramble_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="vocab">
+        <div class="game-art-wrap"><img src="assets/img/games/word-scramble.jpg?v=g1" alt="Word Scramble" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Word Scramble</span><span class="text-[10px] font-bold text-emerald-300 bg-emerald-400/15 px-2 py-0.5 rounded-full w-fit">Vocabulário</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='grammar_lab.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="grammar">
+        <div class="game-art-wrap"><img src="assets/img/games/grammar-lab.jpg?v=g1" alt="Laboratório de Padrões" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Laboratório de Padrões</span><span class="text-[10px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full w-fit">Padrões</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='number_quest.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="math">
+        <div class="game-art-wrap"><img src="assets/img/games/number-quest.jpg?v=g1" alt="Number Quest" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Number Quest</span><span class="text-[10px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full w-fit">Matemática</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='listening_sprint_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="vocab">
+        <div class="game-art-wrap"><img src="assets/img/games/listening-sprint.jpg?v=g1" alt="Listening Sprint" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Listening Sprint</span><span class="text-[10px] font-bold text-sky-300 bg-sky-400/15 px-2 py-0.5 rounded-full w-fit">Escuta</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='phrase_path_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="grammar">
+        <div class="game-art-wrap"><img src="assets/img/games/phrase-path.jpg?v=g1" alt="Phrase Path" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Phrase Path</span><span class="text-[10px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full w-fit">Padrões</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='rapid_translate_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="vocab">
+        <div class="game-art-wrap"><img src="assets/img/games/rapid-translate.jpg?v=g1" alt="Rapid Translate" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Rapid Translate</span><span class="text-[10px] font-bold text-emerald-300 bg-emerald-400/15 px-2 py-0.5 rounded-full w-fit">Vocabulário</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='dialogue_quest_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="grammar">
+        <div class="game-art-wrap"><img src="assets/img/games/dialogue-quest.jpg?v=g1" alt="Dialogue Quest" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Dialogue Quest</span><span class="text-[10px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full w-fit">Diálogo</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='verb_voyage_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="grammar">
+        <div class="game-art-wrap"><img src="assets/img/games/verb-voyage.jpg?v=g1" alt="Verb Voyage" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Verb Voyage</span><span class="text-[10px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full w-fit">Padrões</span></div>
+      </button>
+
+      <button type="button" onclick="window.location.href='preposition_picnic_game.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="grammar">
+        <div class="game-art-wrap"><img src="assets/img/games/preposition-picnic.jpg?v=g1" alt="Preposition Picnic" loading="lazy"/></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Preposition Picnic</span><span class="text-[10px] font-bold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full w-fit">Padrões</span></div>
+      </button>
+    </div>
+
+    <div id="games-empty" class="hidden mt-5 lg-cartao px-6 py-10 text-center">
+      <div class="text-5xl" aria-hidden="true">🔎</div>
+      <h3 class="font-headline text-xl font-black text-white mt-3">Nenhum jogo encontrado</h3>
+      <p class="text-slate-300 text-sm mt-2">Tente outro nome ou volte a mostrar todas as missões.</p>
+      <button id="clear-game-search" type="button" class="mt-5 lg-botao lg-rosa !px-6 !py-3 text-sm">Limpar busca</button>
+    </div>
+  </section>
+
+  <!-- Trophy Room Section (3D Collectible Medals + Progress + Detail Modal) -->
+  <section class="pt-8 pb-6 space-y-5" id="trophies">
+    <div class="lg-cartao p-5 sm:p-6 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-black uppercase tracking-[.18em] text-amber-300">✨ Sala de Conquistas 3D</span>
+          <h2 class="font-headline text-2xl sm:text-3xl font-black text-white mt-0.5">🏅 Minhas medalhas</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Toque em qualquer medalha para ver como desbloquear ou ir direto ao desafio!</p>
+        </div>
+        <div class="flex flex-col items-end gap-1.5">
+          <span id="badge-progress-pill" class="px-3.5 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-black text-xs sm:text-sm">0 / 40 conquistadas</span>
+          <div class="flex flex-wrap gap-1.5" id="badge-filter-bar">
+            <button type="button" class="medal-filter-btn active" data-bfilter="all">Todas (40)</button>
+            <button type="button" class="medal-filter-btn" data-bfilter="unlocked">✅ Conquistadas</button>
+            <button type="button" class="medal-filter-btn" data-bfilter="locked">🔒 Bloqueadas</button>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5" id="badge-cat-bar">
+        <button type="button" class="medal-filter-btn medal-cat-btn active" data-bcat="all">✨ Todas Categorias</button>
+        <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="games">🎮 Jogos (17)</button>
+        <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="rank">🏆 Ranking &amp; XP (7)</button>
+        <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="streak">🔥 Sequência (5)</button>
+        <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="study">🎓 Estudos &amp; Extras (11)</button>
+      </div>
+      <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+        <div id="badge-progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-pink-500 to-emerald-400 transition-all duration-500" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div id="badge-vault" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4"></div>
+  </section>
+
+  <!-- Medal Detail Modal -->
+  <div id="badge-modal" class="hidden fixed inset-0 z-[130] bg-black/75 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target===this) closeBadgeModal()">
+    <div class="lg-cartao rounded-[2rem] border border-white/20 w-full max-w-sm p-6 text-center flex flex-col items-center gap-4 shadow-2xl">
+      <div id="bm-art-box" class="w-36 h-36 rounded-2xl overflow-hidden border-2 border-amber-300/60 shadow-2xl bg-slate-950/70">
+        <img id="bm-img" src="" alt="" class="w-full h-full object-cover object-center"/>
+      </div>
+      <div class="space-y-1">
+        <span id="bm-rarity" class="inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full"></span>
+        <h3 id="bm-title" class="font-headline text-2xl font-black text-white"></h3>
+        <p id="bm-en" class="text-xs font-bold text-slate-400"></p>
+      </div>
+      <p id="bm-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed bg-white/5 border border-white/10 rounded-2xl px-4 py-3 w-full"></p>
+      <div class="flex flex-wrap justify-center gap-2.5 w-full pt-1">
+        <a id="bm-go" href="#" class="lg-botao lg-rosa flex-1 text-xs sm:text-sm no-underline">▶ Ir conquistar →</a>
+        <button type="button" onclick="closeBadgeModal()" class="lg-botao lg-claro !px-5 text-xs sm:text-sm">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
 <div id="footer-placeholder"></div>
 <div id="mobile-nav-placeholder"></div>
-</main>
+
 <!-- FAB: Return to Top -->
-<!-- No celular sobe acima do menu de baixo (82 px): em bottom-8 ele cobria o "Mais". -->
-<button onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Voltar ao topo" class="fixed bottom-24 right-4 md:bottom-8 md:right-8 bg-pink-brand text-white w-14 h-14 md:w-16 md:h-16 rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-50 shadow-pink-500/40">
-<span class="material-symbols-outlined text-3xl" data-icon="expand_less">expand_less</span>
+<button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Voltar ao topo" class="fixed bottom-24 right-4 md:bottom-8 md:right-8 bg-pink-brand text-white w-12 h-12 md:w-14 md:h-14 rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-50 shadow-pink-500/40">
+  <span class="material-symbols-outlined text-2xl md:text-3xl" data-icon="expand_less">expand_less</span>
 </button>
 
-<script src="capy-skins.js?v=skins1"></script>
+<script src="capy-skins.js?v=skins2"></script>
 <script src="auth-secure.js?v=cad1"></script>
-    <script src="store.js?v=st8"></script>
+<script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="levelup-overlay.js?v=land1"></script>
-<script src="badge-toast.js?v=c52d7db"></script>
-<script src="components.js?v=seg6"></script>
+<script src="levelup-overlay.js?v=yn1"></script>
+<script src="badge-toast.js?v=bt3"></script>
+<script src="components.js?v=seg9"></script>
 <script>
-    Components.mount('top-nav-placeholder', Components.renderTopNav('games'));
-    Components.mount('side-nav-placeholder', Components.renderSideNav('games'));
-    Components.mount('mobile-nav-placeholder', Components.renderMobileNav('games'));
-    Components.mount('footer-placeholder', Components.renderFooter());
+  Components.mount('top-nav-placeholder', Components.renderTopNav('games'));
+  Components.mount('side-nav-placeholder', Components.renderSideNav('games'));
+  Components.mount('mobile-nav-placeholder', Components.renderMobileNav('games'));
+  Components.mount('footer-placeholder', Components.renderFooter());
 
-    const BADGE_CATALOG = [
-        { id: 'tree_warden',    icon: 'eco',                         color: 'bg-emerald-500',  shadow: 'shadow-emerald-500/30', label: 'Tree Warden'   },
-        { id: 'fast_tracker',   icon: 'rocket_launch',               color: 'bg-pink-500',     shadow: 'shadow-pink-500/30',    label: 'Fast Tracker'  },
-        { id: 'explorer',       icon: 'style',                       color: 'bg-pink-500',     shadow: 'shadow-pink-500/30',    label: 'Card Explorer' },
-        { id: 'chat_master',    icon: 'chat_bubble',                 color: 'bg-emerald-500',  shadow: 'shadow-emerald-500/30', label: 'Chat Master'   },
-        { id: 'game_hero',      icon: 'sports_esports',              color: 'bg-pink-500',     shadow: 'shadow-pink-500/30',    label: 'Game Hero'     },
-        { id: 'forest_sage',    icon: 'auto_awesome',                color: 'bg-emerald-500',  shadow: 'shadow-emerald-500/30', label: 'Forest Sage'   },
-        { id: 'grammar_star',   icon: 'school',                      color: 'bg-cyan-500',     shadow: 'shadow-cyan-500/30',    label: 'Pattern Star'  },
-        { id: 'word_wizard',    icon: 'spellcheck',                  color: 'bg-violet-500',   shadow: 'shadow-violet-500/30',  label: 'Word Wizard'   },
-        { id: 'number_wizard',  icon: '123',                         color: 'bg-amber-500',    shadow: 'shadow-amber-500/30',   label: 'Number Wizard' },
-        { id: 'story_teller',   icon: 'menu_book',                   color: 'bg-rose-500',     shadow: 'shadow-rose-500/30',    label: 'Story Teller'  },
-        { id: 'week_warrior',   icon: 'local_fire_department',       color: 'bg-orange-500',   shadow: 'shadow-orange-500/30',  label: 'Week Warrior'  },
-        { id: 'fortnight_hero', icon: 'whatshot',                    color: 'bg-red-500',      shadow: 'shadow-red-500/30',     label: 'Fortnight Hero' },
-        { id: 'body_champ',     icon: 'directions_run',              color: 'bg-teal-500',     shadow: 'shadow-teal-500/30',    label: 'Body Champ'    },
-        { id: 'food_explorer',  icon: 'restaurant',                  color: 'bg-yellow-500',   shadow: 'shadow-yellow-500/30',  label: 'Food Explorer' },
-        { id: 'emotion_star',   icon: 'sentiment_very_satisfied',    color: 'bg-fuchsia-500',  shadow: 'shadow-fuchsia-500/30', label: 'Emotion Star'  },
-        { id: 'legend',         icon: 'emoji_events',                color: 'bg-yellow-400',   shadow: 'shadow-yellow-400/30',  label: 'Legend'        },
-    ];
+  const BADGE_CATALOG = [
+    // 🎮 Jogos (16)
+    { id: 'game_hero',      cat: 'games',  label: 'Herói dos Jogos',        en: 'Game Hero',        rarity: 'comum',    rarityText: 'Comum',    hint: 'Vença uma rodada completa no Word Match',              href: 'word_match_game.html' },
+    { id: 'fast_tracker',   cat: 'games',  label: 'Velocista',              en: 'Fast Tracker',     rarity: 'rara',     rarityText: 'Rara',     hint: 'Complete desafios rápidos no ritmo turbo',             href: 'rapid_translate_game.html' },
+    { id: 'forest_sage',    cat: 'games',  label: 'Sábio da Floresta',      en: 'Forest Sage',      rarity: 'rara',     rarityText: 'Rara',     hint: 'Complete o desafio do Forest Puzzle',                  href: 'forest_puzzle_game.html' },
+    { id: 'grammar_star',   cat: 'games',  label: 'Estrela dos Padrões',    en: 'Pattern Star',     rarity: 'rara',     rarityText: 'Rara',     hint: 'Acerte uma rodada no Sentence Builder',                href: 'sentence_builder_game.html' },
+    { id: 'word_wizard',    cat: 'games',  label: 'Mago das Palavras',      en: 'Word Wizard',      rarity: 'epica',    rarityText: 'Épica',    hint: 'Soletre tudo certo no Spelling Bee',                   href: 'spelling_bee_game.html' },
+    { id: 'number_wizard',  cat: 'games',  label: 'Mestre dos Números',     en: 'Number Wizard',    rarity: 'comum',    rarityText: 'Comum',    hint: 'Complete os desafios do Number Quest',                 href: 'number_quest.html' },
+    { id: 'body_champ',     cat: 'games',  label: 'Campeão em Movimento',   en: 'Body Champ',       rarity: 'comum',    rarityText: 'Comum',    hint: 'Domine vocabulário de partes do corpo',                href: 'word_match_game.html' },
+    { id: 'food_explorer',  cat: 'games',  label: 'Explorador Gourmet',     en: 'Food Explorer',    rarity: 'comum',    rarityText: 'Comum',    hint: 'Domine vocabulário de comidas e bebidas',              href: 'word_match_game.html' },
+    { id: 'emotion_star',   cat: 'games',  label: 'Estrela das Emoções',    en: 'Emotion Star',     rarity: 'rara',     rarityText: 'Rara',     hint: 'Domine palavras de sentimentos e emoções',             href: 'word_match_game.html' },
+    { id: 'party_star',     cat: 'games',  label: 'Alma da Festa',          en: 'Party Star',       rarity: 'rara',     rarityText: 'Rara',     hint: 'Jogue qualquer um dos Jogos em Grupo!',                href: 'stop_game.html' },
+    { id: 'mimic_star',     cat: 'games',  label: 'Mestre da Mímica',       en: 'Charades Star',    rarity: 'rara',     rarityText: 'Rara',     hint: 'Complete um turno no jogo Mímica em Inglês',           href: 'mimica_game.html' },
+    { id: 'stop_master',    cat: 'games',  label: 'Mestre do STOP',         en: 'STOP Master',      rarity: 'rara',     rarityText: 'Rara',     hint: 'Complete uma rodada animada no STOP da Capy',          href: 'stop_game.html' },
+    { id: 'potato_survivor',cat: 'games',  label: 'Sobrevivente da Batata', en: 'Potato Survivor',  rarity: 'rara',     rarityText: 'Rara',     hint: 'Sobreviva a uma rodada na Batata Quente',              href: 'hot_potato_game.html' },
+    { id: 'taboo_genius',   cat: 'games',  label: 'Gênio do Sem Dizer',     en: 'Taboo Genius',     rarity: 'epica',    rarityText: 'Épica',    hint: 'Jogue uma rodada no Sem Dizer (Taboo)',                href: 'sem_dizer_game.html' },
+    { id: 'spy_hunter',     cat: 'games',  label: 'Caçador de Impostor',    en: 'Spy Hunter',       rarity: 'epica',    rarityText: 'Épica',    hint: 'Complete uma investigação em O Impostor',              href: 'impostor_game.html' },
+    { id: 'trivia_champ',   cat: 'games',  label: 'Campeão do Trivia',      en: 'Trivia Champion',  rarity: 'epica',    rarityText: 'Épica',    hint: 'Responda desafios no Trivia Show em equipe',           href: 'trivia_show_game.html' },
+    { id: 'velha_pro',      cat: 'games',  label: 'Mestre da Velha',        en: 'Tic-Tac-Toe Pro',  rarity: 'comum',    rarityText: 'Comum',    hint: 'Finalize uma partida no Jogo da Velha 2P ou IA',       href: 'tictactoe_game.html' },
 
-    function updateUI() {
-        document.getElementById('stat-level-badge').textContent = 'Nível ' + Store.getLevel();
-        const unlocked = Store.state.badges;
-        document.getElementById('badge-vault').innerHTML = BADGE_CATALOG.map(b => {
-            if (unlocked.includes(b.id)) {
-                return `<div class="aspect-square bg-navy-light rounded-[2rem] shadow-2xl flex flex-col items-center justify-center p-6 hover:rotate-3 hover:scale-105 transition-all border border-white/10 cursor-default" title="${b.label}">
-                    <div class="w-24 h-24 mb-4 ${b.color} rounded-full flex items-center justify-center shadow-lg ${b.shadow} ring-4 ring-white/20">
-                        <span class="material-symbols-outlined text-white text-5xl" style="font-variation-settings: 'FILL' 1;">${b.icon}</span>
-                    </div>
-                    <span class="font-label text-sm font-bold text-white text-center">${b.label}</span>
-                    <span class="font-label text-xs text-emerald-400 mt-1">✅ Earned!</span>
-                </div>`;
-            } else {
-                return `<div class="aspect-square bg-white/3 rounded-[2rem] flex flex-col items-center justify-center p-6 opacity-40 hover:opacity-60 transition-opacity border border-dashed border-white/10 cursor-default" title="Locked — keep playing!">
-                    <div class="w-24 h-24 mb-4 bg-slate-800/60 rounded-full flex items-center justify-center border border-white/10">
-                        <span class="material-symbols-outlined text-slate-500 text-4xl">lock</span>
-                    </div>
-                    <span class="font-label text-sm font-bold text-slate-400 text-center">${b.label}</span>
-                    <span class="font-label text-xs text-slate-600 mt-1">🔒 Locked</span>
-                </div>`;
-            }
-        }).join('');
-    }
+    // 🏆 Ranking & XP (7)
+    { id: 'xp_500',         cat: 'rank',   label: 'Estrela 500 XP',         en: 'Rising Star',      rarity: 'comum',    rarityText: 'Comum',    hint: 'Acumule 500 XP estudando e jogando',                   href: 'leaderboard.html' },
+    { id: 'xp_2000',        cat: 'rank',   label: 'Mestre 2.000 XP',        en: 'XP Master',        rarity: 'epica',    rarityText: 'Épica',    hint: 'Acumule 2.000 XP na sua jornada!',                     href: 'leaderboard.html' },
+    { id: 'xp_5000',        cat: 'rank',   label: 'Lenda 5.000 XP',         en: '5K XP Legend',     rarity: 'epica',    rarityText: 'Épica',    hint: 'Acumule 5.000 XP e brilhe no ranking!',                href: 'leaderboard.html' },
+    { id: 'xp_10000',       cat: 'rank',   label: 'Titã 10.000 XP',         en: '10K XP Titan',     rarity: 'lendaria', rarityText: 'Lendária', hint: 'Alcance incríveis 10.000 XP acumulados!',              href: 'leaderboard.html' },
+    { id: 'rank_top10',     cat: 'rank',   label: 'Top 10 Global',          en: 'Top 10',           rarity: 'rara',     rarityText: 'Rara',     hint: 'Fique entre os 10 primeiros do Ranking Global',        href: 'leaderboard.html' },
+    { id: 'rank_podium',    cat: 'rank',   label: 'Pódio de Elite',         en: 'Top 3 Podium',     rarity: 'epica',    rarityText: 'Épica',    hint: 'Entre no Top 3 do Ranking Global!',                    href: 'leaderboard.html' },
+    { id: 'rank_champion',  cat: 'rank',   label: 'Campeão do Ranking',     en: 'Rank #1',          rarity: 'lendaria', rarityText: 'Lendária', hint: 'Alcance o 1º lugar no Ranking Global!',                href: 'leaderboard.html' },
 
-    // Auto-unlock Legend when all other badges are earned
-    function checkLegend() {
-        const others = BADGE_CATALOG.filter(b => b.id !== 'legend').map(b => b.id);
-        if (others.every(id => Store.state.badges.includes(id))) Store.unlockBadge('legend');
-    }
+    // 🔥 Sequência (5)
+    { id: 'streak_3',       cat: 'streak', label: 'Fogo de 3 Dias',         en: '3-Day Spark',      rarity: 'comum',    rarityText: 'Comum',    hint: 'Mantenha 3 dias seguidos de prática ativa',            href: 'learn.html' },
+    { id: 'week_warrior',   cat: 'streak', label: 'Guerreiro de 7 Dias',    en: 'Week Warrior',     rarity: 'rara',     rarityText: 'Rara',     hint: 'Mantenha 7 dias seguidos de prática ativa',            href: 'learn.html' },
+    { id: 'fortnight_hero', cat: 'streak', label: 'Herói de 14 Dias',       en: 'Fortnight Hero',   rarity: 'epica',    rarityText: 'Épica',    hint: 'Mantenha 14 dias seguidos sem perder o ritmo',         href: 'learn.html' },
+    { id: 'legend',         cat: 'streak', label: 'Lenda da Capy',          en: 'Legend',           rarity: 'lendaria', rarityText: 'Lendária', hint: 'Chegue a 30 dias seguidos ou conquiste todas as medalhas!', href: 'progress.html' },
+    { id: 'streak_60',      cat: 'streak', label: 'Imortal de 60 Dias',     en: '60-Day Immortal',  rarity: 'lendaria', rarityText: 'Lendária', hint: 'Alcance a marca lendária de 60 dias seguidos!',        href: 'learn.html' },
 
-    updateUI();
-    checkLegend();
-    document.addEventListener('stateChanged', () => { updateUI(); checkLegend(); });
+    // 🎓 Estudos & Extras (11)
+    { id: 'tree_warden',    cat: 'study',  label: 'Guardião da Floresta',   en: 'Tree Warden',      rarity: 'comum',    rarityText: 'Comum',    hint: 'Domine as palavras da floresta na trilha',             href: 'learn.html' },
+    { id: 'explorer',       cat: 'study',  label: 'Explorador de Cartas',   en: 'Card Explorer',    rarity: 'comum',    rarityText: 'Comum',    hint: 'Complete um baralho inteiro de Flashcards',            href: '2_Flashcard_Journey_Expedition_Edition.html' },
+    { id: 'chat_master',    cat: 'study',  label: 'Mestre da Conversa',     en: 'Chat Master',      rarity: 'rara',     rarityText: 'Rara',     hint: 'Pratique conversação real com a Yara',                 href: 'ai_chat.html' },
+    { id: 'story_teller',   cat: 'study',  label: 'Contador de Histórias',  en: 'Story Teller',     rarity: 'rara',     rarityText: 'Rara',     hint: 'Crie e leia uma aventura no Story Time',               href: 'story_time.html' },
+    { id: 'bookworm',       cat: 'study',  label: 'Devorador de Histórias', en: 'Bookworm',         rarity: 'rara',     rarityText: 'Rara',     hint: 'Complete uma leitura com quiz no Reading Room',        href: 'reading_room.html' },
+    { id: 'polyglot',       cat: 'study',  label: 'Poliglota Capy',         en: 'Capy Polyglot',    rarity: 'epica',    rarityText: 'Épica',    hint: 'Crie uma história em Francês, Espanhol ou outro idioma', href: 'story_time.html' },
+    { id: 'music_lover',    cat: 'study',  label: 'Alma Musical',           en: 'Music Lover',      rarity: 'comum',    rarityText: 'Comum',    hint: 'Estude uma música no Music Lab da Yara',               href: 'music_lab.html' },
+    { id: 'pronun_ace',     cat: 'study',  label: 'Voz de Ouro',            en: 'Pronunciation Ace',rarity: 'rara',     rarityText: 'Rara',     hint: 'Conclua uma sessão no treino de Pronúncia',            href: 'pronun_practice.html' },
+    { id: 'agro_pro',       cat: 'study',  label: 'Mestre do Agro',         en: 'Agro Pro',         rarity: 'epica',    rarityText: 'Épica',    hint: 'Explore o curso ou prova do Agro English',             href: 'classes_agro.html' },
+    { id: 'skin_collector', cat: 'study',  label: 'Estilista da Yara',      en: 'Capy Stylist',     rarity: 'epica',    rarityText: 'Épica',    hint: 'Personalize sua Capivara na Boutique da Yara',         href: 'shop.html' },
+    { id: 'early_bird',     cat: 'study',  label: 'Explorador Dedicado',    en: 'Dedicated Learner',rarity: 'comum',    rarityText: 'Comum',    hint: 'Pratique bem cedo (antes das 9h) ou à noite (após 21h)', href: 'learn.html' }
+  ];
 
-    // Daily recommendation, surprise game and catalog search
-    const gameTiles = [...document.querySelectorAll('#games-grid > button')];
-    const dailyIndex = Math.floor(Date.now() / 86400000) % gameTiles.length;
-    const dailyTile = gameTiles[dailyIndex];
-    const dailyTitle = dailyTile.querySelector('.font-label.font-bold')?.textContent.trim() || 'Jogo da Yara';
-    document.getElementById('daily-mission-title').textContent = `Missão de hoje: ${dailyTitle}`;
-    document.getElementById('daily-mission-copy').textContent = 'Complete uma partida, ganhe XP e mantenha sua sequência ativa.';
-    document.getElementById('daily-mission-btn').addEventListener('click', () => dailyTile.click());
-    document.getElementById('surprise-game-btn').addEventListener('click', () => {
-        const visible = gameTiles.filter(tile => tile.style.display !== 'none');
-        (visible[Math.floor(Math.random() * visible.length)] || gameTiles[0]).click();
+  const RARITY_STYLES = {
+    comum:    'bg-emerald-400/20 text-emerald-200 border border-emerald-300/35',
+    rara:     'bg-pink-500/20 text-pink-200 border border-pink-400/35',
+    epica:    'bg-violet-500/25 text-violet-200 border border-violet-400/40',
+    lendaria: 'bg-amber-400/25 text-amber-200 border border-amber-300/50'
+  };
+
+  let badgeFilter = 'all';
+  let badgeCategory = 'all';
+
+  function openBadgeModal(id) {
+    const b = BADGE_CATALOG.find(x => x.id === id);
+    if (!b) return;
+    const isUnlocked = (Store.state.badges || []).includes(b.id);
+    const img = document.getElementById('bm-img');
+    img.src = `assets/img/badges/${b.id}.jpg?v=b1`;
+    img.alt = b.label;
+    img.style.filter = isUnlocked ? '' : 'grayscale(0.6) brightness(0.75)';
+    const rar = document.getElementById('bm-rarity');
+    rar.className = `inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full ${RARITY_STYLES[b.rarity]}`;
+    rar.textContent = `${b.rarityText} · ${isUnlocked ? '✅ Conquistada' : '🔒 Bloqueada'}`;
+    document.getElementById('bm-title').textContent = b.label;
+    document.getElementById('bm-en').textContent = b.en;
+    document.getElementById('bm-desc').textContent = isUnlocked
+      ? `🎉 Você já conquistou esta medalha! (${b.hint})`
+      : `🎯 Como conquistar: ${b.hint}`;
+    const go = document.getElementById('bm-go');
+    go.href = b.href;
+    go.textContent = isUnlocked ? '▶ Praticar de novo' : '▶ Ir conquistar →';
+    document.getElementById('badge-modal').classList.remove('hidden');
+  }
+
+  function closeBadgeModal() {
+    document.getElementById('badge-modal').classList.add('hidden');
+  }
+
+  function updateUI() {
+    document.getElementById('stat-level-badge').textContent = 'Nível ' + Store.getLevel();
+    const unlocked = Store.state.badges || [];
+    const earnedCount = BADGE_CATALOG.filter(b => unlocked.includes(b.id)).length;
+    const pct = Math.round((earnedCount / BADGE_CATALOG.length) * 100);
+    document.getElementById('badge-progress-pill').textContent = `${earnedCount} / ${BADGE_CATALOG.length} conquistadas`;
+    document.getElementById('badge-progress-bar').style.width = `${pct}%`;
+
+    const visibleBadges = BADGE_CATALOG.filter(b => {
+      if (badgeCategory !== 'all' && b.cat !== badgeCategory) return false;
+      const has = unlocked.includes(b.id);
+      if (badgeFilter === 'unlocked') return has;
+      if (badgeFilter === 'locked') return !has;
+      return true;
     });
 
-    let selectedCategory = 'all';
-    function applyGameFilters() {
-        const query = document.getElementById('game-search').value.toLocaleLowerCase('pt-BR').trim();
-        let visible = 0;
-        gameTiles.forEach(tile => {
-            const matchesCategory = selectedCategory === 'all' || tile.dataset.category === selectedCategory;
-            const matchesQuery = !query || tile.textContent.toLocaleLowerCase('pt-BR').includes(query);
-            const show = matchesCategory && matchesQuery;
-            tile.style.display = show ? '' : 'none';
-            if (show) visible++;
-        });
-        document.getElementById('visible-game-count').textContent = `${visible} ${visible === 1 ? 'jogo' : 'jogos'}`;
-        document.getElementById('games-empty').classList.toggle('hidden', visible !== 0);
+    const vault = document.getElementById('badge-vault');
+    if (!visibleBadges.length) {
+      vault.innerHTML = `<div class="col-span-full lg-cartao p-8 text-center text-sm text-slate-300">
+        ${badgeFilter === 'unlocked' ? 'Nenhuma medalha conquistada nesta categoria ainda — escolha um desafio e desbloqueie a sua! 🚀' : '🎉 Incrível! Você já desbloqueou todas as medalhas desta categoria!'}
+      </div>`;
+      return;
     }
 
-    // Category filter
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            selectedCategory = btn.dataset.filter;
-            applyGameFilters();
-        });
+    vault.innerHTML = visibleBadges.map(b => {
+      const has = unlocked.includes(b.id);
+      const foil = has && (b.rarity === 'epica' || b.rarity === 'lendaria') ? 'holo-foil' : '';
+      return `<button type="button" onclick="openBadgeModal('${b.id}')" class="medal-card rarity-${b.rarity} ${has ? 'is-unlocked' : 'is-locked'} group rounded-2xl p-2.5 flex flex-col gap-2 text-left cursor-pointer w-full">
+        <div class="medal-art-wrap ${foil}">
+          <img src="assets/img/badges/${b.id}.jpg?v=b1" alt="${b.label}" loading="lazy"/>
+          <span class="absolute top-1.5 left-1.5 text-[9px] font-black uppercase px-2 py-0.5 rounded-full backdrop-blur-md ${RARITY_STYLES[b.rarity]}">${b.rarityText}</span>
+          ${has
+            ? '<span class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-emerald-400 text-slate-950 font-black text-xs grid place-items-center shadow">✓</span>'
+            : '<span class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-950/80 border border-white/20 text-slate-200 text-xs grid place-items-center">🔒</span>'
+          }
+        </div>
+        <div class="px-1 pb-0.5 flex flex-col gap-0.5">
+          <span class="font-label text-xs sm:text-sm font-extrabold text-white leading-tight line-clamp-2">${b.label}</span>
+          <span class="font-label text-[10px] font-bold ${has ? 'text-emerald-300' : 'text-slate-400'} truncate">${has ? '✅ Conquistada' : b.hint}</span>
+        </div>
+      </button>`;
+    }).join('');
+  }
+
+  document.querySelectorAll('#badge-filter-bar .medal-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#badge-filter-bar .medal-filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      badgeFilter = btn.dataset.bfilter;
+      updateUI();
     });
-    document.getElementById('game-search').addEventListener('input', applyGameFilters);
-    document.getElementById('clear-game-search').addEventListener('click', () => {
-        document.getElementById('game-search').value = '';
-        selectedCategory = 'all';
-        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.filter === 'all'));
-        applyGameFilters();
-        document.getElementById('game-search').focus();
+  });
+
+  document.querySelectorAll('.medal-cat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.medal-cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      badgeCategory = btn.dataset.bcat;
+      updateUI();
     });
+  });
+
+  function autoCheckMilestoneBadges() {
+    if (!window.Store || typeof Store.unlockBadge !== 'function') return;
+    const s = Store.state || {};
+    const xp = Number(s.xp || 0);
+    const streak = Number(s.streak || 0);
+    const has = new Set(s.badges || []);
+    if (streak >= 3  && !has.has('streak_3'))  Store.unlockBadge('streak_3');
+    if (streak >= 60 && !has.has('streak_60')) Store.unlockBadge('streak_60');
+    if (xp >= 500    && !has.has('xp_500'))    Store.unlockBadge('xp_500');
+    if (xp >= 2000   && !has.has('xp_2000'))   Store.unlockBadge('xp_2000');
+    if (xp >= 5000   && !has.has('xp_5000'))   Store.unlockBadge('xp_5000');
+    if (xp >= 10000  && !has.has('xp_10000'))  Store.unlockBadge('xp_10000');
+    const hr = new Date().getHours();
+    if ((hr < 9 || hr >= 21) && xp > 0 && !has.has('early_bird')) Store.unlockBadge('early_bird');
+    const tp = s.trailProgress || {};
+    if (Object.keys(tp).some(k => k.toLowerCase().includes('agro')) && !has.has('agro_pro')) Store.unlockBadge('agro_pro');
+  }
+
+  function checkLegend() {
+    const others = BADGE_CATALOG.filter(b => b.id !== 'legend').map(b => b.id);
+    if (others.every(id => (Store.state.badges || []).includes(id))) Store.unlockBadge('legend');
+  }
+
+  autoCheckMilestoneBadges();
+  updateUI();
+  checkLegend();
+  document.addEventListener('stateChanged', () => { updateUI(); checkLegend(); });
+
+  // Daily recommendation, surprise game and catalog search
+  const gameTiles = [...document.querySelectorAll('#games-grid > button')];
+  const dailyIndex = Math.floor(Date.now() / 86400000) % gameTiles.length;
+  const dailyTile = gameTiles[dailyIndex];
+  const dailyTitle = dailyTile.querySelector('.font-label.font-bold')?.textContent.trim() || 'Jogo da Yara';
+  const dailyImgSrc = dailyTile.querySelector('img')?.getAttribute('src');
+  document.getElementById('daily-mission-title').textContent = `Missão de hoje: ${dailyTitle}`;
+  document.getElementById('daily-mission-copy').textContent = 'Complete uma partida, ganhe XP e mantenha sua sequência ativa.';
+  if (dailyImgSrc) {
+    const dmImg = document.getElementById('daily-mission-img');
+    dmImg.src = dailyImgSrc;
+    dmImg.alt = dailyTitle;
+  }
+  document.getElementById('daily-mission-btn').addEventListener('click', () => dailyTile.click());
+  document.getElementById('surprise-game-btn').addEventListener('click', () => {
+    const visible = gameTiles.filter(tile => tile.style.display !== 'none');
+    (visible[Math.floor(Math.random() * visible.length)] || gameTiles[0]).click();
+  });
+
+  let selectedCategory = 'all';
+  function applyGameFilters() {
+    const query = document.getElementById('game-search').value.toLocaleLowerCase('pt-BR').trim();
+    let visible = 0;
+    gameTiles.forEach(tile => {
+      const cats = (tile.dataset.category || '').split(/\s+/).filter(Boolean);
+      const matchesCategory = selectedCategory === 'all' || cats.includes(selectedCategory);
+      const matchesQuery = !query || tile.textContent.toLocaleLowerCase('pt-BR').includes(query);
+      const show = matchesCategory && matchesQuery;
+      tile.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    document.getElementById('visible-game-count').textContent = `${visible} ${visible === 1 ? 'jogo' : 'jogos'}`;
+    document.getElementById('games-empty').classList.toggle('hidden', visible !== 0);
+  }
+
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedCategory = btn.dataset.filter;
+      applyGameFilters();
+    });
+  });
+  document.getElementById('game-search').addEventListener('input', applyGameFilters);
+  document.getElementById('clear-game-search').addEventListener('click', () => {
+    document.getElementById('game-search').value = '';
+    selectedCategory = 'all';
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.filter === 'all'));
+    applyGameFilters();
+    document.getElementById('game-search').focus();
+  });
 </script>
 </body></html>
