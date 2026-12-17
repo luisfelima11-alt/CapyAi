@@ -145,3 +145,23 @@ test('celular 390 px: sem rolagem lateral e Google visível sem rolar', async ({
   const caixa = await page.locator('#btn-google').boundingBox();
   expect(caixa.y + caixa.height).toBeLessThanOrEqual(844);
 });
+
+test('visitante: escondido na entrada e oferecido só quando o login falha', async ({ page }) => {
+  await dublarApi(page);
+  await page.route('**/api/auth/login', r => r.fulfill({ status: 401, json: { error: 'invalid_credentials' } }));
+  await page.goto(LOGIN);
+  await expect(page.locator('#btn-google')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Entrar como visitante/ })).toBeHidden();
+  await page.getByRole('button', { name: /Continuar com e-mail/ }).click();
+  await page.fill('#login-email', 'bia@example.test');
+  await page.fill('#login-password', 'senha-errada-123');
+  await page.locator('#form-login').getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.locator('#visitante')).toContainText('Não conseguiu entrar?');
+  await expect(page.getByRole('button', { name: /Entrar como visitante/ })).toBeVisible();
+});
+
+test('visitante: aparece quando a volta do Google dá erro', async ({ page }) => {
+  await dublarApi(page);
+  await page.goto(LOGIN + '?reason=oauth_falhou');
+  await expect(page.getByRole('button', { name: /Entrar como visitante/ })).toBeVisible();
+});

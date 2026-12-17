@@ -62,7 +62,7 @@ test('Listen: voltar para a aba depois de terminar não paga o XP de novo', asyn
     renderListen();
   });
   const antes = await xp(page);
-  await page.locator('#listen-opts button[onclick*="true"]').click();
+  await page.locator('#listen-opts button[data-certa="1"]').click();
   await expect(page.locator('#panel-listen')).toContainText('Listening Concluído!', { timeout: 5000 });
   const depoisDeTerminar = await xp(page);
   expect(depoisDeTerminar).toBe(antes + 4 * 5);
