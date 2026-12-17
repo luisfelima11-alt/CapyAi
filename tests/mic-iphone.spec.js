@@ -44,7 +44,12 @@ function mocks() {
 
 async function abrir(page, pagina, whisper) {
   const transcricoes = [];
-  await page.addInitScript(a => localStorage.setItem('capySession', JSON.stringify(a)), ALUNA);
+  // Sessão de aluna e teste de nível feito: sem isto a trilha manda para o
+  // teste de nível no meio do teste (como em trilha-dias.spec.js).
+  await page.addInitScript(a => {
+    localStorage.setItem('capySession', JSON.stringify(a));
+    localStorage.setItem('capyPlacementDone', '1');
+  }, ALUNA);
   await page.addInitScript(mocks);
   await page.route('**/api/**', route => {
     const url = new URL(route.request().url());
@@ -99,6 +104,8 @@ test('voz pausada pelo sistema (sem "ended") devolve a sessão para auto', async
 });
 
 test('trilha: áudio mudo (servidor devolve semVoz) mostra "Não ouvi sua voz", sem "Quase!" nem "Faltou:"', async ({ page }) => {
+  const navegou = [];
+  page.on('framenavigated', f => { if (f === page.mainFrame()) { navegou.push(f.url()); console.log('[mic-iphone] navegou para', f.url()); } });
   const transcricoes = await abrir(page, 'lessons.html?lesson=201', () => ({ text: '', semVoz: true }));
   await page.waitForFunction(() => typeof currentLesson !== 'undefined' && currentLesson && currentLesson.id === 201 && CUR_TTS_LANG === 'fr-FR', null, { timeout: 15000 });
   await page.evaluate(() => {
@@ -106,14 +113,16 @@ test('trilha: áudio mudo (servidor devolve semVoz) mostra "Não ouvi sua voz", 
     toggleMic("Au petit-déjeuner, je mange du pain avec du beurre.");
   });
   await page.waitForFunction(() => isListening === true && window.CapyMic.isRecording());
-  await page.waitForTimeout(600);
-  await page.evaluate(() => toggleMic("Au petit-déjeuner, je mange du pain avec du beurre."));
+  // Aqui o que se testa é a tela do "não ouvi", não a trava de toque duplo
+  // (que tem teste próprio abaixo): sem espera, nada da página corre no meio.
+  await page.evaluate(() => { CapyMic.MIN_MS = 0; toggleMic("Au petit-déjeuner, je mange du pain avec du beurre."); });
   const fb = page.locator('#speak-feedback');
   await expect(fb).toContainText('Não ouvi sua voz');
   await expect(fb).not.toContainText('Quase');
   await expect(fb).not.toContainText('Faltou');
   expect(transcricoes).toEqual(['fr']);
   expect(await page.evaluate(() => navigator.audioSession.type)).toBe('auto');
+  expect(navegou.filter(u => !u.includes('lessons.html'))).toEqual([]);
 });
 
 test('toque duplo sem querer (menos de 0,35s) não vai ao servidor nem gasta cota', async ({ page }) => {
