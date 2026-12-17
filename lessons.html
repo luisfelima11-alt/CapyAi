@@ -373,7 +373,7 @@
 <script src="memory.js?v=mem2"></script>
 <script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="components.js?v=seg9"></script>
+<script src="components.js?v=mic1"></script>
 <script src="celebration.js?v=cel3"></script>
 <script src="yara-widget.js?v=yw12"></script>
 <script>
@@ -2639,7 +2639,10 @@ async function toggleMic(phrase) {
     const lang = _lessonLanguage();
     const { text, empty, error } = await CapyMic.stopAndTranscribe({ lang });
     if (turn !== englishSpeechTurn) return; // resposta tardia de uma tentativa pulada
-    if (empty)  { showSpeakFeedback(false, '(nada foi ouvido)', phrase); return; }
+    // Nada de fala (áudio mudo, toque duplo, frase inventada cortada no
+    // servidor): pede de novo, sem "Quase!", sem "Faltou:" e sem marcar
+    // palavra fraca. Antes isto caía no caminho de erro de pronúncia.
+    if (empty)  { showSpeakError('Não ouvi sua voz. Toque no microfone, fale a frase e toque de novo para enviar.', phrase); return; }
     // Falha TÉCNICA (limite diário, rede, etc.) — nunca compara isto com a
     // frase-alvo. Antes, o texto do erro entrava em showSpeakFeedback como se
     // fosse a fala do aluno, e o CapyFala comparava "Erro ao processar áudio"

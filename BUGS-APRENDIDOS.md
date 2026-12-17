@@ -1,5 +1,41 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-17 — Microfone da trilha no iPhone: fala certa, "Você disse: Sous-titres réalisés para la communauté d'Amara.org"
+
+**Sintoma (produção):** o Luis, no iPhone, na fala da trilha de francês (frase 2/8). Falava certo e levava
+"Quase! Tente novamente", com "Você disse: Sous-titres réalisés para la communauté d'Amara.org" e
+"Faltou:" com todas as palavras. Log da Vercel: `POST /api/transcribe 200`, nenhum erro.
+
+**Causa raiz:** duas camadas.
+1. O áudio chegava **mudo**. O `CapyAudio` (`components.js`) põe `navigator.audioSession.type = 'playback'`
+   para a voz do "Ouvir exemplo" tocar com a chave de silencioso, e só volta a `'auto'` no `ended`/`error`.
+   No iOS a sessão `playback` não grava. Quem tocava o exemplo e logo o microfone (voz ainda tocando, ou
+   pausada pelo sistema, que dispara `pause` e nunca `ended`) gravava silêncio. Também valia ao contrário:
+   o `CapyTTS` terminava o fetch depois do toque no mic e trocava a sessão para `playback` no meio da gravação.
+   (Inferido do código e do sintoma; não reproduzido num iPhone de verdade.)
+2. Com silêncio, o Whisper não devolve vazio: inventa crédito de legenda de vídeo. O servidor repassava o
+   texto, e a trilha o comparava com a frase-alvo como se fosse a fala do aluno.
+
+**Correção:** `CapyMic.start` para a voz (`CapyAudio.stop`) e grava com a sessão em `play-and-record`,
+devolvendo `auto` no fim; `CapyAudio.prepare` não troca para `playback` enquanto grava; `pause` também
+solta a sessão. O `/api/transcribe` pede `verbose_json`, corta trecho que o próprio Whisper marca como
+silêncio (`no_speech_prob > 0.6` e `avg_logprob < -1`) e créditos de legenda conhecidos (Amara.org etc.),
+e devolve `{ text: '', semVoz: true }`. O `CapyMic` trata isso (e gravação de menos de 0,35s) como
+`empty`, e a trilha mostra "Não ouvi sua voz", sem "Quase!", sem "Faltou:" e sem marcar palavra fraca.
+O log da rota agora mostra `bytes`, `mime`, `segundos` e `semVoz` (nunca o texto falado).
+
+**Como pegar isso de novo:**
+```bash
+node --test tests/fala-sem-voz.test.js
+npx playwright test tests/mic-iphone.spec.js
+# no log da Vercel: muitos "[transcribe] ... semVoz:true" do mesmo aparelho = mic gravando mudo de novo
+```
+
+**Regra:** quem abre o microfone devolve a sessão de áudio para gravação; voz nunca troca a sessão no meio
+de uma gravação. E texto do Whisper nunca é tratado como fala sem passar pelo filtro de silêncio.
+
+---
+
 ## 2026-12-12 — Conta Super via "Limite diário do plano grátis atingido. Assine Pro" na fala da aula
 
 **Sintoma (produção):** o Luis (plano Super até 2036) fazia a aula 6 de francês no celular. Na 4ª fala, o
