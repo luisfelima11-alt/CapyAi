@@ -4,6 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Bem-vindo à Capy English! | Onboarding</title>
+<link rel="manifest" href="/manifest.json"/>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
@@ -11,6 +12,7 @@
   * { font-family: 'Plus Jakarta Sans', sans-serif; }
   .option-card { transition: all .2s ease; border: 2px solid transparent; }
   .option-card.selected { border-color: #10b981; background: #ecfdf5; transform: scale(1.03); }
+  #step-5 .time-btn.selected { background: #064e3b; }
   .option-card.selected .check { display: flex !important; }
   .step { display: none; }
   .step.active { display: block; }
@@ -314,6 +316,21 @@
               <div class="check hidden w-6 h-6 rounded-full bg-emerald-500 items-center justify-center text-white text-sm font-black">✓</div>
             </button>
           </div>
+          <section id="daily-reminder" hidden aria-label="Lembrete de prática"
+                   class="mt-4 rounded-[1.5rem] bg-white/10 p-5 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
+            <div class="flex items-start gap-3">
+              <span class="text-2xl leading-none" aria-hidden="true">🔔</span>
+              <div class="flex-1 min-w-0">
+                <p class="text-[11px] font-extrabold uppercase tracking-[0.08em] text-emerald-300">Opcional</p>
+                <h3 class="mt-0.5 font-extrabold text-white">Quer um lembrete para praticar?</h3>
+                <p id="reminder-status" role="status" class="mt-1 text-sm leading-relaxed text-white/70">É opcional. Você pode continuar sem ativar.</p>
+              </div>
+            </div>
+            <div id="reminder-actions" hidden class="mt-4 flex flex-col gap-1">
+              <button type="button" id="reminder-enable" class="w-full rounded-full bg-white py-3 text-sm font-extrabold text-navy transition-transform hover:bg-emerald-50 active:scale-[0.98]">Ativar lembretes</button>
+              <button type="button" id="reminder-later" class="w-full rounded-full py-2.5 text-sm font-bold text-white/80 hover:text-white">Agora não</button>
+            </div>
+          </section>
         </div>
       </div>
 
@@ -389,12 +406,92 @@ document.querySelectorAll('.interest-btn').forEach(btn => {
 });
 
 // ── Single-select: time ───────────────────────────────────────
+// Só no primeiro cadastro. A navegação e o salvamento não dependem do push.
+function offerReminder() {
+  const card = document.getElementById('daily-reminder');
+  if (window.CAPY_EDITANDO || !card.hidden) return;
+  card.hidden = false;
+  const status = document.getElementById('reminder-status');
+  const actions = document.getElementById('reminder-actions');
+  const later = 'Você pode ativar depois em Ajustes → Lembrete diário.';
+  const blocked = 'Notificações bloqueadas. Você pode liberá-las nos ajustes do navegador.';
+  const failed = 'Não foi possível confirmar a ativação. ' + later;
+  const timeout = setTimeout(() => { status.textContent = failed; }, 8000);
+
+  // Carrega a mesma implementação de Ajustes apenas na última etapa.
+  const script = document.createElement('script');
+  script.src = 'components.js?v=seg6';
+  script.onerror = () => { clearTimeout(timeout); status.textContent = failed; };
+  script.onload = async () => {
+    try {
+      if (CapyPush.optOut() || !CapyPush.podePedir()) {
+        status.textContent = later;
+        return;
+      }
+      if (CapyPush.ehIOS() && !CapyPush.standalone()) {
+        status.textContent = 'No Safari, toque em Compartilhar → Adicionar à Tela de Início. Abra o Capy pelo ícone e ative os lembretes em Ajustes → Lembrete diário.';
+        return;
+      }
+      if (!window.Notification || !window.PushManager || !navigator.serviceWorker) {
+        status.textContent = 'Este navegador não aceita notificações. Você pode continuar normalmente.';
+        return;
+      }
+      if (Notification.permission === 'denied') {
+        status.textContent = blocked;
+        return;
+      }
+      if (!navigator.onLine) {
+        status.textContent = 'Sem conexão para ativar agora. ' + later;
+        return;
+      }
+      CapyPWA.init();
+      // ligar() sozinho não garante que subscribePush() funcionou.
+      async function activeHere() {
+        const ctx = await CapyPush.contexto();
+        if (CapyPush.estado(ctx) !== 'ligado') return false;
+        const sub = await CapyPush.subDoNavegador();
+        return sub && sub.endpoint === Store.state.pushSub?.endpoint;
+      }
+      const active = 'Notificações ativadas neste dispositivo.';
+      if (await activeHere()) {
+        status.textContent = active;
+        return;
+      }
+      status.textContent = 'Receba uma notificação para lembrar de praticar inglês.';
+      actions.hidden = false;
+      document.getElementById('reminder-later').onclick = () => {
+        actions.hidden = true;
+        status.textContent = later;
+        CapyPush._registrar('adiou');
+      };
+      document.getElementById('reminder-enable').onclick = async () => {
+        actions.hidden = true;
+        status.textContent = 'Ativando… Você já pode continuar.';
+        const timer = setTimeout(() => { status.textContent = failed; }, 15000);
+        try {
+          // Sem await antes de ligar(): preserva o gesto exigido pelo iOS.
+          const result = await CapyPush.ligar();
+          if (result === 'negado') {
+            status.textContent = Notification.permission === 'denied' ? blocked : later;
+          } else {
+            status.textContent = result === 'ligado' && await activeHere() ? active : failed;
+          }
+        } catch { status.textContent = failed; }
+        finally { clearTimeout(timer); }
+      };
+    } catch { status.textContent = failed; }
+    finally { clearTimeout(timeout); }
+  };
+  document.head.appendChild(script);
+}
+
 document.querySelectorAll('.time-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
     btn.classList.add('selected');
     profile.minutes = parseInt(btn.dataset.value);
     document.getElementById('btn-save').disabled = false;
+    offerReminder();
   });
 });
 
