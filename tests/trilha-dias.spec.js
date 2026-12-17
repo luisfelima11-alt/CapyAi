@@ -113,12 +113,12 @@ for (const [pagina, prefixo, id] of [
   });
 }
 
-// Dia 2 (Game) em inglês: o jogo é montado com o vocabulário da lição (speed,
+// Dia 2 (Game) em inglês nas aulas sem typingCloze: jogo de vocabulário (speed,
 // scramble ou typing, pelo id). Ao terminar o jogo, o aluno precisa conseguir
 // seguir e fechar o dia.
 test('Dia 2 em inglês: terminar o jogo da lição fecha o dia', async ({ page }) => {
   await preparar(page);
-  await page.goto('/lessons.html?lesson=3&mini=2&guided=1');   // 3 % 3 = 0 → speed
+  await page.goto('/lessons.html?lesson=6&mini=2&guided=1');   // 6 % 3 = 0 → speed
   await expect(page.locator('#speed-opts')).toBeVisible();
   while (!(await page.evaluate(() => speedDone))) {
     const i = await page.evaluate(() => speedIdx);
@@ -128,7 +128,7 @@ test('Dia 2 em inglês: terminar o jogo da lição fecha o dia', async ({ page }
   await expect(page.locator('#panel-speed')).toContainText('Speed Round!');
   await page.locator('#guided-continue-banner button').click({ timeout: 5000 });
   await expect(page.locator('#guided-complete-overlay h2')).toHaveText(/Day 2 Complete/);
-  expect((await estado(page)).completedMinis).toEqual(['3_2']);
+  expect((await estado(page)).completedMinis).toEqual(['6_2']);
 });
 
 // Desafio da Yara (o chefe no fim de cada capítulo da trilha): o que o aluno
@@ -307,9 +307,45 @@ test('mapas da Trilha não mostram atalhos flutuantes; a lição mantém chat e 
   await expect(page.locator('#yw-board')).toHaveCount(1);
 });
 
+for (const id of [1, 2, 3]) {
+  test('Dia 2 da Aula ' + id + ': 20 frases por toque, sem teclado', async ({ page }) => {
+    const { typingCloze: frases, vocab } = require('../data/lessons/' + id + '.json');
+    expect(frases).toHaveLength(20);
+    expect(new Set(frases.map(f => f.answer.toLowerCase())).size).toBe(20);
+    for (const frase of frases) {
+      expect(frase.prompt.split('___')).toHaveLength(2);
+      expect(frase.cue.trim()).not.toBe('');
+      expect(frase.choices).toHaveLength(3);
+      expect(new Set(frase.choices).size).toBe(3);
+      expect(frase.choices).toContain(frase.answer);
+      expect(vocab.some(v => v.en.toLowerCase() === frase.answer.toLowerCase())).toBe(true);
+    }
+    const primeira = frases[0];
+    if (id === 1) expect(primeira).toMatchObject({
+      prompt: 'I need ___ water.', cue: 'Preciso de mais água.', answer: 'more',
+    });
+    await preparar(page);
+    await page.goto('/lessons.html?lesson=' + id + '&mini=2&guided=1');
+    const painel = page.locator('#panel-typing');
+    const opcoes = painel.getByRole('group', { name: 'Opções de resposta' });
+    await expect(painel.getByText(primeira.prompt, { exact: true })).toBeVisible();
+    await expect(painel.getByText(primeira.cue, { exact: true })).toBeVisible();
+    await expect(opcoes.getByRole('button')).toHaveCount(3);
+    await expect(painel.getByRole('textbox')).toHaveCount(0);
+    const errada = primeira.choices.find(c => c !== primeira.answer);
+    await opcoes.getByRole('button', { name: errada, exact: true }).click();
+    await expect(painel.locator('#type-cloze-feedback')).toHaveText('Tente outra opção.');
+    expect(await page.evaluate(n => getLessonProgress(n).xpEarned, id)).toBe(0);
+    await opcoes.getByRole('button', { name: primeira.answer, exact: true }).click();
+    await expect(painel.locator('#type-cloze-feedback')).toHaveText(primeira.prompt.replace('___', primeira.answer));
+    await expect(painel.getByText('2 / 20', { exact: true })).toBeVisible();
+    expect(await page.evaluate(n => getLessonProgress(n).xpEarned, id)).toBe(8);
+  });
+}
+
 test('Dia 2: o erro no Scramble não some antes da tentativa seguinte', async ({ page }) => {
   await preparar(page);
-  await page.goto('/lessons.html?lesson=1&mini=2&guided=1');
+  await page.goto('/lessons.html?lesson=4&mini=2&guided=1');
   const painel = page.locator('#panel-scramble');
   const dica = painel.getByRole('button', { name: /Hint/ });
   await dica.click();
@@ -325,7 +361,7 @@ test('Dia 2: o erro no Scramble não some antes da tentativa seguinte', async ({
 
 test('Dia 2: o Typing conta cada dica sem remontar o campo de resposta', async ({ page }) => {
   await preparar(page);
-  await page.goto('/lessons.html?lesson=2&mini=2&guided=1');
+  await page.goto('/lessons.html?lesson=5&mini=2&guided=1');
   const campo = page.locator('#type-input');
   const dica = page.locator('#panel-typing').getByRole('button', { name: /Hint/ });
   const contador = page.locator('#type-hint-count');
@@ -347,7 +383,7 @@ test('Dia 2: o Typing conta cada dica sem remontar o campo de resposta', async (
   await expect(campo).toBeFocused();
   await campo.fill(palavra);
   await campo.press('Enter');
-  expect(await page.evaluate(() => getLessonProgress(2).xpEarned)).toBe(4);
+  expect(await page.evaluate(() => getLessonProgress(5).xpEarned)).toBe(4);
 });
 
 test('Dia 3: depois do Builder, pular com o microfone recusado conclui só o dia, sem pontuar fala', async ({ page }) => {
