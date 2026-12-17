@@ -1520,6 +1520,7 @@ function finishQuiz() {
     if (typeof Store.activateStreak === 'function') Store.activateStreak();
     Store.completeActivity('reading_room');
     Store.completeActivity('story_time');
+    if (typeof Store.unlockBadge === 'function') Store.unlockBadge('bookworm');
   }
 
   updateHeaderBadges();

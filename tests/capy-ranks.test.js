@@ -28,8 +28,9 @@ test('marcos de sequência não inferem dias a partir de uma medalha legada', ()
 });
 
 test('prévia não inclui os retratos no catálogo que autoriza equipar', () => {
-  assert.equal(skins.items.length, 15);
+  assert.equal(skins.items.length, 27);
   assert.ok(skins.valid('capy-pizza'));
+  assert.ok(skins.valid('capy-gold'));
   for (const r of ranks.filter(r => r.image)) {
     assert.ok(!skins.valid(r.image));
     assert.ok(!skins.items.some(s => s.src === r.image));

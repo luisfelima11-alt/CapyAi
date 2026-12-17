@@ -1371,7 +1371,7 @@ function explodeBomb() {
   if (window.Store) {
     try {
       Store.addXP(12);
-      Store.completeActivity('games');
+      Store.completeActivity('games'); if (typeof Store.unlockBadge === 'function') { Store.unlockBadge('party_star'); Store.unlockBadge('potato_survivor'); }
       if (typeof Store.activateStreak === 'function') Store.activateStreak();
     } catch (_) {}
   }

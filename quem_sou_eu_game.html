@@ -473,7 +473,7 @@ function endTurn() {
   if (window.Store) {
     try {
       Store.addXP(10 + hits * 2);
-      Store.completeActivity('games');
+      Store.completeActivity('games'); if (typeof Store.unlockBadge === 'function') Store.unlockBadge('party_star');
       if (typeof Store.activateStreak === 'function') Store.activateStreak();
     } catch (_) {}
   }

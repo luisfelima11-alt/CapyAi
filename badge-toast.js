@@ -25,8 +25,32 @@
         body_champ:     { icon: 'directions_run',           color: '#06b6d4', label: 'Body Champ',      msg: 'You know every body part! 💪' },
         food_explorer:  { icon: 'restaurant',               color: '#f97316', label: 'Food Explorer',   msg: 'You know all the yummy words! 🍕' },
         emotion_star:   { icon: 'sentiment_very_satisfied', color: '#8b5cf6', label: 'Emotion Star',    msg: 'You can name every feeling! 😊' },
-        fortnight_hero: { icon: 'whatshot',                 color: '#ef4444', label: 'Fortnight Hero',  msg: '14 days straight! You\'re on fire! 🔥' },
-        legend:         { icon: 'emoji_events',             color: '#f59e0b', label: 'Legend',          msg: '30-day streak! You are legendary! 👑' },
+        fortnight_hero: { icon: 'whatshot',                 color: '#ef4444', label: 'Herói de 14 Dias',   msg: '14 dias seguidos! Você está pegando fogo! 🔥' },
+        legend:         { icon: 'emoji_events',             color: '#f59e0b', label: 'Lenda da Capy',      msg: '30 dias seguidos! Você é lendário! 👑' },
+        rank_champion:  { icon: 'workspace_premium',        color: '#fbbf24', label: 'Campeão #1',         msg: 'Você conquistou o 1º lugar no Ranking! 👑' },
+        rank_podium:    { icon: 'military_tech',            color: '#a855f7', label: 'Pódio de Elite',     msg: 'Você entrou no Top 3 do Ranking! 🥇' },
+        rank_top10:     { icon: 'stars',                    color: '#38bdf8', label: 'Top 10 Global',      msg: 'Você está entre os 10 melhores! 🔥' },
+        xp_500:         { icon: 'bolt',                     color: '#10b981', label: 'Estrela 500 XP',     msg: '500 XP acumulados! Rumo ao topo! ⭐' },
+        xp_2000:        { icon: 'diamond',                  color: '#c084fc', label: 'Mestre 2.000 XP',    msg: '2.000 XP! Domínio impressionante! 💎' },
+        party_star:     { icon: 'celebration',              color: '#ec4899', label: 'Alma da Festa',        msg: 'Partida épica nos Jogos em Grupo! 🎉' },
+        mimic_star:     { icon: 'theater_comedy',           color: '#f43f5e', label: 'Mestre da Mímica',     msg: 'Atuação digna de Oscar na Mímica! 🎭' },
+        skin_collector: { icon: 'checkroom',                color: '#f472b6', label: 'Estilista da Yara',    msg: 'Nova Capivara equipada no guarda-roupa! 🐾' },
+        stop_master:    { icon: 'casino',                   color: '#f59e0b', label: 'Mestre do STOP',       msg: 'Rodada rápida e certeira no STOP! 🎡' },
+        potato_survivor:{ icon: 'local_fire_department',    color: '#ef4444', label: 'Sobrevivente da Batata', msg: 'Escapou antes da batata explodir! 🥔💥' },
+        taboo_genius:   { icon: 'mic',                      color: '#38bdf8', label: 'Gênio do Sem Dizer',   msg: 'Explicou sem cair nas palavras proibidas! 🎙️' },
+        spy_hunter:     { icon: 'search',                   color: '#a855f7', label: 'Caçador de Impostor',  msg: 'Investigação afiada no jogo O Impostor! 🕵️' },
+        trivia_champ:   { icon: 'quiz',                     color: '#fbbf24', label: 'Campeão do Trivia',    msg: 'Show de conhecimento no Trivia Show! ⚡' },
+        velha_pro:      { icon: 'grid_3x3',                 color: '#ec4899', label: 'Mestre da Velha',      msg: 'Vitória estratégica no Jogo da Velha! ❌⭕' },
+        streak_3:       { icon: 'local_fire_department',    color: '#fb923c', label: 'Fogo de 3 Dias',       msg: '3 dias seguidos! O ritmo começou! 🔥' },
+        streak_60:      { icon: 'whatshot',                 color: '#fbbf24', label: 'Imortal de 60 Dias',   msg: '60 dias seguidos! Disciplina lendária! 👑' },
+        xp_5000:        { icon: 'diamond',                  color: '#38bdf8', label: 'Lenda 5.000 XP',       msg: '5.000 XP acumulados! Elite da Capy! 💎' },
+        xp_10000:       { icon: 'workspace_premium',        color: '#fbbf24', label: 'Titã 10.000 XP',       msg: '10.000 XP! Você atingiu o topo absoluto! 👑' },
+        polyglot:       { icon: 'public',                   color: '#10b981', label: 'Poliglota Capy',       msg: 'Explorou idiomas além do inglês! 🌍' },
+        bookworm:       { icon: 'menu_book',                color: '#8b5cf6', label: 'Devorador de Histórias', msg: 'Leitura completa no Reading Room! 📚' },
+        music_lover:    { icon: 'headphones',               color: '#f472b6', label: 'Alma Musical',         msg: 'Aprendeu inglês no ritmo do Music Lab! 🎵' },
+        pronun_ace:     { icon: 'record_voice_over',        color: '#06b6d4', label: 'Voz de Ouro',          msg: 'Pronúncia brilhante no treino de fala! 🎤' },
+        agro_pro:       { icon: 'agriculture',              color: '#22c55e', label: 'Mestre do Agro',       msg: 'Inglês do agronegócio na ponta da língua! 🚜' },
+        early_bird:     { icon: 'wb_sunny',                 color: '#f59e0b', label: 'Explorador Dedicado',  msg: 'Treino fora de hora: foco total! 🌅' },
     };
 
     // Inject keyframe styles once
@@ -80,7 +104,7 @@
             toast.className = 'badge-toast';
             toast.innerHTML = `
                 <div style="width:46px;height:46px;border-radius:14px;overflow:hidden;flex-shrink:0;border:2px solid ${meta.color};box-shadow:0 0 14px ${meta.color}66;animation:badge-icon-pop 0.5s cubic-bezier(0.175,0.885,0.32,1.275) 0.15s both;">
-                    <img src="assets/img/badges/${badgeId}.jpg?v=b1" onerror="this.onerror=null;this.src='yara-avatar.png?v=3';" alt="${meta.label}" style="width:100%;height:100%;object-fit:cover;"/>
+                    <img src="assets/img/badges/${badgeId}.jpg?v=b1" onerror="this.onerror=null;this.src='yara-avatar.png?v=4';" alt="${meta.label}" style="width:100%;height:100%;object-fit:cover;"/>
                 </div>
                 <div class="badge-toast-text">
                     <span class="badge-toast-title" style="color:${meta.color};">🏅 Medalha Conquistada!</span>
@@ -118,7 +142,7 @@
         toast.className = 'badge-toast';
         toast.innerHTML = `
             <div style="width:44px;height:44px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid rgba(249,115,22,0.6);animation:badge-icon-pop 0.5s cubic-bezier(0.175,0.885,0.32,1.275) 0.15s both;">
-                <img src="yara-avatar.png?v=3" alt="Yara" style="width:100%;height:100%;object-fit:cover;"/>
+                <img src="yara-avatar.png?v=4" alt="Yara" style="width:100%;height:100%;object-fit:cover;"/>
             </div>
             <div class="badge-toast-text">
                 <span class="badge-toast-title" style="color:#fb923c;">🔥 ${days}-Day Streak!</span>

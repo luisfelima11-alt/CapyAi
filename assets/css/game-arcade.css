@@ -262,4 +262,48 @@ body.arcade-page .fixed.inset-0 > div {
 @media (prefers-reduced-motion: reduce) {
   .arcade-bg i { animation: none !important; }
   .arcade-cta { transition: none !important; }
+  .holo-foil::before, .crown-float, .stagger-in { animation: none !important; }
+}
+
+/* ── Premium Holographic Shimmer, Floating Crown & Stagger Animations ─────── */
+.holo-foil {
+  position: relative;
+  overflow: hidden;
+}
+.holo-foil::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.22) 45%,
+    rgba(251, 191, 36, 0.25) 50%,
+    rgba(244, 114, 182, 0.22) 55%,
+    transparent 70%
+  );
+  transform: translateX(-120%) rotate(12deg);
+  pointer-events: none;
+  z-index: 5;
+  animation: holoSweep 4.8s ease-in-out infinite;
+}
+@keyframes holoSweep {
+  0%, 55% { transform: translateX(-120%) rotate(12deg); }
+  85%, 100% { transform: translateX(130%) rotate(12deg); }
+}
+.crown-float {
+  display: inline-block;
+  animation: crownBob 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.75));
+}
+@keyframes crownBob {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-7px) rotate(4deg); }
+}
+.stagger-in {
+  animation: staggerPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes staggerPop {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }

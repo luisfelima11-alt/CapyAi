@@ -881,7 +881,10 @@ async function generateStory() {
   if (window.Store) {
     Store.addXP(20);
     if (typeof Store.activateStreak === 'function') Store.activateStreak();
-    if (typeof Store.unlockBadge === 'function') Store.unlockBadge('story_teller');
+    if (typeof Store.unlockBadge === 'function') {
+      Store.unlockBadge('story_teller');
+      if (typeof selectedLang === 'string' && selectedLang !== 'en') Store.unlockBadge('polyglot');
+    }
     Store.completeActivity('story_time');
   }
 

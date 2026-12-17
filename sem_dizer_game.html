@@ -517,7 +517,7 @@ function finishTurn() {
   if (window.Store) {
     try {
       Store.addXP(15);
-      Store.completeActivity('games');
+      Store.completeActivity('games'); if (typeof Store.unlockBadge === 'function') { Store.unlockBadge('party_star'); Store.unlockBadge('taboo_genius'); }
       if (typeof Store.activateStreak === 'function') Store.activateStreak();
     } catch (_) {}
   }

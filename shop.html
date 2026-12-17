@@ -1,357 +1,465 @@
 <!DOCTYPE html>
-<html class="light" lang="pt-BR">
+<html class="dark" lang="pt-BR">
 <head>
-    <meta charset="utf-8"/>
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
-  <meta http-equiv="Pragma" content="no-cache"/>
-  <meta http-equiv="Expires" content="0"/>
-    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Yara's Boutique — Capy Yara English</title>
-<meta name="description" content="Loja da Yara: troque as Star Berries que você ganha estudando inglês por roupas e acessórios para a sua capivara."/>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800;900&family=Be+Vietnam+Pro:wght@400;500;700&family=Lexend:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "navy": "#001f3f",
-                        "navy-light": "#002d5c",
-                        "pink-brand": "#ec4899",
-                        "green-brand": "#10b981",
-                        "purple-brand": "#8b5cf6",
-                        "surface": "#ffffff",
-                    },
-                    fontFamily: {
-                        "headline": ["Plus Jakarta Sans"],
-                        "body": ["Be Vietnam Pro"],
-                        "label": ["Lexend"]
-                    },
-                    borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
-                },
-            },
-        }
-    </script>
-    <style>
-        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; align-items:center; }
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        /* Item animation for hovering */
-        .shop-item:hover .item-emoji {
-            transform: scale(1.2) rotate(-5deg);
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-        .item-emoji { transition: all 0.3s ease; }
-        
-        /* Fireworks animation overlay */
-        @keyframes firework {
-            0% { transform: translate(var(--x), var(--initialY)); width: var(--initialSize); opacity: 1; }
-            50% { width: 0.5vmin; opacity: 1; }
-            100% { width: var(--finalSize); opacity: 0; }
-        }
-        .firework,
-        .firework::before,
-        .firework::after
-        {
-            --initialSize: 0.5vmin;
-            --finalSize: 45vmin;
-            --particleSize: 0.2vmin;
-            --color1: yellow;
-            --color2: khaki;
-            --color3: white;
-            --color4: lime;
-            --color5: gold;
-            --color6: mediumseagreen;
-            --y: -30vmin;
-            --x: -50%;
-            --initialY: 60vmin;
-            content: "";
-            animation: firework 2s infinite;
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, var(--y));
-            width: var(--initialSize);
-            aspect-ratio: 1;
-            background: 
-                radial-gradient(circle, var(--color1) var(--particleSize), #0000 0) 50% 0%,
-                radial-gradient(circle, var(--color2) var(--particleSize), #0000 0) 100% 50%,
-                radial-gradient(circle, var(--color3) var(--particleSize), #0000 0) 50% 100%,
-                radial-gradient(circle, var(--color4) var(--particleSize), #0000 0) 0% 50%,
-                /* bottom right */
-                radial-gradient(circle, var(--color5) var(--particleSize), #0000 0) 80% 90%,
-                radial-gradient(circle, var(--color6) var(--particleSize), #0000 0) 95% 90%,
-                radial-gradient(circle, var(--color1) var(--particleSize), #0000 0) 90% 70%,
-                /* bottom left */
-                radial-gradient(circle, var(--color2) var(--particleSize), #0000 0) 10% 90%,
-                radial-gradient(circle, var(--color3) var(--particleSize), #0000 0) 5% 90%,
-                radial-gradient(circle, var(--color4) var(--particleSize), #0000 0) 10% 70%;
-            background-size: var(--initialSize) var(--initialSize);
-            background-repeat: no-repeat;
-            z-index: 100;
-        }
-        .firework::before { --x: -50%; --y: -50%; --initialY: -50%; transform: translate(-50%, -50%) rotate(40deg) scale(1.3) rotateY(40deg); }
-        .firework::after { --x: -50%; --y: -50%; --initialY: -50%; transform: translate(-50%, -50%) rotate(170deg) scale(1.15) rotateY(-30deg); }
-        
-    </style>
+<meta charset="utf-8"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta http-equiv="Pragma" content="no-cache"/>
+<meta http-equiv="Expires" content="0"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Guarda-Roupa &amp; Boutique da Yara — Capy English</title>
+<meta name="description" content="Personalize sua Capivara com 27 skins 3D exclusivas e troque suas Star Berries por acessórios especiais na Boutique da Yara!"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800;900&amp;family=Lexend:wght@500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: { "navy": "#001f3f", "pink-brand": "#ec4899", "green-brand": "#10b981", "purple-brand": "#8b5cf6" },
+        fontFamily: { "headline": ["Plus Jakarta Sans", "sans-serif"], "body": ["Plus Jakarta Sans", "sans-serif"], "label": ["Lexend", "sans-serif"] }
+      }
+    }
+  };
+</script>
+<link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg/>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga3"/>
+<style>
+  body.theme-shop {
+    --a-orb1: #ec4899; --a-orb2: #8b5cf6; --a-orb3: #f59e0b;
+    --a-accent: #f472b6; --a-accent-2: #fbbf24;
+    --a-ring: rgba(244, 114, 182, 0.55); --a-glow: rgba(236, 72, 153, 0.4);
+  }
+  .shop-tab {
+    padding: 0.65rem 1.25rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.75);
+    transition: all 0.18s ease;
+    cursor: pointer;
+  }
+  .shop-tab.active {
+    background: linear-gradient(135deg, #ec4899, #8b5cf6);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 8px 22px -6px rgba(236,72,153,0.6);
+  }
+  .rarity-filter {
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.72);
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .rarity-filter.active {
+    background: rgba(251,191,36,0.24);
+    border-color: rgba(251,191,36,0.75);
+    color: #fef08a;
+  }
+  .skin-card {
+    background: linear-gradient(155deg, rgba(30, 41, 82, 0.72), rgba(8, 15, 40, 0.64));
+    border: 1.5px solid rgba(255,255,255,0.1);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 14px 30px -16px rgba(0,0,0,0.65);
+    transition: transform 0.22s cubic-bezier(.22,1,.36,1), border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .skin-card:hover { transform: translateY(-4px); border-color: rgba(244,114,182,0.55); }
+  .skin-card.equipped {
+    border-color: #34d399;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 0 28px -6px rgba(16,185,129,0.55);
+  }
+  .skin-card.previewing:not(.equipped) {
+    border-color: #fbbf24;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 0 24px -6px rgba(251,191,36,0.5);
+  }
+  .skin-img-box {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 1.1rem;
+    overflow: hidden;
+    position: relative;
+  }
+  .skin-img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+  .skin-card:hover .skin-img-box img { transform: scale(1.06); }
+  .stage-halo {
+    box-shadow: 0 0 0 6px rgba(236,72,153,0.22), 0 0 42px rgba(168,85,247,0.45);
+  }
+</style>
 <link rel="icon" href="/favicon.ico" sizes="any"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
-<meta property="og:type" content="website"/>
-<meta property="og:site_name" content="Capy Yara English"/>
-<meta property="og:locale" content="pt_BR"/>
-<meta property="og:url" content="https://www.capyenglish.com.br/shop.html"/>
-<meta property="og:title" content="Yara's Boutique — Capy Yara English"/>
-<meta property="og:description" content="Loja da Yara: troque as Star Berries que você ganha estudando inglês por roupas e acessórios para a sua capivara."/>
-<meta property="og:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
-<meta property="og:image:width" content="1200"/>
-<meta property="og:image:height" content="630"/>
-<meta property="og:image:alt" content="A Yara, capivara professora, ao lado da frase Aprenda inglês conversando."/>
-<meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="Yara's Boutique — Capy Yara English"/>
-<meta name="twitter:description" content="Loja da Yara: troque as Star Berries que você ganha estudando inglês por roupas e acessórios para a sua capivara."/>
-<meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
 </head>
-<body class="bg-navy font-body text-slate-100 selection:bg-purple-brand selection:text-white min-h-screen relative overflow-x-hidden">
+<body class="arcade-page theme-shop lg-home font-body text-slate-100 selection:bg-pink-500 selection:text-white">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
-<!-- Component Placeholders -->
 <div id="top-nav-placeholder"></div>
 <div id="side-nav-placeholder"></div>
 
-<!-- Confetti Canvas -->
-<div id="confetti" class="fixed inset-0 pointer-events-none hidden z-50">
-    <div class="firework" style="left: 25%;"></div>
-    <div class="firework" style="left: 75%; animation-delay: 0.25s"></div>
-    <div class="firework" style="left: 50%; animation-delay: 0.4s"></div>
-</div>
+<main class="relative z-10 min-h-screen pt-24 md:pt-28 pb-32 md:pb-16 px-4 md:pl-32 md:pr-10 max-w-7xl mx-auto space-y-6">
 
-<main class="relative min-h-screen pt-32 pb-12 px-4 md:pl-32 md:pr-12 max-w-screen-2xl mx-auto">
-    <!-- Hero Header -->
-    <header class="flex flex-col md:flex-row items-center gap-8 md:gap-16 mb-16 relative">
-        <div class="flex-1 text-center md:text-left">
-            <h1 class="font-headline text-5xl md:text-7xl font-black text-white mb-6 leading-tight tracking-tight">
-                Yara's <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500">Boutique</span>
-            </h1>
-            <p class="font-body text-xl text-slate-300 max-w-xl mb-8 leading-relaxed">
-                Spend your hard-earned <strong class="text-pink-400">Star Berries 🍓</strong> to unlock cool outfits and accessories for your friend Yara!
-            </p>
-            <div class="flex items-center justify-center md:justify-start gap-4 inline-flex bg-white/10 p-2 rounded-full border border-white/20">
-                <div class="bg-pink-500/20 text-pink-300 w-12 h-12 rounded-full flex items-center justify-center text-2xl shadow-inner shadow-pink-500/30">
-                    🍓
-                </div>
-                <div class="pr-6">
-                    <p class="font-label text-xs uppercase tracking-widest text-slate-400 font-bold mb-0.5">Your Balance</p>
-                    <p class="font-headline text-2xl font-black text-white" id="shop-balance">0</p>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Live Preview Yara Avatar -->
-        <div class="relative flex-shrink-0 animate-[bounce_4s_infinite]">
-            <div class="absolute -inset-4 bg-gradient-to-tr from-purple-500 to-pink-500 opacity-20 blur-3xl rounded-full"></div>
-            <div class="bg-navy-light rounded-full p-4 relative shadow-2xl border border-white/10 z-10 w-64 h-64 flex items-center justify-center overflow-hidden">
-                <img src="yara.png" alt="Yara" class="w-56 h-56 object-contain mix-blend-multiply relative z-20"/>
-                
-                <!-- Dynamic Overlays -->
-                <div id="overlay-hat" class="absolute top-[10%] left-1/2 -translate-x-1/2 text-6xl z-30 transform hidden">🎩</div>
-                <div id="overlay-glasses" class="absolute top-[35%] left-1/2 -translate-x-1/2 text-5xl z-30 transform hidden">🕶️</div>
-                <div id="overlay-neck" class="absolute top-[60%] left-1/2 -translate-x-1/2 text-5xl z-30 transform hidden">🧣</div>
-                <div id="overlay-companion" class="absolute bottom-[20%] right-[10%] text-4xl z-30 transform hidden -scale-x-100">🦋</div>
-            </div>
-            
-            <div class="absolute -bottom-4 right-0 glass-panel px-4 py-2 rounded-full z-40 transform rotate-6 animate-pulse">
-                <p class="font-label font-bold text-sm text-pink-300">Look at me! ✨</p>
-            </div>
-        </div>
-    </header>
+  <!-- Interactive 3D Stage Hero -->
+  <section class="glass-card rounded-[2rem] p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+    <div class="lg:col-span-7 space-y-4 text-center lg:text-left">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/35 text-[11px] font-black uppercase tracking-wider text-pink-200">
+        <span>🐾 Guarda-Roupa Capy English</span>
+        <span class="opacity-45">•</span>
+        <span>27 Capivaras 3D</span>
+      </div>
+      <h1 class="font-headline text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">
+        Boutique da <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-300 via-amber-200 to-violet-300">Capy Yara</span>
+      </h1>
+      <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto lg:mx-0">
+        Escolha sua Capivara favorita para aparecer no seu perfil, no topo do site e no <strong>Ranking Global</strong> — ou troque suas <strong class="text-pink-300">Star Berries 🍓</strong> por acessórios extras!
+      </p>
 
-    <!-- Shop Tabs -->
-    <div class="flex flex-wrap gap-4 mb-10 border-b border-white/10 pb-4">
-        <button class="font-label font-bold text-white border-b-2 border-pink-500 pb-2 px-4 transition-colors">Hats</button>
-        <button class="font-label font-bold text-slate-400 hover:text-white pb-2 px-4 transition-colors">Glasses</button>
-        <button class="font-label font-bold text-slate-400 hover:text-white pb-2 px-4 transition-colors">Accessories</button>
+      <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+        <div class="inline-flex items-center gap-3 rounded-2xl bg-white/[0.08] border border-white/15 px-4 py-2.5">
+          <span class="text-2xl">🍓</span>
+          <div class="text-left">
+            <span class="block text-[10px] font-black uppercase tracking-wider text-slate-400">Suas Star Berries</span>
+            <strong id="shop-balance" class="font-headline text-xl font-black text-white">0</strong>
+          </div>
+        </div>
+        <div class="inline-flex items-center gap-3 rounded-2xl bg-white/[0.08] border border-white/15 px-4 py-2.5">
+          <span class="text-2xl">✨</span>
+          <div class="text-left">
+            <span class="block text-[10px] font-black uppercase tracking-wider text-slate-400">Avatar Atual</span>
+            <strong id="current-skin-label" class="font-headline text-sm sm:text-base font-black text-emerald-300">Astronauta</strong>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- Shop Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="shop-catalog">
-        <!-- Injected via JS -->
+    <!-- Live Interactive 3D Capybara Stage -->
+    <div class="lg:col-span-5 flex flex-col items-center gap-3.5">
+      <div id="stage-frame" class="holo-foil stage-halo relative w-52 h-52 sm:w-60 sm:h-60 rounded-[2rem] overflow-hidden border-2 border-pink-400/55 bg-slate-950/70">
+        <img id="stage-skin-img" src="assets/skins/astronaut.png" alt="Capivara selecionada" class="w-full h-full object-cover object-top transition-transform duration-300"/>
+        <div id="overlay-hat" class="hidden absolute top-2 left-1/2 -translate-x-1/2 text-5xl z-20 drop-shadow-lg">🎩</div>
+        <div id="overlay-glasses" class="hidden absolute top-[34%] left-1/2 -translate-x-1/2 text-4xl z-20 drop-shadow-lg">🕶️</div>
+        <div id="overlay-neck" class="hidden absolute bottom-6 left-1/2 -translate-x-1/2 text-4xl z-20 drop-shadow-lg">🧣</div>
+        <div id="overlay-companion" class="hidden absolute bottom-3 right-3 text-4xl z-20 drop-shadow-lg">🦋</div>
+      </div>
+      <div class="text-center">
+        <span id="stage-rarity-pill" class="inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/35 mb-1">Clássica</span>
+        <h2 id="stage-skin-name" class="text-lg font-black text-white">Astronauta</h2>
+      </div>
+      <div class="flex flex-wrap justify-center gap-2">
+        <button id="btn-equip-skin" type="button" onclick="equipPreviewSkin()" class="arcade-cta px-6 py-2.5 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-xs sm:text-sm">
+          ✨ Usar como Meu Avatar
+        </button>
+        <button type="button" onclick="randomSkinPreview()" class="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold text-white">
+          🎲 Surpresa
+        </button>
+      </div>
+      <p id="equip-status" class="text-xs font-bold text-emerald-300 min-h-[1rem]"></p>
     </div>
+  </section>
+
+  <!-- Section Switcher Tabs -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap gap-2">
+      <button type="button" id="tab-skins" onclick="setShopTab('skins')" class="shop-tab active">🐾 Capivaras 3D (27)</button>
+      <button type="button" id="tab-accessories" onclick="setShopTab('accessories')" class="shop-tab">🍓 Acessórios Star Berries (10)</button>
+    </div>
+    <div id="rarity-bar" class="flex flex-wrap gap-1.5">
+      <button type="button" class="rarity-filter active" data-rf="all" onclick="setRarityFilter('all')">Todas (27)</button>
+      <button type="button" class="rarity-filter" data-rf="new" onclick="setRarityFilter('new')">✨ Novas (12)</button>
+      <button type="button" class="rarity-filter" data-rf="rara" onclick="setRarityFilter('rara')">💖 Raras</button>
+      <button type="button" class="rarity-filter" data-rf="epica" onclick="setRarityFilter('epica')">💜 Épicas</button>
+      <button type="button" class="rarity-filter" data-rf="lendaria" onclick="setRarityFilter('lendaria')">👑 Lendárias</button>
+    </div>
+  </div>
+
+  <!-- SKINS GRID (27 Capybaras) -->
+  <section id="panel-skins" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-4"></section>
+
+  <!-- ACCESSORIES GRID (Star Berries Shop) -->
+  <section id="panel-accessories" class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4"></section>
+
 </main>
 
 <div id="footer-placeholder"></div>
 <div id="mobile-nav-placeholder"></div>
 
-<!-- Success Modal -->
-<div id="purchase-modal" class="fixed inset-0 bg-navy/80 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
-    <div class="bg-surface-container border-2 border-pink-500/30 bg-gradient-to-b from-navy-light to-navy p-10 rounded-[3rem] w-full max-w-md text-center transform scale-95 shadow-[0_0_100px_rgba(236,72,153,0.3)]">
-        <div class="text-[8rem] mb-6 leading-none animate-bounce" id="modal-emoji">🎩</div>
-        <h3 class="font-headline text-3xl font-black text-white mb-2">New Item Unlocked!</h3>
-        <p class="font-body text-slate-300 mb-8" id="modal-desc">You look amazing with your new Explorer Hat!</p>
-        <button onclick="closeModal()" class="w-full bg-pink-500 hover:bg-pink-400 text-white font-label font-bold py-4 rounded-full shadow-lg active:scale-95 transition-transform text-lg">
-            Awesome! ✨
-        </button>
-    </div>
+<!-- Unlock Celebration Modal -->
+<div id="purchase-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-md z-[130] flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+  <div class="glass-card rounded-[2rem] border border-pink-400/45 p-7 w-full max-w-sm text-center flex flex-col items-center gap-4 shadow-2xl">
+    <div id="modal-visual" class="w-28 h-28 rounded-2xl overflow-hidden bg-slate-900/70 border-2 border-amber-300/60 flex items-center justify-center text-6xl shadow-2xl">✨</div>
+    <h3 id="modal-title" class="font-headline text-2xl font-black text-white">Novo Visual Equipado!</h3>
+    <p id="modal-desc" class="text-sm text-slate-300"></p>
+    <button type="button" onclick="closeModal()" class="arcade-cta w-full py-3.5 rounded-full bg-gradient-to-r from-pink-500 to-violet-600 text-white font-black text-sm">
+      Incrível! ✨
+    </button>
+  </div>
 </div>
 
-<script src="capy-skins.js?v=skins1"></script>
+<script src="capy-skins.js?v=skins2"></script>
 <script src="auth-secure.js?v=cad1"></script>
-    <script src="store.js?v=st8"></script>
+<script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="components.js?v=seg7"></script>
+<script src="badge-toast.js?v=bt2"></script>
+<script src="components.js?v=seg9"></script>
+<script src="celebration.js?v=cel3"></script>
 <script>
-    // Initialize components
-    Components.mount('top-nav-placeholder', Components.renderTopNav('shop'));
-    Components.mount('side-nav-placeholder', Components.renderSideNav('shop'));
-    Components.mount('mobile-nav-placeholder', Components.renderMobileNav('shop'));
-    Components.mount('footer-placeholder', Components.renderFooter());
+  Components.mount('top-nav-placeholder', Components.renderTopNav('shop'));
+  Components.mount('side-nav-placeholder', Components.renderSideNav('shop'));
+  Components.mount('mobile-nav-placeholder', Components.renderMobileNav('shop'));
+  Components.mount('footer-placeholder', Components.renderFooter());
 
-    // ── Shop Catalog Data ──────────────────────────────────────────────────
-    const CATALOG = [
-        { id: 'hat_explorer', type: 'hat',     emoji: '🤠', name: 'Explorer Hat',     desc: 'Keep the sun out while exploring.', price: 50 },
-        { id: 'hat_magic',    type: 'hat',     emoji: '🧙‍♀️', name: 'Magic Wizard Hat', desc: 'For spelling wizards.',             price: 150 },
-        { id: 'hat_crown',    type: 'hat',     emoji: '👑', name: 'Royal Crown',      desc: 'The queen of the forest!',          price: 300 },
-        { id: 'hat_party',    type: 'hat',     emoji: '🥳', name: 'Party Hat',        desc: 'Every day is a celebration.',       price: 25 },
-        
-        { id: 'glasses_cool', type: 'glasses', emoji: '🕶️', name: 'Cool Shades',      desc: 'Too cool for school.',              price: 75 },
-        { id: 'glasses_nerd', type: 'glasses', emoji: '👓', name: 'Smart Glasses',    desc: 'Perfect for reading big words.',    price: 60 },
-        
-        { id: 'neck_scarf',   type: 'neck',    emoji: '🧣', name: 'Cozy Scarf',       desc: 'Winter fashion is here.',           price: 90 },
-        { id: 'neck_medal',   type: 'neck',    emoji: '🏅', name: 'Gold Medal',       desc: 'You earned it champion!',           price: 200 },
-        
-        { id: 'comp_butterfly',type: 'companion',emoji: '🦋', name: 'Pet Butterfly', desc: 'A little friend to fly with you.', price: 120 },
-        { id: 'comp_bird',     type: 'companion',emoji: '🐦', name: 'Singing Bird',  desc: 'Sings english songs all day long.',price: 250 },
-    ];
+  const NEW_SKIN_IDS = new Set([
+    'capy-racer','capy-rocker','capy-gamer','capy-agro','capy-doctor','capy-paris',
+    'capy-ninja','capy-scientist','capy-surfer','capy-hero','capy-mime','capy-gold'
+  ]);
+  const LEGACY_RARITY = {
+    'capy-queen': 'lendaria', 'capy-wizard': 'epica', 'capy-samurai': 'epica',
+    'capy-astronaut': 'rara', 'capy-dj': 'rara', 'capy-pirate': 'rara', 'capy-dinosaur': 'rara'
+  };
+  const RARITY_META = {
+    comum:    { label: 'Clássica', cls: 'bg-slate-950/75 text-emerald-300 border border-emerald-400/50' },
+    rara:     { label: 'Rara',     cls: 'bg-slate-950/75 text-pink-300 border border-pink-400/55' },
+    epica:    { label: 'Épica',    cls: 'bg-slate-950/75 text-violet-300 border border-violet-400/60' },
+    lendaria: { label: 'Lendária', cls: 'bg-slate-950/80 text-amber-300 border border-amber-400/70' }
+  };
 
-    function renderShop() {
-        const balance = Store.state.starBerries || 0;
-        document.getElementById('shop-balance').textContent = balance;
-        
-        const purchased = Store.state.purchasedItems || [];
-        const catalogEl = document.getElementById('shop-catalog');
-        
-        catalogEl.innerHTML = CATALOG.map(item => {
-            const isOwned = purchased.includes(item.id);
-            const canAfford = balance >= item.price;
-            
-            let btnHTML = '';
-            if (isOwned) {
-                // If owned, we can "equip" it (for now just marked as owned)
-                // We'll treat clicking as equipping
-                btnHTML = `<button onclick="equipItem('${item.id}')" class="w-full py-3 bg-white/10 hover:bg-white/20 text-white border border-white/20 font-label font-bold rounded-xl transition-colors mt-auto">Equip</button>`;
-            } else {
-                if (canAfford) {
-                    btnHTML = `<button onclick="buyItem('${item.id}')" class="w-full py-3 bg-pink-500 hover:bg-pink-400 text-white font-label font-bold rounded-xl shadow-lg hover:shadow-pink-500/20 active:scale-95 transition-all mt-auto flex justify-center items-center gap-2">
-                        <span>Buy</span>
-                        <div class="bg-black/20 px-2 py-0.5 rounded-full text-xs flex items-center gap-1"><span class="opacity-80">🍓</span> ${item.price}</div>
-                    </button>`;
-                } else {
-                    btnHTML = `<button disabled class="w-full py-3 bg-slate-800 text-slate-500 font-label font-bold rounded-xl cursor-not-allowed mt-auto flex justify-center items-center gap-2 border border-slate-700">
-                        <span>Lacking 🍓</span>
-                        <div class="px-2 py-0.5 rounded-full text-xs flex items-center gap-1">${item.price}</div>
-                    </button>`;
-                }
-            }
+  const CATALOG = [
+    { id: 'hat_explorer',   type: 'hat',       emoji: '🤠', name: 'Chapéu Explorador', desc: 'Estilo aventura na floresta.',          price: 50 },
+    { id: 'hat_magic',      type: 'hat',       emoji: '🧙‍♀️', name: 'Chapéu Mágico',    desc: 'Para magos do vocabulário.',            price: 150 },
+    { id: 'hat_crown',      type: 'hat',       emoji: '👑', name: 'Coroa Real',        desc: 'A realeza do inglês!',                  price: 300 },
+    { id: 'hat_party',      type: 'hat',       emoji: '🥳', name: 'Chapéu de Festa',   desc: 'Todo dia é dia de comemorar.',          price: 25 },
+    { id: 'glasses_cool',   type: 'glasses',   emoji: '🕶️', name: 'Óculos Escuros',    desc: 'Estiloso demais para a aula.',          price: 75 },
+    { id: 'glasses_nerd',   type: 'glasses',   emoji: '👓', name: 'Óculos Geniais',    desc: 'Perfeitos para ler palavras grandes.',  price: 60 },
+    { id: 'neck_scarf',     type: 'neck',      emoji: '🧣', name: 'Cachecol Quentinho',desc: 'Elegância para dias frios.',            price: 90 },
+    { id: 'neck_medal',     type: 'neck',      emoji: '🏅', name: 'Medalha de Ouro',   desc: 'Orgulho de quem estuda todo dia!',      price: 200 },
+    { id: 'comp_butterfly', type: 'companion', emoji: '🦋', name: 'Borboleta Amiga',   desc: 'Uma companheira mágica de estudos.',    price: 120 },
+    { id: 'comp_bird',      type: 'companion', emoji: '🐦', name: 'Passarinho Cantor', desc: 'Canta músicas em inglês o dia inteiro.',price: 250 }
+  ];
 
-            return `
-                <article class="shop-item glass-panel rounded-3xl p-6 flex flex-col items-center text-center transition-all duration-300 hover:shadow-2xl hover:shadow-purple-500/10 hover:-translate-y-2 border ${isOwned ? 'border-purple-500/30 bg-purple-900/10' : 'border-white/5'}">
-                    ${isOwned ? '<div class="absolute top-4 right-4 bg-emerald-500 text-white text-[10px] font-black uppercase px-2 py-1 rounded-full px-2 py-0.5 tracking-wider">Owned \u2714</div>' : ''}
-                    <div class="w-24 h-24 mb-6 rounded-full bg-gradient-to-br from-navy to-slate-900 shadow-inner flex items-center justify-center text-5xl item-emoji border-4 border-slate-800">
-                        ${item.emoji}
-                    </div>
-                    <h3 class="font-headline font-extrabold text-white text-lg mb-2">${item.name}</h3>
-                    <p class="font-body text-slate-400 text-sm mb-6 leading-relaxed">${item.desc}</p>
-                    ${btnHTML}
-                </article>
-            `;
-        }).join('');
+  let activeTab = 'skins';
+  let rarityFilter = 'all';
+  let equippedSkinId = getCurrentAvatarId();
+  let previewSkinId = equippedSkinId;
 
-        // Also update the navbar if the store changes
-        Components.refreshStats();
-        
-        // Auto-equip the latest owned items based on type
-        equipLatestItems(purchased);
+  function skinRarity(s) { return s.rarity || LEGACY_RARITY[s.id] || 'comum'; }
+
+  function getCurrentAvatarId() {
+    try {
+      const sess = JSON.parse(localStorage.getItem('capySession') || 'null');
+      return CapySkins.normalize(sess?.avatar || localStorage.getItem('capyLocalAvatar'));
+    } catch (_) {
+      return CapySkins.defaultId;
     }
+  }
 
-    function buyItem(id) {
-        const item = CATALOG.find(i => i.id === id);
-        if (!item) return;
-        
-        if (Store.spendBerries(item.price)) {
-            Store.unlockItem(item.id);
-            renderShop();
-            showSuccessModal(item);
-            equipItem(item.id);
-            
-            // Fire event for other components if needed
-            document.dispatchEvent(new Event('stateChanged'));
+  function setShopTab(tab) {
+    activeTab = tab;
+    document.getElementById('tab-skins').classList.toggle('active', tab === 'skins');
+    document.getElementById('tab-accessories').classList.toggle('active', tab === 'accessories');
+    document.getElementById('panel-skins').classList.toggle('hidden', tab !== 'skins');
+    document.getElementById('panel-accessories').classList.toggle('hidden', tab !== 'accessories');
+    document.getElementById('rarity-bar').classList.toggle('hidden', tab !== 'skins');
+  }
+
+  function setRarityFilter(rf) {
+    rarityFilter = rf;
+    document.querySelectorAll('.rarity-filter').forEach(b => b.classList.toggle('active', b.dataset.rf === rf));
+    renderSkinsGrid();
+  }
+
+  function updateStage() {
+    const skin = CapySkins.get(previewSkinId);
+    const rar = skinRarity(skin);
+    const rm = RARITY_META[rar] || RARITY_META.comum;
+    const img = document.getElementById('stage-skin-img');
+    img.src = skin.src;
+    img.alt = skin.name;
+    document.getElementById('stage-skin-name').textContent = skin.name;
+    const pill = document.getElementById('stage-rarity-pill');
+    pill.className = `inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full mb-1 ${rm.cls}`;
+    pill.textContent = rm.label + (NEW_SKIN_IDS.has(skin.id) ? ' · ✨ NOVA' : '');
+
+    const eqSkin = CapySkins.get(equippedSkinId);
+    document.getElementById('current-skin-label').textContent = eqSkin.name;
+
+    const btn = document.getElementById('btn-equip-skin');
+    if (previewSkinId === equippedSkinId) {
+      btn.textContent = '✅ Avatar Equipado!';
+      btn.className = 'px-6 py-2.5 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-black text-xs sm:text-sm';
+    } else {
+      btn.textContent = '✨ Usar como Meu Avatar';
+      btn.className = 'arcade-cta px-6 py-2.5 rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-xs sm:text-sm';
+    }
+  }
+
+  function selectSkinPreview(id) {
+    previewSkinId = id;
+    document.getElementById('equip-status').textContent = '';
+    updateStage();
+    renderSkinsGrid();
+  }
+
+  function randomSkinPreview() {
+    const list = CapySkins.items;
+    const pick = list[Math.floor(Math.random() * list.length)];
+    selectSkinPreview(pick.id);
+  }
+
+  async function equipPreviewSkin() {
+    const skin = CapySkins.get(previewSkinId);
+    equippedSkinId = skin.id;
+    try {
+      localStorage.setItem('capyLocalAvatar', skin.id);
+      const sess = JSON.parse(localStorage.getItem('capySession') || 'null');
+      if (sess) {
+        sess.avatar = skin.id;
+        localStorage.setItem('capySession', JSON.stringify(sess));
+        window.dispatchEvent(new CustomEvent('capy:session', { detail: sess }));
+        // Persist to server if logged in
+        if (window.Auth && typeof Auth.apiFetch === 'function') {
+          Auth.apiFetch('/api/profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ avatar: skin.id })
+          }).catch(() => {});
         }
+      } else {
+        window.dispatchEvent(new CustomEvent('capy:session', { detail: { avatar: skin.id } }));
+      }
+    } catch (_) {}
+
+    if (window.Store && typeof Store.unlockBadge === 'function') {
+      Store.unlockBadge('skin_collector');
     }
-    
-    // Very simple equipment system: equipping sets an overlay emoji
-    let equipped = { hat: null, glasses: null, neck: null, companion: null };
-    
-    function equipLatestItems(purchased) {
-        // Find the last purchased item of each type to "auto-equip"
-        // This is a proxy for a real inventory system to keep the mock fast
-        [...purchased].reverse().forEach(id => {
-            const item = CATALOG.find(i => i.id === id);
-            if (item && !equipped[item.type]) {
-                equipItem(item.id, false);
+    if (window.CapyCelebrate && typeof CapyCelebrate.confetti === 'function') {
+      CapyCelebrate.confetti();
+    }
+
+    document.getElementById('equip-status').textContent = `🎉 ${skin.name} agora é o seu avatar em todo o site!`;
+    updateStage();
+    renderSkinsGrid();
+  }
+
+  function renderSkinsGrid() {
+    const list = CapySkins.items.filter(s => {
+      if (rarityFilter === 'all') return true;
+      if (rarityFilter === 'new') return NEW_SKIN_IDS.has(s.id);
+      return skinRarity(s) === rarityFilter;
+    });
+
+    document.getElementById('panel-skins').innerHTML = list.map((s, idx) => {
+      const rar = skinRarity(s);
+      const rm = RARITY_META[rar] || RARITY_META.comum;
+      const isEq = s.id === equippedSkinId;
+      const isPrev = s.id === previewSkinId;
+      const isNew = NEW_SKIN_IDS.has(s.id);
+      const foil = (rar === 'epica' || rar === 'lendaria') ? 'holo-foil' : '';
+      return `
+        <button type="button" onclick="selectSkinPreview('${s.id}')"
+                class="skin-card stagger-in ${isEq ? 'equipped' : ''} ${isPrev ? 'previewing' : ''} rounded-2xl p-2.5 flex flex-col gap-2 text-left cursor-pointer"
+                style="animation-delay:${Math.min(idx * 0.025, 0.35)}s">
+          <div class="skin-img-box ${foil}" style="background:${s.color};">
+            <img src="${s.src}" alt="Capy: ${s.name}" loading="lazy"/>
+            <span class="absolute top-1.5 left-1.5 text-[9px] font-black uppercase px-2 py-0.5 rounded-full backdrop-blur-md ${rm.cls}">${rm.label}</span>
+            ${isEq
+              ? '<span class="absolute top-1.5 right-1.5 bg-emerald-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">EM USO</span>'
+              : isNew
+                ? '<span class="absolute top-1.5 right-1.5 bg-pink-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow">NOVA</span>'
+                : ''
             }
-        });
+          </div>
+          <div class="px-1 pb-0.5">
+            <strong class="block text-xs sm:text-sm font-black text-white truncate">${s.name}</strong>
+            <span class="block text-[10px] font-bold ${isEq ? 'text-emerald-300' : 'text-slate-400'}">${isEq ? '✅ Equipada' : 'Toque para experimentar'}</span>
+          </div>
+        </button>`;
+    }).join('');
+  }
+
+  let equippedAcc = { hat: null, glasses: null, neck: null, companion: null };
+
+  function renderAccessories() {
+    const balance = Store.state.starBerries || 0;
+    document.getElementById('shop-balance').textContent = balance;
+    const purchased = Store.state.purchasedItems || [];
+
+    document.getElementById('panel-accessories').innerHTML = CATALOG.map(item => {
+      const isOwned = purchased.includes(item.id);
+      const canAfford = balance >= item.price;
+      let btnHTML = '';
+      if (isOwned) {
+        btnHTML = `<button type="button" onclick="equipItem('${item.id}')" class="w-full py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 font-black text-xs mt-auto">✨ Equipar</button>`;
+      } else if (canAfford) {
+        btnHTML = `<button type="button" onclick="buyItem('${item.id}')" class="arcade-cta w-full py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-violet-600 text-white font-black text-xs mt-auto">Comprar · 🍓 ${item.price}</button>`;
+      } else {
+        btnHTML = `<button type="button" disabled class="w-full py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-400 font-bold text-xs cursor-not-allowed mt-auto">Faltam 🍓 (${item.price})</button>`;
+      }
+      return `
+        <article class="glass-card rounded-2xl p-4 flex flex-col items-center text-center gap-2.5">
+          <div class="w-20 h-20 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-4xl shadow-inner">${item.emoji}</div>
+          <h3 class="font-headline font-black text-white text-sm leading-tight">${item.name}</h3>
+          <p class="text-[11px] text-slate-300 leading-snug mb-1">${item.desc}</p>
+          ${btnHTML}
+        </article>`;
+    }).join('');
+  }
+
+  function buyItem(id) {
+    const item = CATALOG.find(i => i.id === id);
+    if (!item) return;
+    if (Store.spendBerries(item.price)) {
+      Store.unlockItem(item.id);
+      renderAccessories();
+      equipItem(item.id);
+      document.getElementById('modal-visual').textContent = item.emoji;
+      document.getElementById('modal-title').textContent = `${item.name} desbloqueado!`;
+      document.getElementById('modal-desc').textContent = 'Sua Yara ficou ainda mais estilosa! 💖';
+      document.getElementById('purchase-modal').classList.remove('hidden');
+      if (window.CapyCelebrate && typeof CapyCelebrate.confetti === 'function') CapyCelebrate.confetti();
+      document.dispatchEvent(new Event('stateChanged'));
     }
+  }
 
-    function equipItem(id, playAnim=true) {
-        const item = CATALOG.find(i => i.id === id);
-        if (!item) return;
-        
-        equipped[item.type] = item;
-        
-        const overlay = document.getElementById(`overlay-${item.type}`);
-        if(overlay) {
-            overlay.textContent = item.emoji;
-            overlay.classList.remove('hidden');
-            
-            if(playAnim) {
-                overlay.classList.add('animate-bounce');
-                setTimeout(() => overlay.classList.remove('animate-bounce'), 1000);
-            }
-        }
+  function equipItem(id) {
+    const item = CATALOG.find(i => i.id === id);
+    if (!item) return;
+    equippedAcc[item.type] = item;
+    const overlay = document.getElementById(`overlay-${item.type}`);
+    if (overlay) {
+      overlay.textContent = item.emoji;
+      overlay.classList.remove('hidden');
     }
+  }
 
-    function showSuccessModal(item) {
-        document.getElementById('modal-emoji').textContent = item.emoji;
-        document.getElementById('modal-desc').textContent = `You look amazing with your new ${item.name}! 💖`;
-        
-        const modal = document.getElementById('purchase-modal');
-        modal.classList.remove('hidden');
-        modal.offsetHeight; // reflow
-        modal.classList.remove('opacity-0');
-        
-        document.getElementById('confetti').classList.remove('hidden');
-    }
+  function closeModal() {
+    document.getElementById('purchase-modal').classList.add('hidden');
+  }
 
-    function closeModal() {
-        const modal = document.getElementById('purchase-modal');
-        modal.classList.add('opacity-0');
-        setTimeout(() => {
-            modal.classList.add('hidden');
-            document.getElementById('confetti').classList.add('hidden');
-        }, 300);
-    }
+  function refreshAll() {
+    equippedSkinId = getCurrentAvatarId();
+    updateStage();
+    renderSkinsGrid();
+    renderAccessories();
+    if (window.Components && typeof Components.refreshStats === 'function') Components.refreshStats();
+  }
 
-    // Init
-    document.addEventListener('DOMContentLoaded', renderShop);
-    // Listen for state changes (e.g. from nav)
-    document.addEventListener('stateChanged', renderShop);
-
+  document.addEventListener('DOMContentLoaded', refreshAll);
+  document.addEventListener('stateChanged', () => {
+    renderAccessories();
+    if (window.Components && typeof Components.refreshStats === 'function') Components.refreshStats();
+  });
 </script>
 </body>
 </html>

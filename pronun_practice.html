@@ -401,6 +401,7 @@ function showFinished() {
     Store.addXP(xpEarned);
     Store.activateStreak();
     Store.completeActivity('pronun_practice');
+    if (typeof Store.unlockBadge === 'function') Store.unlockBadge('pronun_ace');
     if (pct >= 0.8) Store.unlockBadge('fast_tracker');
   }
 

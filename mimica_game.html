@@ -828,6 +828,10 @@ function finishTurn() {
     try {
       Store.addXP(Math.max(10, gained));
       Store.completeActivity('games');
+      if (typeof Store.unlockBadge === 'function') {
+        Store.unlockBadge('mimic_star');
+        Store.unlockBadge('party_star');
+      }
       if (typeof Store.activateStreak === 'function') Store.activateStreak();
     } catch (_) {}
   }

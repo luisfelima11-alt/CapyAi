@@ -1026,6 +1026,7 @@ function finishRound(res) {
   if (window.Store) {
     try {
       Store.completeActivity('games');
+      if (typeof Store.unlockBadge === 'function') Store.unlockBadge('velha_pro');
       if (typeof Store.activateStreak === 'function') Store.activateStreak();
     } catch (_) {}
   }

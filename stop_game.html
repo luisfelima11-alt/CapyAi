@@ -1209,7 +1209,7 @@ function commitCurrentRound() {
   if (window.Store) {
     Store.addXP(15);
     if (typeof Store.activateStreak === 'function') Store.activateStreak();
-    Store.completeActivity('games');
+    Store.completeActivity('games'); if (typeof Store.unlockBadge === 'function') { Store.unlockBadge('party_star'); Store.unlockBadge('stop_master'); }
   }
 }
 

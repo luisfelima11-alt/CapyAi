@@ -439,6 +439,7 @@ function grantFirstAnalysisXP() {
   if (!localStorage.getItem(key) && window.Store) {
     localStorage.setItem(key, '1');
     Store.addXP(5);
+    if (typeof Store.unlockBadge === 'function') Store.unlockBadge('music_lover');
   }
 }
 

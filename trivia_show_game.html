@@ -445,7 +445,7 @@ function answerCell(btn, chosen) {
   if (window.Store) {
     try {
       Store.addXP(ok ? 10 : 3);
-      Store.completeActivity('games');
+      Store.completeActivity('games'); if (typeof Store.unlockBadge === 'function') { Store.unlockBadge('party_star'); Store.unlockBadge('trivia_champ'); }
       if (typeof Store.activateStreak === 'function') Store.activateStreak();
     } catch (_) {}
   }

@@ -34,6 +34,7 @@
   };
 </script>
 <link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg/>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga3"/>
 <style>
   .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
   .filter-btn {
@@ -563,13 +564,20 @@
           <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Toque em qualquer medalha para ver como desbloquear ou ir direto ao desafio!</p>
         </div>
         <div class="flex flex-col items-end gap-1.5">
-          <span id="badge-progress-pill" class="px-3.5 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-black text-xs sm:text-sm">0 / 16 conquistadas</span>
+          <span id="badge-progress-pill" class="px-3.5 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-black text-xs sm:text-sm">0 / 40 conquistadas</span>
           <div class="flex flex-wrap gap-1.5" id="badge-filter-bar">
-            <button type="button" class="medal-filter-btn active" data-bfilter="all">Todas (16)</button>
+            <button type="button" class="medal-filter-btn active" data-bfilter="all">Todas (40)</button>
             <button type="button" class="medal-filter-btn" data-bfilter="unlocked">✅ Conquistadas</button>
             <button type="button" class="medal-filter-btn" data-bfilter="locked">🔒 Bloqueadas</button>
           </div>
         </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5" id="badge-cat-bar">
+        <button type="button" class="medal-filter-btn medal-cat-btn active" data-bcat="all">✨ Todas Categorias</button>
+        <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="games">🎮 Jogos (17)</button>
+        <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="rank">🏆 Ranking &amp; XP (7)</button>
+        <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="streak">🔥 Sequência (5)</button>
+        <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="study">🎓 Estudos &amp; Extras (11)</button>
       </div>
       <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
         <div id="badge-progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-pink-500 to-emerald-400 transition-all duration-500" style="width:0%"></div>
@@ -608,13 +616,13 @@
   <span class="material-symbols-outlined text-2xl md:text-3xl" data-icon="expand_less">expand_less</span>
 </button>
 
-<script src="capy-skins.js?v=skins1"></script>
+<script src="capy-skins.js?v=skins2"></script>
 <script src="auth-secure.js?v=cad1"></script>
 <script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="levelup-overlay.js?v=land1"></script>
-<script src="badge-toast.js?v=c52d7db"></script>
-<script src="components.js?v=seg7"></script>
+<script src="levelup-overlay.js?v=yn1"></script>
+<script src="badge-toast.js?v=bt3"></script>
+<script src="components.js?v=seg9"></script>
 <script>
   Components.mount('top-nav-placeholder', Components.renderTopNav('games'));
   Components.mount('side-nav-placeholder', Components.renderSideNav('games'));
@@ -622,22 +630,53 @@
   Components.mount('footer-placeholder', Components.renderFooter());
 
   const BADGE_CATALOG = [
-    { id: 'tree_warden',    label: 'Guardião da Floresta', en: 'Tree Warden',    rarity: 'comum',    rarityText: 'Comum',    hint: 'Domine as palavras da floresta na trilha',           href: 'learn.html' },
-    { id: 'fast_tracker',   label: 'Velocista',            en: 'Fast Tracker',   rarity: 'rara',     rarityText: 'Rara',     hint: 'Complete desafios rápidos no ritmo turbo',           href: 'rapid_translate_game.html' },
-    { id: 'explorer',       label: 'Explorador de Cartas', en: 'Card Explorer',  rarity: 'comum',    rarityText: 'Comum',    hint: 'Complete um baralho inteiro de Flashcards',          href: '2_Flashcard_Journey_Expedition_Edition.html' },
-    { id: 'chat_master',    label: 'Mestre da Conversa',   en: 'Chat Master',    rarity: 'rara',     rarityText: 'Rara',     hint: 'Pratique conversação real com a Yara',               href: 'ai_chat.html' },
-    { id: 'game_hero',      label: 'Herói dos Jogos',      en: 'Game Hero',      rarity: 'comum',    rarityText: 'Comum',    hint: 'Vença uma rodada completa no Word Match',            href: 'word_match_game.html' },
-    { id: 'forest_sage',    label: 'Sábio da Floresta',    en: 'Forest Sage',    rarity: 'rara',     rarityText: 'Rara',     hint: 'Complete o desafio do Forest Puzzle',                href: 'forest_puzzle_game.html' },
-    { id: 'grammar_star',   label: 'Estrela dos Padrões',  en: 'Pattern Star',   rarity: 'rara',     rarityText: 'Rara',     hint: 'Acerte uma rodada no Sentence Builder',              href: 'sentence_builder_game.html' },
-    { id: 'word_wizard',    label: 'Mago das Palavras',    en: 'Word Wizard',    rarity: 'epica',    rarityText: 'Épica',    hint: 'Soletre tudo certo no Spelling Bee',                 href: 'spelling_bee_game.html' },
-    { id: 'number_wizard',  label: 'Mestre dos Números',   en: 'Number Wizard',  rarity: 'comum',    rarityText: 'Comum',    hint: 'Complete os desafios do Number Quest',               href: 'number_quest.html' },
-    { id: 'story_teller',   label: 'Contador de Histórias',en: 'Story Teller',   rarity: 'rara',     rarityText: 'Rara',     hint: 'Crie e leia uma aventura no Story Time',             href: 'story_time.html' },
-    { id: 'week_warrior',   label: 'Guerreiro de 7 Dias',  en: 'Week Warrior',   rarity: 'epica',    rarityText: 'Épica',    hint: 'Mantenha 7 dias seguidos de prática ativa',          href: 'learn.html' },
-    { id: 'fortnight_hero', label: 'Herói de 14 Dias',     en: 'Fortnight Hero', rarity: 'epica',    rarityText: 'Épica',    hint: 'Mantenha 14 dias seguidos sem perder o ritmo',       href: 'learn.html' },
-    { id: 'body_champ',     label: 'Campeão em Movimento', en: 'Body Champ',     rarity: 'comum',    rarityText: 'Comum',    hint: 'Domine vocabulário de partes do corpo',              href: 'word_match_game.html' },
-    { id: 'food_explorer',  label: 'Explorador Gourmet',   en: 'Food Explorer',  rarity: 'comum',    rarityText: 'Comum',    hint: 'Domine vocabulário de comidas e bebidas',            href: 'word_match_game.html' },
-    { id: 'emotion_star',   label: 'Estrela das Emoções',  en: 'Emotion Star',   rarity: 'rara',     rarityText: 'Rara',     hint: 'Domine palavras de sentimentos e emoções',           href: 'word_match_game.html' },
-    { id: 'legend',         label: 'Lenda da Capy',        en: 'Legend',         rarity: 'lendaria', rarityText: 'Lendária', hint: 'Chegue a 30 dias seguidos ou conquiste todas as medalhas!', href: 'progress.html' }
+    // 🎮 Jogos (16)
+    { id: 'game_hero',      cat: 'games',  label: 'Herói dos Jogos',        en: 'Game Hero',        rarity: 'comum',    rarityText: 'Comum',    hint: 'Vença uma rodada completa no Word Match',              href: 'word_match_game.html' },
+    { id: 'fast_tracker',   cat: 'games',  label: 'Velocista',              en: 'Fast Tracker',     rarity: 'rara',     rarityText: 'Rara',     hint: 'Complete desafios rápidos no ritmo turbo',             href: 'rapid_translate_game.html' },
+    { id: 'forest_sage',    cat: 'games',  label: 'Sábio da Floresta',      en: 'Forest Sage',      rarity: 'rara',     rarityText: 'Rara',     hint: 'Complete o desafio do Forest Puzzle',                  href: 'forest_puzzle_game.html' },
+    { id: 'grammar_star',   cat: 'games',  label: 'Estrela dos Padrões',    en: 'Pattern Star',     rarity: 'rara',     rarityText: 'Rara',     hint: 'Acerte uma rodada no Sentence Builder',                href: 'sentence_builder_game.html' },
+    { id: 'word_wizard',    cat: 'games',  label: 'Mago das Palavras',      en: 'Word Wizard',      rarity: 'epica',    rarityText: 'Épica',    hint: 'Soletre tudo certo no Spelling Bee',                   href: 'spelling_bee_game.html' },
+    { id: 'number_wizard',  cat: 'games',  label: 'Mestre dos Números',     en: 'Number Wizard',    rarity: 'comum',    rarityText: 'Comum',    hint: 'Complete os desafios do Number Quest',                 href: 'number_quest.html' },
+    { id: 'body_champ',     cat: 'games',  label: 'Campeão em Movimento',   en: 'Body Champ',       rarity: 'comum',    rarityText: 'Comum',    hint: 'Domine vocabulário de partes do corpo',                href: 'word_match_game.html' },
+    { id: 'food_explorer',  cat: 'games',  label: 'Explorador Gourmet',     en: 'Food Explorer',    rarity: 'comum',    rarityText: 'Comum',    hint: 'Domine vocabulário de comidas e bebidas',              href: 'word_match_game.html' },
+    { id: 'emotion_star',   cat: 'games',  label: 'Estrela das Emoções',    en: 'Emotion Star',     rarity: 'rara',     rarityText: 'Rara',     hint: 'Domine palavras de sentimentos e emoções',             href: 'word_match_game.html' },
+    { id: 'party_star',     cat: 'games',  label: 'Alma da Festa',          en: 'Party Star',       rarity: 'rara',     rarityText: 'Rara',     hint: 'Jogue qualquer um dos Jogos em Grupo!',                href: 'stop_game.html' },
+    { id: 'mimic_star',     cat: 'games',  label: 'Mestre da Mímica',       en: 'Charades Star',    rarity: 'rara',     rarityText: 'Rara',     hint: 'Complete um turno no jogo Mímica em Inglês',           href: 'mimica_game.html' },
+    { id: 'stop_master',    cat: 'games',  label: 'Mestre do STOP',         en: 'STOP Master',      rarity: 'rara',     rarityText: 'Rara',     hint: 'Complete uma rodada animada no STOP da Capy',          href: 'stop_game.html' },
+    { id: 'potato_survivor',cat: 'games',  label: 'Sobrevivente da Batata', en: 'Potato Survivor',  rarity: 'rara',     rarityText: 'Rara',     hint: 'Sobreviva a uma rodada na Batata Quente',              href: 'hot_potato_game.html' },
+    { id: 'taboo_genius',   cat: 'games',  label: 'Gênio do Sem Dizer',     en: 'Taboo Genius',     rarity: 'epica',    rarityText: 'Épica',    hint: 'Jogue uma rodada no Sem Dizer (Taboo)',                href: 'sem_dizer_game.html' },
+    { id: 'spy_hunter',     cat: 'games',  label: 'Caçador de Impostor',    en: 'Spy Hunter',       rarity: 'epica',    rarityText: 'Épica',    hint: 'Complete uma investigação em O Impostor',              href: 'impostor_game.html' },
+    { id: 'trivia_champ',   cat: 'games',  label: 'Campeão do Trivia',      en: 'Trivia Champion',  rarity: 'epica',    rarityText: 'Épica',    hint: 'Responda desafios no Trivia Show em equipe',           href: 'trivia_show_game.html' },
+    { id: 'velha_pro',      cat: 'games',  label: 'Mestre da Velha',        en: 'Tic-Tac-Toe Pro',  rarity: 'comum',    rarityText: 'Comum',    hint: 'Finalize uma partida no Jogo da Velha 2P ou IA',       href: 'tictactoe_game.html' },
+
+    // 🏆 Ranking & XP (7)
+    { id: 'xp_500',         cat: 'rank',   label: 'Estrela 500 XP',         en: 'Rising Star',      rarity: 'comum',    rarityText: 'Comum',    hint: 'Acumule 500 XP estudando e jogando',                   href: 'leaderboard.html' },
+    { id: 'xp_2000',        cat: 'rank',   label: 'Mestre 2.000 XP',        en: 'XP Master',        rarity: 'epica',    rarityText: 'Épica',    hint: 'Acumule 2.000 XP na sua jornada!',                     href: 'leaderboard.html' },
+    { id: 'xp_5000',        cat: 'rank',   label: 'Lenda 5.000 XP',         en: '5K XP Legend',     rarity: 'epica',    rarityText: 'Épica',    hint: 'Acumule 5.000 XP e brilhe no ranking!',                href: 'leaderboard.html' },
+    { id: 'xp_10000',       cat: 'rank',   label: 'Titã 10.000 XP',         en: '10K XP Titan',     rarity: 'lendaria', rarityText: 'Lendária', hint: 'Alcance incríveis 10.000 XP acumulados!',              href: 'leaderboard.html' },
+    { id: 'rank_top10',     cat: 'rank',   label: 'Top 10 Global',          en: 'Top 10',           rarity: 'rara',     rarityText: 'Rara',     hint: 'Fique entre os 10 primeiros do Ranking Global',        href: 'leaderboard.html' },
+    { id: 'rank_podium',    cat: 'rank',   label: 'Pódio de Elite',         en: 'Top 3 Podium',     rarity: 'epica',    rarityText: 'Épica',    hint: 'Entre no Top 3 do Ranking Global!',                    href: 'leaderboard.html' },
+    { id: 'rank_champion',  cat: 'rank',   label: 'Campeão do Ranking',     en: 'Rank #1',          rarity: 'lendaria', rarityText: 'Lendária', hint: 'Alcance o 1º lugar no Ranking Global!',                href: 'leaderboard.html' },
+
+    // 🔥 Sequência (5)
+    { id: 'streak_3',       cat: 'streak', label: 'Fogo de 3 Dias',         en: '3-Day Spark',      rarity: 'comum',    rarityText: 'Comum',    hint: 'Mantenha 3 dias seguidos de prática ativa',            href: 'learn.html' },
+    { id: 'week_warrior',   cat: 'streak', label: 'Guerreiro de 7 Dias',    en: 'Week Warrior',     rarity: 'rara',     rarityText: 'Rara',     hint: 'Mantenha 7 dias seguidos de prática ativa',            href: 'learn.html' },
+    { id: 'fortnight_hero', cat: 'streak', label: 'Herói de 14 Dias',       en: 'Fortnight Hero',   rarity: 'epica',    rarityText: 'Épica',    hint: 'Mantenha 14 dias seguidos sem perder o ritmo',         href: 'learn.html' },
+    { id: 'legend',         cat: 'streak', label: 'Lenda da Capy',          en: 'Legend',           rarity: 'lendaria', rarityText: 'Lendária', hint: 'Chegue a 30 dias seguidos ou conquiste todas as medalhas!', href: 'progress.html' },
+    { id: 'streak_60',      cat: 'streak', label: 'Imortal de 60 Dias',     en: '60-Day Immortal',  rarity: 'lendaria', rarityText: 'Lendária', hint: 'Alcance a marca lendária de 60 dias seguidos!',        href: 'learn.html' },
+
+    // 🎓 Estudos & Extras (11)
+    { id: 'tree_warden',    cat: 'study',  label: 'Guardião da Floresta',   en: 'Tree Warden',      rarity: 'comum',    rarityText: 'Comum',    hint: 'Domine as palavras da floresta na trilha',             href: 'learn.html' },
+    { id: 'explorer',       cat: 'study',  label: 'Explorador de Cartas',   en: 'Card Explorer',    rarity: 'comum',    rarityText: 'Comum',    hint: 'Complete um baralho inteiro de Flashcards',            href: '2_Flashcard_Journey_Expedition_Edition.html' },
+    { id: 'chat_master',    cat: 'study',  label: 'Mestre da Conversa',     en: 'Chat Master',      rarity: 'rara',     rarityText: 'Rara',     hint: 'Pratique conversação real com a Yara',                 href: 'ai_chat.html' },
+    { id: 'story_teller',   cat: 'study',  label: 'Contador de Histórias',  en: 'Story Teller',     rarity: 'rara',     rarityText: 'Rara',     hint: 'Crie e leia uma aventura no Story Time',               href: 'story_time.html' },
+    { id: 'bookworm',       cat: 'study',  label: 'Devorador de Histórias', en: 'Bookworm',         rarity: 'rara',     rarityText: 'Rara',     hint: 'Complete uma leitura com quiz no Reading Room',        href: 'reading_room.html' },
+    { id: 'polyglot',       cat: 'study',  label: 'Poliglota Capy',         en: 'Capy Polyglot',    rarity: 'epica',    rarityText: 'Épica',    hint: 'Crie uma história em Francês, Espanhol ou outro idioma', href: 'story_time.html' },
+    { id: 'music_lover',    cat: 'study',  label: 'Alma Musical',           en: 'Music Lover',      rarity: 'comum',    rarityText: 'Comum',    hint: 'Estude uma música no Music Lab da Yara',               href: 'music_lab.html' },
+    { id: 'pronun_ace',     cat: 'study',  label: 'Voz de Ouro',            en: 'Pronunciation Ace',rarity: 'rara',     rarityText: 'Rara',     hint: 'Conclua uma sessão no treino de Pronúncia',            href: 'pronun_practice.html' },
+    { id: 'agro_pro',       cat: 'study',  label: 'Mestre do Agro',         en: 'Agro Pro',         rarity: 'epica',    rarityText: 'Épica',    hint: 'Explore o curso ou prova do Agro English',             href: 'classes_agro.html' },
+    { id: 'skin_collector', cat: 'study',  label: 'Estilista da Yara',      en: 'Capy Stylist',     rarity: 'epica',    rarityText: 'Épica',    hint: 'Personalize sua Capivara na Boutique da Yara',         href: 'shop.html' },
+    { id: 'early_bird',     cat: 'study',  label: 'Explorador Dedicado',    en: 'Dedicated Learner',rarity: 'comum',    rarityText: 'Comum',    hint: 'Pratique bem cedo (antes das 9h) ou à noite (após 21h)', href: 'learn.html' }
   ];
 
   const RARITY_STYLES = {
@@ -648,6 +687,7 @@
   };
 
   let badgeFilter = 'all';
+  let badgeCategory = 'all';
 
   function openBadgeModal(id) {
     const b = BADGE_CATALOG.find(x => x.id === id);
@@ -684,6 +724,7 @@
     document.getElementById('badge-progress-bar').style.width = `${pct}%`;
 
     const visibleBadges = BADGE_CATALOG.filter(b => {
+      if (badgeCategory !== 'all' && b.cat !== badgeCategory) return false;
       const has = unlocked.includes(b.id);
       if (badgeFilter === 'unlocked') return has;
       if (badgeFilter === 'locked') return !has;
@@ -693,15 +734,16 @@
     const vault = document.getElementById('badge-vault');
     if (!visibleBadges.length) {
       vault.innerHTML = `<div class="col-span-full lg-cartao p-8 text-center text-sm text-slate-300">
-        ${badgeFilter === 'unlocked' ? 'Nenhuma medalha conquistada ainda — escolha um jogo acima e desbloqueie a sua primeira! 🚀' : '🎉 Incrível! Você desbloqueou todas as 16 medalhas!'}
+        ${badgeFilter === 'unlocked' ? 'Nenhuma medalha conquistada nesta categoria ainda — escolha um desafio e desbloqueie a sua! 🚀' : '🎉 Incrível! Você já desbloqueou todas as medalhas desta categoria!'}
       </div>`;
       return;
     }
 
     vault.innerHTML = visibleBadges.map(b => {
       const has = unlocked.includes(b.id);
+      const foil = has && (b.rarity === 'epica' || b.rarity === 'lendaria') ? 'holo-foil' : '';
       return `<button type="button" onclick="openBadgeModal('${b.id}')" class="medal-card rarity-${b.rarity} ${has ? 'is-unlocked' : 'is-locked'} group rounded-2xl p-2.5 flex flex-col gap-2 text-left cursor-pointer w-full">
-        <div class="medal-art-wrap">
+        <div class="medal-art-wrap ${foil}">
           <img src="assets/img/badges/${b.id}.jpg?v=b1" alt="${b.label}" loading="lazy"/>
           <span class="absolute top-1.5 left-1.5 text-[9px] font-black uppercase px-2 py-0.5 rounded-full backdrop-blur-md ${RARITY_STYLES[b.rarity]}">${b.rarityText}</span>
           ${has
@@ -717,20 +759,48 @@
     }).join('');
   }
 
-  document.querySelectorAll('.medal-filter-btn').forEach(btn => {
+  document.querySelectorAll('#badge-filter-bar .medal-filter-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.medal-filter-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#badge-filter-bar .medal-filter-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       badgeFilter = btn.dataset.bfilter;
       updateUI();
     });
   });
 
+  document.querySelectorAll('.medal-cat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.medal-cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      badgeCategory = btn.dataset.bcat;
+      updateUI();
+    });
+  });
+
+  function autoCheckMilestoneBadges() {
+    if (!window.Store || typeof Store.unlockBadge !== 'function') return;
+    const s = Store.state || {};
+    const xp = Number(s.xp || 0);
+    const streak = Number(s.streak || 0);
+    const has = new Set(s.badges || []);
+    if (streak >= 3  && !has.has('streak_3'))  Store.unlockBadge('streak_3');
+    if (streak >= 60 && !has.has('streak_60')) Store.unlockBadge('streak_60');
+    if (xp >= 500    && !has.has('xp_500'))    Store.unlockBadge('xp_500');
+    if (xp >= 2000   && !has.has('xp_2000'))   Store.unlockBadge('xp_2000');
+    if (xp >= 5000   && !has.has('xp_5000'))   Store.unlockBadge('xp_5000');
+    if (xp >= 10000  && !has.has('xp_10000'))  Store.unlockBadge('xp_10000');
+    const hr = new Date().getHours();
+    if ((hr < 9 || hr >= 21) && xp > 0 && !has.has('early_bird')) Store.unlockBadge('early_bird');
+    const tp = s.trailProgress || {};
+    if (Object.keys(tp).some(k => k.toLowerCase().includes('agro')) && !has.has('agro_pro')) Store.unlockBadge('agro_pro');
+  }
+
   function checkLegend() {
     const others = BADGE_CATALOG.filter(b => b.id !== 'legend').map(b => b.id);
     if (others.every(id => (Store.state.badges || []).includes(id))) Store.unlockBadge('legend');
   }
 
+  autoCheckMilestoneBadges();
   updateUI();
   checkLegend();
   document.addEventListener('stateChanged', () => { updateUI(); checkLegend(); });
