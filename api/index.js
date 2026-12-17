@@ -266,6 +266,8 @@ const TRACK_EVENTS = new Set([
     'push_card_visto', 'push_sim', 'push_negou', 'push_adiou', 'push_nunca', 'push_ignorou', 'ios_dica_vista',
     // Home nova: o que o aluno toca nela (contagem por dia, sem dado do aluno).
     'home_ligar', 'home_super', 'home_chat', 'home_curso', 'home_plano',
+    // Explorar por objetivo (16/dez/2026): qual objetivo, sorteio e qual recurso o aluno abre.
+    'explorar_objetivo', 'explorar_sorteio', 'explorar_abrir',
 ]);
 
 async function getUserPlan(userId) {

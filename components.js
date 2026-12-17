@@ -242,6 +242,9 @@ const Components = {
                         <button data-capy-href="classes.html" title="Cursos" class="${activeTab === 'classes' ? 'bg-violet-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-violet-500/40' : 'text-slate-400 p-2'} hover:text-violet-500 active:scale-90 hover:rotate-6 transition-all duration-300">
                             <span class="material-symbols-outlined text-2xl">menu_book</span>
                         </button>
+                        <button data-capy-href="explorar.html" title="Explorar" class="${activeTab === 'explorar' ? 'bg-sky-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-sky-500/40' : 'text-slate-400 p-2'} hover:text-sky-500 active:scale-90 hover:rotate-6 transition-all duration-300">
+                            <span class="material-symbols-outlined text-2xl" ${activeTab === 'explorar' ? 'style="font-variation-settings:\'FILL\' 1;"' : ''}>explore</span>
+                        </button>
                         <button data-capy-href="5_Game_Pavilion_Forest_Edition.html" title="Games" class="${activeTab === 'games' ? 'bg-emerald-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-emerald-500/40' : 'text-slate-400 p-2'} hover:text-emerald-500 active:scale-90 hover:rotate-6 transition-all duration-300">
                             <span class="material-symbols-outlined text-2xl">sports_esports</span>
                         </button>
@@ -344,7 +347,7 @@ const Components = {
         return `
             <!-- Bottom Nav (5 abas, redesign aprovado pelo Luis em 16/dez/2026):
                  Início · Cursos · [Ligar para a Yara, no meio] · Trilha · Explorar.
-                 Jogos e o resto das ferramentas ficam no Explorar (a folha de baixo). -->
+                 Jogos e o resto das ferramentas ficam na página Explorar (explorar.html, por objetivo). -->
             <nav class="lg-barra lg-com-ligar md:hidden fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-2 py-3 flex justify-around items-center z-50 border-t border-slate-100 dark:border-slate-800">
                 <button data-capy-href="6_Home_Forest_Expedition.html" class="${activeTab === 'home' ? 'text-pink-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'home' ? 'bg-pink-50' : ''} ${activeTab === 'home' ? 'lg-ativo' : ''}">
                     <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'home')}">home</span>
@@ -362,8 +365,8 @@ const Components = {
                     <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'lessons')}">route</span>
                     <span class="text-[10px] font-black">Trilha</span>
                 </button>
-                <button data-capy-acao="mais-abrir" class="${['ai','youtube','music','studyplan','flashcards','quadro','leaderboard','notebook','reading','challenge','progress','settings','games'].includes(activeTab) ? 'text-slate-700' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl">
-                    <span class="material-symbols-outlined text-2xl" style="${ico}">explore</span>
+                <button data-capy-href="explorar.html" class="${activeTab === 'explorar' ? 'text-sky-500 bg-sky-50 lg-ativo' : (['ai','youtube','music','studyplan','flashcards','quadro','leaderboard','notebook','reading','challenge','progress','settings','games'].includes(activeTab) ? 'text-slate-700' : 'text-slate-400')} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl">
+                    <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'explorar')}">explore</span>
                     <span class="text-[10px] font-black">Explorar</span>
                 </button>
             </nav>
