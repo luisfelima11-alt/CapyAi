@@ -35,6 +35,65 @@
     .choice-btn { transition: all .15s; }
     .choice-btn.correct { background:#dcfce7!important; border-color:#16a34a!important; color:#15803d!important; }
     .choice-btn.wrong   { background:#fee2e2!important; border-color:#dc2626!important; color:#b91c1c!important; }
+    /* Exercícios A (múltipla escolha) e C (ouvir), escolha do Luis em 16/dez/2026:
+       cartão azul-marinho de vidro, opções grandes com letra, faixa de "Mandou bem!" /
+       "Quase!", confete no acerto, tremida no erro e combo. A letra vem do CSS
+       (counter), para o texto do botão continuar sendo só a resposta. */
+    .exa { position:relative; overflow:hidden; border-radius:28px; padding:18px 16px 16px; color:#fff;
+           background:radial-gradient(120% 80% at 50% 0%,#0b2a55 0%,#03122b 65%,#010818 100%);
+           box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 40px -18px rgba(0,31,63,.7); }
+    .exa-topo { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; font-weight:800; color:#a9bdd6; }
+    .exa-chip { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:9999px; background:rgba(255,255,255,.1); color:#fff; }
+    .exa-chip.fogo { background:linear-gradient(135deg,#f97316,#ec4899); }
+    .exa-barra { height:8px; border-radius:9999px; background:rgba(255,255,255,.14); overflow:hidden; margin:10px 0 14px; }
+    .exa-barra i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#f472b6,#ec4899); transition:width .35s ease; }
+    .exa-pergunta { font-size:20px; line-height:1.3; font-weight:800; margin:4px 2px 16px; }
+    .exa-opcoes { display:flex; flex-direction:column; gap:10px; counter-reset:exa; }
+    .exa .choice-btn.exa-op { counter-increment:exa; display:flex; align-items:center; gap:12px; width:100%; min-height:58px; text-align:left;
+           padding:10px 14px; border-radius:20px; border:0; font-size:16px; font-weight:700; color:#fff; cursor:pointer;
+           background:rgba(255,255,255,.1); box-shadow:inset 0 1px 0 rgba(255,255,255,.2); }
+    .exa .choice-btn.exa-op::before { content:counter(exa,upper-alpha); flex-shrink:0; width:32px; height:32px; border-radius:10px; display:grid; place-items:center;
+           background:rgba(255,255,255,.14); font-weight:900; font-size:14px; }
+    .exa .choice-btn.exa-op:hover:not([disabled]) { background:rgba(236,72,153,.22); box-shadow:inset 0 0 0 2px #f472b6; }
+    .exa .choice-btn.exa-op:active:not([disabled]) { transform:scale(.98); }
+    .exa .choice-btn.exa-op.correct { background:#d6f5e7!important; color:#003d27!important; box-shadow:inset 0 0 0 3px #10b981; }
+    .exa .choice-btn.exa-op.correct::before { background:#10b981; color:#fff; content:'✓'; }
+    .exa .choice-btn.exa-op.wrong { background:#ffe4d1!important; color:#5a2400!important; box-shadow:inset 0 0 0 3px #ff8a3d; }
+    .exa .choice-btn.exa-op.wrong::before { background:#ff8a3d; color:#fff; }
+    .exa .choice-btn.exa-op[disabled] { cursor:default; }
+    .exa-fb { margin-top:12px; border-radius:20px; padding:12px 14px; font-size:15px; font-weight:800; line-height:1.35; }
+    .exa-fb.certo { background:#c9f2df; color:#003d27; }
+    .exa-fb.quase { background:#ffe4d1; color:#5a2400; }
+    .exa-fb span + span { display:block; font-weight:600; opacity:.9; margin-top:2px; font-size:14px; }
+    /* C: ouvir */
+    .exc-ouvir { display:flex; flex-direction:column; align-items:center; gap:10px; padding:8px 0 16px; }
+    .exc-play { width:96px; height:96px; border-radius:50%; border:0; cursor:pointer; color:#fff; display:grid; place-items:center;
+           background:linear-gradient(135deg,#ec4899,#db2777 55%,#be185d); box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 12px 30px -8px rgba(236,72,153,.7); }
+    .exc-play .material-symbols-outlined { font-size:44px; }
+    .exc-play:active { transform:scale(.95); }
+    .exc-dica { font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#f9a8d4; }
+    #listen-reveal.exc-revela { text-align:center; min-height:1.2em; font-size:13px; font-weight:700; color:#a9bdd6; }
+    #listen-reveal.exc-revela .exc-ok { display:block; color:#34d399; font-weight:900; }
+    #listen-reveal.exc-revela .exc-quase { display:block; color:#ffb36b; font-weight:900; }
+    #listen-reveal.exc-revela .exc-palavra { display:block; color:#fff; font-size:22px; font-weight:900; line-height:1.2; }
+    #listen-reveal.exc-revela .exc-par { display:block; color:#f9a8d4; font-size:13px; font-weight:700; }
+    .exc-combo { margin-top:12px; display:flex; align-items:center; gap:10px; font-size:12px; font-weight:800; color:#a9bdd6; }
+    .exc-combo .exa-barra { flex:1; margin:0; }
+    .exc-combo .exa-barra i { background:linear-gradient(90deg,#f97316,#ec4899); }
+    .ex-confete { position:absolute; top:-16px; width:8px; height:12px; border-radius:2px; pointer-events:none; z-index:5; }
+    .ex-xp { display:inline-block; }
+    @media (prefers-reduced-motion: no-preference) {
+      .exc-play.pulsa { animation:excPulso 1.6s ease-out infinite; }
+      @keyframes excPulso { 0% { box-shadow:0 0 0 0 rgba(236,72,153,.6),0 12px 30px -8px rgba(236,72,153,.7); } 100% { box-shadow:0 0 0 18px rgba(236,72,153,0),0 12px 30px -8px rgba(236,72,153,.7); } }
+      .exa.treme { animation:exaTreme .4s ease; }
+      @keyframes exaTreme { 0%,100% { transform:translateX(0); } 20%,60% { transform:translateX(-8px); } 40%,80% { transform:translateX(8px); } }
+      .exa-fb { animation:exaSobe .3s ease both; }
+      @keyframes exaSobe { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+      .exa .choice-btn.exa-op.correct { animation:exaPop .35s cubic-bezier(.2,.9,.3,1.4); }
+      @keyframes exaPop { 0% { transform:scale(.96); } 60% { transform:scale(1.03); } 100% { transform:scale(1); } }
+      .ex-confete { animation:exCai 1.6s ease-in forwards; }
+      @keyframes exCai { to { transform:translate(var(--dx,20px),520px) rotate(540deg); opacity:.2; } }
+    }
     .word-tile { cursor:pointer; transition:all .15s; user-select:none; }
     .word-tile.used { opacity:.3; pointer-events:none; }
     .lesson-item { transition: all .15s; cursor: pointer; }
@@ -2053,45 +2112,75 @@ function speakWord(text, lang) {
 // ══════════════════════════════════════════════════════════════════════════════
 function shuffle(a) { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; }
 
+// Exercícios A/C (16/dez/2026): pequenos ajudantes de "dopamina" sem dependência.
+function exEl(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function exReduzir() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+function exConfete(caixa, n) {
+  if (!caixa || exReduzir()) return;
+  const cores = ['#ff8a3d', '#ffd25e', '#2f80ff', '#ffffff', '#ec4899', '#10b981'];
+  for (let i = 0; i < (n || 24); i++) {
+    const c = exEl('i', 'ex-confete');
+    c.style.left = ((i * 37) % 100) + '%';
+    c.style.background = cores[i % cores.length];
+    c.style.animationDelay = ((i * 7) % 12) / 25 + 's';
+    c.style.setProperty('--dx', ((i % 2 ? 1 : -1) * (10 + (i * 13) % 40)) + 'px');
+    caixa.appendChild(c);
+    setTimeout(() => c.remove(), 2400);
+  }
+}
+function exContar(el, alvo) {
+  if (!el) return;
+  if (exReduzir() || alvo <= 0) { el.textContent = String(alvo); return; }
+  let v = 0; const passo = Math.max(1, Math.ceil(alvo / 25));
+  const t = setInterval(() => { v = Math.min(alvo, v + passo); el.textContent = String(v); if (v >= alvo) clearInterval(t); }, 30);
+}
+function exTopo(atual, total, combo, acertos) {
+  const topo = exEl('div', 'exa-topo');
+  const esq = exEl('span', null, atual + ' / ' + total);
+  topo.append(esq);
+  const dir = exEl('span');
+  dir.style.display = 'flex'; dir.style.gap = '6px';
+  if (combo >= 2) dir.append(exEl('span', 'exa-chip fogo', '🔥 ' + combo + 'x'));
+  dir.append(exEl('span', 'exa-chip', '✓ ' + acertos));
+  topo.append(dir);
+  const barra = exEl('div', 'exa-barra');
+  const fill = exEl('i');
+  fill.style.width = Math.round((atual / total) * 100) + '%';
+  barra.append(fill);
+  return [topo, barra];
+}
+
 function renderQuiz() {
   // In guided mode, prefer AI questions (if loaded); fall back to static
   const qs = (GUIDED_MODE && aiQuizQuestions.length > 0)
     ? aiQuizQuestions
     : (shuffledQuiz.length ? shuffledQuiz : currentLesson.quiz);
-  if (!qs || !qs.length) { document.getElementById('panel-quiz').innerHTML = '<p class="text-center text-slate-400 py-10">Sem quiz para esta aula ainda.</p>'; return; }
+  const painel = document.getElementById('panel-quiz');
+  if (!qs || !qs.length) { painel.textContent = ''; painel.append(exEl('p', 'text-center text-slate-400 py-10', 'Sem quiz para esta aula ainda.')); return; }
   if (quizDone) { renderQuizFinish(); return; }
   const q = qs[quizIdx];
   // Support both static format {q,opts,a} and AI format {q,choices,ans}
   const opts = shuffle(q.opts || q.choices || []);
   const answer = q.a || q.ans || '';
-  const streakBadge = quizStreak >= 2
-    ? `<span class="text-xs font-black text-amber-500 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">🔥 ${quizStreak}x</span>`
-    : '';
-  document.getElementById('panel-quiz').innerHTML = `
-    <div class="space-y-3">
-      <div class="flex justify-between items-center">
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-bold text-slate-400">${quizIdx+1} / ${qs.length}</span>
-          ${streakBadge}
-        </div>
-        <span class="text-xs font-bold text-emerald-600">${quizScore} ✓</span>
-      </div>
-      <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-        <div class="h-full bg-gradient-to-r from-pink-400 to-pink-500 rounded-full transition-all duration-300" style="width:${((quizIdx+1)/qs.length)*100}%"></div>
-      </div>
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-        <p id="quiz-question" class="font-headline text-lg font-bold text-navy text-center">${q.q}</p>
-      </div>
-      <div class="grid grid-cols-2 gap-2" id="quiz-opts">
-        ${opts.map((o,i) => `
-          <button id="qopt-${i}" class="choice-btn bg-white border-2 border-slate-200 rounded-2xl px-3 py-3 font-bold text-navy text-sm hover:border-pink-300 hover:bg-pink-50 shadow-sm transition-all"
-                  onclick="answerQuiz(this,'${o.replace(/'/g,"\\'")}','${answer.replace(/'/g,"\\'")}')">
-            ${o}
-          </button>
-        `).join('')}
-      </div>
-    </div>
-  `;
+  // Exercício A: montado com textContent (as perguntas da IA são dado, não HTML).
+  const card = exEl('div', 'exa');
+  card.id = 'quiz-card';
+  card.append(...exTopo(quizIdx + 1, qs.length, quizStreak, quizScore));
+  const pergunta = exEl('p', 'exa-pergunta', q.q);
+  pergunta.id = 'quiz-question';
+  const grade = exEl('div', 'exa-opcoes');
+  grade.id = 'quiz-opts';
+  opts.forEach((o, i) => {
+    const b = exEl('button', 'choice-btn exa-op', o);
+    b.type = 'button';
+    b.id = 'qopt-' + i;
+    b.dataset.certa = o === answer ? '1' : '0';
+    b.addEventListener('click', () => answerQuiz(b, o, answer));
+    grade.append(b);
+  });
+  card.append(pergunta, grade);
+  painel.textContent = '';
+  painel.append(card);
   // Click-to-translate on the question statement only (not the answer choices)
   try { if (window.CapyTranslate) CapyTranslate.enable('#quiz-question'); } catch (e) {}
 }
@@ -2124,18 +2213,22 @@ function answerQuiz(btn, chosen, correct) {
     const qs  = (GUIDED_MODE && aiQuizQuestions.length > 0) ? aiQuizQuestions
               : (shuffledQuiz.length ? shuffledQuiz : currentLesson.quiz);
     const porque = (qs && qs[quizIdx] && (qs[quizIdx].why || qs[quizIdx].rule || qs[quizIdx].explain)) || '';
-    fb.className = 'rounded-2xl px-4 py-3 text-sm font-bold leading-snug mt-1 ' +
-      (isCorrect ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                 : 'bg-amber-50 text-amber-800 border border-amber-200');
+    fb.className = 'exa-fb ' + (isCorrect ? 'certo' : 'quase');
+    fb.setAttribute('role', 'status');
     fb.textContent = '';
     const linha1 = document.createElement('span');
-    linha1.textContent = isCorrect ? '✅ Isso!' : '💡 Quase — a resposta é ' + correct;
+    const elogios = ['Mandou bem!', 'Perfeito!', 'Isso aí!'];
+    linha1.textContent = isCorrect ? '✅ Isso! ' + elogios[quizIdx % 3] : '💡 Quase — a resposta é ' + correct;
     fb.appendChild(linha1);
     if (porque) {
       const linha2 = document.createElement('span');
-      linha2.className = 'block font-semibold opacity-90 mt-0.5';
       linha2.textContent = porque;
       fb.appendChild(linha2);
+    }
+    const card = document.getElementById('quiz-card');
+    if (card) {
+      if (isCorrect) exConfete(card, 24);
+      else { card.classList.remove('treme'); void card.offsetWidth; card.classList.add('treme'); }
     }
   })();
   quizIdx++;
@@ -2181,7 +2274,7 @@ function renderQuizFinish(concluiuAgora = false) {
     }
   }
   document.getElementById('panel-quiz').innerHTML = `
-    <div class="text-center bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+    <div id="quiz-fim" class="relative overflow-hidden text-center bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
       <div class="text-5xl mb-3">${pct===100?'🎉':pct>=60?'👍':'💪'}</div>
       <h3 class="font-headline text-2xl font-extrabold text-navy mb-1">Quiz Concluído!</h3>
       <p class="text-slate-500 mb-4">${quizScore} / ${qLen} corretas · ${pct}%</p>
@@ -2190,7 +2283,7 @@ function renderQuizFinish(concluiuAgora = false) {
       </div>
       <div class="inline-flex items-center gap-2 bg-yellow-50 border border-yellow-200 rounded-2xl px-5 py-2.5 mb-5">
         <span class="text-xl">✨</span>
-        <span class="font-bold text-yellow-600">+${quizScore*5} XP ganhos!</span>
+        <span class="font-bold text-yellow-600">+<span class="ex-xp" id="quiz-fim-xp">${quizScore*5}</span> XP ganhos!</span>
       </div>
       <div class="flex gap-3 justify-center">
         <button onclick="quizIdx=0;quizScore=0;quizDone=false;quizStreak=0;renderQuiz()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition-all">🔄 Refazer</button>
@@ -2198,6 +2291,8 @@ function renderQuizFinish(concluiuAgora = false) {
       </div>
     </div>
   `;
+  // Recompensa (16/dez/2026): o XP sobe contando e cai confete, só quando acabou agora.
+  if (concluiuAgora) { exContar(document.getElementById('quiz-fim-xp'), quizScore * 5); if (pct >= 60) exConfete(document.getElementById('quiz-fim'), 48); }
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -2716,48 +2811,50 @@ function renderListen() {
   const isEnToPt = listenMode === 'en-to-pt';
   const langCode = _lessonLanguage().toUpperCase();
   const langNamePt = _lessonLanguageName();
-  const streakHtml = listenStreak >= 2
-    ? `<span class="text-xs font-black text-amber-500 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">🔥 ${listenStreak}x combo!</span>`
-    : '';
-  document.getElementById('panel-listen').innerHTML = `
-    <div class="space-y-3">
-      <!-- Header row -->
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-bold text-slate-400">${listenIdx+1} / ${vocab.length}</span>
-          ${streakHtml}
-        </div>
-        <button onclick="listenMode = listenMode==='en-to-pt'?'pt-to-en':'en-to-pt'; renderListen()"
-                class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 px-3 py-1 rounded-full transition-all">
-          Modo: ${isEnToPt ? langCode + ' → PT 🔄' : 'PT → ' + langCode + ' 🔄'}
-        </button>
-      </div>
-      <!-- Progress bar -->
-      <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
-        <div class="h-full bg-gradient-to-r from-violet-400 to-pink-400 rounded-full transition-all duration-300" style="width:${((listenIdx+1)/vocab.length)*100}%"></div>
-      </div>
-      <!-- Listen button — compact -->
-      <div class="bg-gradient-to-br from-violet-50 to-purple-50 rounded-2xl border border-violet-100 p-4 text-center">
-        <p class="text-xs font-bold text-violet-500 uppercase tracking-wide mb-3">${isEnToPt ? 'Ouça e escolha a tradução' : 'Ouça e escolha em ' + langNamePt}</p>
-        <button onclick="speakWord('${isEnToPt ? card.en.replace(/'/g,"\\'") : card.pt.replace(/'/g,"\\'")}','${isEnToPt?CUR_TTS_LANG:'pt-BR'}')"
-                class="w-16 h-16 rounded-full bg-violet-500 hover:bg-violet-600 text-white flex items-center justify-center mx-auto shadow-lg shadow-violet-500/30 transition-all active:scale-95">
-          <span class="material-symbols-outlined text-2xl" style="font-variation-settings:'FILL' 1;">volume_up</span>
-        </button>
-        <p id="listen-reveal" class="text-xs text-violet-400 font-bold mt-2">Toque para ouvir</p>
-      </div>
-      <!-- Choice buttons -->
-      <div class="grid grid-cols-2 gap-2" id="listen-opts">
-        ${opts.map(o => {
-          const display = isEnToPt ? o.pt : o.en;
-          const isCorrect = o.en === card.en;
-          return `<button class="choice-btn bg-white border-2 border-slate-200 rounded-2xl px-3 py-3 font-bold text-navy text-sm hover:border-violet-300 hover:bg-violet-50 shadow-sm transition-all"
-                          onclick="answerListen(this, ${isCorrect})">${display}</button>`;
-        }).join('')}
-      </div>
-      <p class="text-center text-xs font-bold text-emerald-600">✓ ${listenScore} corretas</p>
-    </div>
-  `;
-  setTimeout(() => speakWord(isEnToPt ? card.en : card.pt, isEnToPt ? CUR_TTS_LANG : 'pt-BR'), 200);
+  const falar = () => speakWord(isEnToPt ? card.en : card.pt, isEnToPt ? CUR_TTS_LANG : 'pt-BR');
+  // Exercício C (16/dez/2026): só o som, botão grande, combo; a grafia aparece depois da resposta.
+  const caixa = exEl('div', 'exa');
+  caixa.id = 'listen-card';
+  const [topo, barra] = exTopo(listenIdx + 1, vocab.length, listenStreak, listenScore);
+  const modo = exEl('button', 'exa-chip', isEnToPt ? 'Modo: ' + langCode + ' → PT 🔄' : 'Modo: PT → ' + langCode + ' 🔄');
+  modo.type = 'button';
+  modo.style.border = '0'; modo.style.cursor = 'pointer'; modo.style.font = 'inherit';
+  modo.addEventListener('click', () => { listenMode = listenMode === 'en-to-pt' ? 'pt-to-en' : 'en-to-pt'; renderListen(); });
+  topo.firstChild.after(modo);
+  const ouvir = exEl('div', 'exc-ouvir');
+  ouvir.append(exEl('p', 'exc-dica', isEnToPt ? 'Ouça e escolha a tradução' : 'Ouça e escolha em ' + langNamePt));
+  const play = exEl('button', 'exc-play pulsa');
+  play.type = 'button';
+  play.setAttribute('aria-label', 'Ouvir de novo');
+  const ico = exEl('span', 'material-symbols-outlined', 'volume_up');
+  ico.style.fontVariationSettings = "'FILL' 1";
+  play.append(ico);
+  play.addEventListener('click', () => { play.classList.remove('pulsa'); falar(); });
+  const revela = exEl('p', 'exc-revela', 'Toque para ouvir');
+  revela.id = 'listen-reveal';
+  ouvir.append(play, revela);
+  const grade = exEl('div', 'exa-opcoes');
+  grade.id = 'listen-opts';
+  opts.forEach(o => {
+    const certa = o.en === card.en;
+    const b = exEl('button', 'choice-btn exa-op', isEnToPt ? o.pt : o.en);
+    b.type = 'button';
+    b.dataset.certa = certa ? '1' : '0';
+    b.addEventListener('click', () => answerListen(b, certa));
+    grade.append(b);
+  });
+  const combo = exEl('div', 'exc-combo');
+  const rot = exEl('span', null, listenStreak >= 2 ? '🔥 Em chamas!' : 'Combo');
+  const medidor = exEl('div', 'exa-barra');
+  const fill = exEl('i');
+  fill.style.width = Math.min(100, listenStreak * 34) + '%';
+  medidor.append(fill);
+  combo.append(rot, medidor);
+  caixa.append(topo, barra, ouvir, grade, combo);
+  const painel = document.getElementById('panel-listen');
+  painel.textContent = '';
+  painel.append(caixa);
+  setTimeout(falar, 200);
 }
 function answerListen(btn, isCorrect) {
   document.querySelectorAll('#listen-opts .choice-btn').forEach(b => b.setAttribute('disabled',''));
@@ -2773,19 +2870,18 @@ function answerListen(btn, isCorrect) {
     if (!item) return;
     const ouvido = listenMode === 'en-to-pt' ? item.en : item.pt;
     const par    = listenMode === 'en-to-pt' ? item.pt : item.en;
-    rev.className = 'mt-2';
+    rev.className = 'exc-revela';
+    rev.setAttribute('role', 'status');
     rev.textContent = '';
     const linhaStatus = document.createElement('span');
-    linhaStatus.className = isCorrect
-      ? 'block text-emerald-600 font-black text-xs mb-1'
-      : 'block text-amber-600 font-black text-xs mb-1';
-    linhaStatus.textContent = isCorrect ? '✅ Isso!' : '💡 Quase — você ouviu:';
+    linhaStatus.className = isCorrect ? 'exc-ok' : 'exc-quase';
+    linhaStatus.textContent = isCorrect ? (listenStreak >= 1 ? '✅ Isso! Em chamas!' : '✅ Isso!') : '💡 Quase — você ouviu:';
     rev.appendChild(linhaStatus);
     const a = document.createElement('span');
-    a.className = 'block text-navy font-black text-base leading-tight';
+    a.className = 'exc-palavra';
     a.textContent = ouvido;          // textContent, nunca innerHTML: o vocabulário é dado, não markup
     const b = document.createElement('span');
-    b.className = 'block text-violet-400 font-bold text-xs mt-0.5';
+    b.className = 'exc-par';
     b.textContent = par;
     rev.append(a, b);
   })();
@@ -2803,9 +2899,13 @@ function answerListen(btn, isCorrect) {
     xpPop.style.cssText = `top:${r.top-20}px;left:${r.left+r.width/2}px;transform:translateX(-50%);animation:xpPop .7s forwards`;
     document.body.appendChild(xpPop);
     setTimeout(() => xpPop.remove(), 700);
+    exConfete(document.getElementById('listen-card'), 18);
   } else {
     btn.classList.add('wrong');
     listenStreak = 0;
+    document.querySelectorAll('#listen-opts .choice-btn').forEach(b => { if (b.dataset.certa === '1') b.classList.add('correct'); });
+    const lc = document.getElementById('listen-card');
+    if (lc) { lc.classList.remove('treme'); void lc.offsetWidth; lc.classList.add('treme'); }
     recordWeakWord(currentLesson.id, vocab[listenIdx], 'listen');
   }
   listenIdx++;
@@ -2825,13 +2925,13 @@ function renderListenFinish(concluiuAgora = false) {
     addXPToProgress(currentLesson.id, listenScore * 5);
   }
   document.getElementById('panel-listen').innerHTML = `
-    <div class="text-center bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+    <div id="listen-fim" class="relative overflow-hidden text-center bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
       <div class="text-5xl mb-3">${pct===100?'🎉':pct>=70?'👂':'💪'}</div>
       <h3 class="font-headline text-2xl font-extrabold text-navy mb-1">Listening Concluído!</h3>
       <p class="text-slate-500 mb-4">${listenScore} / ${total} corretas · ${pct}%</p>
       <div class="flex justify-center gap-2 mb-5">${[1,2,3].map(i=>`<span class="text-4xl">${i<=stars?'⭐':'☆'}</span>`).join('')}</div>
       <div class="inline-flex items-center gap-2 bg-yellow-50 border border-yellow-200 rounded-2xl px-5 py-2.5 mb-5">
-        <span class="text-xl">✨</span><span class="font-bold text-yellow-600">+${listenScore*5} XP ganhos!</span>
+        <span class="text-xl">✨</span><span class="font-bold text-yellow-600">+<span class="ex-xp" id="listen-fim-xp">${listenScore*5}</span> XP ganhos!</span>
       </div>
       <div class="flex gap-3 justify-center">
         <button onclick="listenIdx=0;listenScore=0;listenDone=false;listenStreak=0;renderListen()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl">🔄 Refazer</button>
@@ -2839,6 +2939,7 @@ function renderListenFinish(concluiuAgora = false) {
       </div>
     </div>
   `;
+  if (concluiuAgora) { exContar(document.getElementById('listen-fim-xp'), listenScore * 5); if (pct >= 70) exConfete(document.getElementById('listen-fim'), 48); }
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
