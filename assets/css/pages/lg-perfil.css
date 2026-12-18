@@ -47,9 +47,9 @@ body.lg-pagina main .text-emerald-600 { color: #6ee7b7 !important; }
 
 /* Contornos: nada de linha de 1px; vira um brilho bem leve */
 body.lg-pagina main :is(.border-slate-100, .border-slate-200, .border-slate-300, .border-orange-100, .border-red-100, .border-red-200) {
-    border-color: rgba(255, 255, 255, .08) !important;
+    border-color: transparent !important;
 }
-body.lg-pagina main [class*="border-slate-200/"] { border-color: rgba(255, 255, 255, .08) !important; }
+body.lg-pagina main [class*="border-slate-200/"] { border-color: transparent !important; }
 body.lg-pagina main .divide-slate-200 > * + * { border-color: rgba(255, 255, 255, .08) !important; }
 
 /* ── Texto ────────────────────────────────────────────────────────────── */
@@ -60,6 +60,8 @@ body.lg-pagina main :is(.text-slate-400, .text-slate-300) { color: rgba(255, 255
 body.lg-pagina main .bg-white.text-navy { color: var(--lg-texto) !important; }
 
 /* ── Interação ────────────────────────────────────────────────────────── */
+body.lg-pagina main .hover\:text-red-500:hover { color: #fca5a5 !important; }
+body.lg-pagina main .hover\:text-white:hover { color: #fff !important; }
 body.lg-pagina main :is(.hover\:bg-slate-100, .hover\:bg-red-50):hover { background: rgba(255, 255, 255, .14) !important; }
 body.lg-pagina main :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
     background: rgba(255, 255, 255, .08) !important; color: #fff !important;
@@ -85,4 +87,11 @@ body.lg-pagina footer :is(.text-slate-400, .text-slate-500, .text-slate-600, .te
         background: var(--lg-solido) !important;
         -webkit-backdrop-filter: none; backdrop-filter: none;
     }
+}
+
+/* Jornada e provador da Capy (capy-ranks.css): o texto padrão é navy */
+body.lg-pagina #capy-expedition { color: #f8fafc; }
+body.lg-pagina #capy-expedition[data-view=wardrobe] {
+    border-color: transparent; background: var(--lg-vidro);
+    box-shadow: var(--lg-brilho), var(--lg-sombra);
 }
