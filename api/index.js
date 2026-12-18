@@ -271,13 +271,26 @@ const TRACK_EVENTS = new Set([
     'explorar_objetivo', 'explorar_sorteio', 'explorar_abrir',
 ]);
 
+function planoAtivo(row) {
+    if (!row || (row.plan !== 'pro' && row.plan !== 'super')) return 'free';
+    if (row.plan_expires_at && new Date(row.plan_expires_at) < new Date()) return 'free';
+    return row.plan;
+}
+
 async function getUserPlan(userId) {
     if (!userId) return 'free';
     const rows = await sb(`/user_profiles?id=eq.${encodeURIComponent(userId)}&select=plan,plan_expires_at`);
-    const row = rows?.[0];
-    if (!row) return 'free';
-    if (row.plan_expires_at && new Date(row.plan_expires_at) < new Date()) return 'free';
-    return (row.plan === 'pro' || row.plan === 'super') ? row.plan : 'free';
+    return planoAtivo(Array.isArray(rows) ? rows[0] : null);
+}
+
+// O sb() devolve null (ou o objeto de erro do PostgREST) quando a leitura
+// falha, e o getUserPlan transformava isso em 'free'. Na ligacao, um aluno
+// Super ouvia "seu teste ja foi usado" e ainda gastava a ligacao de teste.
+// Aqui a falha vira erro, e a rota responde 503 em vez de rebaixar o plano.
+async function planoParaVoz(userId) {
+    const rows = await sb(`/user_profiles?id=eq.${encodeURIComponent(userId)}&select=plan,plan_expires_at`);
+    if (!Array.isArray(rows)) throw new HttpError(503, 'plano_indisponivel', 'Não foi possível conferir o plano agora.');
+    return planoAtivo(rows[0]);
 }
 
 function requestIp(req) {
@@ -4321,7 +4334,12 @@ module.exports = async (req, res) => {
                 });
                 return;
             }
-            const plano = await getUserPlan(alunoId);
+            let plano;
+            try { plano = await planoParaVoz(alunoId); }
+            catch (e) {
+                res.status(503).json({ error: 'plano_indisponivel', message: 'Não consegui conferir seu plano agora. Tente de novo em instantes.' });
+                return;
+            }
             const cota = VOZ_MINUTOS_MES[plano] || 0;
             // Freio global antes de tudo: se o site estourou o teto, nao adianta
             // o aluno ter minutos sobrando, e o teste gratis nao pode ser gasto.
@@ -4337,6 +4355,11 @@ module.exports = async (req, res) => {
             if (cota <= 0) {
                 // Sem voz no plano: a ligacao de teste, uma vez so.
                 const teste = await liberarTesteDeVoz(req._securityIdentity);
+                if (!teste.ok && teste.motivo === 'indisponivel') {
+                    // Falha nossa ao ler/gravar a marca do teste: nao e "teste usado".
+                    res.status(503).json({ error: 'teste_de_voz_indisponivel', message: 'A ligação de teste está indisponível agora. Tente de novo em instantes.' });
+                    return;
+                }
                 if (!teste.ok) {
                     res.status(403).json({
                         error: 'plano_sem_voz',
