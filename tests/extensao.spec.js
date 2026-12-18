@@ -59,6 +59,8 @@ async function abrirComExtensao() {
         headless: true,
         args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--autoplay-policy=no-user-gesture-required'],
     });
+    // Perfil próprio, sem o storageState do config: o pop-up de Natal cobriria o site.
+    await ctx.addInitScript(() => { try { sessionStorage.setItem('capyNatalPopupSeen', '1'); } catch (e) {} });
     const registro = { timedtext: [], api: [] };
 
     await ctx.route('**/*', async route => {

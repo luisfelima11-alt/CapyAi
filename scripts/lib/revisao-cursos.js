@@ -11,6 +11,7 @@ const courses = {
   es: ['Espanhol', 'es_aula', 'classes_es.html', 'es'],
   fr: ['Francês', 'fr_aula', 'classes_fr.html', 'fr'],
   gpstronic: ['GPS Tronic', 'gpstronic_aula', 'classes_gpstronic.html', 'en'],
+  holidays: ['English for the Holidays', 'holidays_aula', 'classes_holidays.html', 'en'],
   intermediate: ['Inglês Intermediário', 'intermediate_aula', 'classes_intermediate.html', 'en'],
   interview: ['Entrevista em Inglês', 'interview_aula', 'classes_interview.html', 'en'],
   it: ['Italiano', 'it_aula', 'classes_it.html', 'it'],
@@ -35,6 +36,18 @@ const custom = {
   fr_aula_01: {
     prompt: 'Em francês, cumprimente a pessoa, apresente-se e pergunte o nome dela. Depois, diga de onde você é.',
     model: 'Bonjour ! Je m’appelle Camille. Comment vous appelez-vous ? Je viens du Brésil.',
+  },
+  holidays_aula_01: {
+    prompt: 'Você está num jantar de Thanksgiving. Agradeça o convite, peça um prato à mesa e diga duas coisas pelas quais você é grato este ano.',
+    model: 'Thank you for having me! Could you pass the gravy, please? This year, I’m grateful for my family and my health.',
+  },
+  holidays_aula_02: {
+    prompt: 'Você está comprando um presente de Natal. Diga para quem é, peça para embrulhar e conte o que vai fazer na véspera de Natal.',
+    model: 'I’m looking for a gift for our Secret Santa. Could you gift-wrap it, please? Tonight we’re decorating the tree.',
+  },
+  holidays_aula_03: {
+    prompt: 'É quase meia-noite no Ano Novo. Conte duas resoluções com “I’m going to…” e faça um brinde.',
+    model: 'This year, I’m going to speak English every day and read one book a month. Cheers! Happy New Year!',
   },
   intermediate_aula_01: {
     prompt: 'Conte, em três frases, sobre algo que você fez no fim de semana passado. Diga onde foi, com quem e o que aconteceu.',

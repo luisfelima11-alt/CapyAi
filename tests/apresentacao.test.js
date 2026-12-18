@@ -23,7 +23,7 @@ function harness(rows) {
   const load = (file, security) => {
     const module = { exports: {} };
     vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), vm.createContext({ ...common, module, exports: module.exports,
-      require(n) { if (n === 'crypto') return crypto; if (n === '../capy-skins') return require('../capy-skins'); if (n === './security' && security) return security; if (n === 'https') return {}; throw new Error('dep ' + n); } }), { filename: file });
+      require(n) { if (n === 'crypto') return crypto; if (n === '../capy-skins') return require('../capy-skins'); if (n === './security' && security) return security; if (n === './monid') return require('../api/monid'); if (n === 'https') return {}; throw new Error('dep ' + n); } }), { filename: file });
     return module.exports;
   };
   const handler = load('api/index.js', load('api/security.js'));
