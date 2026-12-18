@@ -131,6 +131,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
 <script src="analytics.js?v=ga1" defer></script>
 <link rel="stylesheet" href="assets/css/pages/course-review.css?v=crv1">
+<link rel="stylesheet" href="assets/css/pages/desafio-cursos.css?v=desafio1">
+<script src="assets/js/pages/desafio-cursos.js?v=desafio1" defer></script>
 </head>
 <body class="min-h-screen" style="background:#f6f7fb">
 
@@ -157,6 +159,57 @@
     </header>
 
     <p id="busca-status" class="vh" aria-live="polite"></p>
+
+    <section id="desafio-30-dias" class="dc-shell" aria-labelledby="dc-title">
+      <div class="dc-intro">
+        <div class="dc-copy">
+          <p class="dc-kicker">Especial Capy English</p>
+          <h2 id="dc-title">Desafio de 30 dias</h2>
+          <p>Uma atividade da Trilha por dia. Uma missão que tem a ver com você. E um foguinho de cada vez.</p>
+        </div>
+        <div class="dc-flame" aria-hidden="true">
+          <svg viewBox="0 0 100 112" fill="none">
+            <path class="dc-flame-outer" d="M53 3c8 21 0 34 15 45 7-5 9-11 9-17 13 15 18 29 15 47-4 21-20 31-42 31-25 0-43-15-43-40 0-18 10-29 20-39-1 12 3 17 8 19C37 30 54 23 53 3Z" fill="#fb923c"/>
+            <path class="dc-flame-inner" d="M56 53c5 11 5 18 13 23 3 14-5 25-19 25-14 0-23-11-19-23 2-9 8-14 11-18 0 7 3 10 6 11 6-6 7-11 8-18Z" fill="#fde68a"/>
+          </svg>
+        </div>
+      </div>
+      <details class="dc-picker">
+        <summary>Ver apresentações <span aria-hidden="true">↓</span></summary>
+        <div class="dc-choices" aria-label="Escolha a apresentação">
+        <button class="dc-choice" type="button" data-dc-deck="viagem"><span>01</span><span><strong>Viagens e Marketing</strong><small>Canadá, Friends e inglês profissional</small></span><span aria-hidden="true">→</span></button>
+        <button class="dc-choice" type="button" data-dc-deck="agro"><span>02</span><span><strong>Agro English</strong><small>Do zero, com frases do trabalho e da rotina</small></span><span aria-hidden="true">→</span></button>
+        </div>
+      </details>
+      <noscript><p class="dc-noscript">Ative o JavaScript para abrir as apresentações.</p></noscript>
+    </section>
+    <dialog class="dc-dialog" aria-labelledby="dc-slide-title" id="dc-deck">
+      <header class="dc-dialog-bar">
+        <p id="dc-label" class="dc-kicker"></p>
+        <div class="dc-dialog-actions">
+          <button type="button" data-dc-present aria-pressed="false">Ampliar</button>
+          <button type="button" data-dc-close aria-label="Fechar apresentação">✕</button>
+        </div>
+      </header>
+      <div class="dc-slides">
+        <div class="dc-board">
+          <p id="dc-chapter" class="dc-kicker"></p>
+          <h2 id="dc-slide-title" tabindex="-1"></h2>
+          <p id="dc-slide-lead"></p>
+          <ul id="dc-points"></ul>
+          <p id="dc-spotlight" class="dc-spotlight"></p>
+        </div>
+        <details class="dc-notes">
+          <summary>Roteiro do professor</summary>
+          <p id="dc-notes"></p>
+        </details>
+      </div>
+      <footer class="dc-controls">
+        <button type="button" data-dc-prev aria-label="Slide anterior">← Anterior</button>
+        <div class="dc-position"><span id="dc-counter" aria-live="polite"></span><progress id="dc-progress" aria-label="Progresso da apresentação"></progress></div>
+        <button class="dc-next" type="button" data-dc-next>Próximo →</button>
+      </footer>
+    </dialog>
 
     <!-- Meus cursos: os que o aluno já começou, com "Continuar" direto na próxima aula -->
     <section id="meus-sec" aria-labelledby="meus-titulo">
