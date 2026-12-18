@@ -48,6 +48,11 @@
     align-items: center;
     justify-content: center;
   }
+  /* Teclado no celular: a fileira de 10 teclas (Q…P) passava da tela (iPhone 13: +23px no Hangman,
+     +3px no Spelling Bee) e a página inteira rolava para o lado. A fileira cabe na largura e as
+     teclas encolhem por igual. */
+  #keyboard > div { max-width: 100%; }
+  #keyboard .key-btn { flex: 0 1 auto; min-width: 0; }
   .key-btn:hover:not(:disabled) {
     background: rgba(16, 185, 129, 0.25);
     border-color: #10b981;
@@ -842,6 +847,6 @@ buildKeyboard();
 startSession();
 </script>
 <script src="celebration.js?v=cel3"></script>
-<script src="game-celebra.js?v=gc1"></script>
+<script src="game-celebra.js?v=gc2"></script>
 </body>
 </html>

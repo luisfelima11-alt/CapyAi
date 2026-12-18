@@ -375,7 +375,7 @@ test('Dia 3: depois do Builder, pular com o microfone recusado conclui só o dia
   await expect(page.locator('#guided-complete-overlay h2')).toHaveText(/Day 3 Complete/);
   const dados = await page.evaluate(() => ({
     fala: getLessonProgress(1).tools.speak, missoes: window.__falas,
-    pontos: window.__pontos, dia: Math.ceil((currentLesson.xp || 50) / 4)
+    pontos: window.__pontos, dia: Math.ceil((XP_DA_TRILHA[currentLesson.id] || currentLesson.xp || 50) / 4)
   }));
   expect(dados.fala).toBe(false);
   expect(dados.missoes).not.toContain('speak_ok');

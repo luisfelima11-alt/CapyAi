@@ -1,5 +1,76 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-18 — Trilha (lições 20-50): 10 bugs de código achados na auditoria
+
+Todos com teste em `tests/trilha-codigo.spec.js` (falha antes, passa depois). Rodar um só:
+`PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npx playwright test tests/trilha-codigo.spec.js -g "<nome>"`.
+
+### Build (Dia 3): tocar "Verificar" de novo depois do acerto pulava frases e pagava XP outra vez
+
+**Sintoma:** 3 toques em "✓ Verificar" no 1,2 s depois do acerto: `buildSentIdx` ia de 0 para 3 e o XP subia +15 (lição 25).
+**Causa raiz:** `buildCheck()` agendava um `setTimeout(buildSentIdx++)` a cada acerto, sem trava (o mesmo do Phrase Path e do Word Scramble, 20/nov).
+**Correção:** `buildTravado` liga no acerto e desliga quando a próxima frase aparece; `buildCheck` também ignora um `idx` que não é a frase atual.
+**Como pegar (5 s):** `grep -n "buildTravado" lessons.html` (tem que ter a trava no `buildCheck`) e o teste "Build (Dia 3)".
+
+### Typing (Dia 2): acerto e erro só pela cor das letras
+
+**Sintoma:** nenhum texto dizia "certo" ou "a resposta é…" (regra "Confirmação de acerto e de erro"); o daltônico não sabia o que aconteceu.
+**Causa raiz:** `checkTyping()` só pintava `#type-feedback-chars` (hit/miss).
+**Correção:** `#type-feedback` (`role="status"`, `textContent`): "✅ Isso!" ou "💡 Quase — a resposta é <resposta inteira>".
+**Como pegar (5 s):** `grep -c "id = 'type-feedback'" lessons.html` → 1.
+
+### Typing EN → PT recusava "retorno" para "Retorno (opinião sobre o trabalho)"
+
+**Sintoma:** com as traduções esclarecidas pelo conteúdo ("Cronograma/horários", "Att. (fecho neutro)"), digitar só a palavra dava erro.
+**Causa raiz:** o modo EN → PT comparava com o `card.pt` inteiro (só o francês tirava parênteses, em `frenchTypingTarget`).
+**Correção:** no EN → PT (não francês) valem o texto inteiro, o texto sem `(…)` e cada alternativa separada por "/" ou ", ", cada uma com a tolerância de sempre. A resposta mostrada no erro é o `card.pt` inteiro. PT → EN não mudou.
+**Como pegar:** teste "Typing EN → PT".
+
+### Scramble (Dia 2): nunca revelava a palavra
+
+**Sintoma:** depois de 4 erros só aparecia "🔄 Tente novamente!"; o aluno ficava preso (o Build revela na 3ª).
+**Correção:** `scrambleTentativas['<lição>:<palavra>']`; na 3ª tentativa errada entra `#scramble-revela` "💡 A palavra é: X", que fica na tela enquanto ele monta (o `#scramble-feedback` some no próximo toque).
+**Como pegar (5 s):** `grep -c "scramble-revela" lessons.html` → 2 ou mais.
+
+### Speed (Dia 2) pagava ~360 XP, contra ~120 do Typing e do Scramble
+
+**Causa raiz:** 10 XP × combo de até 3× por acerto, e o Dia 2 sorteia o jogo por `id % 3`.
+**Correção:** 8 XP por acerto, sem multiplicar (o 🔥 da sequência continua na tela). Vale também fora da trilha.
+**Como pegar (5 s):** `grep -n "const xp = 10 \* speedMultiplier" lessons.html` tem que vir vazio.
+
+### Fim do dia pagava 13 XP, e a trilha prometia de 8 a 32 (e refazer pagava de novo)
+
+**Sintoma:** `learn.html` mostra "🏆 Earn N XP" com `N = Math.ceil(TRAIL.xp / 4)` (lição 36: 23). O `guidedLessonComplete` pagava `Math.ceil((currentLesson.xp || 50) / 4)` = 13, porque nenhum `data/lessons/<id>.json` tem `xp`. Refazer um dia pagava o XP do dia de novo.
+**Correção:** `scripts/build-trilha-xp.js` copia o `xp` do TRAIL (mais o turco e o catálogo es/it) para `data/trilha-xp.json`; o `lessons.html` lê esse arquivo (`XP_DA_TRILHA`). Só paga o dia que passou de "não feito" para "feito" nesta visita (`diasConcluidosAgora`, gravado em `completeGuidedMini`); no refazer, o resumo mostra "✓ XP deste dia já ganho".
+**Como pegar (5 s):** `node scripts/build-trilha-xp.js && git diff --stat data/trilha-xp.json` (vazio = em dia) e o teste "data/trilha-xp.json é a cópia exata". Mudou o `xp` do TRAIL? Regere e troque o `?v=txp…` do fetch.
+
+### Quiz de IA pedia A1 para toda lição até a 60
+
+**Causa raiz:** `nivelDaLicao()` devolvia `id > 60 ? 'B1' : 'A1'` no inglês base, inclusive no capítulo "Intermediate" (17-24).
+**Correção:** nível pelo capítulo: 1-5 A1, 6-16 A2, 17-24 B1, 25-39 A2, 40-100 B1, 101-112 B2. Cache `capyAIQuiz_v3` → `v4` (as perguntas guardadas hoje vieram no nível errado).
+**Como pegar (5 s):** teste "quiz de IA da trilha pede o nível do capítulo da lição".
+
+### Desafio da Yara: com a IA fora, o selo ficava "Turno 1 / 6"
+
+**Causa raiz:** o `catch` do `sendBossMessage` devolvia o turno (`bossTurns--`) e não redesenhava `#boss-turn-pill` e `#boss-prog-bar`.
+**Correção:** o `catch` reescreve os dois com o turno que vale.
+**Como pegar:** teste "Desafio da Yara".
+
+### Matching Pairs não comemorava o fim da partida
+
+**Causa raiz:** o `MAPA` do `game-celebra.js` apontava `showRoundEnd`, que não existe; a página termina em `finishGame()`. `__capyGameCelebra` = `{instalado:false}`.
+**Correção:** `matching_pairs_game: { fn: 'finishGame' }` (etiqueta `gc2`).
+**Como pegar (5 s):** no console do `matching_pairs_game.html`, `__capyGameCelebra.instalado` → `true`.
+
+### Hangman e Spelling Bee rolavam para o lado no iPhone
+
+**Sintoma:** iPhone 13 (390 px): Hangman com 413 px de largura (avatar do topo cortado), Spelling Bee com 393; a 320 px, 377 e 358.
+**Causa raiz:** a fileira Q…P do teclado (10 teclas de 38 px / mínimo 34 px + 9 espaços) é mais larga que a tela, e a fileira (item de um flex em coluna com `items-center`) não encolhia.
+**Correção:** `#keyboard > div { max-width: 100% }` e teclas que encolhem (`flex: 0 1 …; min-width: 0`; no Spelling Bee só até 480 px).
+**Como pegar:** teste "celular de 390px/320px › … não rola para o lado" (`scrollWidth === innerWidth`).
+
+---
+
 ## 2026-12-17 — Microfone da trilha no iPhone: fala certa, "Você disse: Sous-titres réalisés para la communauté d'Amara.org"
 
 **Sintoma (produção):** o Luis, no iPhone, na fala da trilha de francês (frase 2/8). Falava certo e levava
