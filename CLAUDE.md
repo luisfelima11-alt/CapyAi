@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Capy Yara Adventures is a gamified English-learning platform for Brazilian students, centered on a capybara mascot named Yara 🐾. Built with vanilla HTML/CSS/JS (Tailwind CDN) + a Node.js dev server with OpenAI integration. No build step — all files are static except the API layer.
+Capy Yara Adventures is a gamified English-learning platform for Brazilian students, centered on a capybara mascot named Yara 🐾. Built with vanilla HTML/CSS/JS (Tailwind, prebuilt per page group: see "Tailwind pronto") + a Node.js dev server with OpenAI integration. Pages are static; the only build step is the Tailwind CSS (`npm run build:css`).
 
 ## Sessão mestre: só ela revisa e publica (regra do Luis, 18/out/2026)
 
@@ -1121,3 +1121,20 @@ Source of truth: the `if (req.method === … && url === …)` blocks in `api/ind
   brief, stats, gpstronic-results, email-test.
 - **Server-to-server:** `POST /api/kiwify-webhook` (HMAC signature in `?signature=` or header);
   crons `GET /api/send-reminders` and `GET /api/teacher-brief` (`Authorization: Bearer $CRON_SECRET`).
+
+## Tailwind pronto, sem o CDN no navegador (18/dez/2026)
+
+Até 18/dez cada página carregava `https://cdn.tailwindcss.com`, que baixa ~400 KB de JS e monta o CSS no
+celular a cada página aberta. Trocar de página pelo menu ficava lento. Agora o CSS sai pronto:
+
+- `npm run build:css` (`scripts/build-site-css.mjs`) agrupa as páginas pelo `tailwind.config` delas e gera
+  `assets/css/tw/<grupo>.css` (o grupo com mais páginas é `site.css`). Cada página ganha, no fim do `<head>`,
+  `<!-- tailwind-config: {...} -->` (a configuração dela) e `<link rel="stylesheet" href="/assets/css/tw/…css?v=…" data-tw/>`.
+  O link fica no fim do `<head>` porque era ali que o CDN punha o `<style>` dele: a cascata continua igual.
+- **Depois de mexer em classes do Tailwind** (HTML ou JS que monta marcação), ou de gerar uma aula nova com
+  `<script src="https://cdn.tailwindcss.com">`, rode `npm run build:css` (precisa do `npm ci`). Página nova com o CDN
+  é convertida sozinha. O CI roda `node scripts/build-site-css.mjs --check` e falha se algum CSS estiver velho.
+- **A sessão mestre, ao mesclar vários PRs:** rode `npm run build:css` depois da última mescla e faça commit do
+  resultado, porque cada PR conferiu o CSS só com o próprio código.
+- Classe montada em JS com `${}` (`bg-${cor}-50`) o Tailwind não enxerga no código: ponha no `SAFELIST` do script.
+- Mudar a configuração de uma página: edite o JSON do comentário `tailwind-config` e rode `npm run build:css`.
