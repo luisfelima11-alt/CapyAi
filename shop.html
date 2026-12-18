@@ -280,7 +280,7 @@
   function getCurrentAvatarId() {
     try {
       const sess = JSON.parse(localStorage.getItem('capySession') || 'null');
-      return CapySkins.normalize(sess?.avatar || localStorage.getItem('capyLocalAvatar'));
+      return CapySkins.normalize(sess?.avatar);
     } catch (_) {
       return CapySkins.defaultId;
     }
@@ -339,28 +339,35 @@
     selectSkinPreview(pick.id);
   }
 
+  // Salva a skin pelo mesmo caminho da página de Configurações (Auth.saveAvatar):
+  // grava na conta (POST /api/account/avatar) ou, para visitante, neste navegador.
+  // Só troca o avatar depois que a gravação deu certo; se falhar, avisa e mantém a anterior.
+  let equipping = false;
   async function equipPreviewSkin() {
+    if (equipping) return;
     const skin = CapySkins.get(previewSkinId);
-    equippedSkinId = skin.id;
+    if (skin.id === equippedSkinId) return;
+    const status = document.getElementById('equip-status');
+    const btn = document.getElementById('btn-equip-skin');
+    equipping = true;
+    btn.disabled = true;
+    btn.textContent = 'Salvando…';
+    status.className = 'text-xs font-bold text-emerald-300 min-h-[1rem]';
+    status.textContent = '';
     try {
-      localStorage.setItem('capyLocalAvatar', skin.id);
-      const sess = JSON.parse(localStorage.getItem('capySession') || 'null');
-      if (sess) {
-        sess.avatar = skin.id;
-        localStorage.setItem('capySession', JSON.stringify(sess));
-        window.dispatchEvent(new CustomEvent('capy:session', { detail: sess }));
-        // Persist to server if logged in
-        if (window.Auth && typeof Auth.apiFetch === 'function') {
-          Auth.apiFetch('/api/profile', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ avatar: skin.id })
-          }).catch(() => {});
-        }
-      } else {
-        window.dispatchEvent(new CustomEvent('capy:session', { detail: { avatar: skin.id } }));
-      }
-    } catch (_) {}
+      if (!window.Auth || typeof Auth.saveAvatar !== 'function') throw new Error('Não foi possível salvar sua skin. Recarregue a página e tente de novo.');
+      const saved = await Auth.saveAvatar(skin.id);
+      equippedSkinId = CapySkins.normalize(saved?.avatar || skin.id);
+    } catch (error) {
+      equipping = false;
+      btn.disabled = false;
+      status.className = 'text-xs font-bold text-rose-300 min-h-[1rem]';
+      status.textContent = (error && error.message) || 'Não foi possível salvar sua skin. Tente novamente.';
+      updateStage();
+      return;
+    }
+    equipping = false;
+    btn.disabled = false;
 
     if (window.Store && typeof Store.unlockBadge === 'function') {
       Store.unlockBadge('skin_collector');
@@ -369,7 +376,7 @@
       CapyCelebrate.confetti();
     }
 
-    document.getElementById('equip-status').textContent = `🎉 ${skin.name} agora é o seu avatar em todo o site!`;
+    status.textContent = `🎉 ${skin.name} agora é o seu avatar em todo o site!`;
     updateStage();
     renderSkinsGrid();
   }
@@ -484,6 +491,18 @@
   }
 
   document.addEventListener('DOMContentLoaded', refreshAll);
+  // Quando a sessão confirmada chega do servidor, o provador mostra a skin salva na conta.
+  window.addEventListener('capy:session', event => {
+    if (equipping) return;
+    const id = CapySkins.normalize(event.detail?.avatar);
+    if (id === equippedSkinId) return;
+    const seguiaEquipada = previewSkinId === equippedSkinId;
+    equippedSkinId = id;
+    if (seguiaEquipada) previewSkinId = id;
+    updateStage();
+    renderSkinsGrid();
+  });
+  if (window.Auth && typeof Auth.ready === 'function') Auth.ready();
   document.addEventListener('stateChanged', () => {
     renderAccessories();
     if (window.Components && typeof Components.refreshStats === 'function') Components.refreshStats();
