@@ -531,7 +531,7 @@ async function garantirLicoes(ids) {
 // Curso novo TEM que entrar aqui. Sem o início da faixa, a lição é contada
 // dentro do curso anterior: a 701 do Agro aparecia como "Aula 13 de 24",
 // somada às 12 do Entrevista (601-612).
-const INICIOS_DE_CURSO = [1, 201, 301, 401, 501, 601, 701, 801, 901, 1001];
+const INICIOS_DE_CURSO = [1, 201, 301, 401, 501, 601, 701, 801, 901, 1001, 1101];
 
 function faixaDoCurso(id) {
   const ini = INICIOS_DE_CURSO.filter(s => id >= s).pop() || INICIOS_DE_CURSO[0];
@@ -541,6 +541,7 @@ function faixaDoCurso(id) {
 
 function trilhaDoCurso(id) {
   const n = Number(id || (currentLesson && currentLesson.id) || (new URLSearchParams(location.search).get('lesson')) || 1);
+  if (n >= 1101) return 'learn_holidays.html';
   if (n >= 1001) return 'learn.html?lang=it';
   if (n >= 901) return 'learn.html?lang=es';
   if (n >= 801) return 'learn_med.html';
@@ -1238,6 +1239,7 @@ let chatExchanges = 0;
 // O nivel vem da FAIXA DE ID, que e o curso. Sem isto todo quiz saia 'beginner'.
 function nivelDaLicao(lesson) {
   const id = Number(lesson.id);
+  if (id >= 1101) return 'A2';   // Mini-Trilha Especial de Festas (1101-1105)
   if (id >= 701) return 'A1';   // Agro English (701-728) e Medical (801-816)
   if (id >= 601) return 'B1';   // entrevista de emprego
   if (id >= 501) return 'A2';   // GPS Tronic

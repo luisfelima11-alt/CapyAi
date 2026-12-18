@@ -587,3 +587,37 @@ a.linha--link:hover .linha__titulo { color: var(--acento-claro); }
 .aula__detalhes { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--texto-2); }
 .aula__detalhes p { flex-basis: 100%; margin: 0; }
 .aula__nota { white-space: nowrap; }
+
+/* ── TikTok Radar (17/dez/2026): abas, chips, citações e DMs sugeridas ── */
+.tt-abas { display: flex; gap: 8px; flex-wrap: wrap; }
+.tt-aba {
+  min-height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--linha-forte); background: var(--cartao); color: var(--texto-2);
+  font-size: 13px; font-weight: 700; transition: all .15s;
+}
+.tt-aba:hover { background: var(--cartao-2); color: var(--texto); }
+.tt-aba--ativa { background: var(--acento); border-color: var(--acento); color: #fff; box-shadow: 0 6px 18px rgba(236, 72, 153, .28); }
+.tt-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.tt-chip {
+  min-height: 32px; padding: 0 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--linha); background: var(--cartao-2); color: var(--texto-2);
+  font-size: 12px; font-weight: 700; transition: all .14s;
+}
+.tt-chip:hover { border-color: var(--acento); color: var(--acento-claro); background: var(--acento-suave); }
+.tt-item { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.tt-item__topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tt-item__titulo { font-size: 15px; font-weight: 800; color: var(--texto); }
+.tt-item__desc { margin: 0; font-size: 13px; color: var(--texto-2); line-height: 1.45; }
+.tt-item__quote {
+  margin: 0; padding: 10px 12px; border-radius: 10px;
+  background: var(--cartao-2); border-left: 3px solid var(--acento);
+  font-size: 14px; font-weight: 600; color: var(--texto); line-height: 1.45;
+}
+.tt-dm {
+  padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, .03);
+  border: 1px solid var(--linha); display: flex; flex-direction: column; gap: 4px;
+}
+.tt-dm__rotulo { font-size: 11px; font-weight: 800; color: var(--acento-claro); letter-spacing: .02em; }
+.tt-dm__texto { margin: 0; font-size: 13px; color: var(--texto-2); line-height: 1.45; }
+#secao-tiktok .bloco__topo { flex-wrap: wrap; align-items: center; }
+#secao-tiktok .numeros--caixas strong { font-size: clamp(14px, 4vw, 20px); overflow-wrap: anywhere; }
