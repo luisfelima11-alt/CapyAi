@@ -46,6 +46,10 @@ function harness(options = {}) {
         ? { properties: { hashed_token: 'mock-hashed-token', user: USER } }
         : { hashed_token: 'mock-hashed-token', user: USER });
     }
+    // O callback grava a marca email_comprovado (11/dez): admin PUT, mesclado.
+    if (url.pathname === '/auth/v1/admin/users/' + USER.id && init.method === 'PUT') {
+      return response(200, { ...USER, app_metadata: body.app_metadata });
+    }
     if (url.pathname === '/auth/v1/otp') return response(options.otpFailure ? 503 : 200, options.otpFailure ? { error_code: 'mock_otp_unavailable' } : {});
     if (url.pathname === '/auth/v1/verify') {
       if (options.verifyExpired) return response(403, { error_code: 'otp_expired', msg: 'Email link is invalid or has expired' });

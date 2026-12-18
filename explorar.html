@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Explorar — Capy English</title>
+<meta name="description" content="Explore tudo o que a Capy English tem: escolha o que quer treinar hoje, falar, ouvir, ler, guardar palavras ou jogar, e a Yara mostra por onde começar."/>
+<meta name="robots" content="noindex, follow"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link rel="manifest" href="manifest.json">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "navy": "#001f3f",
+              "pink-brand": "#ec4899",
+              "green-brand": "#10b981",
+              "fundo": "#f4f6fb",
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Plus Jakarta Sans"],
+              "label": ["Plus Jakarta Sans"]
+            },
+          },
+        },
+      }
+    </script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="Capy Yara English"/>
+<meta property="og:locale" content="pt_BR"/>
+<meta property="og:title" content="Explorar — Capy English"/>
+<meta property="og:description" content="Explore tudo o que a Capy English tem: escolha o que quer treinar hoje, falar, ouvir, ler, guardar palavras ou jogar, e a Yara mostra por onde começar."/>
+<meta name="twitter:description" content="Explore tudo o que a Capy English tem: escolha o que quer treinar hoje, falar, ouvir, ler, guardar palavras ou jogar, e a Yara mostra por onde começar."/>
+<link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg/>
+<link rel="stylesheet" href="assets/css/pages/explorar.css?v=exp1"/>
+<script src="analytics.js?v=ga1" defer></script>
+</head>
+<body class="lg-home font-body">
+<div class="lg-fundo" aria-hidden="true">
+  <i style="background:#ec4899;left:-80px;top:-60px;width:280px;height:280px"></i>
+  <i style="background:#7c3aed;right:-90px;top:520px;width:260px;height:260px"></i>
+</div>
+<div id="top-nav-placeholder"></div>
+<div id="side-nav-placeholder"></div>
+
+<!-- Explorar B "por objetivo" (escolha do Luis, 16/dez/2026): o aluno diz o que
+     quer, a Yara mostra o caminho; cada recurso abre uma ficha com "Experimentar".
+     Dados em assets/js/pages/explorar.js (RECURSOS). Tudo por textContent. -->
+<main class="ex md:pl-24">
+  <header class="ex-topo">
+    <div>
+      <p class="ex-pre">O que você quer hoje?</p>
+      <h1 class="ex-titulo">Explorar</h1>
+    </div>
+  </header>
+
+  <section class="ex-sorteio ex-vidro" aria-label="Sorteio da Yara">
+    <div class="ex-roleta" aria-hidden="true"><div id="ex-fita" class="ex-fita"></div></div>
+    <div class="ex-sorteio-txt">
+      <p class="ex-forte">Não sabe por onde começar?</p>
+      <p class="ex-fraco">A Yara sorteia um recurso para você testar</p>
+    </div>
+    <button id="ex-sortear" type="button" class="ex-rosa ex-toque">Sortear</button>
+  </section>
+
+  <h2 class="ex-secao">Quero…</h2>
+  <div id="ex-objetivos" class="ex-objetivos"></div>
+
+  <section id="ex-caminho" class="ex-caminho ex-vidro hidden" aria-live="polite">
+    <p class="ex-rotulo">SEU CAMINHO PARA</p>
+    <h2 id="ex-caminho-nome" class="ex-caminho-nome"></h2>
+    <ol id="ex-passos" class="ex-passos"></ol>
+  </section>
+
+  <h2 class="ex-secao">Tudo de A a Z</h2>
+  <ul id="ex-todos" class="ex-todos"></ul>
+
+  <h2 class="ex-secao">Sua conta</h2>
+  <nav class="ex-conta" aria-label="Sua conta">
+    <a href="progress.html" class="ex-vidro ex-toque"><span class="material-symbols-outlined" aria-hidden="true">insights</span>Meu progresso</a>
+    <a href="settings.html" class="ex-vidro ex-toque"><span class="material-symbols-outlined" aria-hidden="true">settings</span>Ajustes</a>
+    <a href="account.html" class="ex-vidro ex-toque"><span class="material-symbols-outlined" aria-hidden="true">person</span>Minha conta</a>
+  </nav>
+</main>
+
+<!-- Ficha do recurso -->
+<div id="ex-ficha-fundo" class="ex-ficha-fundo hidden"></div>
+<div id="ex-ficha" class="ex-ficha hidden" role="dialog" aria-modal="true" aria-labelledby="ex-f-nome">
+  <div id="ex-f-capa" class="ex-f-capa">
+    <button id="ex-f-fechar" type="button" class="ex-f-fechar ex-toque" aria-label="Fechar">×</button>
+    <div id="ex-f-icone" class="ex-f-icone" aria-hidden="true"></div>
+    <div class="ex-f-capa-txt">
+      <span id="ex-f-novo" class="ex-f-novo hidden">NOVO</span>
+      <h2 id="ex-f-nome" class="ex-f-nome"></h2>
+    </div>
+  </div>
+  <div class="ex-f-corpo">
+    <p id="ex-f-curta" class="ex-f-curta"></p>
+    <div class="ex-f-dados">
+      <div class="ex-vidro"><p class="ex-rotulo-cinza">TEMPO</p><p id="ex-f-min" class="ex-f-valor"></p></div>
+      <div class="ex-vidro"><p class="ex-rotulo-cinza">PLANO</p><p id="ex-f-plano" class="ex-f-valor ex-f-rosa"></p></div>
+    </div>
+    <div>
+      <p class="ex-rotulo-cinza">VEJA COMO É</p>
+      <div id="ex-f-telas" class="ex-f-telas"></div>
+    </div>
+    <div>
+      <p class="ex-rotulo-cinza">COMO FUNCIONA</p>
+      <ol id="ex-f-passos" class="ex-f-passos"></ol>
+    </div>
+    <div>
+      <p class="ex-rotulo-cinza">VOCÊ TREINA</p>
+      <div id="ex-f-treina" class="ex-f-treina"></div>
+    </div>
+    <a id="ex-f-ir" href="#" class="ex-rosa ex-toque ex-f-ir">Experimentar agora</a>
+  </div>
+</div>
+
+<div id="mobile-nav-placeholder"></div>
+
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
+<script src="components.js?v=seg9"></script>
+<script>
+    Components.mount('top-nav-placeholder', Components.renderTopNav('explorar'));
+    Components.mount('side-nav-placeholder', Components.renderSideNav('explorar'));
+    Components.mount('mobile-nav-placeholder', Components.renderMobileNav('explorar'));
+</script>
+<script src="assets/js/pages/explorar.js?v=exp1"></script>
+</body>
+</html>

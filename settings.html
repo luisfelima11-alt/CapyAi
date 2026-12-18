@@ -57,6 +57,8 @@ tailwind.config = {
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <link rel="stylesheet" href="assets/css/capy-skins.css?v=skins1">
 <script src="analytics.js?v=ga1" defer></script>
+<link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg>
+<link rel="stylesheet" href="capy-ranks.css?v=ranks5">
 </head>
 <body class="bg-slate-50 dark:bg-[#001f3f] font-body text-slate-900 dark:text-white min-h-screen transition-colors duration-300">
 
@@ -86,7 +88,7 @@ tailwind.config = {
     <!-- Profile header with Yara image -->
     <div class="flex items-center gap-4 mb-5">
       <div class="w-14 h-14 rounded-full overflow-hidden border-2 border-pink-400/50 flex-shrink-0 shadow-lg">
-        <img src="yara-avatar.png?v=3" alt="Yara" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='yara.svg'"/>
+        <img src="yara-avatar.png?v=4" alt="Yara" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='yara.svg'"/>
       </div>
       <div>
         <h2 class="font-headline font-bold text-slate-900 dark:text-white text-lg flex items-center gap-2">
@@ -117,6 +119,8 @@ tailwind.config = {
       <p id="skin-status" class="capy-skin-status" role="status" aria-live="polite"></p>
     </div>
   </section>
+
+  <section id="capy-expedition" data-view="wardrobe" aria-label="Personagens da expedição">Carregando personagens…</section>
 
   <!-- Lembretes diários ─────────────────────────────────────────────────────
        Até aqui não existia NENHUM controle de lembretes no site: quem negava a
@@ -320,12 +324,13 @@ tailwind.config = {
   </div>
 </div>
 
-<script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=seg3"></script>
-<script src="store.js?v=st6"></script>
+<script src="capy-skins.js?v=skins2"></script>
+<script src="capy-ranks.js?v=ranks6"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="badge-toast.js?v=c52d7db"></script>
-<script src="components.js?v=seg6"></script>
+<script src="badge-toast.js?v=bt3"></script>
+<script src="components.js?v=seg9"></script>
 <script>
   Components.mount('top-nav-placeholder', Components.renderTopNav(''));
   Components.mount('side-nav-placeholder', Components.renderSideNav(''));

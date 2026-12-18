@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html class="dark" lang="pt-BR">
 <head>
 <meta charset="UTF-8"/>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
@@ -9,14 +9,102 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-<script>tailwind.config={theme:{extend:{colors:{navy:'#001f3f'},fontFamily:{sans:['Plus Jakarta Sans','sans-serif']}}}}</script>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: { navy: '#001f3f', 'pink-brand': '#ec4899', 'green-brand': '#10b981' },
+      fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+    }
+  }
+};
+</script>
+<link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg/>
 <style>
-*{font-family:'Plus Jakarta Sans',sans-serif}
-@keyframes nodePulse{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.5)}50%{box-shadow:0 0 0 12px rgba(16,185,129,0)}}
-.node-current{animation:nodePulse 1.8s ease-in-out infinite}
-@media (prefers-reduced-motion: reduce){.node-current{animation:none}}
-@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.card-in{animation:fadeIn .35s ease both}
+:root {
+  --tr-ring: rgba(34, 211, 238, .7);
+  --tr-glow: rgba(6, 182, 212, .45);
+  --tr-cur-bg1: rgba(6, 182, 212, .32);
+  --tr-cur-bg2: rgba(20, 184, 166, .22);
+}
+* { font-family: 'Plus Jakarta Sans', sans-serif; }
+body.lg-home { overflow-x: hidden; }
+.trail-hero {
+  background: linear-gradient(135deg, rgba(14, 116, 144, .54), rgba(19, 40, 78, .64) 55%, rgba(17, 94, 89, .48));
+}
+.trail-continue {
+  background: linear-gradient(135deg, rgba(8, 145, 178, .34), rgba(15, 23, 52, .68));
+  box-shadow: inset 0 1px 0 rgba(103, 232, 249, .38), inset 0 -1px 0 rgba(6, 182, 212, .12), 0 16px 40px -12px rgba(0, 0, 0, .55);
+}
+.trail-cta {
+  background: linear-gradient(135deg, #06b6d4, #14b8a6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), 0 10px 24px -8px rgba(6, 182, 212, .65);
+}
+.trail-cta:hover { filter: brightness(1.06); }
+.unit-card.unit-done {
+  background: linear-gradient(135deg, rgba(6, 78, 59, .38), rgba(12, 23, 52, .56));
+  box-shadow: inset 0 1px 0 rgba(110, 231, 183, .34), var(--lg-sombra);
+}
+.unit-num-pill {
+  background: rgba(6, 182, 212, .22);
+  color: #a5f3fc;
+  box-shadow: inset 0 1px 0 rgba(103, 232, 249, .28);
+}
+.unit-badge-done {
+  background: rgba(16, 185, 129, .25);
+  color: #6ee7b7;
+  box-shadow: inset 0 1px 0 rgba(110, 231, 183, .35);
+}
+.unit-badge-prog {
+  background: rgba(255, 255, 255, .09);
+  color: #cbd5e1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+.block-chip {
+  background: rgba(6, 182, 212, .2);
+  color: #a5f3fc;
+  box-shadow: inset 0 1px 0 rgba(103, 232, 249, .3);
+}
+.day-pill { border: 0; cursor: pointer; }
+.day-idle {
+  background: rgba(255, 255, 255, .07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+.day-idle:hover { background: rgba(255, 255, 255, .13); }
+.day-idle .day-badge { background: rgba(255, 255, 255, .11); color: #cbd5e1; }
+.day-done {
+  background: linear-gradient(135deg, rgba(16, 185, 129, .28), rgba(5, 150, 105, .15));
+  box-shadow: inset 0 1px 0 rgba(110, 231, 183, .38), 0 6px 18px -8px rgba(16, 185, 129, .45);
+}
+.day-done:hover { filter: brightness(1.07); }
+.day-done .day-badge {
+  background: #10b981;
+  color: #fff;
+  box-shadow: 0 4px 12px -3px rgba(16, 185, 129, .6);
+}
+.day-current {
+  background: linear-gradient(135deg, var(--tr-cur-bg1), var(--tr-cur-bg2));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 0 0 1.5px var(--tr-ring), 0 10px 24px -8px var(--tr-glow);
+}
+.day-current .day-badge {
+  background: linear-gradient(135deg, #06b6d4, #14b8a6);
+  color: #fff;
+  box-shadow: 0 4px 12px -2px rgba(6, 182, 212, .65);
+}
+.day-now-tag { background: rgba(34, 211, 238, .95); color: #083344; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes nodePulse {
+    0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 0 0 1.5px var(--tr-ring), 0 0 0 0 rgba(6, 182, 212, .52); }
+    50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 0 0 1.5px var(--tr-ring), 0 0 0 9px rgba(6, 182, 212, 0); }
+  }
+  .node-current { animation: nodePulse 2s ease-in-out infinite; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .card-in { animation: fadeIn .35s ease both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .node-current, .card-in { animation: none !important; }
+}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
@@ -38,70 +126,93 @@
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
 </head>
-<body class="bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 min-h-screen">
+<body class="lg-home min-h-screen text-white">
+<div class="lg-fundo" aria-hidden="true">
+  <i style="background:#06b6d4;left:-90px;top:-70px;width:300px;height:300px"></i>
+  <i style="background:#14b8a6;right:-100px;top:380px;width:280px;height:280px"></i>
+  <i style="background:#0284c7;left:-80px;top:860px;width:290px;height:290px"></i>
+</div>
 
 <div id="top-nav-placeholder"></div>
 <div id="side-nav-placeholder"></div>
 
-<main class="md:pl-24 pb-32 md:pb-12 pt-20">
-  <div class="max-w-2xl mx-auto px-4">
+<main class="relative z-10 md:pl-32 pt-24 pb-36 px-4 sm:px-6 max-w-3xl mx-auto">
 
-    <!-- Header -->
-    <a href="classes_gpstronic.html" class="inline-flex items-center gap-1 text-slate-400 hover:text-emerald-600 text-sm font-bold transition-colors mb-4">← Voltar ao curso</a>
-    <div class="bg-gradient-to-br from-navy via-emerald-950 to-green-900 text-white rounded-3xl p-6 mb-6 card-in">
-      <div class="flex items-center gap-3 mb-2">
-        <span class="text-4xl">🛰️</span>
-        <div>
-          <h1 class="text-2xl font-black">Prática Diária GPS Tronic</h1>
-          <p class="text-emerald-200/80 text-sm font-bold">24 unidades · 96 mini-lições de 5 minutos com o inglês técnico e comercial do curso</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-3 mt-4">
-        <div class="flex-1 bg-white/10 rounded-full h-3 overflow-hidden">
-          <div id="gps-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-green-300 rounded-full transition-all" style="width:0%"></div>
-        </div>
-        <span id="gps-progress-label" class="text-xs font-black text-emerald-200">0 / 96</span>
+  <!-- Back link -->
+  <a href="learn.html#trilhas-tematicas" class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 -ml-1 mb-3 rounded-full text-sm font-bold text-slate-300 hover:text-white hover:bg-white/10 transition-colors">← Voltar à Trilha diária</a>
+
+  <!-- Glass Hero -->
+  <section class="lg-cartao trail-hero p-5 sm:p-6 mb-5 card-in">
+    <div class="flex items-start gap-3.5 sm:gap-4">
+      <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl shrink-0 bg-white/10" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.25)">🛰️</div>
+      <div class="flex-1 min-w-0">
+        <span class="inline-block text-[10px] font-black uppercase tracking-[.16em] text-cyan-200 mb-1">Trilha Temática · Agricultura de Precisão</span>
+        <h1 class="text-xl sm:text-2xl font-black text-white leading-tight">Prática Diária GPS Tronic</h1>
+        <p class="text-slate-200/90 text-xs sm:text-sm font-semibold mt-1 leading-relaxed">24 unidades · 96 mini-lições de 5 minutos com o inglês técnico e comercial do curso</p>
       </div>
     </div>
 
-    <!-- Continue card -->
-    <div id="gps-continue" class="hidden card-in bg-white border-2 border-emerald-200 rounded-3xl p-5 mb-8 shadow-sm">
-      <p class="text-[10px] font-black uppercase tracking-widest text-emerald-500 mb-2">Continuar de onde parou</p>
-      <div class="flex items-center gap-3">
-        <span id="gps-cont-emoji" class="text-4xl">🛰️</span>
+    <!-- Yara encouragement badge -->
+    <div class="mt-4 flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-white/[0.08]" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.16)">
+      <img src="yara-avatar.png?v=4" alt="Yara" class="w-9 h-9 rounded-full object-cover shrink-0 ring-2 ring-cyan-300/60"/>
+      <p class="text-xs sm:text-sm text-slate-100 font-semibold leading-snug"><strong class="text-cyan-200">Yara:</strong> Sinal forte todo dia! Pratique 5 minutos para dominar suporte, RTK e atendimento técnico.</p>
+    </div>
+
+    <!-- Progress -->
+    <div class="mt-4">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">Seu progresso</span>
+        <div class="flex items-center gap-2">
+          <span id="gps-progress-pct" class="text-[11px] font-black text-cyan-200 bg-cyan-500/20 px-2 py-0.5 rounded-full">0%</span>
+          <span id="gps-progress-label" class="text-xs font-black text-white">0 / 96</span>
+        </div>
+      </div>
+      <div class="h-2.5 rounded-full bg-white/10 overflow-hidden">
+        <div id="gps-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 via-teal-300 to-sky-300 rounded-full transition-all duration-500" style="width:0%"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mobile-safe 2-tier Continue card -->
+  <section id="gps-continue" class="hidden card-in lg-cartao trail-continue p-5 mb-6" aria-label="Próxima atividade">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+      <div class="flex items-start gap-3.5 flex-1 min-w-0">
+        <div id="gps-cont-emoji" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl shrink-0 bg-white/10" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.22)">🛰️</div>
         <div class="flex-1 min-w-0">
-          <p id="gps-cont-title" class="font-black text-navy truncate"></p>
-          <p id="gps-cont-sub" class="text-xs text-slate-400 font-bold"></p>
+          <p id="gps-cont-kicker" class="text-[11px] font-black uppercase tracking-widest text-cyan-300 mb-1">Continuar de onde parou</p>
+          <p id="gps-cont-title" class="font-black text-base sm:text-lg text-white leading-snug break-words"></p>
+          <p id="gps-cont-sub" class="text-xs sm:text-sm text-slate-300 font-bold mt-0.5"></p>
         </div>
-        <button id="gps-cont-btn" class="bg-gradient-to-r from-emerald-500 to-green-600 text-white font-black px-6 py-3 rounded-2xl hover:scale-105 active:scale-95 transition-all">▶ Continuar</button>
       </div>
+      <button id="gps-cont-btn" type="button" class="trail-cta w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-2xl font-black text-sm text-white shrink-0 inline-flex items-center justify-center gap-2 transition-transform active:scale-[.97]">▶ Continuar</button>
     </div>
+  </section>
 
-    <!-- Trail -->
-    <div id="gps-trail" class="space-y-4"></div>
+  <!-- Trail -->
+  <div id="gps-trail" class="space-y-4"></div>
 
-    <!-- All done -->
-    <div id="gps-done" class="hidden card-in bg-gradient-to-br from-emerald-500 to-green-600 text-white rounded-3xl p-8 text-center mt-6">
-      <div class="text-5xl mb-3">🏆</div>
-      <p class="font-black text-xl mb-1">Prática completa!</p>
-      <p class="text-emerald-100 text-sm">Você treinou todo o conteúdo das aulas. Continue revisitando pra manter o inglês afiado!</p>
-    </div>
+  <!-- All done -->
+  <section id="gps-done" class="hidden card-in lg-cartao p-7 sm:p-8 text-center mt-6" style="background:linear-gradient(135deg,rgba(6,182,212,.52),rgba(20,184,166,.46))">
+    <div class="text-5xl mb-3">🏆</div>
+    <p class="font-black text-xl text-white mb-1">Prática completa!</p>
+    <p class="text-cyan-100 text-sm">Você treinou todo o conteúdo das aulas. Continue revisitando pra manter o inglês afiado!</p>
+  </section>
 
-  </div>
 </main>
 
 <div id="mobile-nav-placeholder"></div>
 
-<script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=seg3"></script>
-<script src="store.js?v=st6"></script>
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="components.js?v=seg6"></script>
-<script src="yara-widget.js?v=yw10"></script>
+<script src="badge-toast.js?v=bt3"></script>
+<script src="levelup-overlay.js?v=yn1"></script>
+<script src="components.js?v=seg9"></script>
 <script>
-Components.mount('top-nav-placeholder', Components.renderTopNav('classes'));
-Components.mount('side-nav-placeholder', Components.renderSideNav('classes'));
-Components.mount('mobile-nav-placeholder', Components.renderMobileNav('classes'));
+Components.mount('top-nav-placeholder', Components.renderTopNav('lessons'));
+Components.mount('side-nav-placeholder', Components.renderSideNav('lessons'));
+Components.mount('mobile-nav-placeholder', Components.renderMobileNav('lessons'));
 
 // ── Trilha GPS Tronic: 24 lições × 4 minis = 96 nós ─────────────────────────
 const TRAIL_GPS = [
@@ -134,7 +245,7 @@ const TRAIL_GPS = [
   { id:524, emoji:'🏆', title:'GPS Tronic Master Review' },
 ];
 const TOTAL_NODES = TRAIL_GPS.length * 4;
-const DAY_SUBS = ['Listen & Quiz','Game','Build & Speak','Chat with Yara'];
+const DAY_SUBS = ['Listen & Quiz', 'Game', 'Build & Speak', 'Chat with Yara'];
 
 function miniDone(lessonId, miniNum) {
   // A lição só conta com os 4 dias (store.js: isTrailLessonDone). Olhar o
@@ -161,89 +272,64 @@ function render() {
   TRAIL_GPS.forEach((l, idx) => {
     if (l.block) {
       html += `
-        <div class="pt-4 pb-1 px-2">
-          <span class="inline-flex items-center gap-2 bg-emerald-100 text-emerald-800 text-xs font-black uppercase tracking-wider px-3.5 py-1.5 rounded-full border border-emerald-200">
+        <div class="pt-3 pb-1 px-1">
+          <span class="block-chip inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-wider px-3.5 py-1.5 rounded-full">
             🛰️ ${l.block}
           </span>
         </div>`;
     }
-    let rows = '';
+    let pills = '', unitDone = 0;
     for (let m = 1; m <= 4; m++) {
       const isDone = miniDone(l.id, m);
-      if (isDone) done++;
+      if (isDone) { done++; unitDone++; }
       const isCurrent = next && next.lesson.id === l.id && next.mini === m;
-      rows += `
-        <button onclick="openMini(${l.id},${m})"
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl border-2 text-left transition-all active:scale-[.98]
-            ${isDone ? 'bg-emerald-50 border-emerald-200' : isCurrent ? 'bg-white border-emerald-400 node-current' : 'bg-white border-slate-100 hover:border-emerald-200'}">
-          <span class="w-9 h-9 rounded-full flex items-center justify-center font-black text-sm flex-shrink-0
-            ${isDone ? 'bg-emerald-500 text-white' : isCurrent ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-100 text-slate-400'}">
-            ${isDone ? '✓' : 'D' + m}
+      pills += `
+        <button type="button" onclick="openMini(${l.id},${m})"
+          class="day-pill ${isDone ? 'day-done' : isCurrent ? 'day-current node-current' : 'day-idle'} flex flex-col items-start justify-between gap-2 p-3 rounded-2xl text-left min-h-[68px] w-full transition-all active:scale-[.96]">
+          <span class="w-full flex items-center justify-between gap-1">
+            <span class="day-badge w-7 h-7 rounded-full flex items-center justify-center font-black text-xs shrink-0">
+              ${isDone ? '✓' : 'D' + m}
+            </span>
+            ${isCurrent ? '<span class="day-now-tag text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full">AGORA</span>' : isDone ? '<span class="text-[10px] font-extrabold text-emerald-300">Feito</span>' : ''}
           </span>
-          <span class="flex-1 min-w-0">
-            <span class="block font-black text-sm ${isDone ? 'text-emerald-700' : 'text-navy'}">Day ${m} — ${DAY_SUBS[m-1]}</span>
+          <span class="block w-full min-w-0">
+            <span class="block font-black text-xs text-white leading-tight">Day ${m}</span>
+            <span class="block text-[11px] font-semibold leading-tight mt-0.5 ${isDone ? 'text-emerald-200/90' : isCurrent ? 'text-white/95' : 'text-slate-300/90'}">${DAY_SUBS[m-1]}</span>
           </span>
-          ${isCurrent ? '<span class="text-[10px] font-black bg-emerald-500 text-white px-2.5 py-1 rounded-full flex-shrink-0">COMEÇAR</span>' : ''}
         </button>`;
     }
     html += `
-      <div class="card-in bg-white/70 border border-emerald-100 rounded-3xl p-4">
-        <div class="flex items-center gap-2 mb-3 px-1">
-          <span class="text-2xl">${l.emoji}</span>
-          <span class="text-xs font-black text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Unidade ${idx + 1}</span>
-          <span class="font-black text-navy">${l.title}</span>
-        </div>
-        <div class="space-y-2">${rows}</div>
-      </div>`;
-
-    if ((idx + 1) % 10 === 0) {
-      const bloco = ((idx + 1) / 10) <= 1 ? 1 : 2;
-      html += `
-        <div class="card-in bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-3xl p-5 shadow-lg my-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div class="flex items-center gap-3.5">
-            <span class="text-3xl">⚡</span>
-            <div>
-              <span class="text-[10px] font-black uppercase tracking-widest bg-white/20 px-2.5 py-0.5 rounded-full">Checkpoint · Unidades ${idx - 8} a ${idx + 1}</span>
-              <p class="font-black text-base mt-0.5">Mini-Prova ${bloco} — GPS Tronic (15 min)</p>
-              <p class="text-xs text-emerald-100">Teste prático a cada 10 unidades com frases de bancada, Listening e Speaking.</p>
+      <article class="lg-cartao unit-card ${unitDone === 4 ? 'unit-done' : ''} p-4 sm:p-5 card-in">
+        <div class="flex items-start justify-between gap-3 mb-3.5">
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 bg-white/[0.09]" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.18)">${l.emoji}</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap mb-0.5">
+                <span class="unit-num-pill text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">Unidade ${idx + 1}</span>
+              </div>
+              <h3 class="font-black text-white text-sm sm:text-base leading-snug break-words">${l.title}</h3>
             </div>
           </div>
-          <a href="mini_prova.html?curso=gpstronic&bloco=${bloco}" class="w-full sm:w-auto text-center bg-white text-emerald-900 font-black text-xs px-4 py-2.5 rounded-xl shadow hover:bg-emerald-50 transition shrink-0">
-            ⚡ Fazer Mini-Prova →
-          </a>
-        </div>`;
-    }
+          <span class="shrink-0 text-[11px] font-black px-2.5 py-1 rounded-full ${unitDone === 4 ? 'unit-badge-done' : 'unit-badge-prog'}">${unitDone === 4 ? '✓ ' : ''}${unitDone}/4</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${pills}</div>
+      </article>`;
   });
 
-  html += `
-    <div class="card-in bg-gradient-to-br from-emerald-950 via-teal-900 to-emerald-900 text-white rounded-3xl p-6 shadow-xl mt-4 border-2 border-emerald-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <span class="text-4xl">🏆</span>
-        <div>
-          <span class="text-[10px] font-black uppercase tracking-widest bg-emerald-400/20 text-emerald-200 px-2.5 py-0.5 rounded-full border border-emerald-400/30">Avaliação Final · 30 Minutos · 40 Questões</span>
-          <p class="font-black text-lg mt-0.5">Prova Final — GPS Tronic</p>
-          <p class="text-xs text-emerald-100">Expressões de oficina, rede CAN/ISOBUS, diagnóstico, Listening e Speaking técnico.</p>
-        </div>
-      </div>
-      <a href="gpstronic_prova.html" class="w-full sm:w-auto text-center bg-gradient-to-r from-emerald-400 to-teal-400 text-navy font-black text-xs sm:text-sm px-5 py-3 rounded-xl shadow-lg hover:scale-105 transition shrink-0">
-        🚀 Fazer Prova Final →
-      </a>
-    </div>`;
-
   cont.innerHTML = html;
-  document.getElementById('gps-progress-bar').style.width = Math.round(done / TOTAL_NODES * 100) + '%';
+  const pct = Math.round(done / TOTAL_NODES * 100);
+  document.getElementById('gps-progress-bar').style.width = pct + '%';
+  document.getElementById('gps-progress-pct').textContent = pct + '%';
   document.getElementById('gps-progress-label').textContent = done + ' / ' + TOTAL_NODES;
 
+  document.getElementById('gps-continue').classList.toggle('hidden', !next);
+  document.getElementById('gps-done').classList.toggle('hidden', !!next);
   if (next) {
-    const c = document.getElementById('gps-continue');
-    c.classList.remove('hidden');
     document.getElementById('gps-cont-emoji').textContent = next.lesson.emoji;
     document.getElementById('gps-cont-title').textContent = next.lesson.title;
     document.getElementById('gps-cont-sub').textContent = `Day ${next.mini} — ${DAY_SUBS[next.mini-1]}`;
     document.getElementById('gps-cont-btn').onclick = () => openMini(next.lesson.id, next.mini);
-    if (done === 0) document.querySelector('#gps-continue p').textContent = 'Comece por aqui';
-  } else {
-    document.getElementById('gps-done').classList.remove('hidden');
+    document.getElementById('gps-cont-kicker').textContent = done === 0 ? 'Comece por aqui' : 'Continuar de onde parou';
   }
 }
 

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Aula 2: Christmas Eve &amp; Traditions — English for the Holidays | Capy English</title>
+<meta name="description" content="Aprenda o inglês do Natal: presentes, amigo secreto, compras, tradições de filmes e expressões natalinas. Aula 2 do Mini-Curso English for the Holidays."/>
+<link rel="canonical" href="https://www.capyenglish.com.br/holidays_aula_02.html"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script>tailwind.config={theme:{extend:{colors:{navy:'#001f3f'},fontFamily:{sans:['Plus Jakarta Sans','sans-serif']}}}}</script>
+<style>
+  *{font-family:'Plus Jakarta Sans',sans-serif}
+  .flip-card{perspective:900px;cursor:pointer}
+  .flip-card-inner{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d}
+  .flip-card.flipped .flip-card-inner{transform:rotateY(180deg)}
+  .flip-front,.flip-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .flip-back{transform:rotateY(180deg)}
+  .rota-trilho{height:4px;background:#e2e8f0}
+  .rota-preenche{height:100%;background:linear-gradient(90deg,#be123c,#10b981);transition:width .35s ease}
+  .rota-item{display:flex;align-items:center;gap:.75rem;width:100%;padding:.65rem .85rem;border-radius:.85rem;text-align:left}
+  .rota-item:hover{background:#ecfdf5}
+  .rota-item[aria-current="true"]{background:#d1fae5;box-shadow:inset 0 0 0 2px #6ee7b7}
+  .rota-num{width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.7rem;flex-shrink:0}
+  .dlg-bolha{max-width:86%;border-radius:1.1rem;padding:.8rem 1rem;transition:box-shadow .2s,transform .2s}
+  .dlg-linha.tocando .dlg-bolha{box-shadow:0 0 0 3px #10b981;transform:scale(1.01)}
+  .dlg-acao{font-size:.7rem;font-weight:800;opacity:.75;padding:.2rem .6rem;border-radius:999px;background:rgba(0,0,0,.08)}
+  @media (prefers-reduced-motion:reduce){.flip-card-inner,.rota-preenche,.dlg-bolha{transition:none!important}}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
+<script src="analytics.js?v=ga1" defer></script>
+</head>
+<body class="bg-slate-50 min-h-screen overflow-x-hidden">
+<div id="top-nav-placeholder"></div>
+<div id="side-nav-placeholder"></div>
+
+<main class="md:pl-24 pb-32 md:pb-12">
+  <header class="relative overflow-hidden bg-gradient-to-br from-[#064e3b] via-[#047857] to-[#881337] text-white">
+    <div class="relative max-w-5xl mx-auto px-6 pt-24 pb-11">
+      <a href="classes_holidays.html" class="inline-flex items-center gap-1 text-white/75 hover:text-white text-sm font-bold mb-4">← English for the Holidays</a>
+      <div class="inline-flex items-center gap-2 bg-white/15 border border-white/25 rounded-full px-3.5 py-1 text-xs font-black uppercase tracking-wider mb-3">
+        Aula 02 · Christmas Eve
+      </div>
+      <h1 class="text-3xl md:text-5xl font-black leading-tight">🎄 Christmas Eve &amp; <span class="text-emerald-200">Traditions</span></h1>
+      <p class="text-emerald-100/90 text-sm md:text-base mt-2 max-w-xl">
+        Véspera de Natal! A Yara vai às compras para o <em>Secret Santa</em> e prepara a ceia com amigos. Aprenda vocabulário de presentes, decoração e expressões clássicas de filmes de Natal.
+      </p>
+      <div class="mt-5 max-w-xs">
+        <div class="h-2.5 rounded-full bg-white/15 overflow-hidden">
+          <div id="section-bar-fill" class="h-full rounded-full bg-gradient-to-r from-emerald-300 to-white transition-all" style="width:0%"></div>
+        </div>
+        <p id="section-label" class="text-white/75 text-xs font-bold mt-1.5">0 / 6 etapas concluídas</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-100 shadow-sm">
+    <div class="rota-trilho"><div class="rota-preenche" id="rota-preenche" style="width:16%"></div></div>
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center gap-3">
+      <button id="rota-indice-btn" type="button" class="flex items-center gap-1.5 text-slate-600 hover:text-emerald-700 font-black text-xs px-2.5 py-1.5 rounded-lg hover:bg-emerald-50 shrink-0" aria-expanded="false" aria-controls="rota-indice">
+        <span aria-hidden="true">☰</span> Etapas
+      </button>
+      <div class="flex-1 min-w-0">
+        <p class="font-black text-navy text-sm truncate" id="rota-titulo">🎭 Diálogo</p>
+        <p class="text-[11px] text-slate-400 font-bold" id="rota-passo">Passo 1 de 6</p>
+      </div>
+      <button type="button" id="rota-voltar" class="w-9 h-9 rounded-xl border-2 border-slate-200 text-slate-500 hover:border-emerald-300 hover:text-emerald-700 flex items-center justify-center font-black shrink-0 disabled:opacity-30" aria-label="Etapa anterior">←</button>
+      <button type="button" id="rota-avancar" class="w-9 h-9 rounded-xl bg-gradient-to-r from-emerald-600 to-green-700 text-white flex items-center justify-center font-black shrink-0 disabled:opacity-30" aria-label="Próxima etapa">→</button>
+    </div>
+    <div id="rota-indice" class="hidden border-t border-slate-100 bg-white">
+      <div class="max-w-5xl mx-auto px-3 py-2 grid sm:grid-cols-2 gap-1" id="rota-indice-lista"></div>
+    </div>
+  </div>
+
+  <div class="max-w-5xl mx-auto px-4 md:px-6 py-8">
+    <section id="tab-dialogue" class="space-y-5">
+      <div>
+        <h2 class="text-2xl font-black text-navy">🎭 Last-Minute Christmas Shopping</h2>
+        <p class="text-slate-500 text-sm mt-1">Ouça a conversa da Yara comprando presentes de última hora e depois abra a tradução.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="dlg-play" class="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-green-700 text-white font-black text-sm px-5 py-3 rounded-2xl shadow-md">
+          🎧 <span id="dlg-play-txt">Ouvir o diálogo</span>
+        </button>
+        <button type="button" id="dlg-speed" class="border-2 border-slate-200 bg-white text-slate-700 font-black text-xs px-4 py-2.5 rounded-2xl hover:border-emerald-300">⚡ Velocidade: Normal</button>
+        <button type="button" id="dlg-pt" class="border-2 border-slate-200 bg-white text-slate-700 font-black text-xs px-4 py-2.5 rounded-2xl hover:border-emerald-300">🇧🇷 Mostrar tradução</button>
+      </div>
+      <div id="dialogue-lines" class="space-y-3"></div>
+      <div class="flex flex-wrap gap-3 pt-2">
+        <button type="button" id="dlg-done-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm px-6 py-3 rounded-2xl">✓ Ouvi o diálogo (+20 XP)</button>
+        <button type="button" data-next-step class="bg-navy text-white font-black text-sm px-6 py-3 rounded-2xl">Próxima etapa →</button>
+      </div>
+    </section>
+
+    <section id="tab-vocab" class="hidden space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-black text-navy">🃏 Vocabulário de Natal</h2>
+          <p class="text-slate-500 text-sm mt-1">Toque nos cartões para ouvir e destravar as palavras mágicas de dezembro.</p>
+        </div>
+        <div class="text-right shrink-0">
+          <div id="vocab-count" class="text-2xl font-black text-emerald-600">0</div>
+          <div class="text-xs font-bold text-slate-400">de 12 virados</div>
+        </div>
+      </div>
+      <div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div id="vocab-bar" class="h-full bg-gradient-to-r from-emerald-500 to-rose-500 transition-all" style="width:0%"></div></div>
+      <div id="vocab-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+      <button type="button" data-next-step class="bg-navy text-white font-black text-sm px-6 py-3 rounded-2xl">Ir para Expressões →</button>
+    </section>
+
+    <section id="tab-expressions" class="hidden space-y-5">
+      <div>
+        <h2 class="text-2xl font-black text-navy">✨ Expressões Natalinas Reais</h2>
+        <p class="text-slate-500 text-sm mt-1">Frases que você ouve o tempo todo em filmes, séries e lojas no Natal.</p>
+      </div>
+      <div id="expr-grid" class="grid gap-3"></div>
+      <button type="button" data-next-step class="bg-navy text-white font-black text-sm px-6 py-3 rounded-2xl">Ver Padrões →</button>
+    </section>
+
+    <section id="tab-patterns" class="hidden space-y-5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-2xl font-black text-navy">🧩 Padrões para Compras &amp; Presentes</h2>
+          <p class="text-slate-500 text-sm mt-1">Estruturas diretas para comprar, embrulhar e entregar presentes em inglês.</p>
+        </div>
+        <span id="pattern-pos" class="text-xs font-black text-slate-400">Card 1 de 3</span>
+      </div>
+      <div id="pattern-slide"></div>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex gap-2">
+          <button type="button" id="pat-prev" class="px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white font-black text-xs text-navy">← Anterior</button>
+          <button type="button" id="pat-next" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs">Próximo card →</button>
+        </div>
+        <button type="button" data-next-step class="bg-navy text-white font-black text-sm px-6 py-3 rounded-2xl">Ir para o Quiz →</button>
+      </div>
+    </section>
+
+    <section id="tab-practice" class="hidden space-y-5">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <h2 class="text-2xl font-black text-navy">🎯 Quiz Rápido de Natal</h2>
+          <p class="text-slate-500 text-sm mt-1">Acerte as 6 perguntas para garantir seus pontos!</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-black">
+          <span id="prac-score" class="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800">0/6</span>
+          <span id="prac-streak" class="px-3 py-1.5 rounded-full bg-rose-100 text-rose-800">🔥 0</span>
+        </div>
+      </div>
+      <div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div id="prac-bar" class="h-full bg-gradient-to-r from-emerald-500 to-rose-500 transition-all" style="width:0%"></div></div>
+      <div id="practice-area"></div>
+      <button type="button" data-next-step class="bg-navy text-white font-black text-sm px-6 py-3 rounded-2xl">Ir para Prática de Fala →</button>
+    </section>
+
+    <section id="tab-speak" class="hidden space-y-5">
+      <div>
+        <h2 class="text-2xl font-black text-navy">🗣️ Fale em Voz Alta</h2>
+        <p class="text-slate-500 text-sm mt-1">Ouça, repita com entonação natalina e marque suas frases!</p>
+      </div>
+      <div id="speak-grid" class="grid gap-3"></div>
+      <div class="pt-3 flex flex-wrap gap-3">
+        <button type="button" id="finish-lesson-btn" class="bg-gradient-to-r from-emerald-600 to-green-700 text-white font-black text-sm px-7 py-3.5 rounded-2xl shadow-lg">🎉 Concluir Aula 2 (+60 XP)</button>
+      </div>
+      <div id="next-lesson-cta" class="hidden rounded-3xl bg-emerald-50 border-2 border-emerald-200 p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="font-black text-navy text-base">🎄 Aula 2 concluída!</p>
+          <p class="text-xs sm:text-sm text-slate-600">Falta só a Aula 3 de Ano Novo para conquistar a medalha Espírito Natalino!</p>
+        </div>
+        <a href="holidays_aula_03.html" class="bg-rose-600 hover:bg-rose-700 text-white font-black text-sm px-5 py-3 rounded-2xl">Ir para Aula 3: New Year's Eve →</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="mobile-nav-placeholder"></div>
+<div id="footer-placeholder"></div>
+
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
+<script src="streak-overlay.js?v=land1"></script>
+<script src="badge-toast.js?v=bt3" defer></script>
+<script src="components.js?v=seg9"></script>
+<script>
+window.HOLIDAY_LESSON = {
+  n: 2,
+  dialogue: [
+    { side: 'left',  speaker: '🛍️ Liam (Loja)', en: 'Hi there! Merry Christmas! Are you looking for a special gift today?', pt: 'Olá! Feliz Natal! Você está procurando um presente especial hoje?' },
+    { side: 'right', speaker: '🎅 Yara', en: 'Merry Christmas! Yes, I\'m looking for a cozy mug for our office Secret Santa.', pt: 'Feliz Natal! Sim, estou procurando uma caneca aconchegante para o nosso Amigo Secreto do trabalho.' },
+    { side: 'left',  speaker: '🛍️ Liam (Loja)', en: 'We have these cute snowman mugs! Would you like me to gift-wrap it for you?', pt: 'Temos essas canecas fofas de boneco de neve! Gostaria que eu embrulhasse para presente?' },
+    { side: 'right', speaker: '🎅 Yara', en: 'Yes, please! And could I get a gift receipt just in case?', pt: 'Sim, por favor! E eu poderia pegar uma nota de troca por precaução?' },
+    { side: 'left',  speaker: '🛍️ Liam (Loja)', en: 'Of course! It comes with a red ribbon and a greeting card. Are you all set for Christmas Eve?', pt: 'Claro! Vem com uma fita vermelha e um cartão. Tudo pronto para a véspera de Natal?' },
+    { side: 'right', speaker: '🎅 Yara', en: 'Almost! Tonight we are decorating the Christmas tree, drinking hot cocoa, and watching holiday movies.', pt: 'Quase! Hoje à noite vamos decorar a árvore de Natal, tomar chocolate quente e assistir a filmes natalinos.' },
+    { side: 'left',  speaker: '🛍️ Liam (Loja)', en: 'Sounds magical! Happy Holidays and enjoy your evening!', pt: 'Parece mágico! Boas Festas e aproveite a noite!' }
+  ],
+  vocab: [
+    { emoji: '🎄', en: 'Christmas Eve', pt: 'véspera de Natal (24/12)', ex: 'We open one gift on Christmas Eve.' },
+    { emoji: '🎁', en: 'gift / present', pt: 'presente', ex: 'I hid the gifts under the tree.' },
+    { emoji: '🎀', en: 'to wrap a gift', pt: 'embrulhar um presente', ex: 'Can you help me wrap these gifts?' },
+    { emoji: '🧦', en: 'stocking', pt: 'meia de Natal na lareira', ex: 'Santa fills the stockings with candy.' },
+    { emoji: '🦌', en: 'reindeer', pt: 'rena', ex: 'Rudolph is the most famous reindeer.' },
+    { emoji: '🛷', en: 'sleigh', pt: 'trenó', ex: 'Santa flies across the sky in a sleigh.' },
+    { emoji: '🔔', en: 'ornament', pt: 'enfeite de árvore', ex: 'We hung shiny red ornaments on the tree.' },
+    { emoji: '🍪', en: 'gingerbread', pt: 'biscoito de gengibre', ex: 'We baked gingerbread cookies together.' },
+    { emoji: '☕', en: 'hot cocoa', pt: 'chocolate quente', ex: 'Nothing beats hot cocoa in December.' },
+    { emoji: '🎶', en: 'Christmas carol', pt: 'canção de Natal', ex: 'They sang Christmas carols in the square.' },
+    { emoji: '🌿', en: 'wreath', pt: 'guirlanda', ex: 'There is a pine wreath on the front door.' },
+    { emoji: '✨', en: 'cozy', pt: 'aconchegante', ex: 'The living room feels so warm and cozy!' }
+  ],
+  expressions: [
+    { emoji: '🤫', expr: 'Secret Santa', pt: 'Amigo Secreto', usage: 'A troca de presentes sorteada entre amigos, turma ou empresa.', example: 'Who did you pick for our Secret Santa this year?' },
+    { emoji: '✨', expr: 'Get into the holiday spirit', pt: 'Entrar no clima / espírito natalino', usage: 'Quando músicas, luzes ou filmes te deixam animado para o Natal.', example: 'Listening to holiday songs helps me get into the holiday spirit!' },
+    { emoji: '❤️', expr: 'It\'s the thought that counts.', pt: 'O que vale é a intenção.', usage: 'Frase clássica e carinhosa ao receber ou dar um presente simples.', example: 'Don\'t worry about the price — it\'s the thought that counts.' },
+    { emoji: '🧾', expr: 'Gift receipt', pt: 'Cupom / nota de troca (sem preço)', usage: 'Peça no caixa caso a pessoa precise trocar o tamanho ou cor.', example: 'Could I have a gift receipt, please?' },
+    { emoji: '🎉', expr: 'Season\'s Greetings / Happy Holidays!', pt: 'Boas Festas!', usage: 'Cumprimento inclusivo usado em cartões, trabalho e com qualquer pessoa.', example: 'Wishing you and your family Happy Holidays!' }
+  ],
+  patterns: [
+    {
+      badge: '🛍️ Procurando presentes',
+      title: 'I\'m looking for + presente + for + pessoa',
+      explain: 'A frase nº 1 em qualquer loja no exterior. Natural, direta e super educada.',
+      formula: 'I\'m looking for + [a gift / a cozy mug / a sweater] + for [my mom / Secret Santa]',
+      examples: [
+        { en: 'I\'m looking for a nice gift for my sister.', pt: 'Estou procurando um presente legal para a minha irmã.' },
+        { en: 'We\'re looking for Christmas ornaments for our tree.', pt: 'Estamos procurando enfeites de Natal para a nossa árvore.' }
+      ]
+    },
+    {
+      badge: '🎀 Oferecer ou pedir com carinho',
+      title: 'Would you like (me to)...?',
+      explain: 'Mais gentil que "Do you want...?". Muito usada por vendedores, anfitriões e amigos.',
+      formula: 'Would you like + [some hot cocoa / me to gift-wrap it]?',
+      examples: [
+        { en: 'Would you like me to gift-wrap this present?', pt: 'Gostaria que eu embrulhasse este presente?' },
+        { en: 'Would you like some gingerbread cookies?', pt: 'Você gostaria de uns biscoitos de gengibre?' }
+      ]
+    },
+    {
+      badge: '🎄 Planos já marcados para hoje',
+      title: 'Tonight we are + verbo com -ing',
+      explain: 'Para contar o que já está combinado para a noite de Natal, usamos "am/is/are + verbo-ing".',
+      formula: 'Tonight we are + [decorating / watching / hosting / opening]',
+      examples: [
+        { en: 'Tonight we are decorating the Christmas tree.', pt: 'Hoje à noite vamos decorar a árvore de Natal.' },
+        { en: 'Tomorrow we are having lunch with my grandparents.', pt: 'Amanhã vamos almoçar com meus avós.' }
+      ]
+    }
+  ],
+  quiz: [
+    { q: 'Como se diz "Amigo Secreto" em inglês?', opts: ['Secret Santa', 'Hidden Friend', 'Christmas Mystery', 'Private Elf'], a: 'Secret Santa', tip: 'Em inglês o jogo de Amigo Secreto se chama Secret Santa!' },
+    { q: 'O que você pede na loja para a pessoa poder trocar o presente sem ver o preço?', opts: ['A gift receipt', 'A price ticket', 'A Santa note', 'A holiday menu'], a: 'A gift receipt', tip: 'Gift receipt = cupom de troca sem mostrar o valor.' },
+    { q: 'O que significa "It\'s the thought that counts"?', opts: ['O que vale é a intenção', 'O presente custou caro', 'Esqueci de embrulhar', 'Hora de abrir a caixa'], a: 'O que vale é a intenção', tip: 'Frase muito carinhosa e usada o tempo todo no Natal.' },
+    { q: 'Como se diz "embrulhar um presente" em inglês?', opts: ['To wrap a gift', 'To close a gift', 'To paper a gift', 'To fold a gift'], a: 'To wrap a gift', tip: 'O verbo certo é wrap (com o W mudo: /ræp/).' },
+    { q: 'Qual opção completa melhor: "___ you like some hot cocoa?"', opts: ['Would', 'Are', 'Have', 'Does'], a: 'Would', tip: '"Would you like...?" é o jeito mais gentil de oferecer algo.' },
+    { q: 'Qual palavra significa "guirlanda" de Natal?', opts: ['wreath', 'sleigh', 'stocking', 'reindeer'], a: 'wreath', tip: 'Wreath = guirlanda; sleigh = trenó; stocking = meia; reindeer = rena.' }
+  ],
+  speak: [
+    { en: 'Merry Christmas and Happy Holidays!', pt: 'Feliz Natal e Boas Festas!' },
+    { en: 'I\'m looking for a gift for our Secret Santa.', pt: 'Estou procurando um presente para o nosso Amigo Secreto.' },
+    { en: 'Could you gift-wrap this and include a gift receipt?', pt: 'Você poderia embrulhar para presente e colocar nota de troca?' },
+    { en: 'Tonight we are decorating the Christmas tree!', pt: 'Hoje à noite vamos decorar a árvore de Natal!' },
+    { en: 'Let\'s drink hot cocoa and get into the holiday spirit.', pt: 'Vamos tomar chocolate quente e entrar no clima natalino.' },
+    { en: 'Thank you so much — it\'s the thought that counts!', pt: 'Muito obrigado(a) — o que vale é a intenção!' }
+  ]
+};
+</script>
+<script src="assets/js/pages/holidays-lesson.js?v=hol1" defer></script>
+</body>
+</html>

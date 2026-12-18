@@ -1,0 +1,106 @@
+/* Explorar B "por objetivo" (16/dez/2026). Vidro escuro, rosa do projeto. */
+.ex { max-width: 640px; margin: 0 auto; padding: 92px 20px 140px; color: #fff; display: flex; flex-direction: column; gap: 18px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+@media (min-width: 768px) { .ex { padding-top: 96px; } }
+.ex .hidden, .ex-ficha.hidden, .ex-ficha-fundo.hidden { display: none; }
+.ex-topo { display: flex; align-items: center; gap: 12px; }
+.ex-topo > div { flex: 1; }
+.ex-pre { margin: 0; font-size: 13px; color: #a9bdd6; font-weight: 700; }
+.ex-titulo { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -.02em; }
+
+.ex-vidro { background: linear-gradient(135deg,rgba(30,41,82,.62),rgba(8,15,40,.48)); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.06), 0 14px 40px -12px rgba(0,0,0,.55); }
+@media (prefers-reduced-transparency: reduce) { .ex-vidro { background: #0d1a3a; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.ex-rosa { background: linear-gradient(135deg,#ec4899,#db2777 55%,#be185d); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 8px 20px -6px rgba(236,72,153,.6); border: 0; font: inherit; font-weight: 800; cursor: pointer; text-decoration: none; }
+.ex-toque { transition: transform .12s ease, background .2s ease, box-shadow .2s ease; }
+.ex-toque:active { transform: scale(.97); }
+.ex a:focus-visible, .ex button:focus-visible, .ex-ficha a:focus-visible, .ex-ficha button:focus-visible { outline: 3px solid #f472b6; outline-offset: 3px; }
+
+.ex-sorteio { border-radius: 28px; padding: 16px; display: flex; align-items: center; gap: 14px; }
+.ex-roleta { width: 64px; height: 64px; border-radius: 20px; overflow: hidden; flex-shrink: 0; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 2px rgba(244,114,182,.6); }
+.ex-fita { display: flex; flex-direction: column; }
+.ex-fita div { height: 64px; display: flex; align-items: center; justify-content: center; font-size: 34px; }
+.ex-sorteio-txt { flex: 1; min-width: 0; }
+.ex-forte { margin: 0; font-size: 16px; font-weight: 800; }
+.ex-fraco { margin: 2px 0 0; font-size: 13px; color: #b4c4da; }
+#ex-sortear { height: 46px; padding: 0 16px; border-radius: 9999px; font-size: 14px; }
+
+.ex-secao { margin: 6px 0 0; font-size: 20px; font-weight: 800; }
+.ex-objetivos { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+@media (min-width: 640px) { .ex-objetivos { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+.ex-obj { border: 0; cursor: pointer; font: inherit; color: #fff; text-align: left; border-radius: 26px; padding: 16px; min-height: 132px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 12px 28px -14px rgba(0,0,0,.6); }
+.ex-obj[aria-expanded="true"] { box-shadow: 0 0 0 3px #f9a8d4, 0 12px 28px -10px rgba(236,72,153,.6); }
+.ex-obj-ico { font-size: 34px; line-height: 1; }
+.ex-obj-nome { display: block; font-size: 17px; font-weight: 800; line-height: 1.2; }
+.ex-obj-n { display: block; font-size: 12px; font-weight: 700; opacity: .85; margin-top: 3px; }
+
+.ex-caminho { border-radius: 28px; padding: 18px; }
+.ex-rotulo { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #f9a8d4; }
+.ex-caminho-nome { margin: 2px 0 12px; font-size: 22px; font-weight: 800; }
+.ex-passos { list-style: none; margin: 0; padding: 0; }
+.ex-passo { display: flex; gap: 14px; align-items: stretch; }
+.ex-trilho { display: flex; flex-direction: column; align-items: center; width: 20px; }
+.ex-ponto { width: 16px; height: 16px; border-radius: 50%; margin-top: 22px; background: rgba(255,255,255,.3); box-shadow: 0 0 0 4px rgba(236,72,153,.2); }
+.ex-passo:first-child .ex-ponto { background: #ec4899; }
+.ex-passo.feito .ex-ponto { background: #10b981; }
+.ex-linha { flex: 1; width: 3px; background: rgba(255,255,255,.15); border-radius: 3px; }
+.ex-passo:last-child .ex-linha { background: transparent; }
+.ex-item { flex: 1; border: 0; cursor: pointer; font: inherit; color: #fff; text-align: left; margin: 6px 0; border-radius: 20px; padding: 12px; display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.07); min-width: 0; }
+.ex-item:hover { background: rgba(255,255,255,.12); }
+.ex-item-ico { width: 50px; height: 50px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+.ex-item-txt { flex: 1; min-width: 0; }
+.ex-item-comece { display: block; font-size: 11px; font-weight: 800; color: #f9a8d4; letter-spacing: .05em; }
+.ex-item-nome { display: block; font-size: 16px; font-weight: 800; }
+.ex-item-curta { display: block; font-size: 13px; color: #b4c4da; line-height: 1.3; }
+.ex-check { width: 28px; height: 28px; border-radius: 50%; background: #10b981; color: #001a35; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+.ex-todos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.ex-todos a { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border-radius: 18px; color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; background: rgba(255,255,255,.07); }
+.ex-todos a:hover { background: rgba(255,255,255,.13); }
+.ex-todos span[aria-hidden] { font-size: 22px; }
+.ex-conta { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.ex-conta a { border-radius: 20px; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #e2ecf8; text-decoration: none; font-weight: 700; font-size: 13px; text-align: center; }
+
+.ex-ficha-fundo { position: fixed; inset: 0; background: rgba(1,8,24,.6); z-index: 80; }
+.ex-ficha { overscroll-behavior: contain; position: fixed; left: 0; right: 0; top: 36px; bottom: 0; max-width: 560px; margin: 0 auto; border-radius: 32px 32px 0 0; overflow-y: auto; z-index: 81; background: linear-gradient(180deg,#0b2348,#03122b); color: #fff; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+.ex-f-capa { height: 230px; position: relative; display: flex; align-items: flex-end; padding: 20px; box-sizing: border-box; overflow: hidden; }
+.ex-f-fechar { position: absolute; right: 14px; top: 14px; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; background: rgba(0,0,0,.3); color: #fff; font: inherit; font-size: 22px; font-weight: 800; z-index: 2; }
+.ex-f-icone { position: absolute; right: 20px; bottom: -8px; font-size: 120px; line-height: 1; }
+.ex-f-capa-txt { position: relative; max-width: 230px; }
+.ex-f-novo { display: inline-block; background: #fff; color: #be185d; font-size: 11px; font-weight: 800; border-radius: 9999px; padding: 4px 10px; letter-spacing: .06em; }
+.ex-f-novo.hidden { display: none; }
+.ex-f-nome { margin: 6px 0 0; font-size: 30px; font-weight: 800; line-height: 1.1; text-shadow: 0 2px 12px rgba(0,0,0,.35); }
+.ex-f-corpo { padding: 18px 20px 30px; display: flex; flex-direction: column; gap: 18px; }
+.ex-f-curta { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.35; }
+.ex-f-dados { display: flex; gap: 10px; }
+.ex-f-dados > div { flex: 1; border-radius: 18px; padding: 10px 12px; }
+.ex-rotulo-cinza { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .06em; color: #a9bdd6; }
+.ex-f-dados .ex-rotulo-cinza { margin: 0; font-size: 11px; }
+.ex-f-valor { margin: 2px 0 0; font-size: 16px; font-weight: 800; }
+.ex-f-rosa { color: #f9a8d4; }
+.ex-f-telas { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 20px; margin: 0 -20px; padding: 0 20px; scrollbar-width: none; }
+.ex-f-telas::-webkit-scrollbar { display: none; }
+.ex-tela { flex-shrink: 0; width: 150px; height: 190px; border-radius: 24px; scroll-snap-align: start; padding: 3px; box-sizing: border-box; }
+.ex-tela > div { height: 100%; border-radius: 21px; background: rgba(3,18,43,.82); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; padding: 12px; box-sizing: border-box; text-align: center; }
+.ex-tela-n { font-size: 11px; font-weight: 800; color: #f9a8d4; }
+.ex-tela-t { font-size: 15px; font-weight: 800; line-height: 1.3; }
+.ex-f-passos { list-style: none; margin: 0; padding: 0; }
+.ex-f-passos li { display: flex; gap: 12px; align-items: center; padding: 8px 0; font-size: 15px; font-weight: 600; }
+.ex-f-passos b { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; background: rgba(236,72,153,.22); color: #f9a8d4; display: flex; align-items: center; justify-content: center; }
+.ex-f-treina { display: flex; flex-wrap: wrap; gap: 8px; }
+.ex-f-treina span { border-radius: 9999px; padding: 8px 14px; font-size: 14px; font-weight: 700; background: rgba(255,255,255,.1); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+.ex-f-ir { height: 60px; border-radius: 9999px; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ex-fita.girando { animation: exGira 1.6s cubic-bezier(.15,.7,.2,1) both; }
+  @keyframes exGira { from { transform: translateY(0); } to { transform: translateY(calc(-64px * 15)); } }
+  .ex-caminho:not(.hidden) { animation: exCresce .35s ease both; }
+  @keyframes exCresce { from { opacity: 0; transform: scale(.96) translateY(-6px); } to { opacity: 1; transform: none; } }
+  .ex-passo .ex-item { animation: exSobe .4s ease both; }
+  @keyframes exSobe { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  .ex-ficha:not(.hidden) { animation: exFolha .38s cubic-bezier(.2,.9,.3,1) both; }
+  @keyframes exFolha { from { transform: translateY(100%); } to { transform: none; } }
+  .ex-check { animation: exPop .55s cubic-bezier(.2,.9,.3,1.4) both; }
+  @keyframes exPop { 0% { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+  .ex-tela { animation: exSobe .4s ease both; }
+}

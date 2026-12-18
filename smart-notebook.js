@@ -41,7 +41,7 @@
     function localComoPalavras() {
         return lerLocal().map(w => ({
             en: w.en, pt: w.pt, ctx: w.ctx, origem: w.origem, lang: w.lang,
-            salvaEm: n(w.criadaEm) || 1, removidaEm: 0, mastered: false,
+            salvaEm: n(w.criadaEm) || 1, removidaEm: 0, mastered: w.mastered === true,
             srs: w.srs || { streak: 0, nextDue: 0 },
         }));
     }
@@ -131,8 +131,18 @@
         selO.length = 1;
         origens.forEach(o => selO.add(new Option(o, o)));
         selO.classList.toggle('hidden', origens.length < 2);
-        if (!langs.includes(filtro.lang)) { filtro.lang = ''; sel.value = ''; }
-        if (!origens.includes(filtro.origem)) { filtro.origem = ''; selO.value = ''; }
+        if (langs.length < 2 || !langs.includes(filtro.lang)) filtro.lang = '';
+        if (origens.length < 2 || !origens.includes(filtro.origem)) filtro.origem = '';
+        sel.value = filtro.lang;
+        selO.value = filtro.origem;
+    }
+
+    function atualizarStatus() {
+        $('nb-status').querySelectorAll('[data-status]').forEach(b => {
+            const ativo = b.dataset.status === filtro.status;
+            b.classList.toggle('ativo', ativo);
+            b.setAttribute('aria-pressed', String(ativo));
+        });
     }
 
     function passaNoFiltro(w) {
@@ -140,8 +150,8 @@
         if (filtro.lang && (w.lang || 'en') !== filtro.lang) return false;
         if (filtro.origem && ((w.origem && w.origem.titulo) || '') !== filtro.origem) return false;
         if (filtro.busca) {
-            const alvo = semAcento([w.en, w.pt, w.ctx].join(' '));
-            if (!alvo.includes(semAcento(filtro.busca))) return false;
+            const alvo = semAcento([w.en, w.pt, w.ctx, w.origem && w.origem.titulo].join(' '));
+            if (!semAcento(filtro.busca).split(/\s+/).every(termo => alvo.includes(termo))) return false;
         }
         return true;
     }
@@ -237,6 +247,14 @@
         const visiveis = palavras
             .filter(passaNoFiltro)
             .sort((a, b) => n(b.salvaEm) - n(a.salvaEm));
+        const filtrando = Object.values(filtro).some(Boolean);
+        const qtd = Math.min(POR_SESSAO, visiveis.filter(w => vencida(w, agora)).length);
+        $('nb-limpar').classList.toggle('hidden', !filtrando);
+        $('nb-contagem').textContent = visiveis.length + ' de ' + palavras.length + (palavras.length === 1 ? ' palavra' : ' palavras');
+        const revisar = $('nb-revisar-filtro');
+        revisar.classList.toggle('hidden', !filtrando || !qtd || !$('nb-sessao').classList.contains('hidden'));
+        revisar.textContent = 'Revisar ' + qtd + (qtd === 1 ? ' pendente' : ' pendentes');
+        atualizarStatus();
         visiveis.forEach(w => lista.append(cartaoPalavra(w)));
         $('nb-sem-resultado').classList.toggle('hidden', vazio || visiveis.length > 0);
     }
@@ -263,10 +281,10 @@
     // ── Revisão ─────────────────────────────────────────────────────────────
     let fila = [], pos = 0, lembrou = 0;
 
-    function iniciarRevisao() {
+    function iniciarRevisao(somenteFiltro = false) {
         const agora = Date.now();
         fila = palavras
-            .filter(w => vencida(w, agora))
+            .filter(w => vencida(w, agora) && (!somenteFiltro || passaNoFiltro(w)))
             .sort((a, b) => n(a.srs && a.srs.nextDue) - n(b.srs && b.srs.nextDue))
             .slice(0, POR_SESSAO);
         if (!fila.length) return;
@@ -274,6 +292,7 @@
         $('nb-revisao-card').classList.add('hidden');
         $('nb-fim').classList.add('hidden');
         $('nb-sessao').classList.remove('hidden');
+        $('nb-revisar-filtro').classList.add('hidden');
         mostrarCartao();
         $('nb-sessao').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
@@ -357,12 +376,18 @@
             const b = e.target.closest('[data-status]');
             if (!b) return;
             filtro.status = b.dataset.status;
-            $('nb-status').querySelectorAll('[data-status]').forEach(x => x.classList.toggle('ativo', x === b));
             desenhar();
         });
         $('nb-idioma').addEventListener('change', e => { filtro.lang = e.target.value; desenhar(); });
         $('nb-origem').addEventListener('change', e => { filtro.origem = e.target.value; desenhar(); });
-        $('nb-revisar').addEventListener('click', iniciarRevisao);
+        $('nb-limpar').addEventListener('click', () => {
+            filtro.busca = filtro.lang = filtro.origem = filtro.status = '';
+            $('nb-busca').value = $('nb-idioma').value = $('nb-origem').value = '';
+            desenhar();
+            $('nb-busca').focus();
+        });
+        $('nb-revisar').addEventListener('click', () => iniciarRevisao());
+        $('nb-revisar-filtro').addEventListener('click', () => iniciarRevisao(true));
         $('nb-mostrar').addEventListener('click', virar);
         $('nb-cartao-ouvir').addEventListener('click', () => fila[pos] && ouvir(fila[pos]));
         $('nb-lembrei').addEventListener('click', () => responder(true));

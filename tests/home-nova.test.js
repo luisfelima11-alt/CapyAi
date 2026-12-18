@@ -32,6 +32,9 @@ test('week strip: Monday to Sunday, done days come from the current streak', () 
   s = puro(H.semana('2026-10-29', 2, '2026-10-28'));
   assert.deepEqual(s.map(d => d.feito), [false, true, true, false, false, false, false]);
   // Sem sequência: nada feito.
+  // Dias praticados antes de uma falha também aparecem (12/dez/2026).
+  const comDias = puro(H.semana('2026-10-29', 1, '2026-10-29', ['2026-10-27', '2026-10-30']));
+  assert.deepEqual(comDias.filter(d => d.feito).map(d => d.dia), ['2026-10-27', '2026-10-29'], 'dia praticado antes da falha aparece; dia futuro não');
   assert.ok(puro(H.semana('2026-10-29', 0, '2026-10-20')).every(d => !d.feito));
   // Domingo é o último dia da semana dele, não o primeiro da próxima.
   assert.deepEqual(puro(H.semana('2026-11-01', 1, '2026-11-01')).map(d => d.feito), [false, false, false, false, false, false, true]);
@@ -90,11 +93,27 @@ test('the home events are accepted by /api/track and classes.html records the la
   assert.match(ler('ai_chat.html'), /location\.hash === '#ligar'/);
 });
 
-test('bottom menu: Início · Trilha · Cursos · Jogos · Mais', () => {
+test('bottom menu: Início · Cursos · Yara (ligar, no meio) · Trilha · Explorar', () => {
   const src = ler('components.js');
   const nav = src.slice(src.indexOf('renderMobileNav('), src.indexOf('<!-- More Sheet Overlay -->'));
   const rotulos = [...nav.matchAll(/<span class="text-\[10px\] font-black">([^<]+)<\/span>/g)].map(m => m[1]);
-  assert.deepEqual(rotulos, ['Início', 'Trilha', 'Cursos', 'Jogos', 'Mais']);
-  const mais = src.slice(src.indexOf('id="more-sheet"'), src.indexOf('initMoreSheet()'));
-  assert.match(mais, /ai_chat\.html/, 'Yara AI moved into Mais');
+  assert.deepEqual(rotulos, ['Início', 'Cursos', 'Yara', 'Trilha', 'Explorar']);
+  assert.match(nav, /data-capy-href="ai_chat\.html#ligar" aria-label="Ligar para a Yara"/, 'the middle button calls Yara');
+  assert.match(nav, /data-capy-href="explorar\.html"/, 'the Explorar tab opens the Explorar page');
+  const explorar = ler('assets/js/pages/explorar.js');
+  assert.match(explorar, /url: 'ai_chat\.html'/, 'Yara AI stays in Explorar');
+  assert.match(explorar, /url: '5_Game_Pavilion_Forest_Edition\.html'/, 'Jogos moved into Explorar');
+});
+
+test('Explorar B: objetivos, recursos com página que existe, sem innerHTML e eventos liberados', () => {
+  const src = ler('assets/js/pages/explorar.js');
+  assert.doesNotMatch(src, /innerHTML/);
+  const urls = [...src.matchAll(/url: '([^'#]+)/g)].map(m => m[1]);
+  assert.ok(urls.length >= 15);
+  for (const u of urls) assert.ok(fs.existsSync(path.join(ROOT, u)), u + ' existe');
+  for (const obj of ['falar', 'ouvir', 'ler', 'palavras', 'jogar', 'organizar']) assert.match(src, new RegExp(`obj: '${obj}'`), obj + ' tem recurso');
+  const api = ler('api/index.js');
+  for (const ev of ['explorar_objetivo', 'explorar_sorteio', 'explorar_abrir']) assert.match(api, new RegExp(`'${ev}'`));
+  assert.match(ler('explorar.html'), /analytics\.js\?v=/);
+  assert.doesNotMatch(ler('explorar.html').replace(/<[^>]+>/g, ' ') + src, /gram[aá]tica|grammar/i);
 });

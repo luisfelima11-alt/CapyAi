@@ -134,9 +134,9 @@
     </div>
   </div>
 
-  <script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=seg3"></script>
-    <script src="store.js?v=st6"></script>
+  <script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=cad1"></script>
+    <script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
   <script src="lessons_data.js?v=c52d7db"></script>
   <script>
@@ -175,6 +175,7 @@
     }
 
     function speak(text) {
+      if (window.CapyVoz) { CapyVoz.falar(text, { rate: 0.85 }); return; }
       if (!window.speechSynthesis) return;
       const utt = new SpeechSynthesisUtterance(text);
       utt.lang = 'en-US';
@@ -633,5 +634,6 @@
       goToStep(1);
     }
   </script>
+<script src="voz-capy.js?v=vc2"></script>
 </body>
 </html>

@@ -292,6 +292,8 @@ if (require.main === module) {
     const aulas = gerar();
     const texto = serializar(aulas);
     fs.writeFileSync(SAIDA, texto);
+    const revisao = require('./lib/revisao-cursos');
+    fs.writeFileSync(path.join(RAIZ, 'assets/js/pages/course-review-data.js'), revisao.serializar(aulas, fs.readFileSync(path.join(RAIZ, 'classes.html'), 'utf8')));
     const ids = Object.keys(aulas);
     const vazias = ids.filter(id => !['palavras', 'falas', 'frases', 'pratica', 'perguntas'].some(b => aulas[id][b].length));
     console.log(`${ids.length} aulas -> ${path.relative(RAIZ, SAIDA)} (${(Buffer.byteLength(texto) / 1024).toFixed(0)} KB)`);

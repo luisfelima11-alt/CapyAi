@@ -65,7 +65,7 @@
 <meta name="twitter:title" content="Início — Capy English"/>
 <meta name="twitter:description" content="Aprenda inglês (e francês) conversando com a Yara: trilha diária, cursos completos, jogos e correção por IA. Comece de graça."/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
-<link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg1" data-lg/>
+<link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg/>
 <script src="analytics.js?v=ga1" defer></script>
 </head>
 <body class="lg-home font-body selection:bg-pink-brand/30">
@@ -81,54 +81,43 @@
      do feed são montados pelo assets/js/pages/home-feed.js. -->
 <main class="md:pl-32 pt-20 md:pt-24 px-4 md:px-8 pb-36 md:pb-12 max-w-2xl mx-auto space-y-4">
 
-<header class="flex items-center justify-between gap-3 pt-2">
-  <h1 class="font-headline text-[28px] md:text-4xl font-extrabold leading-tight tracking-tight">
-    <span id="home-saudacao">Olá</span>, <span id="home-nome" class="text-pink-300">explorador!</span>
-    <span class="block text-sm font-semibold lg-sub mt-1">Role para baixo: tem jogo, aula e a Yara te esperando.</span>
+<!-- Topo da home A (redesign aprovado em 16/dez/2026): o avatar é o Perfil,
+     a sequência ganha um cartão próprio com a semana, e o "continue" é o cartão rosa. -->
+<header class="flex items-center gap-3 pt-2">
+  <a href="progress.html" id="home-perfil" class="w-12 h-12 rounded-full grid place-items-center flex-none text-lg font-extrabold text-white" style="background:linear-gradient(135deg,#ec4899,#7c3aed);box-shadow:0 0 0 3px rgba(255,255,255,.14)" aria-label="Seu perfil e progresso"><span id="home-inicial" aria-hidden="true">🐾</span></a>
+  <h1 class="flex-1 min-w-0 font-headline leading-tight">
+    <span class="block text-sm font-semibold lg-sub"><span id="home-saudacao">Olá</span>,</span>
+    <span id="home-nome" class="block text-[22px] md:text-3xl font-extrabold tracking-tight truncate">explorador!</span>
   </h1>
-  <div class="flex flex-col gap-1.5 flex-none">
-    <a href="progress.html" class="lg-chip text-sm" title="Dias seguidos estudando">🔥 <span id="home-streak">0</span></a>
-    <a href="progress.html" class="lg-chip text-sm" title="Seu nível">⭐ <span id="home-nivel">1</span></a>
-  </div>
+  <a href="progress.html" class="lg-chip !text-sm !px-3 !py-2 flex-none" title="Seu nível">⭐ Nível <span id="home-nivel">1</span></a>
 </header>
 
-<!-- Continue (a última aula aberta em classes.html) -->
-<a id="home-curso" href="classes.html" class="lg-foto lg-entra" data-feed="continuar">
-  <img src="yara-welcome.jpg" alt="" class="h-[240px]" loading="eager"/>
-  <span class="lg-cartao lg-sobre block">
-    <small id="hc-sub" class="lg-etq block">Comece o curso de inglês</small>
-    <b id="hc-titulo" class="block text-lg font-extrabold leading-snug mt-1">Aula 1 — To Have, Want, Need &amp; Like</b>
-    <span class="lg-barra-prog block my-2.5"><i id="hc-barra" style="width:0%"></i></span>
-    <span class="lg-botao lg-rosa w-full">▶ Continuar</span>
+<!-- Sequência + semana (seg a dom) -->
+<a href="progress.html" class="lg-cartao block p-5" data-feed="sequencia">
+  <span class="flex items-center gap-3">
+    <span class="home-chama text-[44px] leading-none" aria-hidden="true">🔥</span>
+    <span class="flex-1">
+      <b class="block text-[28px] font-extrabold leading-none"><span id="home-streak">0</span> dias</b>
+      <small id="home-streak-msg" class="block text-sm lg-sub mt-1">Pratique hoje para manter a chama acesa</small>
+    </span>
   </span>
+  <ol id="home-semana" class="flex justify-between mt-4"></ol>
 </a>
-
-<!-- Semana (seg a dom) -->
-<section class="lg-cartao px-3 py-3" aria-label="Sua semana">
-  <ol id="home-semana" class="flex justify-between"></ol>
-</section>
-
-<!-- Jogo 1: Monte a frase (home-feed.js) -->
-<section id="feed-jogo-frase" class="lg-cartao p-5" data-feed="jogo-frase" aria-label="Jogo: monte a frase"></section>
 
 <!-- Palavra do dia (home-feed.js) -->
 <section id="feed-palavra" class="lg-cartao p-5" data-feed="palavra" aria-label="Palavra do dia"></section>
 
-<!-- Ligação com a Yara (ou o convite para o Super, depois do teste grátis) -->
-<section id="home-ligar" data-estado="normal" data-feed="yara" class="ligar lg-cartao relative overflow-hidden p-5 min-h-[220px]">
-  <p id="hl-selo" class="text-[11px] font-extrabold tracking-widest text-emerald-300">● YARA ONLINE</p>
-  <h2 id="hl-titulo" class="text-[22px] font-extrabold leading-tight mt-2 mb-1.5 max-w-[210px] max-[359px]:max-w-none">Pratique conversando agora</h2>
-  <p id="hl-texto" class="text-[13px] lg-sub max-w-[210px] max-[359px]:max-w-none">Ligação de voz em inglês, no seu nível. Ela corrige com carinho e te devolve um resumo no fim.</p>
-  <a id="hl-acao" href="ai_chat.html#ligar" class="acao relative z-10 mt-4 inline-flex items-center gap-3 rounded-full pr-4">
-    <span id="hl-bola" class="bola pulso w-16 h-16 rounded-full grid place-items-center text-[26px] flex-none transition-transform" aria-hidden="true">📞</span>
-    <span>
-      <b id="hl-acao-titulo" class="block text-[15px]">Ligar para a Yara</b>
-      <small id="hl-acao-sub" class="block text-xs font-bold text-pink-200">Fale em inglês no seu ritmo</small>
+<!-- Continue (a última aula aberta em classes.html) -->
+<a id="home-curso" href="classes.html" class="lg-cartao block p-5 lg-entra" data-feed="continuar" style="background:linear-gradient(135deg,#db2777,#a3195b)">
+  <span class="flex items-center gap-4">
+    <span class="flex-1 min-w-0">
+      <small id="hc-sub" class="block text-[11px] font-extrabold tracking-widest uppercase text-white">Comece o curso de inglês</small>
+      <b id="hc-titulo" class="block text-lg font-extrabold leading-snug mt-1">Aula 1 — To Have, Want, Need &amp; Like</b>
     </span>
-  </a>
-  <a id="hl-chat" href="ai_chat.html" class="relative z-10 block mt-3 text-xs font-bold text-white/70 hover:text-white w-fit">ou converse por mensagem →</a>
-  <img class="foto max-[359px]:hidden absolute rounded-full object-cover -right-6 top-7 w-[150px] h-[150px]" src="yara.png" alt="" width="230" height="230" onerror="this.remove()"/>
-</section>
+    <span class="w-12 h-12 rounded-full bg-white text-pink-600 grid place-items-center flex-none text-lg" aria-hidden="true">▶</span>
+  </span>
+  <span class="lg-barra-prog block mt-3" style="background:rgba(255,255,255,.25)"><i id="hc-barra" style="width:0%;background:#fff"></i></span>
+</a>
 
 <!-- Seu plano de hoje (plano-hoje.js + plano-hoje-cartao.js) -->
 <section id="plano-hoje" class="lg-cartao p-5" aria-live="polite" data-feed="plano">
@@ -145,6 +134,25 @@
       <a id="ph-ics" class="lg-botao lg-claro !py-2 !px-4 text-xs" aria-label="Pôr no calendário do iPhone ou Outlook">🍎 iPhone / Outlook</a>
     </span>
   </div>
+</section>
+
+<!-- Jogo 1: Monte a frase (home-feed.js) -->
+<section id="feed-jogo-frase" class="lg-cartao p-5" data-feed="jogo-frase" aria-label="Jogo: monte a frase"></section>
+
+<!-- Ligação com a Yara (ou o convite para o Super, depois do teste grátis) -->
+<section id="home-ligar" data-estado="normal" data-feed="yara" class="ligar lg-cartao relative overflow-hidden p-5 min-h-[220px]">
+  <p id="hl-selo" class="text-[11px] font-extrabold tracking-widest text-emerald-300">● YARA ONLINE</p>
+  <h2 id="hl-titulo" class="text-[22px] font-extrabold leading-tight mt-2 mb-1.5 max-w-[210px] max-[359px]:max-w-none">Pratique conversando agora</h2>
+  <p id="hl-texto" class="text-[13px] lg-sub max-w-[210px] max-[359px]:max-w-none">Ligação de voz em inglês, no seu nível. Ela corrige com carinho e te devolve um resumo no fim.</p>
+  <a id="hl-acao" href="ai_chat.html#ligar" class="acao relative z-10 mt-4 inline-flex items-center gap-3 rounded-full pr-4">
+    <span id="hl-bola" class="bola pulso w-16 h-16 rounded-full grid place-items-center text-[26px] flex-none transition-transform" aria-hidden="true">📞</span>
+    <span>
+      <b id="hl-acao-titulo" class="block text-[15px]">Ligar para a Yara</b>
+      <small id="hl-acao-sub" class="block text-xs font-bold text-pink-200">Fale em inglês no seu ritmo</small>
+    </span>
+  </a>
+  <a id="hl-chat" href="ai_chat.html" class="relative z-10 block mt-3 text-xs font-bold text-white/70 hover:text-white w-fit">ou converse por mensagem →</a>
+  <img class="foto max-[359px]:hidden absolute rounded-full object-cover -right-6 top-7 w-[150px] h-[150px]" src="yara-avatar.png" alt="" width="230" height="230" onerror="this.remove()"/>
 </section>
 
 <!-- Preparação da próxima aula: só para quem já estuda (preparacao-atalho.js). -->
@@ -166,25 +174,12 @@
 <!-- Jogo 3: Ouça e escolha -->
 <section id="feed-jogo-ouvir" class="lg-cartao p-5" data-feed="jogo-ouvir" aria-label="Jogo: ouça e escolha"></section>
 
-<!-- O resto do site mora no "Mais"; aqui, os atalhos. -->
-<section class="lg-cartao p-5" aria-labelledby="home-mais-t" data-feed="novidades">
-  <h2 id="home-mais-t" class="text-[17px] font-extrabold mb-3">Mais para praticar</h2>
-  <nav class="flex flex-wrap gap-2 text-sm font-bold">
-    <a href="5_Game_Pavilion_Forest_Edition.html" class="lg-chip !text-sm !px-4 !py-2">🎮 Jogos</a>
-    <a href="2_Flashcard_Journey_Expedition_Edition.html" class="lg-chip !text-sm !px-4 !py-2">🃏 Flashcards</a>
-    <a href="entrevista.html" class="lg-chip !text-sm !px-4 !py-2">💼 Entrevista de emprego</a>
-    <a href="pronun_practice.html" class="lg-chip !text-sm !px-4 !py-2">🎙️ Pronúncia</a>
-    <a href="story_time.html" class="lg-chip !text-sm !px-4 !py-2">📖 Histórias</a>
-    <a href="youtube_lab.html" class="lg-chip !text-sm !px-4 !py-2">▶️ YouTube Lab</a>
-    <a href="music_lab.html" class="lg-chip !text-sm !px-4 !py-2">🎵 Music Lab</a>
-    <a href="newsline.html" class="lg-chip !text-sm !px-4 !py-2">📰 Newsline</a>
-    <a href="historyline.html" class="lg-chip !text-sm !px-4 !py-2">📜 Historyline</a>
-    <a href="study_plan.html" class="lg-chip !text-sm !px-4 !py-2">🗓️ Plano da semana</a>
-    <a href="progress.html" class="lg-chip !text-sm !px-4 !py-2">🏅 Meu progresso</a>
-  </nav>
-</section>
-
-<!-- O feed continua: mais jogos e palavras ao rolar (home-feed.js). -->
+<!-- O feed continua ao rolar (home-feed.js): a meta do dia, depois o cartão
+     "Você fechou o dia" e, para quem quiser, revisão sem fim. Sem IA. -->
+<div id="feed-meta" class="lg-cartao sticky top-20 z-10 !rounded-full px-4 py-2.5 flex items-center gap-3" aria-live="polite">
+  <b id="feed-meta-txt" class="text-[13px] font-extrabold whitespace-nowrap">0/12 hoje</b>
+  <span class="lg-barra-prog flex-1 block"><i id="feed-meta-barra" style="width:0%;background:linear-gradient(90deg,#f472b6,#ec4899)"></i></span>
+</div>
 <div id="feed-mais" class="space-y-4"></div>
 <div id="feed-fim" aria-hidden="true" class="h-4"></div>
 
@@ -192,13 +187,13 @@
 <div id="footer-placeholder"></div>
 <div id="mobile-nav-placeholder"></div>
 
-<script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=seg3"></script>
-<script src="store.js?v=st6"></script>
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="levelup-overlay.js?v=land1"></script>
-<script src="badge-toast.js?v=c52d7db"></script>
-<script src="components.js?v=seg6"></script>
+<script src="levelup-overlay.js?v=yn1"></script>
+<script src="badge-toast.js?v=bt3"></script>
+<script src="components.js?v=seg9"></script>
 <script>
     // Check onboarding before rendering — redirects if profile not set
     (async function() {
@@ -213,8 +208,9 @@
     Components.mount('footer-placeholder', Components.renderFooter());
 </script>
 <script src="tts-en.js?v=som2"></script>
-<script src="assets/js/pages/home.js?v=home1"></script>
-<script src="assets/js/pages/home-feed.js?v=feed1"></script>
+<script src="celebration.js?v=cel3"></script>
+<script src="assets/js/pages/home.js?v=home-a1"></script>
+<script src="assets/js/pages/home-feed.js?v=feed2"></script>
 <script src="plano-hoje.js?v=ph3"></script>
 <script src="assets/js/plano-hoje-cartao.js?v=ph2"></script>
 <script src="preparacao-core.js?v=prep3"></script>

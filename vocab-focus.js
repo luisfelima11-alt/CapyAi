@@ -252,6 +252,160 @@
         else if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); alternarRevelar(); }
     });
 
+    // ── Ouvir todas as palavras / todos os verbos (14/dez/2026) ───────────
+    // Pedido do Luis: um botão que toca o áudio de todas as palavras do
+    // vocabulário, uma depois da outra, com a palavra da vez destacada. Nas
+    // aulas com a tabela de verbos (#verbs-grid), outro botão lê cada verbo e
+    // as formas dele. A voz é a da aula (speakEnEnd/speakFrEnd: ElevenLabs pelo
+    // /api/tts), no mesmo endereço do 🔊 de cada palavra, então a palavra que o
+    // aluno já ouviu vem pronta do CDN, sem gastar crédito de novo.
+    const FR = CFG.lang === 'fr';
+    const PAUSA_MS = 450;
+    let sessaoTodas = 0;
+    let botaoTocando = null;
+
+    function vozDoNavegadorFim(texto) {
+        return new Promise(resolve => {
+            try {
+                if (!window.speechSynthesis) return resolve(false);
+                speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(texto);
+                u.lang = LANG; u.rate = 0.9;
+                u.onend = () => resolve(true);
+                u.onerror = () => resolve(false);
+                speechSynthesis.speak(u);
+            } catch (e) { resolve(false); }
+        });
+    }
+
+    function falarAteOFim(texto) {
+        if (FR && typeof window.speakFrEnd === 'function') return window.speakFrEnd(texto);
+        if (!FR && typeof window.speakEnEnd === 'function') return window.speakEnEnd(texto);
+        if (window.CapyVoz) return window.CapyVoz.falar(texto, { lang: FR ? 'fr' : 'en' });
+        return vozDoNavegadorFim(texto);
+    }
+
+    function pararFala() {
+        try { if (typeof window.speakFrStop === 'function') window.speakFrStop(); } catch (e) { }
+        try { if (typeof window.speakEnStop === 'function') window.speakEnStop(); } catch (e) { }
+        try { if (window.CapyVoz) window.CapyVoz.parar(); } catch (e) { }
+        try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { }
+    }
+
+    // "DRIVE" vira "drive" (a voz soletraria as maiúsculas); o que está entre
+    // parênteses é tradução ("ÊTRE (Ser / Estar)") e fica só na tela.
+    function nomeDoVerbo(t) {
+        const s = String(t || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+        return s === s.toUpperCase() ? s.toLowerCase() : s;
+    }
+
+    function itensDe(tipo, grid) {
+        if (tipo === 'vocab') {
+            return Array.from(grid.querySelectorAll('.flip-card'))
+                .map(el => ({ el, texto: paraFalar(lerCard(el).palavra) }))
+                .filter(i => i.texto);
+        }
+        // Verbos: o título do bloco e a coluna das formas (a 2ª de cada linha).
+        return Array.from(grid.children).map(el => {
+            const tituloEl = semControles(el.querySelector('.text-2xl.font-black, .text-xl.font-black'));
+            const titulo = nomeDoVerbo(paraFalar(tituloEl ? tituloEl.textContent : ''));
+            const formas = Array.from(el.querySelectorAll('tbody tr'))
+                .map(tr => tr.children[1] ? paraFalar(tr.children[1].textContent) : '')
+                .filter(Boolean)
+                .map(f => f.replace(/\s*\/\s*/g, ', '));
+            const texto = [titulo, ...formas].filter(Boolean).join('. ');
+            return { el, texto: texto ? texto + '.' : '' };
+        }).filter(i => i.texto);
+    }
+
+    function rotulo(tipo, tocando) {
+        if (tocando) return '⏹ Parar';
+        return tipo === 'vocab' ? '🔊 Ouvir todas as palavras' : '🔊 Ouvir todos os verbos';
+    }
+
+    function pararTodas() {
+        sessaoTodas++;
+        pararFala();
+        document.querySelectorAll('.vf-tocando').forEach(el => el.classList.remove('vf-tocando'));
+        if (botaoTocando) {
+            botaoTocando.textContent = rotulo(botaoTocando.dataset.tipo, false);
+            botaoTocando.setAttribute('aria-pressed', 'false');
+            botaoTocando = null;
+        }
+    }
+
+    async function tocarTodas(botao, grid) {
+        const tipo = botao.dataset.tipo;
+        const itens = itensDe(tipo, grid);
+        if (!itens.length) return;
+        pararTodas();
+        const minha = sessaoTodas;
+        botaoTocando = botao;
+        botao.textContent = rotulo(tipo, true);
+        botao.setAttribute('aria-pressed', 'true');
+        for (const item of itens) {
+            if (minha !== sessaoTodas) return;
+            item.el.classList.add('vf-tocando');
+            try { item.el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { }
+            const ok = await falarAteOFim(item.texto);
+            item.el.classList.remove('vf-tocando');
+            if (!ok || minha !== sessaoTodas) break;
+            await new Promise(r => setTimeout(r, PAUSA_MS));
+        }
+        if (minha === sessaoTodas) pararTodas();
+    }
+
+    function montarBotaoTodas(grid, tipo) {
+        if (!grid || grid.dataset.vfTodas) return;
+        if (!itensDe(tipo, grid).length) return;
+        grid.dataset.vfTodas = '1';
+        const barra = document.createElement('div');
+        barra.className = 'vf-todas-barra';
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.className = 'vf-todas';
+        botao.dataset.tipo = tipo;
+        botao.setAttribute('aria-pressed', 'false');
+        botao.textContent = rotulo(tipo, false);
+        botao.addEventListener('click', ev => {
+            ev.stopPropagation();
+            if (botaoTocando === botao) pararTodas();
+            else tocarTodas(botao, grid);
+        });
+        barra.appendChild(botao);
+        grid.parentNode.insertBefore(barra, grid);
+    }
+
+    function montarBotoesTodas() {
+        montarBotaoTodas(document.getElementById('vocab-grid'), 'vocab');
+        montarBotaoTodas(document.getElementById('verbs-grid'), 'verbos');
+    }
+
+    // Trocar de aba ou sair da página para a sequência.
+    document.addEventListener('click', ev => {
+        if (!botaoTocando) return;
+        if (ev.target.closest && ev.target.closest('.tab-btn, [data-tab]')) pararTodas();
+    }, true);
+    window.addEventListener('pagehide', () => { if (botaoTocando) pararTodas(); });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => { montarBotoesTodas(); setTimeout(montarBotoesTodas, 1200); });
+    } else {
+        montarBotoesTodas(); setTimeout(montarBotoesTodas, 1200);
+    }
+
+    // Áudio guardado no aparelho de antes da ElevenLabs (12/dez): o cache
+    // capy-tts-v1 guarda a frase sem dizer de qual voz ela veio, e quem ouviu
+    // antes continuaria ouvindo a voz antiga. Apaga uma vez por aparelho (a
+    // mesma marca do voz-capy.js, que faz o mesmo nos jogos).
+    (function limpaCacheAntigo() {
+        const flag = 'capyTtsElevenPurged_v1';
+        try {
+            if (localStorage.getItem(flag) || !window.caches) return;
+            caches.delete('capy-tts-v1').then(() => { try { localStorage.setItem(flag, '1'); } catch (e) { } }, () => { });
+        } catch (e) { }
+    })();
+
     // ── Estilo ────────────────────────────────────────────────────────────
     // Fica no próprio arquivo para não depender de mudar 124 páginas de CSS.
     const css = `
@@ -291,7 +445,13 @@ body.vf-travado{overflow:hidden}
 .vf-next{right:max(8px,1.5vw)}
 .vf-contador{position:absolute;bottom:max(12px,2vh);left:0;right:0;text-align:center;
   color:rgba(255,255,255,.6);font-weight:700;font-size:.95rem}
-@media (max-width:640px){.vf-nav{width:44px;height:44px;font-size:1.8rem}.vf-exemplo{max-width:90vw}}`;
+@media (max-width:640px){.vf-nav{width:44px;height:44px;font-size:1.8rem}.vf-exemplo{max-width:90vw}}
+.vf-todas-barra{display:flex;justify-content:flex-end;margin:0 0 .75rem}
+.vf-todas{background:#001f3f;color:#fff;font-weight:800;border:none;border-radius:999px;padding:.55rem 1.1rem;
+  font-size:.9rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,31,63,.18);transition:transform .15s,background .15s}
+.vf-todas:hover{transform:scale(1.04)}
+.vf-todas[aria-pressed="true"]{background:#e11d48}
+.vf-tocando{outline:3px solid #f59e0b;outline-offset:3px;border-radius:1rem;transition:outline-color .15s}`;
     const tag = document.createElement('style');
     tag.textContent = css;
     document.head.appendChild(tag);

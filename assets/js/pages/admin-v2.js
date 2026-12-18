@@ -266,6 +266,31 @@ function pedirCodigoMfa(factorId) {
   $('mfa-code').focus();
 }
 
+// A aba pode ter ficado no código enquanto outra confirmou a mesma sessão.
+// Só o servidor decide: sem aal2 e o mesmo fator verificado, nada muda.
+// Recarregar repete o boot inteiro (conta, CSRF, status e overview).
+let conferindoRetornoMfa = false;
+function aguardandoCodigoMfa() {
+  return !appAberto && !$('mfa-code-form').classList.contains('hidden') &&
+    !$('mfa-code-btn').disabled && Boolean(mfaFatorPendente);
+}
+async function reverCodigoAoVoltar() {
+  if (document.hidden || conferindoRetornoMfa || !aguardandoCodigoMfa()) return;
+  conferindoRetornoMfa = true;
+  const fator = mfaFatorPendente;
+  try {
+    const st = await mfaStatus();
+    if (st && st.aal === 'aal2' && Array.isArray(st.factors) &&
+        st.factors.some(f => f && f.id === fator && f.status === 'verified') &&
+        fator === mfaFatorPendente && aguardandoCodigoMfa()) {
+      window.location.reload();
+    }
+  } catch (e) { /* Sem rede: não apaga nem envia o código digitado. */ }
+  finally { conferindoRetornoMfa = false; }
+}
+window.addEventListener('focus', reverCodigoAoVoltar);
+document.addEventListener('visibilitychange', reverCodigoAoVoltar);
+
 async function confirmarCodigoMfa(code) {
   const dados = await mfaPost('/api/auth/mfa/verify', { factorId: mfaFatorPendente, code });
   if (dados.csrfToken && Auth._setCsrf) Auth._setCsrf(dados.csrfToken);
@@ -449,7 +474,15 @@ const STATUS = {
   never_started: { selo: 'Novo', tom: 'tom-novo' },
 };
 
+// Alunos particulares (11/dez): o plano das aulas, o valor e o dia do pagamento.
+function textoParticular(p) {
+  if (!p) return '';
+  return ['Particular', p.plano, p.valor != null ? `${reais(p.valor)}/mês` : '', p.diaPagamento ? `paga dia ${p.diaPagamento}` : '']
+    .filter(Boolean).join(' · ');
+}
+
 function subDoAluno(a) {
+  if (a.particular) return textoParticular(a.particular);
   if (a.status === 'never_started') return 'Ainda não fez a primeira aula';
   const xp = `${numero(a.xp)} XP`;
   if (a.status === 'active_today') return `${xp} · ${a.streakDays > 1 ? `${a.streakDays} dias seguidos` : 'praticou hoje'}`;
@@ -577,6 +610,7 @@ const FILTROS = [
   ['never_started', 'Nunca começaram', a => a.status === 'never_started'],
   ['idle', 'Sumidos', a => a.status === 'idle'],
   ['active_today', 'Hoje', a => a.status === 'active_today'],
+  ['particular', 'Particulares', a => !!a.particular],
 ];
 
 async function telaAlunos() {
@@ -648,6 +682,7 @@ async function telaAluno(id) {
         el('span', { class: 'nota-meta', style: 'overflow-wrap:anywhere', text: `${a.email}${a.criadoEm ? ` · aluno desde ${dataLonga(a.criadoEm)}` : ''}` }))),
     el('div', { class: 'selos' },
       el('span', { class: 'selo tom-neutro', text: rotuloPlano }),
+      f.particular ? el('span', { class: 'selo tom-neutro', text: textoParticular(f.particular) }) : null,
       el('span', { class: `selo ${st.tom}`, text: a.status === 'idle' && a.daysSincePractice != null ? `Sumido há ${a.daysSincePractice} dias` : st.selo })));
 
   // Ações: cada uma abre o seu painel logo abaixo da grade (um por vez).
@@ -658,6 +693,7 @@ async function telaAluno(id) {
     el('button', { type: 'button', class: 'botao', onclick: () => abrirPainel(painelLink(a)) }, icone('link'), 'Link de acesso'),
     el('button', { type: 'button', class: 'botao', onclick: () => abrirPainel(painelSenha(a)) }, icone('chave'), 'Definir senha'),
     el('button', { type: 'button', class: 'botao', onclick: () => abrirPainel(painelPlano(a, p)) }, icone('carteira'), 'Mudar plano'),
+    el('button', { type: 'button', class: 'botao', onclick: () => abrirPainel(painelParticular(a, f.particular)) }, icone('calendario'), f.particular ? 'Aluno particular' : 'Marcar particular'),
     AULAS ? el('button', { type: 'button', class: 'botao', onclick: () => abrirPainel(AULAS.painelLancar(a, () => telaAluno(a.id))) }, icone('calendario'), 'Lançar aula') : null);
 
   const pr = f.progresso || {};
@@ -787,6 +823,42 @@ function painelPlano(a, p) {
       el('div', { class: 'campo' }, el('label', { for: 'novo-plano', text: 'Plano' }), plano),
       el('div', { class: 'campo' }, el('label', { for: 'novo-prazo', text: 'Prazo' }), prazo)),
     botao);
+}
+
+function painelParticular(a, atual) {
+  const p = atual || {};
+  const plano = el('input', { id: 'part-plano', type: 'text', maxlength: '60', placeholder: 'ex.: 2x por semana', value: p.plano || '' });
+  const valor = el('input', { id: 'part-valor', type: 'number', min: '0', step: '0.01', inputmode: 'decimal', placeholder: 'ex.: 400', value: p.valor != null ? String(p.valor) : '' });
+  const dia = el('input', { id: 'part-dia', type: 'number', min: '1', max: '31', inputmode: 'numeric', placeholder: 'ex.: 10', value: p.diaPagamento ? String(p.diaPagamento) : '' });
+  const enviar = async (corpo, msg) => {
+    try {
+      await postar('/api/admin/particular', { aluno: a.id, ...corpo });
+      toast(msg);
+      esquecer('aluno:' + a.id, 'alunos');
+      telaAluno(a.id);
+    } catch (e) {
+      if (e.message === 'unauthorized') return;
+      toast(e.message === 'valor_invalido' ? 'Confira o valor.' : e.message === 'dia_invalido' ? 'O dia do pagamento vai de 1 a 31.' : 'Não consegui salvar.', 'erro');
+    }
+  };
+  const salvar = el('button', { type: 'button', class: 'botao botao--escuro', text: atual ? 'Salvar' : 'Marcar como particular', onclick: async () => {
+    salvar.disabled = true;
+    try { await enviar({ ativo: true, plano: plano.value, valor: valor.value === '' ? null : Number(valor.value), diaPagamento: dia.value === '' ? null : Number(dia.value) }, 'Aluno particular salvo.'); }
+    finally { salvar.disabled = false; }
+  } });
+  const tirar = atual ? el('button', { type: 'button', class: 'botao botao--perigo', text: 'Não é mais particular', onclick: async () => {
+    if (!window.confirm(`Tirar ${a.name} dos particulares?`)) return;
+    tirar.disabled = true;
+    try { await enviar({ ativo: false }, 'Tirado dos particulares.'); } finally { tirar.disabled = false; }
+  } }) : null;
+  return el('div', { class: 'painel' },
+    el('strong', { text: 'Aluno particular' }),
+    el('p', { class: 'vazio', text: 'Quem faz aula particular com você. Aparece no filtro "Particulares" da lista de alunos. O aluno não vê.' }),
+    el('div', { class: 'campo' }, el('label', { for: 'part-plano', text: 'Plano das aulas' }), plano),
+    el('div', { class: 'linha-campos' },
+      el('div', { class: 'campo' }, el('label', { for: 'part-valor', text: 'Valor por mês (R$)' }), valor),
+      el('div', { class: 'campo' }, el('label', { for: 'part-dia', text: 'Dia do pagamento' }), dia)),
+    el('div', { class: 'painel__acoes' }, salvar, tirar));
 }
 
 function cartaoNotas(alunoId, notasIniciais) {
@@ -1093,6 +1165,12 @@ const AULAS = typeof window.CapyAdminAulas === 'function'
   ? window.CapyAdminAulas({ el, icone, api, postar, toast, montar, carregando, mostrarErro, aindaEm, carregar, esquecer, hojeISO, dataCurta, primeiroNome })
   : null;
 if (AULAS) { Object.assign(TITULOS, AULAS.titulos); Object.assign(TELAS, AULAS.telas); }
+
+// ── TikTok Radar via Monid API (admin-tiktok.js, também carregado ANTES) ────
+const TIKTOK = typeof window.CapyAdminTikTok === 'function'
+  ? window.CapyAdminTikTok({ el, icone, api, postar, toast, montar, carregando, aindaEm, bloco, esquecer, copiar, numero, dolares })
+  : null;
+if (TIKTOK) { Object.assign(TITULOS, TIKTOK.titulos); Object.assign(TELAS, TIKTOK.telas); }
 
 // ── Boot ───────────────────────────────────────────────────────────────────
 Auth.ready().then(user => {

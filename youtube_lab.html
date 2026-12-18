@@ -49,11 +49,11 @@
 </head>
 <body class="min-h-screen bg-gradient-to-br from-slate-950 via-navy to-emerald-950 text-white">
 
-<script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=seg3"></script>
-<script src="store.js?v=st6"></script>
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="components.js?v=seg6"></script>
+<script src="components.js?v=seg9"></script>
 <script>
   document.addEventListener('DOMContentLoaded', () => {
     // mount (e não innerHTML) liga as setas do menu lateral e os números do topo.
@@ -117,7 +117,7 @@
           <div class="flex justify-center mb-6">
             <div class="relative">
               <div class="w-20 h-20 rounded-full overflow-hidden border-4 border-emerald-400/60 shadow-xl">
-                <img src="yara-avatar.png?v=3" alt="Yara" class="w-full h-full object-cover"
+                <img src="yara-avatar.png?v=4" alt="Yara" class="w-full h-full object-cover"
                      onerror="this.style.display='none';this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center text-4xl bg-emerald-900\'>🐾</div>'"/>
               </div>
             </div>
@@ -188,7 +188,7 @@
       <div class="flex flex-col items-center justify-center min-h-[60vh] text-center">
         <div class="relative mb-8">
           <div class="yara-pulse relative w-24 h-24 rounded-full overflow-hidden border-4 border-emerald-400 shadow-2xl shadow-emerald-500/40">
-            <img src="yara-avatar.png?v=3" alt="Yara" class="w-full h-full object-cover"
+            <img src="yara-avatar.png?v=4" alt="Yara" class="w-full h-full object-cover"
                  onerror="this.parentElement.innerHTML='<div class=\'w-full h-full bg-emerald-900 flex items-center justify-center text-4xl\'>🐾</div>'"/>
           </div>
         </div>
@@ -223,7 +223,7 @@
           <div class="bg-white/8 rounded-2xl p-5 border border-white/10">
             <div class="flex items-center gap-2 mb-3">
               <div class="w-8 h-8 rounded-full overflow-hidden border-2 border-emerald-400/50 flex-shrink-0">
-                <img src="yara-avatar.png?v=3" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🐾'"/>
+                <img src="yara-avatar.png?v=4" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='🐾'"/>
               </div>
               <span class="font-black text-white text-sm">Yara resumiu o vídeo</span>
             </div>
@@ -512,7 +512,7 @@ function addChatBubble(role, text) {
   bubble.className = 'chat-bubble flex gap-2 ' + (isYara ? '' : 'flex-row-reverse');
   bubble.innerHTML = isYara
     ? `<div class="w-8 h-8 rounded-full bg-emerald-900 border-2 border-emerald-400/50 flex items-center justify-center text-lg flex-shrink-0 overflow-hidden">
-         <img src="yara-avatar.png?v=3" class="w-full h-full object-cover" onerror="this.parentElement.textContent='🐾'"/>
+         <img src="yara-avatar.png?v=4" class="w-full h-full object-cover" onerror="this.parentElement.textContent='🐾'"/>
        </div>
        <div class="max-w-[80%] bg-white/15 rounded-2xl rounded-tl-sm px-4 py-2.5 text-white text-sm leading-relaxed">${escHtml(text)}</div>`
     : `<div class="max-w-[80%] bg-emerald-600 rounded-2xl rounded-tr-sm px-4 py-2.5 text-white text-sm leading-relaxed">${escHtml(text)}</div>`;
@@ -527,7 +527,7 @@ function addTypingIndicator() {
   div.className = 'flex gap-2 items-center';
   div.innerHTML = `
     <div class="w-8 h-8 rounded-full bg-emerald-900 border-2 border-emerald-400/50 overflow-hidden">
-      <img src="yara-avatar.png?v=3" class="w-full h-full object-cover" onerror="this.parentElement.textContent='🐾'"/>
+      <img src="yara-avatar.png?v=4" class="w-full h-full object-cover" onerror="this.parentElement.textContent='🐾'"/>
     </div>
     <div class="bg-white/15 rounded-2xl rounded-tl-sm px-4 py-3 flex gap-1 items-center">
       <div class="w-1.5 h-1.5 bg-white/60 rounded-full animate-bounce" style="animation-delay:0s"></div>

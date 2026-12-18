@@ -114,8 +114,11 @@
         }
         return { ok: true, user: data.user || null, verificationRequired: Boolean(data.verificationRequired) };
       } catch (error) {
-        const field = error.code === 'invalid_name' ? 'name' : error.code === 'invalid_email' ? 'email' : 'password';
-        return { ok: false, field, error: error.message };
+        // status e code seguem adiante: a tela de login trata 409 (e-mail já
+        // tem conta) e 429 (muitas tentativas) com texto e botões próprios.
+        const field = error.code === 'invalid_name' ? 'name'
+          : (error.code === 'invalid_email' || error.code === 'email_em_uso') ? 'email' : 'password';
+        return { ok: false, field, error: error.message, status: error.status || 0, code: error.code || '' };
       }
     },
     async requestPasswordReset(email) {
