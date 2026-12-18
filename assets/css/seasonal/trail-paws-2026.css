@@ -1,0 +1,30 @@
+.capy-trail-paws {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 3px);
+  left: 50%;
+  width: 46px;
+  height: 21px;
+  transform: translateX(-50%);
+  color: #ffdb82;
+  pointer-events: none;
+}
+.capy-trail-paws svg {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+  opacity: 0;
+  transform: rotate(var(--paw-angle));
+  animation: capy-trail-golden-step 1.65s ease-out var(--paw-delay) 1 both;
+}
+.capy-trail-paws svg:nth-child(1) { left: 1px; top: 7px; --paw-angle: 28deg; --paw-delay: 0ms; }
+.capy-trail-paws svg:nth-child(2) { left: 16px; top: 4px; --paw-angle: -20deg; --paw-delay: 130ms; }
+.capy-trail-paws svg:nth-child(3) { left: 30px; top: 0; --paw-angle: -35deg; --paw-delay: 260ms; }
+@keyframes capy-trail-golden-step {
+  0%, 100% { opacity: 0; }
+  16%, 66% { opacity: 0.93; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .capy-trail-paws svg { animation: none; opacity: 0.85; }
+}
