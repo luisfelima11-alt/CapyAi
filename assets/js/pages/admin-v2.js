@@ -1166,6 +1166,12 @@ const AULAS = typeof window.CapyAdminAulas === 'function'
   : null;
 if (AULAS) { Object.assign(TITULOS, AULAS.titulos); Object.assign(TELAS, AULAS.telas); }
 
+// ── TikTok Radar via Monid API (admin-tiktok.js, também carregado ANTES) ────
+const TIKTOK = typeof window.CapyAdminTikTok === 'function'
+  ? window.CapyAdminTikTok({ el, icone, api, postar, toast, montar, carregando, aindaEm, bloco, esquecer, copiar, numero, dolares })
+  : null;
+if (TIKTOK) { Object.assign(TITULOS, TIKTOK.titulos); Object.assign(TELAS, TIKTOK.telas); }
+
 // ── Boot ───────────────────────────────────────────────────────────────────
 Auth.ready().then(user => {
   if (!user || user.role === 'guest') showGate('deslogado');
