@@ -174,3 +174,19 @@ test('menu "Mais": os rótulos não repetem o ícone e cabem numa linha', async 
   for (const t of textos) expect(t.trim(), t).not.toMatch(/^\p{Extended_Pictographic}/u);
   expect(textos.map(t => t.trim())).toEqual(expect.arrayContaining(['Flashcards', 'Quadro']));
 });
+
+// O layout da Aula 44 precisa continuar montado mesmo quando o CDN de
+// utilitários não responde; sem ele os controles podem cair atrás da navegação.
+test('Aula 44: Chunks funciona no celular sem o CDN de estilos', async ({ page }) => {
+  await page.route('https://cdn.tailwindcss.com/**', route => route.abort());
+  await page.addInitScript(() => {
+    sessionStorage.setItem('capyNatalPopupSeen', '1');
+  });
+  await entrar(page, '/aula_44.html');
+  const tabs = page.locator('.sticky.top-0').filter({ has: page.locator('.tab-btn[data-tab=chunks]') });
+  await expect(tabs).toHaveCSS('position', 'sticky');
+  await tabs.getByRole('button', { name: /Chunks/ }).tap();
+  const first = page.locator('.chunk-card').first();
+  await first.locator(':scope > button').tap();
+  await expect(first.locator('.chunk-detail')).toBeVisible();
+});
