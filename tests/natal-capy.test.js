@@ -54,9 +54,12 @@ test('cartinha and CTA use existing Capy contact, no app API or claims of a pric
     const landing = read('landing.html');
     const page = read('natal.html');
     const n = landing.match(/https:\/\/wa\.me\/(\d+)/)[1];
-    assert.equal([...page.matchAll(/https:\/\/wa\.me\/(\d+)/g)].length,2);
+    assert.equal([...page.matchAll(/https:\/\/wa\.me\/(\d+)/g)].length,3);
     assert.ok([...page.matchAll(/https:\/\/wa\.me\/(\d+)/g)].every(x=>x[1]===n));
-    assert.match(page,/Querido Papai Noel, fui bonzinho este ano/);
+    assert.match(page,/Querido<br> Papai Noel…/); assert.match(page,/Fui bonzinho este ano/);
+    assert.match(read("assets/css/pages/natal-capy.css"), /prefers-reduced-motion:reduce/);
+    assert.match(page, /data-cn-snow/);
+    assert.match(page, /capy-noel-sleigh.webp/);
     assert.match(page,/Uma aula grátis com um professor/);
     assert.match(page,/Um mês grátis na plataforma Capy/);
     assert.match(page,/100% personalizado/);

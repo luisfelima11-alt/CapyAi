@@ -1,6 +1,6 @@
 /* Decorations only: no pointer events or changes to navigation layout. */
 [data-capy-natal] .lg-topo,[data-capy-natal] .landing-header {
- background:linear-gradient(102deg,#001f3ff7 48%,#184238ee) !important;
+ background:linear-gradient(102deg,#68101bf7 48%,#321214ee) !important;
  box-shadow:inset 0 1px 0 #ffffff24,inset 0 -1px 0 #eed7a849,0 13px 30px #040f2470 !important;
 }
 [data-capy-natal] .landing-header .landing-brand,
@@ -18,8 +18,8 @@
 [data-capy-natal] #desafio-30-dias {background:radial-gradient(ellipse at 90% 9%,#594234 0%,transparent 45%),linear-gradient(135deg,#124239,#001f3f 57%,#051329)}
 [data-capy-natal] .landing-hero .hero-art {outline:1px solid #ffe09f63;box-shadow:0 0 38px #f4bd6242}
 .capy-seasonal-link {display:none}
-[data-capy-natal] .capy-seasonal-link {display:inline-flex;min-height:44px;align-items:center;gap:8px;margin:14px 0 0;padding:8px 13px;border:1px solid #ffe09f59;border-radius:99px;background:#214539;color:#fff3d8;font:800 .85rem/1.4 'Plus Jakarta Sans',system-ui,sans-serif;text-decoration:none}
-[data-capy-natal] .capy-seasonal-link:hover {background:#365746}
+[data-capy-natal] .capy-seasonal-link {display:inline-flex;min-height:44px;align-items:center;gap:8px;margin:14px 0 0;padding:8px 13px;border:1px solid #ffe09f59;border-radius:99px;background:#8b1324;color:#fff3d8;font:800 .85rem/1.4 'Plus Jakarta Sans',system-ui,sans-serif;text-decoration:none}
+[data-capy-natal] .capy-seasonal-link:hover {background:#6a1024}
 .capy-seasonal-link:focus-visible {outline:3px solid #ffe09f;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference) {
  [data-capy-natal] .lg-topo::after,[data-capy-natal] .landing-header::after {animation:capy-luzes-2026 2.4s ease 2 both}

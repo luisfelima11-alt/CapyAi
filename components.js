@@ -101,7 +101,7 @@ globalThis.capyDiasEntre = globalThis.capyDiasEntre || function (a, b) {
         if (!document.getElementById('top-nav-placeholder')) return;
         const style = document.createElement('link');
         style.rel = 'stylesheet';
-        style.href = '/assets/css/seasonal/capy-natal-2026.css?v=natal26';
+        style.href = '/assets/css/seasonal/capy-natal-2026.css?v=natal26b';
         const script = document.createElement('script');
         script.src = '/assets/js/seasonal/capy-natal-2026.js?v=natal26';
         document.head.appendChild(style);
