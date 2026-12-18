@@ -107,9 +107,9 @@
       Vamos descobrir seu nível de inglês para eu montar a <strong class="text-pink-300">trilha perfeita</strong> pra você.
     </p>
     <div class="flex items-center justify-center gap-2 flex-wrap mb-6">
-      <span class="exa-chip">📝 12 perguntas</span>
-      <span class="exa-chip">⏱️ ~2 minutos</span>
-      <span class="exa-chip">🗺️ Trilha sob medida</span>
+      <span class="exa-chip">📝 28 perguntas</span>
+      <span class="exa-chip">⏱️ ~4 minutos</span>
+      <span class="exa-chip">🎯 Do Starter ao B2</span>
     </div>
     <button type="button" onclick="startTest()" class="exa-btn-pri mb-3">
       Vamos lá! 🚀
@@ -126,7 +126,7 @@
       <button type="button" onclick="goToTrail()" class="inline-flex items-center gap-1 text-slate-300 hover:text-white text-xs font-extrabold transition-colors">
         <span class="material-symbols-outlined text-base">arrow_back</span> Trilha
       </button>
-      <span id="q-counter" class="text-slate-300 text-xs font-extrabold">1 / 12</span>
+      <span id="q-counter" class="text-slate-300 text-xs font-extrabold">1 / 28</span>
       <span id="q-score-badge" class="exa-chip !bg-amber-400/20 !text-amber-200">⭐ 0 acertos</span>
     </div>
 
@@ -173,6 +173,9 @@
     <p id="result-desc" class="text-slate-300 text-sm mb-2 max-w-sm mx-auto leading-relaxed"></p>
     <p id="result-score" class="text-pink-300 text-xs font-extrabold mb-6"></p>
 
+    <!-- Band breakdown -->
+    <div id="result-bands" class="bg-white/6 rounded-2xl p-4 mb-4 text-left space-y-2" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.12)"></div>
+
     <!-- Level card -->
     <div class="bg-white/8 rounded-2xl p-4 mb-6 text-left" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.16)">
       <p class="text-slate-300 text-[11px] font-black uppercase tracking-wider mb-1.5">📚 Sua trilha começa em</p>
@@ -180,9 +183,12 @@
       <p id="result-start-sub" class="text-slate-300 text-xs mt-1"></p>
     </div>
 
-    <button type="button" onclick="goToTrail()" class="exa-btn-pri mb-3">
+    <button id="result-primary-cta" type="button" onclick="goToTrail()" class="exa-btn-pri mb-3">
       Começar Minha Trilha 🌟
     </button>
+    <a id="result-intermediate-cta" href="learn_intermediate.html" class="hidden exa-btn-sec mb-3 no-underline text-xs sm:text-sm !text-pink-200">
+      🚀 Abrir Trilha Intermediate (B1–B2) →
+    </a>
     <button type="button" onclick="retakeTest()" class="exa-btn-sec text-xs sm:text-sm">
       🔄 Refazer teste
     </button>
@@ -194,55 +200,93 @@
 <script src="capy-skins.js?v=skins2"></script>
 <script src="auth-secure.js?v=cad1"></script>
 <script>
-// ── Questions ──────────────────────────────────────────────────────────────────
+// ── Questions (28 progressive questions: Starter → Elementary → Pre-Intermediate → Intermediate B1 → Upper-Intermediate B2)
 const QUESTIONS = [
-  // STARTER
-  { level:'Starter',          dot:'#4ade80', q:'What color is the sky?',
+  // STARTER (1-4)
+  { level:'Starter',             dot:'#4ade80', q:'What color is the sky?',
     choices:['Blue','Red','Green','Yellow'], ans:'Blue' },
-  { level:'Starter',          dot:'#4ade80', q:'Which word means "olá" in English?',
+  { level:'Starter',             dot:'#4ade80', q:'Which word means "olá" in English?',
     choices:['Hello','Goodbye','Sorry','Please'], ans:'Hello' },
-  { level:'Starter',          dot:'#4ade80', q:'Which one is an animal?',
+  { level:'Starter',             dot:'#4ade80', q:'Which one is an animal?',
     choices:['Dog','Apple','Chair','Book'], ans:'Dog' },
-  { level:'Starter',          dot:'#4ade80', q:'How many fingers on one hand?',
+  { level:'Starter',             dot:'#4ade80', q:'How many fingers on one hand?',
     choices:['Three','Four','Five','Six'], ans:'Five' },
-  // ELEMENTARY
-  { level:'Elementary',       dot:'#60a5fa', q:'Complete: "I ___ a student."',
+  // ELEMENTARY (5-8)
+  { level:'Elementary',          dot:'#60a5fa', q:'Complete: "I ___ a student."',
     choices:['am','is','are','be'], ans:'am' },
-  { level:'Elementary',       dot:'#60a5fa', q:'Which one is a food?',
+  { level:'Elementary',          dot:'#60a5fa', q:'Which one is a food?',
     choices:['Apple','Happy','Run','Blue'], ans:'Apple' },
-  { level:'Elementary',       dot:'#60a5fa', q:'Which body part do you see with?',
+  { level:'Elementary',          dot:'#60a5fa', q:'Which body part do you see with?',
     choices:['Eyes','Hands','Feet','Nose'], ans:'Eyes' },
-  { level:'Elementary',       dot:'#60a5fa', q:'What does "run" mean?',
+  { level:'Elementary',          dot:'#60a5fa', q:'What does "run" mean?',
     choices:['Move fast on foot','Sleep','Eat','Swim'], ans:'Move fast on foot' },
-  // PRE-INTERMEDIATE
-  { level:'Pre-Intermediate', dot:'#f472b6', q:'Complete: "I go to school ___ bus."',
+  // PRE-INTERMEDIATE (9-14)
+  { level:'Pre-Intermediate',    dot:'#f472b6', q:'Complete: "I go to school ___ bus."',
     choices:['by','on','in','at'], ans:'by' },
-  { level:'Pre-Intermediate', dot:'#f472b6', q:'I feel ___ because I lost my toy.',
+  { level:'Pre-Intermediate',    dot:'#f472b6', q:'I feel ___ because I lost my toy.',
     choices:['Sad','Fast','Big','Cold'], ans:'Sad' },
-  { level:'Pre-Intermediate', dot:'#f472b6', q:'Choose the correct sentence:',
+  { level:'Pre-Intermediate',    dot:'#f472b6', q:'Choose the correct sentence:',
     choices:['We learn at school.','We learns at school.','We learning school.','We is learn.'], ans:'We learn at school.' },
-  { level:'Pre-Intermediate', dot:'#f472b6', q:'She ___ been to London before.',
+  { level:'Pre-Intermediate',    dot:'#f472b6', q:'She ___ been to London before.',
     choices:['has','have','had','is'], ans:'has' },
+  { level:'Pre-Intermediate',    dot:'#f472b6', q:'Complete: "Yesterday, we ___ to the beach."',
+    choices:['went','go','goed','going'], ans:'went' },
+  { level:'Pre-Intermediate',    dot:'#f472b6', q:'Complete: "This book is ___ than that one."',
+    choices:['more interesting','interestinger','most interesting','more interested'], ans:'more interesting' },
+  // INTERMEDIATE B1 (15-22)
+  { level:'Intermediate B1',     dot:'#a78bfa', q:'Complete: "If it rains tomorrow, we ___ stay home."',
+    choices:['will','would','stayed','are'], ans:'will' },
+  { level:'Intermediate B1',     dot:'#a78bfa', q:'Complete: "I have lived in this city ___ 2019."',
+    choices:['since','for','from','during'], ans:'since' },
+  { level:'Intermediate B1',     dot:'#a78bfa', q:'Complete: "While I ___ dinner, my friend called."',
+    choices:['was cooking','cooked','am cooking','cook'], ans:'was cooking' },
+  { level:'Intermediate B1',     dot:'#a78bfa', q:'Complete: "You ___ wear a seatbelt when driving — it is the law."',
+    choices:['must','might','could','would'], ans:'must' },
+  { level:'Intermediate B1',     dot:'#a78bfa', q:'Complete: "She is really good ___ solving problems."',
+    choices:['at','in','on','for'], ans:'at' },
+  { level:'Intermediate B1',     dot:'#a78bfa', q:'Complete: "When I was a kid, I ___ play outside every day."',
+    choices:['used to','am used to','use to','was used'], ans:'used to' },
+  { level:'Intermediate B1',     dot:'#a78bfa', q:'Complete: "If I had more free time, I ___ learn Japanese."',
+    choices:['would','will','can','did'], ans:'would' },
+  { level:'Intermediate B1',     dot:'#a78bfa', q:'Complete: "The new bridge ___ built last year."',
+    choices:['was','is','has','were'], ans:'was' },
+  // UPPER-INTERMEDIATE B2 (23-28)
+  { level:'Upper-Intermediate',  dot:'#fbbf24', q:'Complete: "She asked me where I ___."',
+    choices:['lived','do live','am live','living'], ans:'lived' },
+  { level:'Upper-Intermediate',  dot:'#fbbf24', q:'Complete: "By the time we arrived, the movie ___ already started."',
+    choices:['had','has','was','did'], ans:'had' },
+  { level:'Upper-Intermediate',  dot:'#fbbf24', q:'Complete: "If only I ___ studied harder for yesterday\'s exam."',
+    choices:['had','have','would','did'], ans:'had' },
+  { level:'Upper-Intermediate',  dot:'#fbbf24', q:'Complete: "He apologized ___ arriving late to the meeting."',
+    choices:['for','about','to','of'], ans:'for' },
+  { level:'Upper-Intermediate',  dot:'#fbbf24', q:'Complete: "Despite ___ tired, she finished the entire project."',
+    choices:['being','she was','to be','be'], ans:'being' },
+  { level:'Upper-Intermediate',  dot:'#fbbf24', q:'Complete: "If they had left earlier, they ___ missed the flight."',
+    choices:['would not have','will not have','did not','would not'], ans:'would not have' },
 ];
 
-// ── Level results ──────────────────────────────────────────────────────────────
+// ── Level results (calibrated for 28 questions; trailKey matches learn.html) ───
 const LEVELS = [
-  { key:'starter',          name:'Starter',          emoji:'🌱', score:[0,4],
-    desc:'Você está apenas começando! Vamos construir uma base sólida de inglês do zero.',
-    startLesson:1, startTitle:'Lesson 1 — To Have, Want, Need, Like' },
-  { key:'elementary',       name:'Elementary',       emoji:'🌿', score:[5,7],
-    desc:'Boa base! Você já sabe um pouco de inglês — vamos evoluir a partir daqui.',
-    startLesson:5, startTitle:'Lesson 5 — Present Continuous' },
-  { key:'pre-intermediate', name:'Pre-Intermediate', emoji:'🌳', score:[8,10],
-    desc:'Legal! Base sólida — hora de encarar estruturas e temas mais complexos.',
-    startLesson:10, startTitle:'Lesson 10 — Comparatives & Superlatives' },
-  { key:'intermediate',     name:'Intermediate',     emoji:'🌲', score:[11,12],
-    desc:'Impressionante! Você já manda bem — vamos focar em fluência e temas avançados.',
-    startLesson:16, startTitle:'Lesson 16 — Health & The Body' },
+  { key:'starter',          profile:'beginner',     name:'Starter (A1)',            emoji:'🌱', score:[0,7],
+    desc:'Você está começando! Vamos construir uma base sólida de inglês do zero, passo a passo.',
+    startLesson:1, startTitle:'Lesson 1 — To Have, Want, Need, Like', recommendIntermediate:false },
+  { key:'elementary',       profile:'elementary',   name:'Elementary (A2)',         emoji:'🌿', score:[8,13],
+    desc:'Boa base! Você já reconhece o essencial — agora vamos destravar frases do dia a dia.',
+    startLesson:5, startTitle:'Lesson 5 — Present Continuous', recommendIntermediate:false },
+  { key:'pre-intermediate', profile:'intermediate', name:'Pre-Intermediate (A2+)',  emoji:'🌳', score:[14,18],
+    desc:'Base firme! Hora de consolidar tempos verbais, comparativos e situações reais.',
+    startLesson:10, startTitle:'Lesson 10 — Comparatives & Superlatives', recommendIntermediate:false },
+  { key:'intermediate',     profile:'intermediate', name:'Intermediate (B1)',       emoji:'🌲', score:[19,23],
+    desc:'Ótimo nível! Você já domina o núcleo intermediário — hora de ganhar fluência e naturalidade.',
+    startLesson:16, startTitle:'Lesson 16 — Health & The Body (+ Trilha Intermediate)', recommendIntermediate:true },
+  { key:'intermediate',     profile:'advanced',     name:'Upper-Intermediate (B2)', emoji:'🏔️', score:[24,28],
+    desc:'Impressionante! Você domina estruturas avançadas — recomendamos a Trilha Intermediate para acelerar a fluência.',
+    startLesson:20, startTitle:'Trilha Intermediate (B1–B2) · Fluência & Conversação', recommendIntermediate:true },
 ];
 
 // ── State ──────────────────────────────────────────────────────────────────────
 let current = 0, score = 0, answered = false;
+let bandStats = {};
 
 // ── Feedback helpers ───────────────────────────────────────────────────────────
 function playTone(ok) {
@@ -293,6 +337,11 @@ function speakCurrentQ(rate = 0.92) {
 // ── Functions ──────────────────────────────────────────────────────────────────
 function startTest() {
   current = 0; score = 0; answered = false;
+  bandStats = {};
+  QUESTIONS.forEach(q => {
+    if (!bandStats[q.level]) bandStats[q.level] = { hits: 0, total: 0, dot: q.dot };
+    bandStats[q.level].total++;
+  });
   document.getElementById('screen-welcome').classList.add('hidden');
   document.getElementById('screen-result').classList.add('hidden');
   document.getElementById('screen-quiz').classList.remove('hidden');
@@ -338,7 +387,11 @@ function answer(btn, chosen, correct) {
   if (answered) return;
   answered = true;
   const ok = chosen === correct;
-  if (ok) score++;
+  const curQ = QUESTIONS[current];
+  if (ok) {
+    score++;
+    if (curQ && bandStats[curQ.level]) bandStats[curQ.level].hits++;
+  }
   playTone(ok);
 
   document.querySelectorAll('.choice-btn').forEach(b => {
@@ -382,11 +435,30 @@ function showResult() {
   document.getElementById('result-emoji').textContent    = level.emoji;
   document.getElementById('result-title').textContent    = 'Nível ' + level.name;
   document.getElementById('result-desc').textContent     = level.desc;
-  document.getElementById('result-score').textContent    = `${score} de ${QUESTIONS.length} acertos`;
+  document.getElementById('result-score').textContent    = `${score} de ${QUESTIONS.length} acertos (${Math.round((score / QUESTIONS.length) * 100)}%)`;
   document.getElementById('result-start').textContent    = level.startTitle;
   document.getElementById('result-start-sub').textContent = 'Você pode desbloquear aulas anteriores quando quiser.';
   document.getElementById('result-stars').innerHTML      =
     [1,2,3].map(i => `<span class="text-3xl">${i <= stars ? '⭐' : '☆'}</span>`).join('');
+
+  const bandsEl = document.getElementById('result-bands');
+  if (bandsEl) {
+    bandsEl.innerHTML = `<p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">📊 Desempenho por nível</p>` +
+      Object.entries(bandStats).map(([name, st]) => {
+        const pct = Math.round((st.hits / (st.total || 1)) * 100);
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span class="inline-flex items-center gap-1.5 text-slate-200"><span class="w-2 h-2 rounded-full" style="background:${st.dot}"></span>${name}</span>
+              <span class="text-slate-300 font-extrabold">${st.hits}/${st.total}</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full" style="width:${pct}%;background:${st.dot}"></div></div>
+          </div>`;
+      }).join('');
+  }
+
+  const intCta = document.getElementById('result-intermediate-cta');
+  if (intCta) intCta.classList.toggle('hidden', !level.recommendIntermediate);
 
   burstConfetti(res, 38);
 
@@ -394,13 +466,13 @@ function showResult() {
   localStorage.setItem('capyPlayerLevel',   level.key);
   localStorage.setItem('capyStartLesson',   level.startLesson);
   localStorage.setItem('capyPlacementDone', '1');
-  salvarNivelNoPerfil(level.key);
+  salvarNivelNoPerfil(level.profile || level.key);
 }
 
 // O resultado ficava SO no navegador: a Yara (voz e chat) le o nivel do
 // perfil no servidor e nunca via o teste. Manda so o english_level — o POST
 // /api/profile e parcial, entao os gostos do aluno ficam intactos.
-const NIVEL_DO_PERFIL = { starter: 'beginner', elementary: 'elementary', 'pre-intermediate': 'intermediate', intermediate: 'intermediate' };
+const NIVEL_DO_PERFIL = { beginner: 'beginner', starter: 'beginner', elementary: 'elementary', 'pre-intermediate': 'intermediate', intermediate: 'intermediate', advanced: 'advanced' };
 function salvarNivelNoPerfil(chave) {
   try {
     if (!window.Auth || typeof Auth.saveProfile !== 'function' || !Auth.isLoggedIn || !Auth.isLoggedIn()) return;
