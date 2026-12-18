@@ -91,6 +91,26 @@ globalThis.capyDiasEntre = globalThis.capyDiasEntre || function (a, b) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', olhar); else setTimeout(olhar, 0);
 })();
 
+// Natal: compartilha o visual somente nas páginas de aluno com o menu padrão.
+(function capyNatalShell() {
+    if (typeof window === 'undefined' || typeof document === 'undefined' ||
+        !document.head || !window.location || typeof document.getElementById !== 'function') return;
+    const path = window.location.pathname;
+    if (/^\/(?:admin[^/]*|account|professor|turma|teacher_homework|set-password|4_Login[^/]*)\.html$/i.test(path)) return;
+    const mount = () => {
+        if (!document.getElementById('top-nav-placeholder')) return;
+        const style = document.createElement('link');
+        style.rel = 'stylesheet';
+        style.href = '/assets/css/seasonal/capy-natal-2026.css?v=natal26b';
+        const script = document.createElement('script');
+        script.src = '/assets/js/seasonal/capy-natal-2026.js?v=natal26';
+        document.head.appendChild(style);
+        document.head.appendChild(script);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
+    else mount();
+})();
+
 const Components = {
     applyDarkMode() {
         try {
