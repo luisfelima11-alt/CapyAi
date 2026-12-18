@@ -2559,7 +2559,21 @@ function scrollToNextMini() {
   if (!target) return;
   setTimeout(() => {
     const el = document.getElementById(`mini-node-${target.lessonId}-${target.miniNum}`);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!el) return;
+    // Centralizar a primeira aula deixava a troca de idioma meio escondida
+    // atrás do menu do topo, e o toque caía no menu. Se isso for acontecer,
+    // para um pouco antes: a troca de idioma inteira fica visível.
+    const nav = document.getElementById('top-nav-bar');
+    const menu = nav ? nav.getBoundingClientRect().bottom : 0;
+    const r = el.getBoundingClientRect();
+    let y = r.top + window.scrollY - (window.innerHeight - r.height) / 2;
+    const troca = document.getElementById('trail-lang-toggle');
+    if (troca) {
+      const t = troca.getBoundingClientRect();
+      const tTopo = t.top + window.scrollY, tFim = tTopo + t.height;
+      if (y + menu > tTopo - 8 && y + menu < tFim + 8) y = tTopo - menu - 12;
+    }
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
   }, 400);
 }
 

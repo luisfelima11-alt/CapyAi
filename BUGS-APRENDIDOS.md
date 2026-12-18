@@ -1,5 +1,29 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-18 — Botões cobertos no celular: menu do topo, Yara/quadro e Natal
+
+**Sintoma (produção, 500 px):** na aula, "← Classes" e "Next →" ficavam meio embaixo do menu do topo; na
+trilha, a rolagem até a primeira aula deixava a troca de idioma atrás do menu e o toque caía nele; a Yara e o
+quadro (📝) ficavam por cima de Trilha e Explorar; o pop-up de Natal abria por cima da trilha e de cada aula
+e depois o botão "🎄 Especial de Natal" ficava em cima do conteúdo.
+
+**Causa raiz:** o menu do topo é fixo (~63 px) e o topo das aulas tem `py-12` (48 px). O `yara-widget.js`
+media a barra de baixo exigindo que ela encostasse na borda; a cápsula do Liquid Glass flutua 12 px acima,
+então a medida dava 0. O `natal-popup.js` abria o modal em toda página de aluno.
+
+**Correção:** `Components.afastarDoMenu()` dá ao primeiro bloco do `<main>` o padding que falta para nada
+tocável começar embaixo do menu, e `scroll-padding-top` desconta o menu. A trilha para a rolagem antes de
+esconder a troca de idioma. A Yara mede a cápsula (folga de até 48 px) e o fim da página ganha espaço para
+o último botão subir acima dela. O Natal só abre no Início e no Explorar (Cursos mantém o aviso pequeno),
+sempre acima da barra.
+
+**Como pegar isso de novo:** `npx playwright test tests/celular.spec.js` (5 testes "botões cobertos").
+
+**Regra:** elemento fixo novo mede o que existe (menu do topo, cápsula de baixo) em vez de chutar `bottom`;
+pop-up de campanha não abre em página de estudo.
+
+---
+
 ## 2026-12-18 — Guarda-Roupa: a skin "não salva e não troca"
 
 **Sintoma (produção):** o Luis, no iPhone, escolhia uma skin no Guarda-Roupa (`shop.html`, aberto pelo

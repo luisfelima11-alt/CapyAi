@@ -29,6 +29,33 @@
   // Em classes.html usa notificação flutuante não-bloqueante para nunca cobrir busca/filtros.
   const FLOATING_ONLY = !forceShow && file === 'classes.html';
 
+  // O pop-up que cobre a tela e o botão "Especial de Natal" ficam só na vitrine
+  // (Início e Explorar). Na trilha, nas aulas e nas ferramentas eles cobriam o
+  // conteúdo e os botões de estudo; a trilha já tem o próprio cartão de Natal.
+  const VITRINE = /^(|6_home_forest_expedition\.html|explorar\.html)$/.test(file);
+  if (!forceShow && !VITRINE && !FLOATING_ONLY) return;
+
+  // Altura que a barra de baixo do celular ocupa (a cápsula do Liquid Glass
+  // flutua 12px acima da borda). Medida, não chutada.
+  function alturaDaBarra() {
+    let maior = 0;
+    document.querySelectorAll('nav, [class*="bottom-0"]').forEach(el => {
+      const st = getComputedStyle(el);
+      if (st.position !== 'fixed' || st.display === 'none' || st.visibility === 'hidden') return;
+      const r = el.getBoundingClientRect();
+      if (r.height < 30 || r.width < innerWidth * 0.7 || r.height > innerHeight * 0.4) return;
+      if (innerHeight - r.bottom > 48 || r.top >= innerHeight) return;
+      maior = Math.max(maior, innerHeight - r.top);
+    });
+    return maior;
+  }
+  function acimaDaBarra(node) {
+    if (!node || innerWidth >= 768) { if (node) node.style.bottom = ''; return; }
+    const barra = alturaDaBarra();
+    node.style.bottom = barra ? (barra + 12) + 'px' : '';
+  }
+  window.addEventListener('resize', () => { acimaDaBarra(fabEl); acimaDaBarra(toastEl); });
+
   function todayBR() {
     try {
       return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
@@ -246,6 +273,7 @@
     btn.addEventListener('click', () => openModal());
     document.body.appendChild(btn);
     fabEl = btn;
+    acimaDaBarra(btn);
   }
 
   function closeModal(silent) {
@@ -416,6 +444,7 @@
 
     document.body.appendChild(box);
     toastEl = box;
+    acimaDaBarra(box);
   }
 
   document.addEventListener('keydown', ev => {
