@@ -2,7 +2,6 @@
   'use strict';
   const start = Date.UTC(2026,11,18,4);
   const end = Date.UTC(2026,11,26,4); // Dec 25 inclusive, Campo Grande.
-  const body = document.body;
   const background = document.querySelector('.lg-home .lg-fundo');
   const greeting = document.querySelector('.lg-home [data-snow-greeting]');
   if (!background || !greeting || background.querySelector('.capysnow-backdrop')) return;
@@ -44,18 +43,30 @@
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'capysnow-toggle';
-  toggle.textContent = '❄ Neve animada';
-  toggle.setAttribute('aria-pressed','true');
+  const preference = 'capy-home-snow-off-2026';
+  let off = false;
+  try { off = localStorage.getItem(preference) === '1'; } catch {}
+  function render() {
+    // Remova a camada inteira; não dependa de pausar pseudoelementos no compositor.
+    if (off) layer.remove();
+    else if (!layer.parentNode) background.append(layer);
+    toggle.textContent = off ? '❄ Ligar neve' : '❄ Desligar neve';
+  }
   row.append(toggle);
-  background.append(layer);
   greeting.after(row);
+  render();
   toggle.addEventListener('click', () => {
-    const paused = body.toggleAttribute('data-capy-snow-paused');
-    toggle.setAttribute('aria-pressed', String(!paused));
+    if (Date.now() >= end) { expire(); return; }
+    off = !off;
+    render();
+    try {
+      if (off) localStorage.setItem(preference, '1');
+      else localStorage.removeItem(preference);
+    } catch {}
   });
   function expire() {
     if (Date.now() < end) return;
-    layer.remove();row.remove();body.removeAttribute('data-capy-snow-paused');
+    layer.remove();row.remove();
     document.removeEventListener('visibilitychange', expire);
     window.removeEventListener('pageshow', expire);
   }

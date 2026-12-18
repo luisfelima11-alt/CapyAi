@@ -190,3 +190,23 @@ test('Aula 44: Chunks funciona no celular sem o CDN de estilos', async ({ page }
   await first.locator(':scope > button').tap();
   await expect(first.locator('.chunk-detail')).toBeVisible();
 });
+
+test('Início: pelo toque, desligar remove a neve; recarregar preserva a escolha', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-20T16:00:00Z'));
+  await entrar(page, '/6_Home_Forest_Expedition.html');
+  const neve = page.locator('.capysnow-backdrop');
+  const desligar = page.getByRole('button', { name: /Desligar neve/ });
+  const ligar = page.getByRole('button', { name: /Ligar neve/ });
+  await expect(neve).toHaveCount(1);
+  await desligar.tap();
+  await expect(neve).toHaveCount(0);
+  await expect(ligar).toBeVisible();
+  await page.reload();
+  await expect(ligar).toBeVisible();
+  await expect(neve).toHaveCount(0);
+  await ligar.tap();
+  await expect(neve).toHaveCount(1);
+  await expect(desligar).toBeVisible();
+  await expect(page.locator('#home-curso')).toBeVisible();
+  await page.locator('#home-curso').tap({ trial: true });
+});

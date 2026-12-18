@@ -10,9 +10,8 @@
 .capysnow-backdrop span{position:absolute;color:#ffe4a2;font:19px/1 Georgia,serif;text-shadow:0 0 11px #ffc96a;animation:capysnow-student-gold 4s ease-in-out infinite alternate}
 .capysnow-backdrop span:nth-child(1){left:15%;top:23%;animation-delay:-1.2s}.capysnow-backdrop span:nth-child(2){left:87%;top:15%;animation-delay:-2.5s}.capysnow-backdrop span:nth-child(3){left:89%;top:56%;animation-delay:-3s}.capysnow-backdrop span:nth-child(4){left:11%;top:69%;animation-delay:-1.8s}
 .capysnow-control-row{display:flex;justify-content:flex-end}
-.capysnow-toggle{min-height:44px;display:inline-flex;align-items:center;gap:.36rem;border:0;border-radius:999px;background:#102948;color:#f7e6ba;padding:0 13px;font:inherit;font-size:.75rem;font-weight:800;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff22}
+.capysnow-toggle{min-height:44px;display:inline-flex;align-items:center;gap:.36rem;border:0;border-radius:999px;background:#102948;color:#f7e6ba;padding:0 13px;font:inherit;font-size:.75rem;font-weight:800;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 1px 0 #ffffff22}
 .capysnow-toggle:focus-visible{outline:3px solid #ffd289;outline-offset:2px}
-[data-capy-snow-paused] .capysnow-backdrop::before,[data-capy-snow-paused] .capysnow-backdrop::after,[data-capy-snow-paused] .capysnow-backdrop span{animation-play-state:paused}
 @media(max-width:600px){.capysnow-backdrop{mask-image:linear-gradient(90deg,#000 0%,#0006 17%,#0005 83%,#000 100%);-webkit-mask-image:linear-gradient(90deg,#000 0%,#0006 17%,#0005 83%,#000 100%)}}
 @media(prefers-reduced-motion:reduce){.capysnow-backdrop,.capysnow-control-row{display:none}}
 @keyframes capysnow-student-fall{from{transform:translate(0,0)}to{transform:translate(44px,240px)}}
