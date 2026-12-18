@@ -126,6 +126,7 @@ test('tela: Ganho abre o Fechou!, Vendas do mês no Dinheiro, sem innerHTML', ()
   assert.match(V2, /cartaoMeta, editar, vendasMes,/);
   assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(VENDAS));
   assert.match(HTML, /admin-vendas\.js\?v=vendas3-grupos/);
-  assert.match(HTML, /admin-v2\.js\?v=adm8-retorno-mfa/);
+  // A etiqueta muda a cada mudança no admin-v2.js; o teste só exige que exista uma.
+  assert.match(HTML, /admin-v2\.js\?v=[a-z0-9-]+"/);
   assert.ok(HTML.indexOf('<script src="assets/js/pages/admin-vendas.js') < HTML.indexOf('<script src="assets/js/pages/admin-v2.js'));
 });
