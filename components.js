@@ -2516,3 +2516,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (img.parentElement) img.parentElement.textContent = '🐾';
     }, true);
 })();
+
+// Pop-up sazonal de Natal: carrega de forma leve em páginas de alunos.
+(function capyNatalPopupLoader() {
+    if (typeof window === 'undefined' || typeof document === 'undefined' || !document.head) return;
+    if (window.__capyNatalPopupQueued) return;
+    window.__capyNatalPopupQueued = true;
+    const p = (window.location && window.location.pathname || '').toLowerCase();
+    if (/\/(?:admin[^/]*|4_login[^/]*|set-password|account|professor|turma|teacher_homework|lessons|placement_test|ai_chat|board)\.html$/i.test(p)) return;
+    const load = () => {
+        const s = document.createElement('script');
+        s.src = 'assets/js/seasonal/natal-popup.js?v=np1';
+        s.defer = true;
+        document.head.appendChild(s);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load, { once: true });
+    else load();
+})();

@@ -222,7 +222,7 @@
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/30 text-[11px] font-extrabold uppercase tracking-wider text-pink-200 mb-2.5">
         <span>🎮 Pavilhão Capy English</span>
         <span class="opacity-45">•</span>
-        <span>32 Jogos</span>
+        <span>33 Jogos</span>
       </div>
       <h1 class="font-headline text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
         Pavilhão de Jogos <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-300 via-amber-200 to-emerald-300">Forest Edition</span>
@@ -363,7 +363,7 @@
   <section class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="font-headline text-lg sm:text-xl font-black text-white">Todos os jogos</h2>
-      <span id="visible-game-count" class="lg-chip text-xs">32 jogos</span>
+      <span id="visible-game-count" class="lg-chip text-xs">33 jogos</span>
     </div>
 
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -386,6 +386,10 @@
     </div>
 
     <div id="games-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-4">
+      <button type="button" onclick="window.location.href='santa_gift_rush_game.html'" class="game-card game-card-multi group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="vocab arcade">
+        <div class="game-art-wrap"><img src="assets/img/games/santa-gift-rush.jpg?v=g1" alt="Capy Noel: Entrega de Presentes" loading="eager"/><span class="absolute top-2 right-2 bg-rose-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow">🎄 NATAL · 2x 🫐</span></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Capy Noel: Entrega de Presentes</span><span class="text-[10px] font-bold text-emerald-300 bg-emerald-400/15 px-2 py-0.5 rounded-full w-fit">Especial Natal</span></div>
+      </button>
       <button type="button" onclick="window.location.href='mimica_game.html'" class="game-card game-card-multi group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="multi vocab arcade">
         <div class="game-art-wrap"><img src="assets/img/games/mimica.jpg?v=g1" alt="Mímica em Inglês" loading="lazy"/><span class="absolute top-2 right-2 bg-rose-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">2–4 TIMES</span></div>
         <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Mímica em Inglês</span><span class="text-[10px] font-bold text-rose-300 bg-rose-400/15 px-2 py-0.5 rounded-full w-fit">Grupo &amp; Kids</span></div>
@@ -564,9 +568,9 @@
           <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Toque em qualquer medalha para ver como desbloquear ou ir direto ao desafio!</p>
         </div>
         <div class="flex flex-col items-end gap-1.5">
-          <span id="badge-progress-pill" class="px-3.5 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-black text-xs sm:text-sm">0 / 40 conquistadas</span>
+          <span id="badge-progress-pill" class="px-3.5 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-black text-xs sm:text-sm">0 / 42 conquistadas</span>
           <div class="flex flex-wrap gap-1.5" id="badge-filter-bar">
-            <button type="button" class="medal-filter-btn active" data-bfilter="all">Todas (40)</button>
+            <button type="button" class="medal-filter-btn active" data-bfilter="all">Todas (42)</button>
             <button type="button" class="medal-filter-btn" data-bfilter="unlocked">✅ Conquistadas</button>
             <button type="button" class="medal-filter-btn" data-bfilter="locked">🔒 Bloqueadas</button>
           </div>
@@ -574,10 +578,10 @@
       </div>
       <div class="flex flex-wrap items-center gap-1.5" id="badge-cat-bar">
         <button type="button" class="medal-filter-btn medal-cat-btn active" data-bcat="all">✨ Todas Categorias</button>
-        <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="games">🎮 Jogos (17)</button>
+        <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="games">🎮 Jogos (18)</button>
         <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="rank">🏆 Ranking &amp; XP (7)</button>
         <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="streak">🔥 Sequência (5)</button>
-        <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="study">🎓 Estudos &amp; Extras (11)</button>
+        <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="study">🎓 Estudos &amp; Extras (12)</button>
       </div>
       <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
         <div id="badge-progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-pink-500 to-emerald-400 transition-all duration-500" style="width:0%"></div>
@@ -648,6 +652,7 @@
     { id: 'spy_hunter',     cat: 'games',  label: 'Caçador de Impostor',    en: 'Spy Hunter',       rarity: 'epica',    rarityText: 'Épica',    hint: 'Complete uma investigação em O Impostor',              href: 'impostor_game.html' },
     { id: 'trivia_champ',   cat: 'games',  label: 'Campeão do Trivia',      en: 'Trivia Champion',  rarity: 'epica',    rarityText: 'Épica',    hint: 'Responda desafios no Trivia Show em equipe',           href: 'trivia_show_game.html' },
     { id: 'velha_pro',      cat: 'games',  label: 'Mestre da Velha',        en: 'Tic-Tac-Toe Pro',  rarity: 'comum',    rarityText: 'Comum',    hint: 'Finalize uma partida no Jogo da Velha 2P ou IA',       href: 'tictactoe_game.html' },
+    { id: 'santa_helper',   cat: 'games',  label: 'Ajudante do Noel',       en: "Santa's Helper",   rarity: 'epica',    rarityText: 'Épica',    hint: 'Entregue 6+ presentes em Capy Noel: Entrega de Presentes', href: 'santa_gift_rush_game.html' },
 
     // 🏆 Ranking & XP (7)
     { id: 'xp_500',         cat: 'rank',   label: 'Estrela 500 XP',         en: 'Rising Star',      rarity: 'comum',    rarityText: 'Comum',    hint: 'Acumule 500 XP estudando e jogando',                   href: 'leaderboard.html' },
@@ -676,7 +681,8 @@
     { id: 'pronun_ace',     cat: 'study',  label: 'Voz de Ouro',            en: 'Pronunciation Ace',rarity: 'rara',     rarityText: 'Rara',     hint: 'Conclua uma sessão no treino de Pronúncia',            href: 'pronun_practice.html' },
     { id: 'agro_pro',       cat: 'study',  label: 'Mestre do Agro',         en: 'Agro Pro',         rarity: 'epica',    rarityText: 'Épica',    hint: 'Explore o curso ou prova do Agro English',             href: 'classes_agro.html' },
     { id: 'skin_collector', cat: 'study',  label: 'Estilista da Yara',      en: 'Capy Stylist',     rarity: 'epica',    rarityText: 'Épica',    hint: 'Personalize sua Capivara na Boutique da Yara',         href: 'shop.html' },
-    { id: 'early_bird',     cat: 'study',  label: 'Explorador Dedicado',    en: 'Dedicated Learner',rarity: 'comum',    rarityText: 'Comum',    hint: 'Pratique bem cedo (antes das 9h) ou à noite (após 21h)', href: 'learn.html' }
+    { id: 'early_bird',     cat: 'study',  label: 'Explorador Dedicado',    en: 'Dedicated Learner',rarity: 'comum',    rarityText: 'Comum',    hint: 'Pratique bem cedo (antes das 9h) ou à noite (após 21h)', href: 'learn.html' },
+    { id: 'holiday_spirit', cat: 'study',  label: 'Espírito Natalino',      en: 'Holiday Spirit',   rarity: 'lendaria', rarityText: 'Lendária', hint: 'Conclua o Mini-Curso ou Mini-Trilha Especial de Festas', href: 'classes_holidays.html' }
   ];
 
   const RARITY_STYLES = {

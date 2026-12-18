@@ -2,6 +2,7 @@ const https = require('https');
 const crypto = require('crypto');
 const Security = require('./security');
 const CapySkins = require('../capy-skins');
+const Monid = require('./monid');
 
 // Material das aulas para a ligacao guiada (scripts/gera-contexto-aulas.js).
 // So carrega quando alguem liga de dentro de uma aula: ~320 KB que as outras
@@ -7761,6 +7762,189 @@ Rules:
         return;
     }
     // ── fim do admin novo ─────────────────────────────────────────────────────
+
+    // ── TikTok Radar (Monid API — 17/dez/2026) ────────────────────────────────
+    // Busca vídeos virais do nicho, extrai comentários com intenção de compra
+    // ("quero aprender inglês"), descobre influenciadores e salva no CRM.
+    if (req.method === 'GET' && url === '/api/admin/tiktok/status') {
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        try {
+            const st = await Monid.getStatus();
+            res.status(200).json(st);
+        } catch (e) {
+            res.status(200).json({ configured: Monid.isConfigured(), valid: false, error: e.message || 'monid_error' });
+        }
+        return;
+    }
+
+    if (req.method === 'POST' && url.startsWith('/api/admin/tiktok/')) {
+        assertCsrf(req);
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const body = (await readBody(req)) || {};
+        const acao = url.slice('/api/admin/tiktok/'.length);
+
+        if (acao === 'save-lead') {
+            const handle = String(body.handle || '').replace(/^@+/, '').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 60);
+            const displayName = planoTexto(body.displayName || body.nome || '', 80);
+            const nome = displayName && handle && displayName.toLowerCase() !== handle.toLowerCase()
+                ? `${displayName} (@${handle})`.slice(0, 100)
+                : (handle ? `@${handle}` : displayName);
+            if (!nome) { res.status(400).json({ error: 'nome_vazio' }); return; }
+            const categoria = body.categoria === 'influenciador' ? 'Influenciador' : 'Lead TikTok';
+            const profileUrl = handle ? `https://www.tiktok.com/@${handle}` : '';
+            const videoUrl = planoTexto(body.videoUrl || '', 300);
+            const comentario = planoTexto(body.comentario || body.bio || '', 450);
+            const dm = planoTexto(body.dm || '', 600);
+            const notasPartes = [
+                profileUrl ? `Perfil TikTok: ${profileUrl}` : '',
+                videoUrl ? `Vídeo: ${videoUrl}` : '',
+                body.followers ? `Seguidores: ${Number(body.followers).toLocaleString('pt-BR')} (${planoTexto(body.tier || '', 40)})` : '',
+                comentario ? `${categoria === 'Influenciador' ? 'Bio' : 'Comentário'}: "${comentario}"` : '',
+                dm ? `DM sugerida: ${dm}` : '',
+            ].filter(Boolean);
+            const campos = crmContatoLimpo({
+                tipo: 'aluno',
+                nome,
+                origem: 'manual',
+                indicado_por: 'TikTok Radar',
+                objetivo: planoTexto(body.objetivo || comentario || `${categoria} encontrado no TikTok`, 300),
+                interesses: planoTexto(body.interesses || (categoria === 'Influenciador' ? 'TikTok · Influenciador' : `TikTok · Lead ${body.intentLevel || 'quente'}`), 300),
+                notas: notasPartes.join('\n'),
+                valor: categoria === 'Influenciador' ? 0 : 400,
+            });
+            try {
+                const novoArr = await sb('/crm_contatos', {
+                    method: 'POST',
+                    headers: { 'Prefer': 'return=representation' },
+                    body: JSON.stringify({ ...campos, etapa: 'novo' }),
+                });
+                const novo = Array.isArray(novoArr) ? novoArr[0] || null : null;
+                if (novo) {
+                    await sb('/crm_atividades', {
+                        method: 'POST',
+                        headers: { 'Prefer': 'return=minimal' },
+                        body: JSON.stringify({
+                            contato_id: novo.id,
+                            tipo: 'sistema',
+                            texto: `Capturado pelo TikTok Radar (Monid)${handle ? ` · @${handle}` : ''}.`,
+                            direcao: 'saida',
+                        }),
+                    });
+                }
+                res.status(200).json({ ok: true, contato: novo });
+            } catch (e) {
+                res.status(503).json({ error: 'crm_unavailable', message: 'Não consegui gravar no CRM (verifique se a migração 202612030001_crm_vendas.sql já foi rodada no Supabase).' });
+            }
+            return;
+        }
+
+        if (!Monid.isConfigured()) {
+            res.status(503).json({
+                error: 'monid_not_configured',
+                message: 'Adicione MONID_API_KEY nas variáveis de ambiente da Vercel (chave gerada em https://app.monid.ai/access/api-keys) e faça redeploy.',
+            });
+            return;
+        }
+
+        try {
+            if (acao === 'videos') {
+                const query = planoTexto(body.query || '', 120);
+                if (!query) { res.status(400).json({ error: 'query_vazia' }); return; }
+                const limit = Math.min(25, Math.max(5, Number(body.limit) || 15));
+                const postedWithin = ['today', 'this-week', 'this-month', 'all'].includes(body.postedWithin) ? body.postedWithin : 'this-month';
+                const sortBy = ['most-liked', 'relevance', 'recent'].includes(body.sortBy) ? body.sortBy : 'most-liked';
+                const run = await Monid.runIntentWithFallback('videos', { query, limit, postedWithin, sortBy });
+                if (!run || !run.ok) {
+                    res.status(502).json({ error: 'monid_run_failed', reason: (run && run.reason) || 'Provedor não retornou resultados.', provider: run && run.provider, endpoint: run && run.endpoint });
+                    return;
+                }
+                const videos = Monid.normalizeVideos(run.output);
+                res.status(200).json({
+                    ok: true, query, videos,
+                    meta: { provider: run.provider, endpoint: run.endpoint, costUsd: run.costUsd, total: videos.length },
+                });
+                return;
+            }
+
+            if (acao === 'comments') {
+                const videoUrl = planoTexto(body.videoUrl || '', 350);
+                const videoId = Monid.extractTikTokVideoId(body.videoId || videoUrl);
+                if (!videoUrl && !videoId) { res.status(400).json({ error: 'video_invalido' }); return; }
+                const limit = Math.min(50, Math.max(10, Number(body.limit) || 25));
+                const run = await Monid.runIntentWithFallback('comments', { videoUrl, videoId, limit });
+                if (!run || !run.ok) {
+                    res.status(502).json({ error: 'monid_run_failed', reason: (run && run.reason) || 'Não consegui ler os comentários deste vídeo.', provider: run && run.provider, endpoint: run && run.endpoint });
+                    return;
+                }
+                const comments = Monid.normalizeComments(run.output, videoUrl);
+                const resumo = {
+                    total: comments.length,
+                    quentes: comments.filter(c => c.intentLevel === 'quente').length,
+                    mornos: comments.filter(c => c.intentLevel === 'morno').length,
+                };
+                res.status(200).json({
+                    ok: true, videoUrl, videoId, comments, resumo,
+                    meta: { provider: run.provider, endpoint: run.endpoint, costUsd: run.costUsd },
+                });
+                return;
+            }
+
+            if (acao === 'influencers') {
+                const rawQuery = planoTexto(body.query || '', 120);
+                if (!rawQuery) { res.status(400).json({ error: 'query_vazia' }); return; }
+                const minFollowers = Math.max(0, Number(body.minFollowers) || 0);
+                const maxFollowers = Math.max(0, Number(body.maxFollowers) || 0);
+                const limit = Math.min(25, Math.max(5, Number(body.limit) || 15));
+
+                // Se começou com @, consulta o perfil direto; caso contrário busca criadores pelo nicho (e enriquece via vídeos virais).
+                if (rawQuery.startsWith('@')) {
+                    const run = await Monid.runIntentWithFallback('profile', { username: rawQuery.slice(1) });
+                    if (!run || !run.ok) {
+                        res.status(502).json({ error: 'monid_run_failed', reason: (run && run.reason) || 'Perfil não encontrado.', provider: run && run.provider, endpoint: run && run.endpoint });
+                        return;
+                    }
+                    const influencers = Monid.normalizeInfluencers(run.output, { minFollowers, maxFollowers });
+                    res.status(200).json({
+                        ok: true, query: rawQuery, influencers,
+                        meta: { provider: run.provider, endpoint: run.endpoint, costUsd: run.costUsd, total: influencers.length },
+                    });
+                    return;
+                }
+
+                let run = null;
+                let fromVideos = [];
+                let rawUsers = null;
+                try {
+                    const userRun = await Monid.runIntentWithFallback('users', { query: rawQuery, limit });
+                    if (userRun && userRun.ok) { run = userRun; rawUsers = userRun.output; }
+                } catch (_) { /* cai na descoberta por vídeos do nicho */ }
+                if (!rawUsers || !Monid.normalizeInfluencers(rawUsers).length) {
+                    const vidRun = await Monid.runIntentWithFallback('videos', { query: rawQuery, limit, sortBy: 'most-liked', postedWithin: 'this-month' });
+                    if (vidRun && vidRun.ok) {
+                        run = vidRun;
+                        fromVideos = Monid.normalizeVideos(vidRun.output);
+                    }
+                }
+                if (!run || !run.ok) {
+                    res.status(502).json({ error: 'monid_run_failed', reason: (run && run.reason) || 'Não consegui buscar influenciadores agora.' });
+                    return;
+                }
+                const influencers = Monid.normalizeInfluencers(rawUsers, { fromVideos, minFollowers, maxFollowers });
+                res.status(200).json({
+                    ok: true, query: rawQuery, influencers,
+                    meta: { provider: run.provider, endpoint: run.endpoint, costUsd: run.costUsd, total: influencers.length },
+                });
+                return;
+            }
+
+            res.status(404).json({ error: 'acao_desconhecida' });
+        } catch (e) {
+            const st = (e && e.status >= 400 && e.status < 600) ? e.status : 502;
+            res.status(st).json({ error: e.message || 'monid_error' });
+        }
+        return;
+    }
+    // ── fim do TikTok Radar ───────────────────────────────────────────────────
 
     if (req.method === 'GET' && url === '/api/admin/campaign') {
         if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
