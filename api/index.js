@@ -54,6 +54,49 @@ const {
 const MAX_JSON_BODY = 256 * 1024;
 const MAX_AUDIO_BODY = 8 * 1024 * 1024;
 const TRANSCRIBE_LANGS = ['en', 'fr', 'tr', 'es', 'it', 'pt']; // idiomas aceitos pelo Whisper
+
+// Com áudio mudo ou só ruído, o Whisper não devolve vazio: inventa uma frase de
+// legenda de vídeo que decorou no treino ("Sous-titres réalisés par la
+// communauté d'Amara.org"). A trilha comparava isso com a frase-alvo e o aluno
+// levava "Quase! Faltou: au, petit, ..." mesmo falando certo (17/dez/2026).
+// Créditos de legenda nunca são fala de aluno: saem sempre.
+const FALA_INVENTADA = [
+    /amara\.org/, /sous-?titr/, /altyaz/, /sottotitol/, /subtitulos? (realizados|por)/,
+    /legendas? (pela|por)/, /subtitles? (by|from)/, /untertitel/,
+];
+// Despedida de vídeo pode ser frase de aula: só sai quando o segmento
+// também tem cara de silêncio.
+const FIM_DE_VIDEO = [
+    /merci d'avoir regarde/, /thanks? (you )?(so much )?for watching/, /obrigad[oa] por (assistir|ver)/,
+    /gracias por (ver|mirar)/, /grazie per (la visione|aver guardato)/, /izledi[gk]iniz icin/,
+];
+const semAcento = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2019`]/g, "'").toLowerCase();
+
+// Recebe a resposta verbose_json do Whisper e devolve { text, semVoz }.
+// semVoz: true quando não sobrou fala (o cliente mostra "Não ouvi sua voz").
+function falaDoWhisper(parsed) {
+    const inventada = (texto, prob) => {
+        const t = semAcento(texto);
+        if (FALA_INVENTADA.some(r => r.test(t))) return true;
+        return prob >= 0.2 && FIM_DE_VIDEO.some(r => r.test(t));
+    };
+    const segs = Array.isArray(parsed && parsed.segments) ? parsed.segments : null;
+    let text;
+    if (segs && segs.length) {
+        text = segs.filter(s => {
+            const prob = Number(s.no_speech_prob) || 0;
+            const logprob = Number.isFinite(Number(s.avg_logprob)) ? Number(s.avg_logprob) : 0;
+            // Mesma regra de silêncio do próprio Whisper.
+            if (prob > 0.6 && logprob < -1) return false;
+            return !inventada(s.text, prob);
+        }).map(s => String(s.text || '').trim()).filter(Boolean).join(' ');
+    } else {
+        text = String((parsed && parsed.text) || '');
+        if (inventada(text, 1)) text = '';
+    }
+    text = text.replace(/\s+/g, ' ').trim();
+    return { text, semVoz: !text };
+}
 const MAX_WEBHOOK_BODY = 1024 * 1024;
 const AI_ROUTE_KEYS = new Map([
     ['/api/chat', 'chat'], ['/api/quiz', 'quiz'], ['/api/translate', 'translate'],
@@ -6683,6 +6726,9 @@ Rules:
         const boundary = '----CapyBoundary' + crypto.randomBytes(12).toString('hex');
         const parts = [
             Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="model"\r\n\r\nwhisper-1\r\n`),
+            // verbose_json traz o no_speech_prob de cada trecho: é como se sabe
+            // que o áudio veio mudo (ver falaDoWhisper).
+            Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="response_format"\r\n\r\nverbose_json\r\n`),
         ];
         // `lang` vem do cliente e vai cru para dentro do corpo multipart: só passa
         // idioma da lista. Fora dela, o campo não vai e o Whisper detecta sozinho.
@@ -6709,7 +6755,10 @@ Rules:
                     const parsed = JSON.parse(data);
                     bumpTokens(req?.url?.split('?')[0], parsed?.usage);
                     if (parsed.error) { console.error('[transcribe] upstream', String(parsed.error.message || '').slice(0, 300)); res.status(502).json({ error: 'Erro na transcrição.' }); return; }
-                    res.status(200).json({ text: (parsed.text || '').trim() });
+                    const fala = falaDoWhisper(parsed);
+                    // Diagnóstico sem o conteúdo da fala: tamanho, formato e se veio mudo.
+                    console.log('[transcribe] ' + JSON.stringify({ bytes: audioBuf.length, mime: String(ct).slice(0, 40), lang: language, segundos: Math.round((Number(parsed.duration) || 0) * 10) / 10, semVoz: fala.semVoz }));
+                    res.status(200).json(fala.semVoz ? { text: '', semVoz: true } : { text: fala.text });
                 } catch (e) { res.status(500).json({ error: 'Erro ao processar a transcrição.' }); }
             });
         });
@@ -8949,7 +8998,7 @@ Rules:
 module.exports._internos = {
     corpoElevenLabs, vozElevenLabs,
     caminhoInterno, textoLivreParaPrompt, listaParaPrompt, limparCorpoIa, senhaVazada, rateLimitedResponse,
-    buscarJsonExterno, checkRateLimit, icsDaAgenda,
+    buscarJsonExterno, checkRateLimit, icsDaAgenda, falaDoWhisper,
 };
 // For tests: the teacher panel's pure helpers (tests/professor.test.js).
 module.exports._professor = { deltaAtividade, resumoAluno, novoCodigoTurma };
