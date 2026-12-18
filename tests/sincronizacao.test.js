@@ -46,6 +46,9 @@ global.fetch = async (url, opts = {}) => {
     const porId = eq('id'), porAuth = eq('auth_user_id');
     return resposta(200, banco.accounts.filter(a => (porId && a.id === porId) || (porAuth && a.auth_user_id === porAuth)));
   }
+  if (tabela === 'atividade_diaria' && metodo === 'GET') {
+    return resposta(200, (banco.atividade || []).filter(l => l.user_id === eq('user_id')));
+  }
   if (tabela === 'user_state' && metodo === 'GET') {
     const linha = banco.user_state.get(eq('user_id'));
     return resposta(200, linha ? [linha] : []);
@@ -108,7 +111,7 @@ function abrirPagina({ loja, servidor, auth, agora = '2026-11-13T15:00:00Z' }) {
       key: i => [...loja.keys()][i] ?? null,
       get length() { return loja.size; },
     },
-    document: { dispatchEvent() {}, addEventListener() {} },
+    document: { dispatchEvent() {}, addEventListener(tipo, fn) { (servidor.ouvintes ||= {})[tipo] = fn; }, visibilityState: 'visible' },
     Event: class { constructor(t) { this.type = t; } },
     CustomEvent: class { constructor(t, o) { this.type = t; Object.assign(this, o); } },
     fetch: (url, opts = {}) => {
@@ -235,4 +238,104 @@ test('store: "zerar progresso" de quem tem conta zera no servidor e não volta c
   assert.equal(depois.state.xp, 0);
   assert.deepEqual([...depois.state.completedLessons], []);
   assert.deepEqual([...depois.state.badges], []);
+});
+
+// ── A sequência (🔥) igual em todo aparelho (12/dez/2026) ───────────────────
+test('servidor: aparelho atrasado não apaga a sequência; dia mais novo vale, empate fica com o maior', async () => {
+  banco.user_state.clear();
+  await chamar('POST', '/api/db', { type: 'state', payload: { xp: 100, streakDays: 3, lastPracticeDate: '2026-12-12' } });
+  // A aba velha do celular manda a sequência zerada e o dia antigo.
+  await chamar('POST', '/api/db', { type: 'state', payload: { xp: 100, streakDays: 0, lastPracticeDate: '2026-12-01' } });
+  assert.equal(salvo().streakDays, 3, 'a sequência não volta para 0');
+  assert.equal(salvo().lastPracticeDate, '2026-12-12');
+
+  // Mesmo dia, número menor: fica o maior.
+  await chamar('POST', '/api/db', { type: 'state', payload: { xp: 100, streakDays: 1, lastPracticeDate: '2026-12-12' } });
+  assert.equal(salvo().streakDays, 3);
+
+  // Dia de prática mais novo com 1: a sequência recomeçou de verdade.
+  await chamar('POST', '/api/db', { type: 'state', payload: { xp: 120, streakDays: 1, lastPracticeDate: '2026-12-20' } });
+  assert.equal(salvo().streakDays, 1);
+  assert.equal(salvo().lastPracticeDate, '2026-12-20');
+
+  // "Zerar progresso" explícito zera.
+  await chamar('POST', '/api/db', { type: 'state', reset: true, payload: { xp: 0, streakDays: 0, lastPracticeDate: '' } });
+  assert.equal(salvo().streakDays, 0);
+});
+
+test('store: o aparelho com a sequência certa reenvia ao servidor que ficou para trás', async () => {
+  // O computador tem 🔥 3 (praticou hoje); o servidor ficou com 0 de um aparelho atrasado.
+  const loja = new Map([
+    ['capySession', JSON.stringify(ANA)],
+    ['capyYaraState', JSON.stringify({ xp: 300, streakDays: 3, lastPracticeDate: '2026-11-13', lastQuestDate: '2026-11-13', streakSchema: 1 })],
+    ['capyPlanSyncedAt', String(Date.parse('2026-11-13T14:59:00Z'))],
+  ]);
+  const servidor = { estado: { xp: 300, streakDays: 0, lastPracticeDate: '2026-11-01' }, posts: [] };
+  const pc = abrirPagina({ loja, servidor, auth: { usuario: ANA } });
+  pc.init();
+  await esperar();
+  assert.ok(servidor.posts.length >= 1, 'o computador posta depois de ler o servidor atrasado');
+  assert.equal(servidor.estado.streakDays, 3);
+  assert.equal(servidor.estado.lastPracticeDate, '2026-11-13');
+
+  // O celular (aparelho novo) abre e vê 🔥 3.
+  const cel = abrirPagina({ loja: new Map([['capySession', JSON.stringify(ANA)]]), servidor, auth: { usuario: ANA } });
+  cel.init();
+  await esperar();
+  assert.equal(cel.state.streakDays, 3);
+});
+
+test('store: aba que volta a ficar visível lê o servidor de novo', async () => {
+  const loja = aparelhoDaAna();
+  const servidor = { estado: { xp: 700, completedLessons: ['a1', 'a2'] }, posts: [] };
+  const pagina = abrirPagina({ loja, servidor, auth: { usuario: ANA } });
+  pagina.init();
+  await esperar();
+  const antes = servidor.gets;
+  assert.equal(typeof servidor.ouvintes?.visibilitychange, 'function', 'a página escuta a volta da aba');
+  pagina._ultimoMerge = 0;           // passou mais de 1 minuto
+  servidor.ouvintes.visibilitychange();
+  await esperar();
+  assert.equal(servidor.gets, antes + 1);
+});
+
+// ── Os dias praticados (mini calendário da home, 12/dez/2026) ────────────────
+test('servidor: dias praticados não somem e o GET traz os dias da atividade_diaria', async () => {
+  banco.user_state.clear();
+  await chamar('POST', '/api/db', { type: 'state', payload: { xp: 100, diasPraticados: ['2025-01-08', '2025-01-10'] } });
+  await chamar('POST', '/api/db', { type: 'state', payload: { xp: 100, diasPraticados: [] } });
+  assert.deepEqual([...salvo().diasPraticados].sort(), ['2025-01-08', '2025-01-10'], 'aparelho atrasado não apaga os dias');
+
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const ontem = new Date(Date.parse(hoje + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
+  const anteontem = new Date(Date.parse(hoje + 'T12:00:00Z') - 2 * 86400000).toISOString().slice(0, 10);
+  banco.atividade = [
+    { user_id: 'acc-ana', dia: ontem, minis: 2, xp: 40 },
+    { user_id: 'acc-ana', dia: anteontem, minis: 0, xp: 0 },     // abriu e não praticou
+    { user_id: 'acc-bia', dia: hoje, minis: 1, xp: 10 },         // outra aluna
+  ];
+  const r = await chamar('GET', '/api/db?type=state');
+  assert.equal(r.status, 200);
+  assert.ok(r.json.diasPraticados.includes(ontem), 'o dia com prática vem da atividade_diaria');
+  assert.ok(!r.json.diasPraticados.includes(anteontem), 'dia sem prática não conta');
+  assert.ok(!r.json.diasPraticados.includes(hoje), 'dia de outra aluna não entra');
+  assert.ok(r.json.diasPraticados.includes('2025-01-08'));
+  banco.atividade = [];
+});
+
+test('store: praticar marca o dia, e os dias de dois aparelhos se juntam', async () => {
+  const loja = new Map([
+    ['capySession', JSON.stringify(ANA)],
+    ['capyYaraState', JSON.stringify({ xp: 100, streakDays: 2, lastPracticeDate: '2026-11-12', lastQuestDate: '2026-11-13', streakSchema: 1 })],
+    ['capyPlanSyncedAt', String(Date.parse('2026-11-13T14:59:00Z'))],
+  ]);
+  const servidor = { estado: { xp: 100, diasPraticados: ['2026-11-03', '2026-11-05'] }, posts: [] };
+  const Store = abrirPagina({ loja, servidor, auth: { usuario: ANA } });
+  Store.init();
+  await esperar();
+  const dias = [...Store.state.diasPraticados];
+  for (const d of ['2026-11-03', '2026-11-05', '2026-11-11', '2026-11-12']) assert.ok(dias.includes(d), `faltou ${d}`);
+  Store.addXP(10);                      // pratica hoje (13/11)
+  assert.ok(Store.state.diasPraticados.includes('2026-11-13'));
+  assert.ok(servidor.estado.diasPraticados.includes('2026-11-13'), 'o dia vai para o servidor');
 });

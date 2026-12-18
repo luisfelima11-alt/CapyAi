@@ -1166,6 +1166,7 @@
         // LISTENING (TTS) & SPEAKING (WEB SPEECH API)
         // ============================================================================
         function speakText(text, rate = 1.0) {
+          if (window.CapyVoz && text) { CapyVoz.falar(text, { rate }); return; }
             if (!('speechSynthesis' in window)) {
                 alert('Seu navegador não suporta síntese de voz.');
                 return;
@@ -1288,6 +1289,18 @@
             });
 
             const pct = Math.round((correctTotal / EXAM_QUESTIONS.length) * 100);
+            try {
+                const prev = JSON.parse(localStorage.getItem('capyGpstronicExamResult') || 'null');
+                const bestPct = prev ? Math.max(Number(prev.pct || 0), pct) : pct;
+                localStorage.setItem('capyGpstronicExamResult', JSON.stringify({
+                    score: correctTotal,
+                    total: EXAM_QUESTIONS.length,
+                    pct: bestPct,
+                    lastPct: pct,
+                    passed: bestPct >= 70,
+                    date: new Date().toISOString().slice(0, 10)
+                }));
+            } catch (e) {}
             const spentSec = (30 * 60) - Math.max(0, remainingSeconds);
             const spentM = Math.floor(spentSec / 60);
             const spentS = spentSec % 60;
@@ -1392,6 +1405,7 @@
             startExam();
         }
     </script>
+<script src="voz-capy.js?v=vc2"></script>
 </body>
 
 </html>

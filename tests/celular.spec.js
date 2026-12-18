@@ -62,12 +62,14 @@ test('lessons.html: a última opção do Quiz não fica embaixo da Yara', async 
 // "Minha conta" (plano e "Atualizar status da assinatura") só existia no menu
 // do avatar, que abre ao passar o mouse. No celular o toque no avatar leva
 // direto para os Ajustes: a página da conta não tinha caminho nenhum.
-test('celular: o menu "Mais" leva à Minha conta', async ({ page }) => {
+test('celular: o menu "Explorar" leva à Minha conta', async ({ page }) => {
   await entrar(page, '/classes.html');
-  await page.tap('nav.md\\:hidden >> text=Mais');
-  const link = page.locator('#more-sheet a[href="account.html"]');
+  await page.tap('nav.md\\:hidden >> text=Explorar');
+  await page.waitForURL(/\/explorar\.html$/);
+  const link = page.locator('.ex-conta a[href="account.html"]');
   await expect(link).toBeVisible();
-  await page.waitForTimeout(400);   // a folha sobe com animação
+  await link.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
   const tocavel = await link.evaluate(el => {
     const r = el.getBoundingClientRect();
     return r.bottom <= innerHeight && el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
@@ -142,19 +144,16 @@ for (const [aula, aba, botao, abrir] of [
 // Pavilhão de Jogos: o botão "voltar ao topo" (fixo, 64 px, canto de baixo)
 // ficava em cima do "Mais" do menu de baixo: o toque no "Mais" subia a página
 // em vez de abrir o menu.
-test('Pavilhão de Jogos: o "Mais" do menu de baixo abre no toque', async ({ page }) => {
+test('Pavilhão de Jogos: o "Explorar" do menu de baixo abre no toque', async ({ page }) => {
   await entrar(page, '/5_Game_Pavilion_Forest_Edition.html');
-  const mais = page.locator('nav.md\\:hidden button', { hasText: 'Mais' });
+  const mais = page.locator('nav.md\\:hidden button', { hasText: 'Explorar' });
   await expect(mais).toBeVisible();
   const centro = await mais.evaluate(el => {
     const r = el.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   });
   await page.touchscreen.tap(centro.x, centro.y);   // o dedo cai no meio do botão
-  await expect.poll(() => page.evaluate(() => {
-    const r = document.getElementById('more-sheet').getBoundingClientRect();
-    return r.top < innerHeight - 100;
-  })).toBe(true);
+  await page.waitForURL(/\/explorar\.html$/);
 });
 
 // Teste "como aluno no iPhone" (7/dez): a página do curso Agro rolava 1 px

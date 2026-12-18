@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html class="dark" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mímica em Inglês (Charades!) — Capy English</title>
+<meta name="description" content="Jogo de Mímica em inglês para equipes ou turma: 120 cartas em 6 baralhos (Kids, Ações, Esportes, Profissões, Emoções e Cenas), 3 níveis de pontos, guia de palavras com áudio, tela secreta anti-espião e placar ao vivo."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga2"/>
+<style>
+  body.theme-mimica {
+    --a-orb1: #f43f5e; --a-orb2: #f59e0b; --a-orb3: #a855f7;
+    --a-accent: #fb7185; --a-accent-2: #fbbf24;
+    --a-ring: rgba(251, 113, 133, 0.55); --a-glow: rgba(244, 63, 94, 0.38);
+  }
+  .pill-opt { transition: all 0.16s ease; }
+  .pill-opt.active {
+    background: linear-gradient(135deg, #f43f5e, #f59e0b);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(244, 63, 94, 0.38);
+  }
+  .pack-card { transition: all 0.18s ease; }
+  .pack-card.active {
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.28), rgba(245, 158, 11, 0.26));
+    border-color: #fbbf24;
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.28);
+  }
+  .vocab-card { transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease; }
+  .vocab-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(56, 189, 248, 0.6);
+    background: rgba(56, 189, 248, 0.12);
+  }
+  @keyframes cardPop {
+    from { transform: scale(0.92) translateY(8px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .card-pop { animation: cardPop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  @keyframes timerUrgent {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  .timer-urgent { animation: timerUrgent 0.45s ease-in-out infinite; color: #fb7185 !important; }
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
+<script src="analytics.js?v=ga1" defer></script>
+</head>
+<body class="arcade-page theme-mimica pb-16">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<!-- Sticky Arcade Glass Header -->
+<header class="sticky top-0 z-40 arcade-header">
+  <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button type="button" onclick="capyVoltar()" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold text-white">← Jogos</button>
+      <div class="flex items-center gap-2.5">
+        <div class="arcade-logo-sm"><img src="assets/img/games/mimica.jpg?v=g1" alt="Mímica em Inglês"/></div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black text-white leading-none">Mímica em Inglês</h1>
+          <p class="text-[11px] text-amber-200 font-semibold">Faça a mímica sem falar — o time adivinha em inglês!</p>
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <span id="round-pill" class="px-3 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/35 text-rose-200 font-black text-xs">Rodada 1</span>
+      <button type="button" onclick="openGuide()" class="px-3 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-xs font-extrabold text-sky-200">📚 Guia de Palavras</button>
+      <button id="btn-sound" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-white">🔊 Som ON</button>
+      <button type="button" onclick="openPodium()" class="px-3 py-1.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs">🏆 Pódio</button>
+      <button type="button" onclick="backToSetup()" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-bold text-slate-300">⚙️ Configurar</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 pt-6 flex flex-col gap-6">
+
+  <!-- SETUP PANEL -->
+  <section id="setup-panel" class="glass-card rounded-3xl p-5 sm:p-7 flex flex-col gap-6">
+    <div class="arcade-hero">
+      <div class="arcade-logo-hero"><img src="assets/img/games/mimica.jpg?v=g1" alt="Mímica em Inglês"/></div>
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/35">2 a 4 Equipes</span>
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/35">120 Cartas · 6 Baralhos</span>
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-sky-400/20 text-sky-200 border border-sky-300/35">Kids &amp; Adultos</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-black text-white leading-tight">Sem Falar Nada — Atue e <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-rose-300 to-fuchsia-300">Adivinhe em Inglês!</span></h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">O mímico olha a carta em segredo, solta o relógio e representa usando gestos enquanto o time grita os palpites em inglês!</p>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- Teams -->
+      <div class="flex flex-col gap-3">
+        <h2 class="text-sm font-black uppercase tracking-wider text-rose-300">1. Equipes (2 a 4 times)</h2>
+        <div id="teams-setup-list" class="flex flex-col gap-2"></div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="addTeam()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold text-amber-200">+ Adicionar Equipe</button>
+          <button type="button" onclick="openGuide()" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-xs font-extrabold text-sky-100">📖 Revisar 120 Palavras</button>
+        </div>
+      </div>
+
+      <!-- Difficulty & Timer -->
+      <div class="flex flex-col gap-4">
+        <div>
+          <span class="text-xs font-black uppercase tracking-wider text-amber-300 block mb-2">2. Nível das Cartas</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-diff="all" onclick="setDiff('all')" class="diff-btn pill-opt active px-3.5 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">🌟 Misturar Tudo</button>
+            <button type="button" data-diff="1" onclick="setDiff('1')" class="diff-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">🌱 Fácil (10 pts)</button>
+            <button type="button" data-diff="2" onclick="setDiff('2')" class="diff-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">🔥 Médio (15 pts)</button>
+            <button type="button" data-diff="3" onclick="setDiff('3')" class="diff-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">⚡ Desafio (20 pts)</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="text-xs font-black uppercase tracking-wider text-sky-300 block mb-2">3. Tempo por Turno</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-sec="45" onclick="setTurnSec(45)" class="sec-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">⚡ 45s</button>
+            <button type="button" data-sec="60" onclick="setTurnSec(60)" class="sec-btn pill-opt active px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">⏱️ 60s</button>
+            <button type="button" data-sec="90" onclick="setTurnSec(90)" class="sec-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">⏳ 90s</button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 text-xs text-slate-300 leading-relaxed">
+          <strong>Regras de ouro:</strong> 🤐 Proibido falar ou fazer sons de palavras! Vale usar gestos, expressões faciais e indicar o número de palavras com os dedos. O time precisa acertar <strong>em inglês</strong>!
+        </div>
+      </div>
+    </div>
+
+    <!-- Deck Picker -->
+    <div>
+      <span class="text-xs font-black uppercase tracking-wider text-emerald-300 block mb-2.5">4. Escolha o Baralho</span>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+        <button type="button" data-pack="all" onclick="setPack('all')" class="pack-card active rounded-2xl bg-white/5 border border-white/15 p-3.5 text-left">
+          <div class="text-2xl mb-1">🌟</div>
+          <p class="font-black text-xs sm:text-sm text-white">Todos os Temas</p>
+          <p class="text-[11px] text-slate-300">120 cartas variadas</p>
+        </button>
+        <button type="button" data-pack="kids" onclick="setPack('kids')" class="pack-card rounded-2xl bg-white/5 border border-white/15 p-3.5 text-left">
+          <div class="text-2xl mb-1">🎈</div>
+          <p class="font-black text-xs sm:text-sm text-white">Kids &amp; Animais</p>
+          <p class="text-[11px] text-slate-300">25 cartas fáceis</p>
+        </button>
+        <button type="button" data-pack="actions" onclick="setPack('actions')" class="pack-card rounded-2xl bg-white/5 border border-white/15 p-3.5 text-left">
+          <div class="text-2xl mb-1">🏃</div>
+          <p class="font-black text-xs sm:text-sm text-white">Ações do Dia a Dia</p>
+          <p class="text-[11px] text-slate-300">25 rotinas divertidas</p>
+        </button>
+        <button type="button" data-pack="sports" onclick="setPack('sports')" class="pack-card rounded-2xl bg-white/5 border border-white/15 p-3.5 text-left">
+          <div class="text-2xl mb-1">⚽</div>
+          <p class="font-black text-xs sm:text-sm text-white">Esportes &amp; Hobbies</p>
+          <p class="text-[11px] text-slate-300">20 esportes &amp; artes</p>
+        </button>
+        <button type="button" data-pack="jobs" onclick="setPack('jobs')" class="pack-card rounded-2xl bg-white/5 border border-white/15 p-3.5 text-left">
+          <div class="text-2xl mb-1">👩‍🍳</div>
+          <p class="font-black text-xs sm:text-sm text-white">Profissões</p>
+          <p class="text-[11px] text-slate-300">20 personagens reais</p>
+        </button>
+        <button type="button" data-pack="emotions" onclick="setPack('emotions')" class="pack-card rounded-2xl bg-white/5 border border-white/15 p-3.5 text-left">
+          <div class="text-2xl mb-1">😱</div>
+          <p class="font-black text-xs sm:text-sm text-white">Emoções &amp; Cenas</p>
+          <p class="text-[11px] text-slate-300">15 situações hilárias</p>
+        </button>
+        <button type="button" data-pack="movies" onclick="setPack('movies')" class="pack-card rounded-2xl bg-white/5 border border-white/15 p-3.5 text-left">
+          <div class="text-2xl mb-1">🎬</div>
+          <p class="font-black text-xs sm:text-sm text-white">Fantasias &amp; Objetos</p>
+          <p class="text-[11px] text-slate-300">15 desafios criativos</p>
+        </button>
+      </div>
+    </div>
+
+    <button type="button" onclick="startMatch()" class="arcade-cta w-full py-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-amber-500 text-white font-black text-base sm:text-lg">
+      🎭 Começar Jogo de Mímica!
+    </button>
+  </section>
+
+  <!-- VOCABULARY GUIDE PANEL -->
+  <section id="guide-panel" class="hidden glass-card rounded-3xl p-5 sm:p-7 flex flex-col gap-5">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+      <div>
+        <span class="text-[11px] font-black uppercase tracking-widest text-sky-300">📚 Revisão Antes de Jogar</span>
+        <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">Guia das 120 Mímicas em Inglês</h2>
+        <p class="text-xs text-slate-300 mt-0.5">Clique em qualquer cartão para ouvir a pronúncia em inglês com a turma antes da partida!</p>
+      </div>
+      <button type="button" onclick="closeGuide()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-black text-white">← Voltar</button>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div id="guide-tabs" class="flex flex-wrap gap-1.5">
+        <button type="button" data-gpack="kids" onclick="setGuidePack('kids')" class="gpack-btn pill-opt active px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">🎈 Kids (25)</button>
+        <button type="button" data-gpack="actions" onclick="setGuidePack('actions')" class="gpack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">🏃 Ações (25)</button>
+        <button type="button" data-gpack="sports" onclick="setGuidePack('sports')" class="gpack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">⚽ Esportes (20)</button>
+        <button type="button" data-gpack="jobs" onclick="setGuidePack('jobs')" class="gpack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">👩‍🍳 Profissões (20)</button>
+        <button type="button" data-gpack="emotions" onclick="setGuidePack('emotions')" class="gpack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">😱 Emoções (15)</button>
+        <button type="button" data-gpack="movies" onclick="setGuidePack('movies')" class="gpack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">🎬 Fantasias (15)</button>
+      </div>
+      <input id="guide-search" type="text" oninput="renderGuideGrid()" placeholder="🔎 Buscar palavra..."
+             class="w-full sm:w-56 rounded-xl bg-slate-950/60 border border-white/15 px-3.5 py-2 text-xs text-white placeholder-slate-400 focus:border-sky-400 focus:ring-0"/>
+    </div>
+
+    <div id="guide-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-[470px] overflow-y-auto pr-1"></div>
+  </section>
+
+  <!-- ARENA PANEL -->
+  <section id="arena-panel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Main Stage (8 cols) -->
+    <div class="lg:col-span-8 glass-card rounded-3xl p-5 sm:p-7 flex flex-col items-center gap-5">
+      <div class="w-full flex flex-wrap items-center justify-between gap-3">
+        <span id="active-team-pill" class="px-4 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-200 font-black text-sm">
+          🎭 Vez da Equipe 1
+        </span>
+        <div id="turn-timer" class="text-3xl sm:text-4xl font-black text-amber-300 tabular-nums">01:00</div>
+      </div>
+
+      <!-- STEP 1: PRIVACY HANDOFF -->
+      <div id="stage-handoff" class="w-full rounded-3xl bg-black/30 border border-white/15 p-7 sm:p-9 text-center flex flex-col items-center gap-4">
+        <div class="text-6xl select-none">🤫</div>
+        <h2 id="handoff-title" class="text-2xl sm:text-3xl font-black text-white">Passe para o Mímico!</h2>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-md">Garanta que ninguém da equipe esteja espiando a tela antes de ver a palavra secreta!</p>
+        <button type="button" onclick="peekSecretCard()" class="arcade-cta mt-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-slate-950 font-black text-base sm:text-lg">
+          👀 Ver Minha Mímica Secreta
+        </button>
+      </div>
+
+      <!-- STEP 2: MIME SEES SECRET CARD BEFORE STARTING TIMER -->
+      <div id="stage-preview" class="hidden w-full flex flex-col items-center gap-4">
+        <div class="card-pop w-full max-w-md rounded-3xl overflow-hidden border-2 border-amber-400/55 bg-[#081634] shadow-2xl">
+          <div class="bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500 p-5 text-center">
+            <div class="flex items-center justify-center gap-2">
+              <span id="prev-pack" class="text-[10px] font-black uppercase tracking-widest bg-black/25 px-2.5 py-0.5 rounded-full text-white"></span>
+              <span id="prev-pts" class="text-[10px] font-black uppercase tracking-widest bg-amber-300 text-slate-950 px-2.5 py-0.5 rounded-full"></span>
+            </div>
+            <div id="prev-emoji" class="text-6xl my-3 select-none">🐘</div>
+            <h2 id="prev-en" class="text-2xl sm:text-3xl font-black text-white tracking-tight"></h2>
+            <p id="prev-pt" class="text-sm font-bold text-amber-100 mt-1"></p>
+            <div class="mt-3 flex justify-center gap-2">
+              <button type="button" onclick="speakActiveCard()" class="text-[11px] font-extrabold bg-black/25 hover:bg-black/40 text-white px-3 py-1 rounded-full">🔊 Ouvir pronúncia</button>
+              <button type="button" onclick="swapBeforeStart()" class="text-[11px] font-extrabold bg-black/25 hover:bg-black/40 text-white px-3 py-1 rounded-full">🎲 Trocar carta</button>
+            </div>
+          </div>
+          <div class="p-4 text-center text-xs text-slate-300">
+            <strong class="text-amber-300">Dica de atuação:</strong> <span id="prev-words-count"></span>. Ao clicar abaixo, a tela esconde a palavra e o tempo começa!
+          </div>
+        </div>
+
+        <button type="button" onclick="startActingTimer()" class="arcade-cta w-full max-w-md py-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-base sm:text-lg">
+          🎬 Esconder Carta &amp; Soltar o Relógio!
+        </button>
+      </div>
+
+      <!-- STEP 3: ACTING LIVE (SHIELDED SO TEAM CAN'T PEEK) -->
+      <div id="stage-acting" class="hidden w-full flex flex-col items-center gap-5">
+        <div id="acting-shield" class="w-full max-w-md rounded-3xl bg-gradient-to-br from-rose-950/70 via-slate-900/80 to-amber-950/60 border-2 border-rose-400/50 p-6 sm:p-7 text-center flex flex-col items-center gap-3 shadow-2xl">
+          <span id="act-pts-badge" class="text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full bg-amber-400 text-slate-950">+10 pts</span>
+          <div class="text-6xl select-none">🎭</div>
+          <h3 class="text-2xl font-black text-white">Mímica em Andamento!</h3>
+          <p id="act-hint-words" class="text-xs sm:text-sm font-bold text-amber-200"></p>
+          <button type="button" id="btn-peek-toggle" onclick="togglePeekDuringAct()" class="mt-1 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold text-slate-200">
+            👁️ Espiar carta (só o mímico)
+          </button>
+          <div id="act-peek-box" class="hidden w-full rounded-2xl bg-slate-950/85 border border-amber-400/45 p-3 mt-1">
+            <p id="act-peek-en" class="text-lg font-black text-amber-300"></p>
+            <p id="act-peek-pt" class="text-xs font-bold text-slate-300"></p>
+          </div>
+        </div>
+
+        <div class="w-full max-w-md grid grid-cols-2 gap-3">
+          <button type="button" onclick="resolveCard(false)" class="py-4 px-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 font-black text-sm sm:text-base transition active:scale-95">
+            ⏭️ Pular Carta
+          </button>
+          <button type="button" onclick="resolveCard(true)" class="arcade-cta py-4 px-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-sm sm:text-base">
+            ✅ Acertaram!
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 4: TURN SUMMARY & AUDIO REVIEW -->
+      <div id="stage-summary" class="hidden w-full flex flex-col gap-4">
+        <div class="rounded-2xl bg-emerald-500/15 border border-emerald-400/40 p-5 text-center">
+          <p class="text-xs font-black uppercase tracking-widest text-emerald-300">Fim do Turno!</p>
+          <h3 id="sum-title" class="text-2xl font-black text-white mt-1"></h3>
+          <p id="sum-sub" class="text-xs sm:text-sm text-slate-200 mt-1"></p>
+        </div>
+        <div class="flex flex-col gap-2">
+          <p class="text-xs font-black uppercase tracking-wider text-sky-300">🔊 Revise as mímicas deste turno em voz alta:</p>
+          <div id="sum-cards-list" class="grid sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+        <button type="button" onclick="nextTeamTurn()" class="arcade-cta w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-slate-950 font-black text-base">
+          🎯 Próxima Equipe →
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Scoreboard (4 cols) -->
+    <aside class="lg:col-span-4 glass-card rounded-3xl p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-white">🏆 Placar das Equipes</h3>
+        <span id="cards-left-pill" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200">120 cartas</span>
+      </div>
+      <div id="scoreboard-list" class="flex flex-col gap-2.5"></div>
+      <div class="pt-3 border-t border-white/10 text-[11px] text-slate-300 leading-relaxed">
+        <strong>Pontuação:</strong> 🌱 Fácil = <strong>+10 pts</strong> · 🔥 Médio = <strong>+15 pts</strong> · ⚡ Desafio = <strong>+20 pts</strong>. Quando o time acerta, nova carta já entra no mesmo turno!
+      </div>
+    </aside>
+
+  </section>
+
+  <!-- PODIUM MODAL -->
+  <div id="podium-modal" class="hidden fixed inset-0 z-[120] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[#081634] border-2 border-amber-400/55 rounded-[2rem] w-full max-w-md p-7 text-center shadow-2xl flex flex-col gap-4">
+      <div class="text-6xl">🏆</div>
+      <p class="text-xs font-black uppercase tracking-widest text-amber-300">Pódio da Mímica!</p>
+      <h2 id="podium-winner" class="text-2xl sm:text-3xl font-black text-white"></h2>
+      <div id="podium-ranking" class="flex flex-col gap-2 text-left"></div>
+      <div class="flex justify-center gap-3 pt-2">
+        <button type="button" onclick="closePodium()" class="px-5 py-2.5 rounded-full bg-white/10 border border-white/15 font-extrabold text-sm text-white">Continuar</button>
+        <button type="button" onclick="closePodium(); startMatch();" class="px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 font-black text-sm">🔄 Nova Partida</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
+<script src="streak-overlay.js?v=land1"></script>
+<script src="components.js?v=seg9"></script>
+<script src="celebration.js?v=cel3"></script>
+<script>
+const PACK_LABELS = {
+  kids: '🎈 Kids & Animais',
+  actions: '🏃 Ações do Dia a Dia',
+  sports: '⚽ Esportes & Hobbies',
+  jobs: '👩‍🍳 Profissões',
+  emotions: '😱 Emoções & Cenas',
+  movies: '🎬 Fantasias & Objetos'
+};
+
+// 120 curated charades cards (d: 1=Easy 10pts, 2=Medium 15pts, 3=Challenge 20pts)
+const CARDS = [
+  // KIDS & ANIMALS (25)
+  { id:'m001', p:'kids', d:1, e:'🐘', en:'Elephant', pt:'Elefante' },
+  { id:'m002', p:'kids', d:1, e:'🐧', en:'Penguin', pt:'Pinguim' },
+  { id:'m003', p:'kids', d:1, e:'🐸', en:'Frog', pt:'Sapo' },
+  { id:'m004', p:'kids', d:1, e:'🐒', en:'Monkey', pt:'Macaco' },
+  { id:'m005', p:'kids', d:1, e:'🦁', en:'Lion', pt:'Leão' },
+  { id:'m006', p:'kids', d:1, e:'🦘', en:'Kangaroo', pt:'Canguru' },
+  { id:'m007', p:'kids', d:1, e:'🐍', en:'Snake', pt:'Cobra' },
+  { id:'m008', p:'kids', d:1, e:'🐔', en:'Chicken', pt:'Galinha' },
+  { id:'m009', p:'kids', d:1, e:'🦋', en:'Butterfly', pt:'Borboleta' },
+  { id:'m010', p:'kids', d:1, e:'🦈', en:'Shark', pt:'Tubarão' },
+  { id:'m011', p:'kids', d:1, e:'🐢', en:'Turtle', pt:'Tartaruga' },
+  { id:'m012', p:'kids', d:1, e:'🐶', en:'Dog', pt:'Cachorro' },
+  { id:'m013', p:'kids', d:1, e:'🐱', en:'Cat', pt:'Gato' },
+  { id:'m014', p:'kids', d:1, e:'🦒', en:'Giraffe', pt:'Girafa' },
+  { id:'m015', p:'kids', d:1, e:'😴', en:'Sleep', pt:'Dormir' },
+  { id:'m016', p:'kids', d:1, e:'🏊', en:'Swim', pt:'Nadar' },
+  { id:'m017', p:'kids', d:1, e:'💃', en:'Dance', pt:'Dançar' },
+  { id:'m018', p:'kids', d:1, e:'🏃', en:'Run', pt:'Correr' },
+  { id:'m019', p:'kids', d:2, e:'🦷', en:'Brush your teeth', pt:'Escovar os dentes' },
+  { id:'m020', p:'kids', d:2, e:'🍦', en:'Eat ice cream', pt:'Tomar sorvete' },
+  { id:'m021', p:'kids', d:2, e:'🚲', en:'Ride a bike', pt:'Andar de bicicleta' },
+  { id:'m022', p:'kids', d:2, e:'🪁', en:'Fly a kite', pt:'Empinar pipa' },
+  { id:'m023', p:'kids', d:2, e:'⚽', en:'Play soccer', pt:'Jogar futebol' },
+  { id:'m024', p:'kids', d:2, e:'🪢', en:'Jump rope', pt:'Pular corda' },
+  { id:'m025', p:'kids', d:2, e:'🎂', en:'Blow out candles', pt:'Assoprar velas de bolo' },
+
+  // DAILY ACTIONS (25)
+  { id:'m026', p:'actions', d:1, e:'☕', en:'Drink coffee', pt:'Beber café' },
+  { id:'m027', p:'actions', d:1, e:'🚗', en:'Drive a car', pt:'Dirigir um carro' },
+  { id:'m028', p:'actions', d:1, e:'📱', en:'Take a selfie', pt:'Tirar uma selfie' },
+  { id:'m029', p:'actions', d:1, e:'🚿', en:'Take a shower', pt:'Tomar banho' },
+  { id:'m030', p:'actions', d:1, e:'🍳', en:'Fry an egg', pt:'Fritar um ovo' },
+  { id:'m031', p:'actions', d:1, e:'🧹', en:'Sweep the floor', pt:'Varrer o chão' },
+  { id:'m032', p:'actions', d:1, e:'📖', en:'Read a book', pt:'Ler um livro' },
+  { id:'m033', p:'actions', d:1, e:'✍️', en:'Write a letter', pt:'Escrever uma carta' },
+  { id:'m034', p:'actions', d:2, e:'🍽️', en:'Wash the dishes', pt:'Lavar a louça' },
+  { id:'m035', p:'actions', d:2, e:'🐕', en:'Walk the dog', pt:'Passear com o cachorro' },
+  { id:'m036', p:'actions', d:2, e:'🎁', en:'Open a present', pt:'Abrir um presente' },
+  { id:'m037', p:'actions', d:2, e:'👕', en:'Iron clothes', pt:'Passar roupa' },
+  { id:'m038', p:'actions', d:2, e:'🍕', en:'Eat hot pizza', pt:'Comer pizza quente' },
+  { id:'m039', p:'actions', d:2, e:'✂️', en:'Cut your hair', pt:'Cortar o cabelo' },
+  { id:'m040', p:'actions', d:2, e:'🧳', en:'Pack a suitcase', pt:'Arrumar a mala' },
+  { id:'m041', p:'actions', d:2, e:'🪴', en:'Water the plants', pt:'Regar as plantas' },
+  { id:'m042', p:'actions', d:2, e:'🛒', en:'Push a shopping cart', pt:'Empurrar carrinho de mercado' },
+  { id:'m043', p:'actions', d:2, e:'👟', en:'Tie your shoes', pt:'Amarrar os sapatos' },
+  { id:'m044', p:'actions', d:2, e:'📞', en:'Answer the phone', pt:'Atender o telefone' },
+  { id:'m045', p:'actions', d:3, e:'⏰', en:'Wake up late for work', pt:'Acordar atrasado pro trabalho' },
+  { id:'m046', p:'actions', d:3, e:'🚌', en:'Run to catch the bus', pt:'Correr para pegar o ônibus' },
+  { id:'m047', p:'actions', d:3, e:'🔑', en:'Look for lost keys', pt:'Procurar chaves perdidas' },
+  { id:'m048', p:'actions', d:3, e:'🦟', en:'Try to catch a mosquito', pt:'Tentar pegar um mosquito' },
+  { id:'m049', p:'actions', d:3, e:'🔌', en:'Phone battery died', pt:'A bateria do celular acabou' },
+  { id:'m050', p:'actions', d:3, e:'🌧️', en:'Walk in heavy rain', pt:'Andar na chuva forte' },
+
+  // SPORTS & HOBBIES (20)
+  { id:'m051', p:'sports', d:1, e:'🏀', en:'Basketball', pt:'Basquete' },
+  { id:'m052', p:'sports', d:1, e:'🎾', en:'Tennis', pt:'Tênis' },
+  { id:'m053', p:'sports', d:1, e:'🥊', en:'Boxing', pt:'Boxe' },
+  { id:'m054', p:'sports', d:1, e:'🎸', en:'Play guitar', pt:'Tocar guitarra / violão' },
+  { id:'m055', p:'sports', d:1, e:'🎹', en:'Play piano', pt:'Tocar piano' },
+  { id:'m056', p:'sports', d:1, e:'🥁', en:'Play drums', pt:'Tocar bateria' },
+  { id:'m057', p:'sports', d:1, e:'🎣', en:'Fishing', pt:'Pescar' },
+  { id:'m058', p:'sports', d:2, e:'🏄', en:'Surfing', pt:'Surfe' },
+  { id:'m059', p:'sports', d:2, e:'🎳', en:'Bowling', pt:'Boliche' },
+  { id:'m060', p:'sports', d:2, e:'🏹', en:'Archery', pt:'Arco e flecha' },
+  { id:'m061', p:'sports', d:2, e:'🛹', en:'Skateboarding', pt:'Andar de skate' },
+  { id:'m062', p:'sports', d:2, e:'⛳', en:'Play golf', pt:'Jogar golfe' },
+  { id:'m063', p:'sports', d:2, e:'🧘', en:'Do yoga', pt:'Fazer ioga' },
+  { id:'m064', p:'sports', d:2, e:'🏋️', en:'Lift weights', pt:'Fazer musculação' },
+  { id:'m065', p:'sports', d:2, e:'🏐', en:'Volleyball', pt:'Vôlei' },
+  { id:'m066', p:'sports', d:2, e:'🎨', en:'Paint a picture', pt:'Pintar um quadro' },
+  { id:'m067', p:'sports', d:2, e:'🩰', en:'Ballet', pt:'Balé' },
+  { id:'m068', p:'sports', d:3, e:'🧗', en:'Climb a mountain', pt:'Escalar uma montanha' },
+  { id:'m069', p:'sports', d:3, e:'⛷️', en:'Ski down a hill', pt:'Esquiar descendo a montanha' },
+  { id:'m070', p:'sports', d:3, e:'🎻', en:'Play the violin', pt:'Tocar violino' },
+
+  // JOBS (20)
+  { id:'m071', p:'jobs', d:1, e:'👨‍🍳', en:'Chef', pt:'Chef de cozinha' },
+  { id:'m072', p:'jobs', d:1, e:'👩‍🏫', en:'Teacher', pt:'Professor(a)' },
+  { id:'m073', p:'jobs', d:1, e:'👮', en:'Police officer', pt:'Policial' },
+  { id:'m074', p:'jobs', d:1, e:'🩺', en:'Doctor', pt:'Médico(a)' },
+  { id:'m075', p:'jobs', d:1, e:'📸', en:'Photographer', pt:'Fotógrafo(a)' },
+  { id:'m076', p:'jobs', d:1, e:'🎤', en:'Singer', pt:'Cantor(a)' },
+  { id:'m077', p:'jobs', d:2, e:'🚒', en:'Firefighter', pt:'Bombeiro(a)' },
+  { id:'m078', p:'jobs', d:2, e:'🦷', en:'Dentist', pt:'Dentista' },
+  { id:'m079', p:'jobs', d:2, e:'✈️', en:'Pilot', pt:'Piloto de avião' },
+  { id:'m080', p:'jobs', d:2, e:'🍽️', en:'Waiter', pt:'Garçom' },
+  { id:'m081', p:'jobs', d:2, e:'🎧', en:'DJ', pt:'DJ' },
+  { id:'m082', p:'jobs', d:2, e:'🪄', en:'Magician', pt:'Mágico' },
+  { id:'m083', p:'jobs', d:2, e:'🔧', en:'Mechanic', pt:'Mecânico(a)' },
+  { id:'m084', p:'jobs', d:2, e:'🚜', en:'Farmer', pt:'Fazendeiro(a)' },
+  { id:'m085', p:'jobs', d:2, e:'💈', en:'Barber', pt:'Barbeiro / Cabeleireiro' },
+  { id:'m086', p:'jobs', d:2, e:'⚽', en:'Referee', pt:'Juiz de futebol' },
+  { id:'m087', p:'jobs', d:3, e:'👨‍🚀', en:'Astronaut', pt:'Astronauta' },
+  { id:'m088', p:'jobs', d:3, e:'🕵️', en:'Detective', pt:'Detetive' },
+  { id:'m089', p:'jobs', d:3, e:'🔬', en:'Scientist', pt:'Cientista' },
+  { id:'m090', p:'jobs', d:3, e:'🎻', en:'Orchestra conductor', pt:'Maestro de orquestra' },
+
+  // EMOTIONS & FUNNY SITUATIONS (15)
+  { id:'m091', p:'emotions', d:1, e:'🥶', en:'Freezing cold', pt:'Morrendo de frio' },
+  { id:'m092', p:'emotions', d:1, e:'🥵', en:'Very hot', pt:'Com muito calor' },
+  { id:'m093', p:'emotions', d:1, e:'😴', en:'Very sleepy', pt:'Com muito sono' },
+  { id:'m094', p:'emotions', d:1, e:'😡', en:'Angry', pt:'Bravo / Com raiva' },
+  { id:'m095', p:'emotions', d:1, e:'😱', en:'Scared', pt:'Assustado(a)' },
+  { id:'m096', p:'emotions', d:2, e:'🍋', en:'Eating something sour', pt:'Comendo algo muito azedo' },
+  { id:'m097', p:'emotions', d:2, e:'🌶️', en:'Eating spicy food', pt:'Comendo algo muito apimentado' },
+  { id:'m098', p:'emotions', d:2, e:'🕷️', en:'Seeing a giant spider', pt:'Vendo uma aranha gigante' },
+  { id:'m099', p:'emotions', d:2, e:'🤧', en:'About to sneeze', pt:'Quase espirrando' },
+  { id:'m100', p:'emotions', d:2, e:'🤫', en:'Trying to stay quiet', pt:'Tentando ficar em silêncio' },
+  { id:'m101', p:'emotions', d:3, e:'🤑', en:'Winning the lottery', pt:'Ganhando na loteria' },
+  { id:'m102', p:'emotions', d:3, e:'🦶', en:'Stepping on a Lego', pt:'Pisando em uma peça de Lego' },
+  { id:'m103', p:'emotions', d:3, e:'🤢', en:'Smelling something bad', pt:'Sentindo um cheiro ruim' },
+  { id:'m104', p:'emotions', d:3, e:'✈️', en:'Lost at the airport', pt:'Perdido no aeroporto' },
+  { id:'m105', p:'emotions', d:3, e:'🎁', en:'Opening a surprise gift', pt:'Abrindo um presente surpresa' },
+
+  // MOVIES, FANTASY & OBJECTS (15)
+  { id:'m106', p:'movies', d:1, e:'🤖', en:'Robot', pt:'Robô' },
+  { id:'m107', p:'movies', d:1, e:'🧟', en:'Zombie', pt:'Zumbi' },
+  { id:'m108', p:'movies', d:1, e:'🦸', en:'Superhero', pt:'Super-herói' },
+  { id:'m109', p:'movies', d:1, e:'🏴‍☠️', en:'Pirate', pt:'Pirata' },
+  { id:'m110', p:'movies', d:1, e:'🦖', en:'Dinosaur', pt:'Dinossauro' },
+  { id:'m111', p:'movies', d:1, e:'☂️', en:'Umbrella', pt:'Guarda-chuva' },
+  { id:'m112', p:'movies', d:2, e:'🧙', en:'Wizard', pt:'Mago / Bruxo' },
+  { id:'m113', p:'movies', d:2, e:'👻', en:'Ghost', pt:'Fantasma' },
+  { id:'m114', p:'movies', d:2, e:'🧛', en:'Vampire', pt:'Vampiro' },
+  { id:'m115', p:'movies', d:2, e:'🎢', en:'Roller coaster', pt:'Montanha-russa' },
+  { id:'m116', p:'movies', d:2, e:'🧹', en:'Vacuum cleaner', pt:'Aspirador de pó' },
+  { id:'m117', p:'movies', d:2, e:'🎸', en:'Rock star', pt:'Astro do rock' },
+  { id:'m118', p:'movies', d:3, e:'🌕', en:'Walking on the moon', pt:'Caminhando na lua' },
+  { id:'m119', p:'movies', d:3, e:'🥷', en:'Ninja in a mission', pt:'Ninja em uma missão' },
+  { id:'m120', p:'movies', d:3, e:'🎬', en:'Directing a movie', pt:'Dirigindo um filme' }
+];
+
+const TEAM_ICONS = ['🔥','⚡','🌟','🦊'];
+
+let teams = [
+  { id: 't1', name: 'Equipe 1', icon: '🔥', score: 0, hits: 0 },
+  { id: 't2', name: 'Equipe 2', icon: '⚡', score: 0, hits: 0 }
+];
+let selectedPack = 'all';
+let selectedDiff = 'all';
+let turnSeconds = 60;
+let soundOn = true;
+
+let roundNum = 1;
+let activeTeamIdx = 0;
+let usedCards = new Set();
+let currentCard = null;
+let turnLog = [];
+let turnTimeLeft = 60;
+let turnInterval = null;
+let audioCtx = null;
+let matchActive = false;
+let lastPanelBeforeGuide = 'setup';
+let guidePack = 'kids';
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+function cardPoints(c) { return c.d === 3 ? 20 : c.d === 2 ? 15 : 10; }
+function cardDiffLabel(c) { return c.d === 3 ? '⚡ Desafio · 20 pts' : c.d === 2 ? '🔥 Médio · 15 pts' : '🌱 Fácil · 10 pts'; }
+
+// ── Sound & TTS ──────────────────────────────────────────────────────────────
+function getAudio() {
+  if (!soundOn) return null;
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function playTone(freq, dur, type = 'sine', vol = 0.16) {
+  const ctx = getAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(now); o.stop(now + dur + 0.02);
+  } catch (_) {}
+}
+function playSuccess() { playTone(587, 0.11, 'triangle', 0.2); setTimeout(() => playTone(880, 0.18, 'triangle', 0.22), 95); }
+function playSkip() { playTone(320, 0.12, 'sine', 0.12); }
+function playTick() { playTone(760, 0.05, 'triangle', 0.16); }
+function playBuzzer() { playTone(165, 0.45, 'sawtooth', 0.22); }
+
+function speakEn(text) {
+  if (!text) return;
+  if (window.CapyTTS && typeof window.CapyTTS.speak === 'function') {
+    window.CapyTTS.speak(text, 'en');
+  } else if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('btn-sound').textContent = soundOn ? '🔊 Som ON' : '🔇 Som OFF';
+}
+
+// ── Setup UI ─────────────────────────────────────────────────────────────────
+function renderTeamsSetup() {
+  document.getElementById('teams-setup-list').innerHTML = teams.map((t, i) => `
+    <div class="flex items-center gap-2 bg-slate-950/50 border border-white/15 rounded-2xl px-3 py-2">
+      <span class="text-xl">${t.icon}</span>
+      <input type="text" maxlength="20" value="${esc(t.name)}" oninput="teams[${i}].name = this.value || 'Equipe ${i+1}'"
+             class="flex-1 bg-transparent border-0 p-0 text-sm font-extrabold text-white focus:ring-0"/>
+      ${teams.length > 2 ? `<button type="button" onclick="removeTeam(${i})" class="text-slate-400 hover:text-rose-300 text-xs px-1">✕</button>` : ''}
+    </div>
+  `).join('');
+}
+
+function addTeam() {
+  if (teams.length >= 4) return;
+  const idx = teams.length;
+  teams.push({ id: 't' + Date.now(), name: `Equipe ${idx + 1}`, icon: TEAM_ICONS[idx % TEAM_ICONS.length], score: 0, hits: 0 });
+  renderTeamsSetup();
+}
+function removeTeam(idx) {
+  if (teams.length <= 2) return;
+  teams.splice(idx, 1);
+  renderTeamsSetup();
+}
+function setPack(p) {
+  selectedPack = p;
+  document.querySelectorAll('.pack-card').forEach(b => b.classList.toggle('active', b.dataset.pack === p));
+}
+function setDiff(d) {
+  selectedDiff = d;
+  document.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b.dataset.diff === d));
+}
+function setTurnSec(s) {
+  turnSeconds = s;
+  document.querySelectorAll('.sec-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.sec) === s));
+}
+
+function showPanel(id) {
+  for (const pid of ['setup-panel', 'guide-panel', 'arena-panel']) {
+    document.getElementById(pid).classList.toggle('hidden', pid !== id);
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Vocabulary Guide ─────────────────────────────────────────────────────────
+function openGuide() {
+  clearInterval(turnInterval);
+  if (!document.getElementById('arena-panel').classList.contains('hidden')) lastPanelBeforeGuide = 'arena';
+  else if (!document.getElementById('setup-panel').classList.contains('hidden')) lastPanelBeforeGuide = 'setup';
+  if (selectedPack !== 'all') guidePack = selectedPack;
+  document.getElementById('guide-search').value = '';
+  document.querySelectorAll('.gpack-btn').forEach(b => b.classList.toggle('active', b.dataset.gpack === guidePack));
+  renderGuideGrid();
+  showPanel('guide-panel');
+}
+function closeGuide() {
+  showPanel(lastPanelBeforeGuide === 'arena' && matchActive ? 'arena-panel' : 'setup-panel');
+}
+function setGuidePack(p) {
+  guidePack = p;
+  document.querySelectorAll('.gpack-btn').forEach(b => b.classList.toggle('active', b.dataset.gpack === p));
+  renderGuideGrid();
+}
+function renderGuideGrid() {
+  const q = (document.getElementById('guide-search').value || '').trim().toLowerCase();
+  const list = CARDS.filter(c => (q ? (c.en.toLowerCase().includes(q) || c.pt.toLowerCase().includes(q)) : c.p === guidePack));
+  const el = document.getElementById('guide-grid');
+  if (!list.length) {
+    el.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400">Nenhuma carta encontrada.</div>`;
+    return;
+  }
+  el.innerHTML = list.map(c => `
+    <button type="button" onclick="speakEn(this.dataset.word)" data-word="${esc(c.en)}"
+            class="vocab-card text-left rounded-2xl bg-white/[0.06] border border-white/15 p-3 flex flex-col gap-1 cursor-pointer">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-2xl">${c.e}</span>
+        <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200">+${cardPoints(c)}</span>
+      </div>
+      <span class="text-sm font-black text-white leading-tight mt-0.5">${esc(c.en)}</span>
+      <span class="text-[11px] font-semibold text-amber-200/90 leading-snug">${esc(c.pt)}</span>
+      <span class="text-[10px] text-sky-300 font-bold mt-auto pt-1">🔊 Ouvir</span>
+    </button>
+  `).join('');
+}
+
+// ── Match Logic ──────────────────────────────────────────────────────────────
+function getPool() {
+  return CARDS.filter(c => (selectedPack === 'all' || c.p === selectedPack) && (selectedDiff === 'all' || String(c.d) === selectedDiff));
+}
+
+function drawCard() {
+  const pool = getPool();
+  let avail = pool.filter(c => !usedCards.has(c.id));
+  if (!avail.length) {
+    pool.forEach(c => usedCards.delete(c.id));
+    avail = [...pool];
+  }
+  currentCard = avail[Math.floor(Math.random() * avail.length)];
+  usedCards.add(currentCard.id);
+  updateCardsLeft();
+  return currentCard;
+}
+
+function updateCardsLeft() {
+  const pool = getPool();
+  const rem = pool.filter(c => !usedCards.has(c.id)).length;
+  document.getElementById('cards-left-pill').textContent = `${rem} / ${pool.length} cartas`;
+}
+
+function formatSec(s) {
+  const m = Math.floor(s / 60), r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+function renderScoreboard() {
+  document.getElementById('round-pill').textContent = `Rodada ${roundNum}`;
+  const t = teams[activeTeamIdx];
+  document.getElementById('active-team-pill').textContent = `${t.icon} Vez de ${t.name}`;
+  document.getElementById('scoreboard-list').innerHTML = teams.map((tm, idx) => `
+    <div class="rounded-2xl p-3.5 border flex items-center justify-between gap-2 transition ${
+      idx === activeTeamIdx ? 'bg-rose-500/20 border-rose-400 shadow-lg' : 'bg-white/5 border-white/10'
+    }">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="text-2xl">${tm.icon}</span>
+        <div class="min-w-0">
+          <p class="font-black text-sm text-white truncate">${esc(tm.name)} ${idx === activeTeamIdx ? '🎭' : ''}</p>
+          <p class="text-[11px] text-slate-300">${tm.hits} acerto${tm.hits === 1 ? '' : 's'}</p>
+        </div>
+      </div>
+      <span class="text-xl font-black text-amber-300 tabular-nums">${tm.score}</span>
+    </div>
+  `).join('');
+}
+
+function showStage(stageId) {
+  for (const s of ['stage-handoff', 'stage-preview', 'stage-acting', 'stage-summary']) {
+    document.getElementById(s).classList.toggle('hidden', s !== stageId);
+  }
+}
+
+function startMatch() {
+  clearInterval(turnInterval);
+  teams.forEach(t => { t.score = 0; t.hits = 0; });
+  roundNum = 1;
+  activeTeamIdx = 0;
+  usedCards.clear();
+  matchActive = true;
+  showPanel('arena-panel');
+  prepareTurnHandoff();
+}
+
+function backToSetup() {
+  clearInterval(turnInterval);
+  matchActive = false;
+  renderTeamsSetup();
+  showPanel('setup-panel');
+}
+
+function prepareTurnHandoff() {
+  clearInterval(turnInterval);
+  turnLog = [];
+  turnTimeLeft = turnSeconds;
+  const timerEl = document.getElementById('turn-timer');
+  timerEl.textContent = formatSec(turnTimeLeft);
+  timerEl.classList.remove('timer-urgent');
+
+  const t = teams[activeTeamIdx];
+  document.getElementById('handoff-title').textContent = `${t.icon} Passe para o mímico de ${t.name}!`;
+  renderScoreboard();
+  updateCardsLeft();
+  showStage('stage-handoff');
+}
+
+function populatePreviewCard() {
+  if (!currentCard) return;
+  const words = currentCard.en.trim().split(/\s+/).length;
+  document.getElementById('prev-pack').textContent = PACK_LABELS[currentCard.p] || 'Mímica';
+  document.getElementById('prev-pts').textContent = cardDiffLabel(currentCard);
+  document.getElementById('prev-emoji').textContent = currentCard.e;
+  document.getElementById('prev-en').textContent = currentCard.en;
+  document.getElementById('prev-pt').textContent = `🇧🇷 ${currentCard.pt}`;
+  document.getElementById('prev-words-count').textContent = words === 1 ? '1 palavra em inglês' : `${words} palavras em inglês`;
+}
+
+function peekSecretCard() {
+  drawCard();
+  populatePreviewCard();
+  showStage('stage-preview');
+}
+
+function swapBeforeStart() {
+  drawCard();
+  populatePreviewCard();
+}
+
+function speakActiveCard() {
+  if (currentCard) speakEn(currentCard.en);
+}
+
+function syncActingShield() {
+  if (!currentCard) return;
+  const words = currentCard.en.trim().split(/\s+/).length;
+  document.getElementById('act-pts-badge').textContent = cardDiffLabel(currentCard);
+  document.getElementById('act-hint-words').textContent = words === 1
+    ? 'Dica pública: 1 palavra em inglês'
+    : `Dica pública: ${words} palavras em inglês`;
+  document.getElementById('act-peek-en').textContent = `${currentCard.e} ${currentCard.en}`;
+  document.getElementById('act-peek-pt').textContent = `🇧🇷 ${currentCard.pt}`;
+  document.getElementById('act-peek-box').classList.add('hidden');
+  document.getElementById('btn-peek-toggle').textContent = '👁️ Espiar carta (só o mímico)';
+}
+
+function togglePeekDuringAct() {
+  const box = document.getElementById('act-peek-box');
+  const open = box.classList.toggle('hidden');
+  document.getElementById('btn-peek-toggle').textContent = open ? '👁️ Espiar carta (só o mímico)' : '🙈 Esconder carta';
+}
+
+function startActingTimer() {
+  syncActingShield();
+  showStage('stage-acting');
+
+  clearInterval(turnInterval);
+  const timerEl = document.getElementById('turn-timer');
+  timerEl.textContent = formatSec(turnTimeLeft);
+  timerEl.classList.remove('timer-urgent');
+
+  turnInterval = setInterval(() => {
+    turnTimeLeft--;
+    timerEl.textContent = formatSec(Math.max(0, turnTimeLeft));
+    if (turnTimeLeft <= 10 && turnTimeLeft > 0) {
+      timerEl.classList.add('timer-urgent');
+      playTick();
+    }
+    if (turnTimeLeft <= 0) {
+      clearInterval(turnInterval);
+      playBuzzer();
+      finishTurn();
+    }
+  }, 1000);
+}
+
+function resolveCard(hit) {
+  if (!currentCard) return;
+  const pts = hit ? cardPoints(currentCard) : 0;
+  turnLog.push({ card: currentCard, hit, pts });
+  if (hit) {
+    teams[activeTeamIdx].score += pts;
+    teams[activeTeamIdx].hits++;
+    playSuccess();
+  } else {
+    playSkip();
+  }
+  renderScoreboard();
+  // Immediately draw next card and show briefly to mime (timer stays running!)
+  drawCard();
+  syncActingShield();
+  // Open peek box briefly for 2.5s so mime sees the next word without losing momentum
+  const box = document.getElementById('act-peek-box');
+  box.classList.remove('hidden');
+  document.getElementById('btn-peek-toggle').textContent = '🙈 Esconder carta';
+}
+
+function finishTurn() {
+  clearInterval(turnInterval);
+  document.getElementById('turn-timer').classList.remove('timer-urgent');
+  if (currentCard && !turnLog.some(x => x.card.id === currentCard.id)) {
+    turnLog.push({ card: currentCard, hit: false, pts: 0 });
+  }
+  const gained = turnLog.reduce((s, x) => s + x.pts, 0);
+  const hits = turnLog.filter(x => x.hit).length;
+  const t = teams[activeTeamIdx];
+
+  if (window.Store) {
+    try {
+      Store.addXP(Math.max(10, gained));
+      Store.completeActivity('games');
+      if (typeof Store.unlockBadge === 'function') {
+        Store.unlockBadge('mimic_star');
+        Store.unlockBadge('party_star');
+      }
+      if (typeof Store.activateStreak === 'function') Store.activateStreak();
+    } catch (_) {}
+  }
+
+  document.getElementById('sum-title').textContent = `${t.icon} ${t.name}: +${gained} pontos!`;
+  document.getElementById('sum-sub').textContent = `${hits} mímica${hits === 1 ? '' : 's'} acertada${hits === 1 ? '' : 's'} neste turno!`;
+  document.getElementById('sum-cards-list').innerHTML = turnLog.map(item => `
+    <button type="button" onclick="speakEn(this.dataset.word)" data-word="${esc(item.card.en)}"
+            class="text-left rounded-2xl p-3 border flex items-center justify-between gap-2 transition hover:bg-white/10 ${
+              item.hit ? 'bg-emerald-500/15 border-emerald-400/40' : 'bg-white/5 border-white/10 opacity-75'
+            }">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="text-2xl">${item.card.e}</span>
+        <div class="min-w-0">
+          <p class="font-black text-sm text-white truncate">${esc(item.card.en)}</p>
+          <p class="text-[11px] text-slate-300 truncate">${esc(item.card.pt)}</p>
+        </div>
+      </div>
+      <span class="text-xs font-black shrink-0 ${item.hit ? 'text-emerald-300' : 'text-slate-400'}">${item.hit ? '+' + item.pts : '⏭️'} 🔊</span>
+    </button>
+  `).join('');
+
+  showStage('stage-summary');
+}
+
+function nextTeamTurn() {
+  activeTeamIdx = (activeTeamIdx + 1) % teams.length;
+  if (activeTeamIdx === 0) roundNum++;
+  prepareTurnHandoff();
+}
+
+function openPodium() {
+  clearInterval(turnInterval);
+  const sorted = [...teams].sort((a, b) => b.score - a.score);
+  const medals = ['🥇','🥈','🥉','🏅'];
+  document.getElementById('podium-winner').textContent = `${sorted[0].icon} ${sorted[0].name} (${sorted[0].score} pts)`;
+  document.getElementById('podium-ranking').innerHTML = sorted.map((t, i) => `
+    <div class="rounded-2xl bg-white/5 border border-white/10 px-4 py-2.5 flex items-center justify-between">
+      <span class="font-extrabold text-sm text-white">${medals[i] || '🏅'} ${t.icon} ${esc(t.name)}</span>
+      <span class="font-black text-amber-300">${t.score} pts</span>
+    </div>
+  `).join('');
+  document.getElementById('podium-modal').classList.remove('hidden');
+  if (window.CapyCelebrate && typeof window.CapyCelebrate.confetti === 'function') window.CapyCelebrate.confetti();
+}
+function closePodium() {
+  document.getElementById('podium-modal').classList.add('hidden');
+}
+
+function capyVoltar() { window.location.href = '5_Game_Pavilion_Forest_Edition.html'; }
+renderTeamsSetup();
+</script>
+<script src="game-celebra.js?v=gc1"></script>
+</body>
+</html>

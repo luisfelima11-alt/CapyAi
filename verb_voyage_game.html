@@ -102,8 +102,10 @@
     }
   </style>
   <script src="analytics.js?v=ga1" defer></script>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga2"/>
 </head>
-<body class="bg-[#001f3f] text-white min-h-screen flex flex-col">
+<body class="arcade-page theme-sky bg-[#001f3f] text-white min-h-screen flex flex-col">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
   <div id="top-nav-placeholder"></div>
   <div id="side-nav-placeholder"></div>
 
@@ -134,8 +136,9 @@
 
     <!-- Header -->
     <header class="text-center mb-6">
+    <div class="arcade-solo-logo"><img src="assets/img/games/verb-voyage.jpg?v=g1" alt="Verb Voyage"/></div>
       <p class="text-sky-300 text-xs font-black uppercase tracking-[.22em]">Expedição pelos Tempos Verbais • 120 Situações Reais</p>
-      <h1 class="text-3xl sm:text-5xl font-black mt-1 bg-gradient-to-r from-sky-300 via-pink-200 to-emerald-300 bg-clip-text text-transparent">Verb Voyage ⛵</h1>
+      <h1 class="text-3xl sm:text-5xl font-black mt-1 bg-gradient-to-r from-sky-300 via-pink-200 to-emerald-300 bg-clip-text text-transparent">Verb Voyage</h1>
       <p class="text-slate-300 text-sm sm:text-base mt-1.5 max-w-2xl mx-auto">Navegue entre presente, passado, ações contínuas, perfeito, futuro e condicionais usando a pista de tempo de cada cenário.</p>
       <div id="voyage-map" class="flex flex-wrap items-center justify-center gap-1.5 mt-4" aria-label="Progresso da expedição"></div>
     </header>
@@ -281,10 +284,11 @@
   </main>
 
   <div id="mobile-nav-placeholder"></div>
-  <script src="capy-skins.js?v=skins1"></script>
-  <script src="auth-secure.js?v=seg3"></script>
-  <script src="store.js?v=st6"></script>
-  <script src="components.js?v=seg6"></script>
+  <script src="capy-skins.js?v=skins2"></script>
+  <script src="auth-secure.js?v=cad1"></script>
+  <script src="store.js?v=st8"></script>
+  <script src="components.js?v=seg9"></script>
+<script src="voz-capy.js?v=vc2"></script>
   <script>
     Components.mount('top-nav-placeholder', Components.renderTopNav('games'));
     Components.mount('side-nav-placeholder', Components.renderSideNav('games'));
@@ -514,6 +518,7 @@
     }
 
     function speak(text, answer) {
+      if (window.CapyVoz && text) { CapyVoz.falar(text.replace('___', answer || deck[step]?.answer || ''), { rate: 0.88 }); return; }
       if (!('speechSynthesis' in window) || !text) return;
       try {
         const full = text.replace('___', answer || deck[step]?.answer || '');

@@ -14,8 +14,11 @@ The palette shifts from primary "toy" colors to a high-contrast, editorial mix o
 
 ### Core Palette
 *   **Primary (Navy Blue - #001f3f):** Used as our anchor. It provides the "Sophisticated" weight, appearing in `primary_container` for deep navigational elements.
-*   **Secondary (Vibrant Pink - #FF69B4):** Our spark of energy. Used for high-action CTAs and interactive "discoveries."
+*   **Secondary (Capy Pink - #EC4899):** The official UI pink (`secondary` / `pink-brand`). Use it for the main call to action, an active tab, or a small discovery highlight. The older `#FF69B4` reference is not the canonical UI token for new work.
 *   **Tertiary (Forest Green - #2E8B57):** The grounding element. Connects the UI to the forest theme without being literal.
+
+### Liquid Glass Meia-noite
+Keep Navy `#001F3F` as the dominant brand color and use the shared glass surfaces and fallback in `assets/css/liquid-glass.css`. Pink is a secondary accent, not a large background or the default color of cards. Prefer one pink CTA per panel; use quieter glass for supporting actions. For example, highlight **Praticar na Trilha** in pink and reserve the achievement colors for the earned state. Check text contrast against the actual glass or gradient, and pair color with labels or icons so it is not the only signal.
 
 ### The "No-Line" Rule
 To maintain a high-end feel, **1px solid borders are strictly prohibited for sectioning.** We define boundaries through background color shifts. 

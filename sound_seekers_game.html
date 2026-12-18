@@ -87,8 +87,10 @@
 <meta property="og:description" content="Aprenda inglês (e francês) conversando com a Yara: trilha diária, cursos completos, jogos e correção por IA. Comece de graça."/>
 <meta property="og:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga2"/>
 </head>
-<body class="bg-[#001f3f] text-white min-h-screen flex flex-col">
+<body class="arcade-page theme-violet bg-[#001f3f] text-white min-h-screen flex flex-col">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <div id="top-nav-placeholder"></div>
 <div id="side-nav-placeholder"></div>
@@ -120,8 +122,9 @@
 
   <!-- Header -->
   <header class="text-center mb-6">
+    <div class="arcade-solo-logo"><img src="assets/img/games/sound-seekers.jpg?v=g1" alt="Sound Seekers"/></div>
     <p class="text-sky-300 text-xs font-black uppercase tracking-[.22em]">Detetive de Pistas & Áudio • 120 Definições em Inglês</p>
-    <h1 class="text-3xl sm:text-5xl font-black mt-1 bg-gradient-to-r from-sky-300 via-cyan-200 to-emerald-300 bg-clip-text text-transparent">Sound Seekers 🕵️</h1>
+    <h1 class="text-3xl sm:text-5xl font-black mt-1 bg-gradient-to-r from-sky-300 via-cyan-200 to-emerald-300 bg-clip-text text-transparent">Sound Seekers</h1>
     <p class="text-slate-300 text-sm sm:text-base mt-1.5 max-w-2xl mx-auto">Pense diretamente em inglês: ouça e leia a definição contextual e descubra a qual conceito, objeto ou situação ela se refere!</p>
   </header>
 
@@ -262,10 +265,11 @@
 
 <div id="mobile-nav-placeholder"></div>
 
-<script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=seg3"></script>
-<script src="store.js?v=st6"></script>
-<script src="components.js?v=seg6"></script>
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
+<script src="components.js?v=seg9"></script>
+<script src="voz-capy.js?v=vc2"></script>
 <script>
 Components.mount('top-nav-placeholder', Components.renderTopNav('games'));
 Components.mount('side-nav-placeholder', Components.renderSideNav('games'));
@@ -446,6 +450,7 @@ function updateMasteredBadge() {
 
 // ── Áudio Web Speech API ─────────────────────────────────────────────────────
 function speakEnglish(text, rate = 0.94) {
+  if (window.CapyVoz && text) { CapyVoz.falar(text, { rate }); return; }
   if (!('speechSynthesis' in window) || !text) return;
   try {
     window.speechSynthesis.cancel();

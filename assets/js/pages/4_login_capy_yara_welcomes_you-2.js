@@ -91,8 +91,8 @@ async function carregarProvedores() {
     if (r.ok) {
       const data = await r.json();
       provedores = { google: data.google === true, apple: data.apple === true };
-    }
-  } catch (e) { /* sem resposta: segue só com e-mail */ }
+    } else oferecerVisitante();
+  } catch (e) { oferecerVisitante(); /* sem resposta: segue só com e-mail */ }
 
   const destino = destinoDepoisDoLogin();
   let algum = false;
@@ -119,6 +119,14 @@ const AVISOS_LOGIN = {
   muitas_tentativas: 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.',
   session: 'Sua sessão expirou. Entre de novo.',
 };
+/* "Entrar como visitante" fica escondido (pedido do Luis, 16/dez/2026): ele só
+   aparece quando a entrada falha (volta com erro do Google/Apple, login ou
+   cadastro recusado pelo servidor, ou a página não conseguiu falar com o servidor). */
+function oferecerVisitante() {
+  const caixa = document.getElementById('visitante');
+  if (caixa) caixa.classList.remove('hidden');
+}
+
 function mostrarAvisoDaUrl() {
   let motivo = '';
   try { motivo = new URLSearchParams(window.location.search).get('reason') || ''; } catch (e) { motivo = ''; }
@@ -127,10 +135,12 @@ function mostrarAvisoDaUrl() {
   const el = document.getElementById('aviso-login');
   el.textContent = texto;
   el.classList.remove('hidden');
+  if (motivo !== 'session') oferecerVisitante();
 }
 
 /* ── error helpers ──────────────────────────────── */
 function clearErrors() {
+  if (typeof esconderEmailEmUso === 'function') esconderEmailEmUso();
   document.querySelectorAll('[id^="err-"]').forEach(el => {
     el.textContent = '';
     el.classList.add('hidden');
@@ -187,7 +197,7 @@ function updateStrength() {
 // `next`: quem entrava pelo admin caía na home, e quem já estava logado era
 // jogado para a home sem poder trocar de conta.
 // Lista FECHADA: aceitar qualquer `next` da URL viraria redirecionamento aberto.
-const DESTINOS_DEPOIS_DO_LOGIN = ['admin.html', 'extensao.html'];
+const DESTINOS_DEPOIS_DO_LOGIN = ['admin.html', 'extensao.html', 'classes_diplomacy.html'];
 
 function destinoDepoisDoLogin() {
   let pedido = '';
@@ -246,6 +256,7 @@ async function handleLogin() {
   const result = await Auth.login(email, password);
   if (!result.ok) {
     showError('login-' + result.field, result.error);
+    oferecerVisitante();
     return;
   }
   gravarUltimoLogin('email');
@@ -290,12 +301,21 @@ async function handleSignup() {
 
   const result = await Auth.signUp(name, email, password, selectedAvatar);
   if (!result.ok) {
+    if (result.status === 409 || result.code === 'email_em_uso') { mostrarEmailEmUso(email); return; }
+    if (result.status === 429) {
+      showError('signup-general', 'Muitas tentativas. Espere um minuto e tente de novo.');
+      oferecerVisitante();
+      return;
+    }
     showError('signup-' + result.field, result.error);
+    oferecerVisitante();
     return;
   }
 
+  // Desde 11/dez o cadastro entra na hora (201 com user). Este caminho só
+  // sobra se o servidor um dia voltar a pedir confirmação antes de entrar.
   if (result.verificationRequired || !result.user) {
-    showError('signup-email', 'Confira seu e-mail para confirmar a conta antes de entrar.');
+    showError('signup-general', 'Conta criada. Entre com seu e-mail e senha para continuar.');
     return;
   }
 
@@ -315,6 +335,36 @@ async function handleSignup() {
 
   showSuccess(result.user.name, true);
 }
+
+/* ── e-mail que já tem conta (409 email_em_uso) ──── */
+// Dois caminhos: entrar com a senha (o formulário de login abre com o e-mail
+// preenchido) ou receber o link de acesso (o mesmo fluxo do "Esqueci a senha").
+function mostrarEmailEmUso(email) {
+  const caixa = document.getElementById('email-em-uso');
+  if (!caixa) { showError('signup-email', 'Esse e-mail já tem conta.'); return; }
+  caixa.dataset.email = email;
+  caixa.classList.remove('hidden');
+  const input = document.getElementById('signup-email');
+  if (input) input.classList.replace('border-slate-200', 'border-red-400');
+}
+function esconderEmailEmUso() {
+  const caixa = document.getElementById('email-em-uso');
+  if (caixa) caixa.classList.add('hidden');
+}
+function entrarComEmailEmUso(depois) {
+  const caixa = document.getElementById('email-em-uso');
+  const email = (caixa && caixa.dataset.email) || document.getElementById('signup-email').value.trim();
+  switchTab('login');
+  document.getElementById('login-email').value = email;
+  if (depois) depois();
+  else document.getElementById('login-password').focus();
+}
+(function ligarEmailEmUso() {
+  const entrar = document.getElementById('em-uso-entrar');
+  const link = document.getElementById('em-uso-link');
+  if (entrar) entrar.addEventListener('click', () => entrarComEmailEmUso());
+  if (link) link.addEventListener('click', () => entrarComEmailEmUso(forgotPassword));
+})();
 
 /* ── guest handler ──────────────────────────────── */
 async function handleGuest() {

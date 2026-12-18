@@ -58,63 +58,71 @@
 <meta name="twitter:description" content="Aprenda inglês (e francês) conversando com a Yara: trilha diária, cursos completos, jogos e correção por IA. Comece de graça."/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga2"/>
 </head>
-<body class="bg-navy font-body text-white min-h-screen overflow-x-hidden">
+<body class="arcade-page theme-pink bg-navy font-body text-white min-h-screen overflow-x-hidden">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <div id="top-nav-placeholder"></div>
 <div id="side-nav-placeholder"></div>
 
-<main class="md:pl-32 pt-28 pb-20 px-4 flex flex-col items-center gap-8 max-w-xl mx-auto">
+<main class="md:pl-32 pt-20 md:pt-22 pb-28 md:pb-8 px-4 flex flex-col items-center gap-3 sm:gap-4 max-w-lg mx-auto w-full">
 
-  <!-- Header -->
-  <div class="text-center">
-    <span class="font-label text-violet-400 text-sm font-bold uppercase tracking-widest">Mini-Jogo</span>
-    <h1 class="font-headline text-5xl md:text-6xl font-black text-white mt-1">Color Catch</h1>
-    <p class="font-body text-slate-400 text-lg mt-1">Toque no quadrado que corresponde ao <em>nome da cor</em>!</p>
+  <!-- Compact Inline Header -->
+  <div class="w-full flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="arcade-logo-sm"><img src="assets/img/games/color-catch.jpg?v=g1" alt="Color Catch"/></div>
+      <div class="min-w-0">
+        <h1 class="font-headline text-xl sm:text-2xl font-black text-white leading-tight truncate">Color Catch</h1>
+        <p class="font-body text-slate-300 text-xs truncate">Toque no quadrado do <em>nome da cor</em>!</p>
+      </div>
+    </div>
+    <a href="5_Game_Pavilion_Forest_Edition.html" class="shrink-0 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold text-white">← Jogos</a>
   </div>
 
   <!-- Stats bar -->
-  <div class="w-full flex items-center justify-between bg-white/5 rounded-2xl px-6 py-4 border border-white/10">
-    <div class="flex items-center gap-2">
-      <span class="material-symbols-outlined text-violet-400 text-2xl" style="font-variation-settings:'FILL' 1;">palette</span>
-      <span id="score-display" class="font-headline font-black text-2xl">0</span>
-      <span class="font-label text-slate-400 text-sm">pts</span>
+  <div class="w-full glass-card flex items-center justify-between rounded-2xl px-4 py-2.5">
+    <div class="flex items-center gap-1.5">
+      <span class="material-symbols-outlined text-pink-400 text-xl" style="font-variation-settings:'FILL' 1;">palette</span>
+      <span id="score-display" class="font-headline font-black text-xl">0</span>
+      <span class="font-label text-slate-300 text-xs font-bold">pts</span>
     </div>
-    <span id="round-display" class="font-label text-slate-400 text-sm font-bold">Rodada 1 / 8</span>
+    <span id="round-display" class="font-label text-slate-200 text-xs sm:text-sm font-extrabold">Rodada 1 / 8</span>
     <div id="hearts-display" class="flex gap-1"></div>
   </div>
 
-  <!-- Target card with timer ring -->
-  <div class="w-full bg-white/5 backdrop-blur-md rounded-[2.5rem] border border-white/10 p-10
-              flex flex-col items-center gap-4">
-    <span class="font-label text-slate-400 text-xs uppercase tracking-widest">Ache esta cor:</span>
+  <!-- Unified Stage: Target Word + 4 Color Tiles Always Visible Together -->
+  <div class="w-full glass-card rounded-3xl p-4 sm:p-5 flex flex-col items-center gap-4">
+    <div class="flex flex-col items-center gap-1.5">
+      <span class="font-label text-pink-200/80 text-[11px] font-black uppercase tracking-widest">Ache esta cor:</span>
 
-    <!-- Timer ring + word -->
-    <div class="relative flex items-center justify-center w-44 h-44">
-      <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 72 72">
-        <circle cx="36" cy="36" r="34" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="4"/>
-        <circle id="timer-ring" cx="36" cy="36" r="34" fill="none"
-                stroke="currentColor" stroke-width="4"
-                stroke-dasharray="220" stroke-dashoffset="0"
-                stroke-linecap="round"
-                class="text-violet-400"/>
-      </svg>
-      <span id="target-word"
-            class="font-headline text-5xl font-black text-white z-10 select-none">RED</span>
+      <!-- Compact Timer Ring + Word -->
+      <div class="relative flex items-center justify-center w-28 h-28 sm:w-36 sm:h-36">
+        <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 72 72">
+          <circle cx="36" cy="36" r="34" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="4"/>
+          <circle id="timer-ring" cx="36" cy="36" r="34" fill="none"
+                  stroke="currentColor" stroke-width="4"
+                  stroke-dasharray="220" stroke-dashoffset="0"
+                  stroke-linecap="round"
+                  class="text-pink-400"/>
+        </svg>
+        <span id="target-word"
+              class="font-headline text-2xl sm:text-3xl font-black text-white z-10 select-none tracking-tight text-center px-2">RED</span>
+      </div>
+
+      <p class="font-label text-slate-400 text-[11px]">Toque rápido — o tempo está correndo!</p>
     </div>
 
-    <p class="font-label text-slate-500 text-xs">Toque rápido — o tempo está correndo!</p>
-  </div>
+    <!-- Color tiles grid (2×2 compact & thumb-friendly) -->
+    <div id="tiles-grid" class="w-full grid grid-cols-2 gap-3 sm:gap-3.5"></div>
 
-  <!-- Color tiles grid (2×2) -->
-  <div id="tiles-grid" class="w-full grid grid-cols-2 gap-5"></div>
-
-  <!-- Feedback -->
-  <div id="feedback-bar"
-       class="w-full rounded-2xl px-8 py-5 flex items-center gap-4 text-lg font-label font-bold
-              opacity-0 transition-opacity duration-300">
-    <span id="feedback-icon" class="material-symbols-outlined text-3xl" style="font-variation-settings:'FILL' 1;"></span>
-    <span id="feedback-text"></span>
+    <!-- Compact Feedback -->
+    <div id="feedback-bar"
+         class="w-full min-h-[42px] rounded-xl px-4 py-2 flex items-center justify-center gap-2 text-xs sm:text-sm font-label font-bold
+                opacity-0 transition-opacity duration-200">
+      <span id="feedback-icon" class="material-symbols-outlined text-xl" style="font-variation-settings:'FILL' 1;"></span>
+      <span id="feedback-text"></span>
+    </div>
   </div>
 
 </main>
@@ -122,13 +130,13 @@
 <div id="mobile-nav-placeholder"></div>
 <div id="footer-placeholder"></div>
 
-<script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=seg3"></script>
-<script src="store.js?v=st6"></script>
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="levelup-overlay.js?v=land1"></script>
-<script src="badge-toast.js?v=c52d7db"></script>
-<script src="components.js?v=seg6"></script>
+<script src="levelup-overlay.js?v=yn1"></script>
+<script src="badge-toast.js?v=bt3"></script>
+<script src="components.js?v=seg9"></script>
 <script>
   Components.mount('top-nav-placeholder', Components.renderTopNav('games'));
   Components.mount('side-nav-placeholder', Components.renderSideNav('games'));
@@ -236,16 +244,16 @@
       wordEl.style.color = '#ffffff';
     }
 
-    // Update timer ring color
-    document.getElementById('timer-ring').style.color = correctColor.hex;
+    // Update timer ring color (neutral neon on Stroop rounds so it doesn't give away the answer)
+    document.getElementById('timer-ring').style.color = round >= 4 ? '#f472b6' : correctColor.hex;
 
-    // Tiles
+    // Tiles (compact height so word + all 4 tiles fit in 1 screen on desktop & mobile)
     document.getElementById('tiles-grid').innerHTML = tileIndices.map(idx => {
       const c = COLORS[idx];
       return `<button data-name="${c.name}" onclick="handleTile(this)"
-                      class="aspect-square rounded-[2rem] border-4 border-white/10
-                             hover:scale-[1.05] active:scale-95 transition-all shadow-xl
-                             hover:border-white/40"
+                      class="h-20 sm:h-28 rounded-2xl border-4 border-white/15
+                             hover:scale-[1.03] active:scale-95 transition-all shadow-xl
+                             hover:border-white/50"
                       style="background-color:${c.hex};">
               </button>`;
     }).join('');

@@ -2,6 +2,7 @@ const https = require('https');
 const crypto = require('crypto');
 const Security = require('./security');
 const CapySkins = require('../capy-skins');
+const Monid = require('./monid');
 
 // Material das aulas para a ligacao guiada (scripts/gera-contexto-aulas.js).
 // So carrega quando alguem liga de dentro de uma aula: ~320 KB que as outras
@@ -41,7 +42,10 @@ const {
     signExtensao,
     signInWithPassword,
     signOut,
-    signUpWithPassword,
+    createConfirmedUser,
+    emailComprovado,
+    mergeAppMetadata,
+    signOutOthers,
     updatePassword,
     verifyEmailToken,
     verifyExtensao,
@@ -53,7 +57,7 @@ const TRANSCRIBE_LANGS = ['en', 'fr', 'tr', 'es', 'it', 'pt']; // idiomas aceito
 const MAX_WEBHOOK_BODY = 1024 * 1024;
 const AI_ROUTE_KEYS = new Map([
     ['/api/chat', 'chat'], ['/api/quiz', 'quiz'], ['/api/translate', 'translate'],
-    ['/api/newsline', 'newsline'], ['/api/historyline', 'historyline'], ['/api/story', 'story'], ['/api/word-of-day', 'quiz'],
+    ['/api/newsline', 'newsline'], ['/api/historyline', 'historyline'], ['/api/story', 'story'], ['/api/story-image', 'story-image'], ['/api/word-of-day', 'quiz'],
     ['/api/daily-challenge', 'quiz'], ['/api/flashcard-deck', 'quiz'],
     ['/api/dialogue-scene', 'quiz'],
     ['/api/lesson-quiz', 'quiz'], ['/api/lesson-chat', 'chat'], ['/api/youtube', 'youtube'],
@@ -63,7 +67,7 @@ const AI_ROUTE_KEYS = new Map([
     ['/api/realtime-token', 'realtime'], ['/api/quadro-ai', 'chat'],
     // Páginas que mandavam o próprio prompt em `systemOverride` (refeito do #6, 5/dez/2026).
     ['/api/boss-chat/avaliar', 'chat'], ['/api/daily-challenge/corrigir', 'chat'],
-    ['/api/reading-story', 'story'],
+    ['/api/reading-story', 'story'], ['/api/reading-custom', 'story'],
 ]);
 
 // Rotas que guardam a resposta do dia e só contam o crédito quando a IA roda de
@@ -158,7 +162,9 @@ const VOZ_USD_POR_MIN_TETO = Math.max(VOZ_USD_POR_MIN_PISO, Number(process.env.V
 
 // Ligacao de teste (28/out/2026, decisao do Luis): quem nao e Super liga UMA vez,
 // com 3 minutos gratis. E o que vende o Super, entao so conta conta com e-mail
-// confirmado (senao cada e-mail inventado vira 3 minutos de graca).
+// comprovado (senao cada e-mail inventado vira 3 minutos de graca). Desde o
+// cadastro que entra na hora (11/dez) o `email_confirmed_at` vem preenchido
+// para todo mundo: a prova e `emailComprovado` (link por e-mail ou Google).
 //
 // A marca e uma linha `__vozteste_<aluno>` no user_state, gravada no PRIMEIRO
 // token: o teste vale 3 minutos de relogio a partir dali. Se a ligacao cair ou
@@ -171,7 +177,7 @@ const VOZ_TESTE_TOKENS = 3;
 async function liberarTesteDeVoz(identity, agora = Date.now()) {
     const alunoId = identity && identity.appUserId;
     if (!alunoId) return { ok: false, motivo: 'login' };
-    if (!identity.session?.user?.email_confirmed_at) return { ok: false, motivo: 'confirmar_email' };
+    if (!emailComprovado(identity.session?.user)) return { ok: false, motivo: 'confirmar_email' };
     const chave = `__vozteste_${alunoId}`;
     const iso = new Date(agora).toISOString();
     let linha = null;
@@ -231,6 +237,7 @@ const RATE_LIMITS = {
     quiz:         { free:   5, pro:  50, super: 150 },
     translate:    { free:  10, pro: 200, super: 500 },
     story:        { free:   3, pro:  30, super: 100 },
+    'story-image':{ free:   6, pro:  40, super: 120 },
     transcribe:   { free:   3, pro:  50, super: 150 },
     // Voz da página de Preparação (repetir 3 frases + responder a pergunta da
     // aula, com novas tentativas): só o preparacao.html pede este balde
@@ -238,7 +245,8 @@ const RATE_LIMITS = {
     'transcribe-prep': { free: 40, pro: 120, super: 200 },
     homework:     { free:  20, pro: 100, super: 200 },
     'auth-login': { free:  20, pro:  20, super:  20 },
-    'auth-signup':{ free:   5, pro:   5, super:   5 },
+    // Por rede (IP), por dia: uma sala de aula no mesmo Wi-Fi cria várias contas (11/dez).
+    'auth-signup':{ free:  25, pro:  25, super:  25 },
     mfa:          { free:  20, pro:  20, super:  20 },  // admin MFA enroll/verify attempts per day
     track:        { free: 200, pro: 200, super: 200 },  // per IP per day (analytics beacon)
     // Memoria da Yara: uma extracao curta por conversa livre. Balde proprio para
@@ -259,6 +267,8 @@ const TRACK_EVENTS = new Set([
     'push_card_visto', 'push_sim', 'push_negou', 'push_adiou', 'push_nunca', 'push_ignorou', 'ios_dica_vista',
     // Home nova: o que o aluno toca nela (contagem por dia, sem dado do aluno).
     'home_ligar', 'home_super', 'home_chat', 'home_curso', 'home_plano',
+    // Explorar por objetivo (16/dez/2026): qual objetivo, sorteio e qual recurso o aluno abre.
+    'explorar_objetivo', 'explorar_sorteio', 'explorar_abrir',
 ]);
 
 async function getUserPlan(userId) {
@@ -318,6 +328,8 @@ async function checkRateLimit(req, key, _untrustedUserId) {
     const effectiveKey = guestAi ? 'guest-ai' : key;
     const bucket = `${identityKey}|${effectiveKey}|${today}`;
     const plan = isGuest ? 'free' : await getUserPlan(appUserId);
+    // Logado no aparelho, mas a sessão caiu: o servidor o vê como anônimo.
+    const sessaoCaiu = !trusted && req._capySessaoCaiu === true;
     const limit = guestAi ? 3 : ((RATE_LIMITS[key] || RATE_LIMITS.chat)[plan] || 10);
     const minuteLimit = guestAi ? 2 : Math.max(3, Math.min(60, Math.ceil(limit / 10)));
 
@@ -341,7 +353,7 @@ async function checkRateLimit(req, key, _untrustedUserId) {
                 limit: minuteLimit,
                 used: Number(minuteResult.used) || minuteLimit,
                 plan,
-                guest: isGuest,
+                guest: isGuest, sessaoCaiu,
                 janela: 'minuto',
             };
             req._rateLimitResults[key] = info;
@@ -360,7 +372,7 @@ async function checkRateLimit(req, key, _untrustedUserId) {
             limit,
             used: Number(result.used) || 0,
             plan,
-            guest: isGuest,
+            guest: isGuest, sessaoCaiu,
         };
         req._rateLimitResults[key] = info;
         return info;
@@ -374,12 +386,12 @@ async function checkRateLimit(req, key, _untrustedUserId) {
             // Meia-noite de Brasília (UTC−3; sem horário de verão desde 2019).
             const amanha = new Date(Date.parse(today + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10);
             const virada = Date.parse(amanha + 'T00:00:00-03:00');
-            const info = { ok: false, retryAfter: Math.max(1, Math.ceil((virada - Date.now()) / 1000)), limit, used: entry.count, plan, guest: isGuest };
+            const info = { ok: false, retryAfter: Math.max(1, Math.ceil((virada - Date.now()) / 1000)), limit, used: entry.count, plan, guest: isGuest, sessaoCaiu };
             req._rateLimitResults[key] = info;
             return info;
         }
         entry.count += 1;
-        const info = { ok: true, limit, used: entry.count, plan, guest: isGuest };
+        const info = { ok: true, limit, used: entry.count, plan, guest: isGuest, sessaoCaiu };
         req._rateLimitResults[key] = info;
         return info;
     }
@@ -394,8 +406,13 @@ function rateLimitedResponse(res, info) {
     // cap is invited to a free account (it is what turns on streaks and saved
     // progress), not to Pro.
     const convite = Boolean(info.guest) && info.janela !== 'minuto';
+    // Quem paga e perdeu a sessão (saiu em outro aparelho, renovação recusada)
+    // caía no "Assine Pro": o plano está ativo, falta só entrar de novo.
+    const relogin = Boolean(info.sessaoCaiu) && info.janela !== 'minuto';
     const message = info.janela === 'minuto'
         ? 'Muitas mensagens seguidas. Espere um minuto e tente de novo.'
+        : relogin
+            ? 'Sua sessão expirou. Entre de novo na sua conta para continuar com o seu plano.'
         : convite
             ? `Você usou os ${info.limit} usos de IA de hoje como visitante. Crie sua conta grátis para continuar: leva 1 minuto e salva seu progresso.`
             : info.plan === 'free'
@@ -406,6 +423,7 @@ function rateLimitedResponse(res, info) {
         message,
         limit: info.limit, used: info.used, plan: info.plan, retryAfter: info.retryAfter,
         ...(convite ? { signup: true } : {}),
+        ...(relogin ? { relogin: true } : {}),
     });
 }
 
@@ -545,9 +563,10 @@ async function sbPublic(path, opts = {}) {
 
 // Claiming an unlinked account row by e-mail (legacy accounts, courtesy plans
 // granted to an address before signup) needs proof that this person owns the
-// inbox. Only the e-mailed-link callback gives that proof; anywhere else an
-// unconfirmed (or auto-confirmed) signup could take someone else's plan and
-// progress just by typing their address.
+// inbox. Only the e-mailed-link / social-login callback gives that proof
+// (`emailComprovado`: app_metadata.email_comprovado or Google); anywhere else an
+// auto-confirmed signup could take someone else's plan and progress just by
+// typing their address.
 async function accountForAuthUser(authUser, { podeReivindicarPorEmail = false } = {}) {
     if (!authUser?.id) return null;
     let rows = await sb(`/accounts?auth_user_id=eq.${encodeURIComponent(authUser.id)}&select=id,name,email,avatar,auth_user_id&limit=2`);
@@ -568,7 +587,7 @@ async function accountForAuthUser(authUser, { podeReivindicarPorEmail = false } 
     if (legacy.auth_user_id && legacy.auth_user_id !== authUser.id) {
         throw new HttpError(409, 'account_already_linked', 'This account is already linked to another identity.');
     }
-    if (!podeReivindicarPorEmail || !authUser.email_confirmed_at) {
+    if (!podeReivindicarPorEmail || !emailComprovado(authUser)) {
         throw new HttpError(409, 'email_claim_required', 'This account already exists. Open the link we e-mail you to recover it.');
     }
     await sb(`/accounts?id=eq.${encodeURIComponent(legacy.id)}`, {
@@ -598,6 +617,45 @@ async function ensureAppAccount(authUser, requested = {}, opcoes = {}) {
         body: JSON.stringify(row),
     });
     return Array.isArray(created) ? created[0] : row;
+}
+
+// O link por e-mail e o login social provam que a pessoa abre aquela caixa de
+// entrada: grava a marca `email_comprovado` (app_metadata, mesclado; role e plan
+// ficam). Devolve o usuario com a marca para o resto da requisicao, mesmo se a
+// gravacao falhar: a prova desta requisicao e real, e a falha so vai ao log.
+async function marcarEmailComprovado(user) {
+    if (!user?.id || emailComprovado(user)) return user;
+    const local = { ...user, app_metadata: { ...(user.app_metadata || {}), email_comprovado: true } };
+    try {
+        const atualizado = await mergeAppMetadata(user, { email_comprovado: true });
+        if (atualizado?.id === user.id && emailComprovado(atualizado)) return atualizado;
+    } catch (e) {
+        console.error('[auth] marca email_comprovado falhou:', e?.code || e?.status || 'erro');
+    }
+    return local;
+}
+
+// A prova do e-mail chegou (link ou login social). Se a senha da conta foi
+// escolhida sem prova (cadastro na hora), ela pode ser de quem cadastrou o
+// e-mail de outra pessoa: troca por uma aleatória, limpa `senha_sem_prova`,
+// marca `email_comprovado` (num PUT só, mesclado) e derruba as outras sessões.
+// A sessão desta requisição continua. Se a troca falhar, a conta segue sem
+// prova (sem a marca) e o login segue; tudo vai só ao log.
+async function provarEmail(session) {
+    const user = session?.user;
+    if (!user?.id || user.app_metadata?.senha_sem_prova !== true) return marcarEmailComprovado(user);
+    const marcas = { senha_sem_prova: false, email_comprovado: true };
+    let atualizado;
+    try {
+        atualizado = await mergeAppMetadata(user, marcas, { password: crypto.randomBytes(32).toString('base64url') });
+    } catch (e) {
+        console.error('[auth] troca da senha sem prova falhou:', e?.code || e?.status || 'erro');
+        return user;
+    }
+    try { await signOutOthers(session.access_token); }
+    catch (e) { console.error('[auth] desconectar outras sessoes falhou:', e?.code || e?.status || 'erro'); }
+    if (atualizado?.id === user.id && emailComprovado(atualizado)) return atualizado;
+    return { ...user, app_metadata: { ...(user.app_metadata || {}), ...marcas } };
 }
 
 async function resolveSecurityIdentity(req, res, options = {}) {
@@ -1254,7 +1312,7 @@ function deltaAtividade(antes, depois) {
 // e o aluno perdia aulas e XP. O que só cresce (XP e listas de conquista) fica
 // com o MAIOR e com a UNIÃO; o resto continua "o último vale" (frutinhas são
 // saldo, a sequência pode zerar). Zerar de verdade só com `reset: true`.
-const LISTAS_QUE_SO_CRESCEM = ['completedLessons', 'completedMinis', 'badges', 'bossesBeaten', 'chestsOpened', 'purchasedItems'];
+const LISTAS_QUE_SO_CRESCEM = ['completedLessons', 'completedMinis', 'badges', 'bossesBeaten', 'chestsOpened', 'purchasedItems', 'diasPraticados'];
 function progressoQueSoSobe(antes, depois) {
     if (!antes || typeof antes !== 'object') return depois;
     const saida = { ...depois };
@@ -1267,6 +1325,20 @@ function progressoQueSoSobe(antes, depois) {
         const faltam = antes[k].filter(v => !tem.has(JSON.stringify(v)));
         if (faltam.length) saida[k] = [...atual, ...faltam].slice(0, 5000);
     }
+    // A sequência (🔥) entra como PAR: streakDays vale junto com o dia em que
+    // foi contado (12/dez/2026). Um aparelho atrasado ou uma aba aberta há
+    // dias mandava streakDays 0 e uma data velha, e o servidor aceitava: o
+    // celular lia 0 enquanto o computador mostrava 3. Fica o par com o dia de
+    // prática mais recente; no mesmo dia, o maior número. Quem lê recalcula
+    // pela data (resolverStreak), então uma sequência quebrada não volta.
+    const dia = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
+    const diaAntes = dia(antes.lastPracticeDate), diaDepois = dia(saida.lastPracticeDate);
+    const nAntes = Math.max(0, Number(antes.streakDays) || 0), nDepois = Math.max(0, Number(saida.streakDays) || 0);
+    if (diaAntes > diaDepois || (diaAntes === diaDepois && nAntes > nDepois)) {
+        saida.streakDays = nAntes;
+        saida.lastPracticeDate = diaAntes;
+    }
+    if (dia(antes.streakCoveredThrough) > dia(saida.streakCoveredThrough)) saida.streakCoveredThrough = antes.streakCoveredThrough;
     return saida;
 }
 
@@ -1334,6 +1406,40 @@ function icsDaAgenda(hora, agora = new Date()) {
 }
 
 const API_KEY = process.env.OPENAI_API_KEY;
+// ElevenLabs (optional): Yara's voice in /api/tts. Server-only; OpenAI is the fallback.
+// The key Luis created in Dec/2026 is ELEVENLABS_API_KEY2 (an older ELEVENLABS_API_KEY also exists).
+const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY2 || process.env.ELEVENLABS_API_KEY || '';
+const ELEVENLABS_VOICE_ID = /^[A-Za-z0-9]{10,40}$/.test(process.env.ELEVENLABS_VOICE_ID || '')
+    ? process.env.ELEVENLABS_VOICE_ID : '21m00Tcm4TlvDq8ikWAM';
+const ELEVENLABS_MODEL = process.env.ELEVENLABS_MODEL || 'eleven_flash_v2_5';
+// Dialogue characters keep their own voice in ElevenLabs. The lessons ask
+// /api/tts with the OpenAI voice name of each character (dialogo.json "vozes");
+// the two male ones map to two male ElevenLabs library voices, so a two-person
+// dialogue never sounds like one woman reading both parts. Anything else
+// (nova, Yara) stays on ELEVENLABS_VOICE_ID. Overridable per env var.
+const idVozElevenLabs = (v, padrao) => (/^[A-Za-z0-9]{10,40}$/.test(v || '') ? v : padrao);
+const VOZES_ELEVENLABS = {
+    onyx: idVozElevenLabs(process.env.ELEVENLABS_VOICE_ONYX, 'nPczCjzI2devNBz1zQrb'), // Brian: deep American male
+    echo: idVozElevenLabs(process.env.ELEVENLABS_VOICE_ECHO, 'iP95p4xoKVk53GoZ742B'), // Chris: casual American male
+};
+// French course (14/dez/2026): a native Parisian voice from the ElevenLabs
+// library ("Jeanne"), not Yara's American voice reading French. Every French
+// line asks for it, whatever OpenAI voice name the page sent. Overridable with
+// ELEVENLABS_VOICE_FR. If the account can't use it (not added in ElevenLabs,
+// for example), /api/tts falls back to ELEVENLABS_VOICE_ID for that request.
+const ELEVENLABS_VOICE_FR = idVozElevenLabs(process.env.ELEVENLABS_VOICE_FR, 'txtf1EDouKke753vN8SL');
+function vozElevenLabs(voice, lang) {
+    if (lang === 'fr') return ELEVENLABS_VOICE_FR;
+    return Object.prototype.hasOwnProperty.call(VOZES_ELEVENLABS, voice) ? VOZES_ELEVENLABS[voice] : ELEVENLABS_VOICE_ID;
+}
+const IDIOMAS_ELEVENLABS = new Set(['en', 'fr', 'es', 'it', 'tr', 'pt']);
+// Request body for ElevenLabs TTS: the lesson's language goes as language_code
+// so a French or Turkish line isn't read with an English accent.
+function corpoElevenLabs(text, lang) {
+    const corpo = { text: String(text || '').slice(0, 500), model_id: ELEVENLABS_MODEL };
+    if (IDIOMAS_ELEVENLABS.has(lang)) corpo.language_code = lang;
+    return corpo;
+}
 const MODEL   = process.env.OPENAI_MODEL || 'gpt-4o-mini';
 // Voz em tempo real. O "mini" custa ~1/3 do completo e, medido, sai quase igual
 // ao pipeline antigo de gravar→transcrever→falar. O gpt-realtime-mini sem
@@ -1799,7 +1905,7 @@ async function provedoresLigados() {
 // Para onde o aluno vai depois de entrar pelo Google. Lista FECHADA, igual à
 // DESTINOS_DEPOIS_DO_LOGIN da página de login: aceitar qualquer `next` seria
 // redirecionamento aberto.
-const DESTINOS_OAUTH = ['/learn.html', '/admin.html', '/extensao.html'];
+const DESTINOS_OAUTH = ['/learn.html', '/admin.html', '/extensao.html', '/classes_diplomacy.html'];
 function destinoOAuth(valor) {
     const bruto = String(valor || '').trim();
     const caminho = caminhoInterno(bruto.startsWith('/') ? bruto : '/' + bruto);
@@ -3794,22 +3900,46 @@ module.exports = async (req, res) => {
         const limited = await checkRateLimit(req, 'auth-signup', null);
         if (!limited.ok) { rateLimitedResponse(res, limited); return; }
         if (await senhaVazada(password)) throw new HttpError(400, 'pwned_password', MSG_SENHA_VAZADA);
-        const codeChallenge = createPkceChallenge(res);
-        const result = await signUpWithPassword(norm, password, { name: cleanName, avatar: String(avatar || '🐾').slice(0, 32) }, codeChallenge);
-        const authUser = result.user;
-        let reivindicarPorEmail = false;
-        if (authUser) {
-            try { await ensureAppAccount(authUser, { name: cleanName, avatar }); }
-            catch (e) { if (e && e.code === 'email_claim_required') reivindicarPorEmail = true; else throw e; }
+        const emailEmUso = () => res.status(409).json({ ok: false, error: 'email_em_uso', message: 'Esse e-mail já tem conta.' });
+        // Conta antiga (ou cortesia) com este e-mail: o cadastro nunca a
+        // reivindica (isso só com o link por e-mail). Responde antes de criar
+        // alguém no Auth, para não deixar um login que não abre conta nenhuma.
+        const antigas = await sb(`/accounts?email=eq.${encodeURIComponent(norm)}&select=id&limit=1`);
+        if (Array.isArray(antigas) && antigas.length) { emailEmUso(); return; }
+        const cleanAvatar = String(avatar || '🐾').slice(0, 32);
+        let authUser;
+        try {
+            authUser = await createConfirmedUser(norm, password, { name: cleanName, avatar: cleanAvatar });
+        } catch (e) {
+            if (!(e instanceof HttpError)) throw e;
+            const texto = String(e.message || '');
+            if (e.code === 'email_exists' || e.code === 'user_already_exists' || /already (been )?registered|already exists/i.test(texto)) {
+                emailEmUso(); return;
+            }
+            if (e.code === 'weak_password') throw new HttpError(400, 'weak_password', 'Password must contain at least 12 characters.');
+            // O texto do provedor fica no log, nunca na resposta.
+            console.error('[auth/signup] criar conta falhou:', e.code || e.status);
+            throw new HttpError(502, 'signup_failed', 'Não foi possível criar a conta agora.');
         }
-        if (result.access_token && result.refresh_token && !reivindicarPorEmail) {
-            clearPkceCookie(res);
-            const csrfToken = setSessionCookies(res, result);
-            const account = await accountForAuthUser(authUser);
-            res.status(201).json({ ok: true, verificationRequired: false, user: publicUser(authUser, account), csrfToken });
-        } else {
-            res.status(202).json({ ok: true, verificationRequired: true });
+        let session;
+        try { session = await signInWithPassword(norm, password); }
+        catch (e) {
+            if (!(e instanceof HttpError)) throw e;
+            console.error('[auth/signup] login depois do cadastro falhou:', e.code || e.status);
+            throw new HttpError(502, 'signup_login_failed', 'Sua conta foi criada. Entre com seu e-mail e senha.');
         }
+        const user = session.user || authUser;
+        let account;
+        try { account = await ensureAppAccount(user, { name: cleanName, avatar: cleanAvatar }); }
+        catch (e) {
+            // Corrida com uma conta antiga criada no meio do caminho: mesma
+            // resposta segura, sem sessão (nem de reivindicação).
+            if (e && e.code === 'email_claim_required') { emailEmUso(); return; }
+            throw e;
+        }
+        clearPkceCookie(res);
+        const csrfToken = setSessionCookies(res, session);
+        res.status(201).json({ ok: true, verificationRequired: false, user: publicUser(user, account), csrfToken });
         return;
     }
 
@@ -3893,8 +4023,12 @@ module.exports = async (req, res) => {
             try {
                 session = await exchangePkceCode(code, verifier);
                 // O Google confirma o e-mail: liga a conta antiga do mesmo
-                // endereço pela mesma regra do link por e-mail.
-                if (session.user) await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
+                // endereço pela mesma regra do link por e-mail. A marca vem
+                // antes da reivindicação, que a exige.
+                if (session.user) {
+                    session.user = await provarEmail(session);
+                    await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
+                }
             } catch (e) {
                 if (!(e instanceof HttpError)) throw e;
                 voltarAoLogin(res, e.status === 409 ? 'conta_em_revisao' : 'oauth_falhou');
@@ -3943,6 +4077,8 @@ module.exports = async (req, res) => {
         // ve uma pagina em portugues com o que fazer, em vez de um JSON, e nao
         // fica com meia sessao que o devolve ao login em toda pagina.
         if (session.user) {
+            // A marca vem antes da reivindicação, que a exige (11/dez).
+            session.user = await provarEmail(session);
             try {
                 await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
             } catch (error) {
@@ -4512,6 +4648,46 @@ module.exports = async (req, res) => {
             method: 'POST',
             headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
             body: JSON.stringify({ user_id: `__notas_${appUserId}`, data: { notas }, updated_at: new Date().toISOString() }),
+        });
+    }
+
+    // Alunos particulares (11/dez/2026): o Luis marca à mão, na ficha do admin,
+    // quem faz aula particular com ele, com o plano das aulas, o valor e o dia
+    // do pagamento. Uma linha sintética só do admin (`__` fica fora das
+    // varreduras de alunos); o aluno nunca vê.
+    const PARTICULARES_LINHA = '__admin_particulares';
+    function particularLimpo(v) {
+        if (!v || typeof v !== 'object') return null;
+        const plano = sanitizeStoredJson(String(v.plano || '').trim().slice(0, 60));
+        const valor = Number(v.valor);
+        const dia = Number(v.diaPagamento);
+        return {
+            plano,
+            valor: Number.isFinite(valor) && valor >= 0 && valor <= 100000 ? Math.round(valor * 100) / 100 : null,
+            diaPagamento: Number.isInteger(dia) && dia >= 1 && dia <= 31 ? dia : null,
+            desde: typeof v.desde === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.desde) ? v.desde : null,
+        };
+    }
+    async function lerParticulares() {
+        try {
+            const linhas = await sb(`/user_state?user_id=eq.${PARTICULARES_LINHA}&select=data`);
+            const mapa = linhas && linhas[0] && linhas[0].data && linhas[0].data.alunos;
+            const limpo = {};
+            if (mapa && typeof mapa === 'object') {
+                for (const [id, v] of Object.entries(mapa)) {
+                    if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) continue;
+                    const p = particularLimpo(v);
+                    if (p) limpo[id] = p;
+                }
+            }
+            return limpo;
+        } catch (e) { return {}; }
+    }
+    async function gravarParticulares(alunos) {
+        await sb('/user_state', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify({ user_id: PARTICULARES_LINHA, data: { alunos }, updated_at: new Date().toISOString() }),
         });
     }
 
@@ -5256,11 +5432,193 @@ Respond ONLY with valid JSON, no markdown:
 
     if (req.method === 'POST' && url === '/api/story') {
         const corpoSt = await readBody(req);
-        const nomeAluno = textoLivreParaPrompt(corpoSt.name, 40) || 'Explorer';
-        const listaSt = listaParaPrompt(corpoSt.words, 12, 30);
-        const wordList  = (listaSt.length ? listaSt : ['apple','tree','bird']).join(', ');
-        const prompt = `Write a short, light English story for a Brazilian learner (16+) named ${nomeAluno}, with Yara the capybara in it.\nUse every one of these words: ${wordList}.\nAt most 5 sentences of simple English (A1-A2), 1-2 emojis per sentence, and an upbeat ending.\nRespond ONLY with valid JSON with these fields: "title" (short), "sentences" (array with the story sentences), "moral" (one short sentence).`;
-        callOpenAI([{ role: 'user', content: prompt }], 400, 0.85, res, req, { json: true }); return;
+        const nomeAluno = textoLivreParaPrompt(corpoSt.name, 40) || 'Alex';
+        const listaSt = listaParaPrompt(corpoSt.words, 12, 35);
+        const STORY_LANGS = {
+            en: { name: 'English',  native: 'English',  defaults: ['deadline', 'coffee', 'boarding pass'] },
+            fr: { name: 'French',   native: 'Français', defaults: ['café', 'billet', 'réunion'] },
+            tr: { name: 'Turkish',  native: 'Türkçe',   defaults: ['kahve', 'bilet', 'toplantı'] },
+            es: { name: 'Spanish',  native: 'Español',  defaults: ['café', 'vuelo', 'reunión'] },
+            it: { name: 'Italian',  native: 'Italiano', defaults: ['caffè', 'biglietto', 'riunione'] },
+            de: { name: 'German',   native: 'Deutsch',  defaults: ['Kaffee', 'Termin', 'Bahnhof'] },
+        };
+        const langKey = STORY_LANGS[String(corpoSt.lang || '').toLowerCase()] ? String(corpoSt.lang).toLowerCase() : 'en';
+        const langMeta = STORY_LANGS[langKey];
+        const wordList = (listaSt.length ? listaSt : langMeta.defaults).join(', ');
+        const level = /^(A1|A2|B1|B2|C1)$/i.test(String(corpoSt.level || '')) ? String(corpoSt.level).toUpperCase() : 'B1';
+        const style = textoLivreParaPrompt(corpoSt.style, 80) || 'realistic everyday adult scene';
+
+        const sysPrompt = [
+            `You are a native ${langMeta.name} (${langMeta.native}) story writer for adult language learners (18+).`,
+            `CRITICAL LANGUAGE RULE: The JSON fields "title", "usedWords", and EVERY "sentences[i].text" MUST be written 100% in ${langMeta.name} (${langMeta.native}).`,
+            `NEVER write "title" or "sentences[i].text" in Portuguese! Only "sentences[i].pt" (the translation) and "moral" are in Brazilian Portuguese.`,
+            `If any input word from the user is in Portuguese or another language, naturally translate it into ${langMeta.name}, use that ${langMeta.name} word inside the story, and list the final ${langMeta.name} words in "usedWords".`,
+            `Never write for children and avoid technical linguistic jargon. Respond ONLY with a valid JSON object.`
+        ].join(' ');
+
+        const userPrompt = [
+            `Write an engaging, realistic short story in ${langMeta.name} at CEFR ${level} level for a Brazilian learner (16+) named ${nomeAluno}.`,
+            `Setting / style: ${style}.`,
+            `Target words to include naturally (translate into ${langMeta.name} if any word is not already in ${langMeta.name}): ${wordList}.`,
+            `Write exactly 6 natural, clear sentences in ${langMeta.name}.`,
+            `Return ONLY valid JSON matching this exact shape:`,
+            `{"title":"Short engaging title strictly in ${langMeta.name}","emoji":"one relevant emoji","usedWords":["word1 in ${langMeta.name}","word2 in ${langMeta.name}"],"sentences":[{"text":"Sentence 1 strictly in ${langMeta.name}","pt":"Tradução natural da frase 1 em português do Brasil"}],"moral":"Uma dica prática de uso do idioma em português do Brasil"}`
+        ].join('\n');
+
+        callOpenAI([
+            { role: 'system', content: sysPrompt },
+            { role: 'user', content: userPrompt }
+        ], 900, 0.8, res, req, { json: true }); return;
+    }
+
+    // ── POST /api/reading-custom { topic, level?, lang? } → reading + vocab + 4-question quiz
+    if (req.method === 'POST' && url === '/api/reading-custom') {
+        const corpoRd = (await readBody(req)) || {};
+        const topic = textoLivreParaPrompt(corpoRd.topic, 120) || 'A practical day working on an international project';
+        const level = /^(A1|A2|B1|B2|C1)$/i.test(String(corpoRd.level || '')) ? String(corpoRd.level).toUpperCase() : 'B1';
+        const LANG_NAMES = { en: 'English', fr: 'French', tr: 'Turkish', es: 'Spanish', it: 'Italian', de: 'German' };
+        const langKey = LANG_NAMES[String(corpoRd.lang || '').toLowerCase()] ? String(corpoRd.lang).toLowerCase() : 'en';
+        const targetLanguage = LANG_NAMES[langKey];
+
+        const sysPrompt = `You are a native ${targetLanguage} author and adult language teacher. CRITICAL RULE: "title", every "sentences[i].en", every "vocab[i].word", and every comprehension question and option MUST be written 100% in ${targetLanguage}, NEVER in Portuguese! Only "subtitle", "sentences[i].pt", "vocab[i].pt", "vocab[i].note", "takeaway", and "questions[i].explanation" are in Brazilian Portuguese. Never write for children and avoid technical linguistic jargon. Respond ONLY with a valid JSON object.`;
+        const userPrompt = [
+            `Write a realistic, engaging short reading text strictly in ${targetLanguage} at CEFR ${level} level for adult learners (18+).`,
+            `Topic (may be described in Portuguese — translate the concept and write the reading 100% in ${targetLanguage}): "${topic}".`,
+            `Include exactly 5 natural sentences in ${targetLanguage} (each with its Brazilian Portuguese translation), 5 useful vocabulary items from the text (single words appearing literally in the text), 1 practical takeaway in Portuguese, and 4 comprehension questions (in ${targetLanguage}, 4 options each, explanation in Portuguese).`,
+            `Return ONLY valid JSON:`,
+            `{"title":"Title strictly in ${targetLanguage}","subtitle":"Resumo curto em PT-BR","emoji":"📘","sentences":[{"en":"Sentence strictly in ${targetLanguage}","pt":"Tradução natural em PT-BR"}],"vocab":[{"word":"word in ${targetLanguage}","pt":"tradução PT-BR","note":"dica de uso em PT-BR"}],"takeaway":"Dica prática em PT-BR","questions":[{"q":"Question in ${targetLanguage}","options":["...","...","...","..."],"correct":"exact correct option","explanation":"Explicação em PT-BR"}]}`
+        ].join('\n');
+
+        callOpenAI([
+            { role: 'system', content: sysPrompt },
+            { role: 'user', content: userPrompt }
+        ], 1100, 0.75, res, req, { json: true }); return;
+    }
+
+    // ── POST /api/story-image { title, summary?, words?, style? } → { imageUrl }
+    if (req.method === 'POST' && url === '/api/story-image') {
+        if (!API_KEY && !OPENROUTER_API_KEY) { res.status(503).json({ error: 'image_api_not_set' }); return; }
+        const corpoImg = (await readBody(req)) || {};
+        const title = textoLivreParaPrompt(corpoImg.title, 120) || 'A realistic adult everyday moment';
+        const summary = textoLivreParaPrompt(corpoImg.summary, 280) || '';
+        const words = listaParaPrompt(corpoImg.words, 6, 30);
+        const style = textoLivreParaPrompt(corpoImg.style, 80) || 'realistic everyday adult scene';
+
+        const imgPrompt = [
+            `Cinematic modern editorial illustration depicting the scene: "${title}".`,
+            summary ? `Scene context: ${summary}.` : '',
+            words.length ? `Visual details inspired by: ${words.join(', ')}.` : '',
+            `Mood / setting: ${style}.`,
+            `Style: warm contemporary digital editorial illustration, rich depth and lighting, realistic adult characters and environment, magazine-cover composition, horizontal widescreen framing.`,
+            `STRICT RULE: NO text, NO words, NO letters, NO speech bubbles, NO logos, NO watermarks anywhere in the image.`
+        ].filter(Boolean).join(' ');
+
+        function requestOpenRouterImage() {
+            if (!OPENROUTER_API_KEY) { res.status(502).json({ error: 'image_unavailable' }); return; }
+            const orModel = (process.env.OPENROUTER_IMAGE_MODEL || 'google/gemini-2.5-flash-image').trim();
+            const body = JSON.stringify({
+                model: orModel,
+                modalities: ['image', 'text'],
+                messages: [{ role: 'user', content: imgPrompt }]
+            });
+            const orReq = https.request({
+                hostname: 'openrouter.ai',
+                path: '/api/v1/chat/completions',
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+                    'Content-Type': 'application/json',
+                    'HTTP-Referer': process.env.APP_ORIGIN || 'https://capyenglish.com.br',
+                    'X-Title': 'Capy Yara English',
+                    'Content-Length': Buffer.byteLength(body),
+                },
+            }, orRes => {
+                let raw = '';
+                orRes.on('data', c => raw += c);
+                orRes.on('end', () => {
+                    if (orRes.statusCode !== 200) {
+                        console.error('[story-image:or]', orModel, orRes.statusCode, String(raw).slice(0, 260));
+                        res.status(502).json({ error: 'image_unavailable' });
+                        return;
+                    }
+                    try {
+                        const parsed = JSON.parse(raw);
+                        const msg = parsed?.choices?.[0]?.message;
+                        const imgUrl = msg?.images?.[0]?.image_url?.url
+                            || (Array.isArray(msg?.content) ? msg.content.find(p => p?.image_url?.url)?.image_url?.url : '');
+                        if (imgUrl) { res.status(200).json({ imageUrl: imgUrl, model: orModel }); return; }
+                        res.status(502).json({ error: 'image_empty' });
+                    } catch (e) {
+                        res.status(502).json({ error: 'image_parse_failed' });
+                    }
+                });
+            });
+            orReq.on('error', e => { console.error('[story-image:or]', e.message); res.status(502).json({ error: 'image_unavailable' }); });
+            orReq.write(body);
+            orReq.end();
+        }
+
+        function requestOpenAiImage(payload, mimeType, onFail) {
+            if (!API_KEY) { if (onFail) onFail(); else res.status(502).json({ error: 'image_unavailable' }); return; }
+            const body = JSON.stringify(payload);
+            const imgReq = https.request({
+                hostname: 'api.openai.com',
+                path: '/v1/images/generations',
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${API_KEY}`,
+                    'Content-Type': 'application/json',
+                    'Content-Length': Buffer.byteLength(body),
+                },
+            }, imgRes => {
+                let raw = '';
+                imgRes.on('data', c => raw += c);
+                imgRes.on('end', () => {
+                    if (imgRes.statusCode !== 200) {
+                        console.error('[story-image]', payload.model, imgRes.statusCode, String(raw).slice(0, 260));
+                        if (onFail) { onFail(); return; }
+                        res.status(502).json({ error: 'image_unavailable' });
+                        return;
+                    }
+                    try {
+                        const parsed = JSON.parse(raw);
+                        const item = parsed?.data?.[0];
+                        if (item?.b64_json) {
+                            res.status(200).json({ imageUrl: `data:${mimeType};base64,${item.b64_json}`, model: payload.model });
+                            return;
+                        }
+                        if (item?.url) {
+                            res.status(200).json({ imageUrl: item.url, model: payload.model });
+                            return;
+                        }
+                        if (onFail) { onFail(); return; }
+                        res.status(502).json({ error: 'image_empty' });
+                    } catch (e) {
+                        if (onFail) { onFail(); return; }
+                        res.status(502).json({ error: 'image_parse_failed' });
+                    }
+                });
+            });
+            imgReq.on('error', e => {
+                console.error('[story-image] req error', e.message);
+                if (onFail) { onFail(); return; }
+                res.status(502).json({ error: 'image_unavailable' });
+            });
+            imgReq.write(body);
+            imgReq.end();
+        }
+
+        const primaryImgModel = (process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2').trim();
+        requestOpenAiImage(
+            { model: primaryImgModel, prompt: imgPrompt, size: '1536x1024', quality: 'low', output_format: 'jpeg', output_compression: 82 },
+            'image/jpeg',
+            () => requestOpenAiImage(
+                { model: 'gpt-image-2.5-flare', prompt: imgPrompt, size: '1536x1024', quality: 'low', output_format: 'jpeg', output_compression: 82 },
+                'image/jpeg',
+                requestOpenRouterImage
+            )
+        );
+        return;
     }
 
     if (req.method === 'GET' && url === '/api/word-of-day') {
@@ -5605,7 +5963,24 @@ Respond ONLY with valid JSON, no markdown:
         const type = qs.get('type');
         if (type === 'state') {
             const rows = await sbUser(identity, `/user_state?user_id=eq.${encodeURIComponent(identity.appUserId)}&select=data`);
-            res.status(200).json(rows?.[0]?.data || null);
+            const estado = rows?.[0]?.data || null;
+            // O mini calendário da home (12/dez/2026): os dias com prática nos
+            // últimos 90 dias, da atividade_diaria (gravada desde 19/out), entram
+            // em diasPraticados. Quem estudou antes da lista existir vê os dias.
+            if (estado && typeof estado === 'object') {
+                try {
+                    const desde = new Date(Date.parse(diaBrasil() + 'T12:00:00Z') - 90 * 86400000).toISOString().slice(0, 10);
+                    const linhas = await sb(`/atividade_diaria?user_id=eq.${encodeURIComponent(identity.appUserId)}&dia=gte.${desde}&select=dia,minis,xp`);
+                    const doBanco = (Array.isArray(linhas) ? linhas : [])
+                        .filter(l => (Number(l.minis) > 0 || Number(l.xp) > 0) && /^\d{4}-\d{2}-\d{2}$/.test(String(l.dia || '')))
+                        .map(l => String(l.dia));
+                    if (doBanco.length) {
+                        const salvos = Array.isArray(estado.diasPraticados) ? estado.diasPraticados.filter(d => typeof d === 'string') : [];
+                        estado.diasPraticados = [...new Set([...salvos, ...doBanco])].sort().slice(-400);
+                    }
+                } catch (e) { /* sem a tabela: segue com o que tem */ }
+            }
+            res.status(200).json(estado);
         } else {
             res.status(200).json(null);
         }
@@ -6011,6 +6386,7 @@ Respond ONLY with valid JSON, no markdown:
             plan: effectivePlan,
             planExpiresAt: row.plan_expires_at || null,
             vozTeste,
+            emailComprovado: emailComprovado(identity.session?.user),
         });
         return;
     }
@@ -6742,7 +7118,11 @@ Rules:
     // two always agree.
     if (req.method === 'GET' && url === '/api/admin/students') {
         if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
-        res.status(200).json(await buildStudentRoster());
+        const [roster, particulares] = await Promise.all([buildStudentRoster(), lerParticulares()]);
+        if (roster && Array.isArray(roster.students)) {
+            roster.students = roster.students.map(a => (particulares[a.id] ? { ...a, particular: particulares[a.id] } : a));
+        }
+        res.status(200).json(roster);
         return;
     }
 
@@ -6758,7 +7138,7 @@ Rules:
         const id = String(new URL(req.url, 'http://localhost').searchParams.get('id') || '');
         if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) { res.status(400).json({ error: 'aluno_invalido' }); return; }
         const enc = encodeURIComponent(id);
-        const [contas, estados, perfis, campanha, notas, fatos, voz] = await Promise.all([
+        const [contas, estados, perfis, campanha, notas, fatos, voz, particulares] = await Promise.all([
             sb(`/accounts?id=eq.${enc}&select=id,name,email,created_at`),
             sb(`/user_state?user_id=eq.${enc}&select=data,updated_at`),
             sb(`/user_profiles?id=eq.${enc}&select=plan,plan_expires_at,kiwify_subscription_id,english_level,goals,interests,interests_detail`),
@@ -6766,6 +7146,7 @@ Rules:
             lerNotas(id),
             memoriaDoAluno(id),
             consumoVozDoMes(id),
+            lerParticulares(),
         ]);
         const conta = contas && contas[0];
         if (!conta) { res.status(404).json({ error: 'aluno_nao_encontrado' }); return; }
@@ -6800,6 +7181,7 @@ Rules:
             voz: { minutos: voz ? Number(voz.minutos.toFixed(1)) : null, cota: VOZ_MINUTOS_MES[plano] || 0 },
             memoria: fatos.map(f => ({ id: f.id, texto: f.texto, tipo: f.tipo, em: f.em, canal: f.canal })),
             notas,
+            particular: particulares[id] || null,
         });
         return;
     }
@@ -7169,6 +7551,31 @@ Rules:
         return;
     }
 
+    // POST /api/admin/particular {aluno, ativo, plano, valor, diaPagamento}
+    // → marca (ou desmarca, com ativo:false) um aluno particular.
+    if (req.method === 'POST' && url === '/api/admin/particular') {
+        assertCsrf(req);
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const body = (await readBody(req)) || {};
+        const aluno = String(body.aluno || '');
+        if (!/^[A-Za-z0-9_-]{1,80}$/.test(aluno)) { res.status(400).json({ error: 'aluno_invalido' }); return; }
+        const conta = await sb(`/accounts?id=eq.${encodeURIComponent(aluno)}&select=id&limit=1`);
+        if (!Array.isArray(conta) || !conta.length) { res.status(404).json({ error: 'aluno_nao_encontrado' }); return; }
+        const alunos = await lerParticulares();
+        if (body.ativo === false) {
+            delete alunos[aluno];
+        } else {
+            const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+            const p = particularLimpo({ ...body, desde: (alunos[aluno] && alunos[aluno].desde) || hoje });
+            if (body.valor !== undefined && body.valor !== '' && body.valor !== null && p.valor === null) { res.status(400).json({ error: 'valor_invalido' }); return; }
+            if (body.diaPagamento !== undefined && body.diaPagamento !== '' && body.diaPagamento !== null && p.diaPagamento === null) { res.status(400).json({ error: 'dia_invalido' }); return; }
+            alunos[aluno] = p;
+        }
+        await gravarParticulares(alunos);
+        res.status(200).json({ ok: true, particular: alunos[aluno] || null });
+        return;
+    }
+
     // POST /api/admin/notas {aluno, texto} → anota; /api/admin/notas/apagar {aluno, id} → apaga.
     if (req.method === 'POST' && (url === '/api/admin/notas' || url === '/api/admin/notas/apagar')) {
         assertCsrf(req);
@@ -7306,6 +7713,189 @@ Rules:
         return;
     }
     // ── fim do admin novo ─────────────────────────────────────────────────────
+
+    // ── TikTok Radar (Monid API — 17/dez/2026) ────────────────────────────────
+    // Busca vídeos virais do nicho, extrai comentários com intenção de compra
+    // ("quero aprender inglês"), descobre influenciadores e salva no CRM.
+    if (req.method === 'GET' && url === '/api/admin/tiktok/status') {
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        try {
+            const st = await Monid.getStatus();
+            res.status(200).json(st);
+        } catch (e) {
+            res.status(200).json({ configured: Monid.isConfigured(), valid: false, error: e.message || 'monid_error' });
+        }
+        return;
+    }
+
+    if (req.method === 'POST' && url.startsWith('/api/admin/tiktok/')) {
+        assertCsrf(req);
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const body = (await readBody(req)) || {};
+        const acao = url.slice('/api/admin/tiktok/'.length);
+
+        if (acao === 'save-lead') {
+            const handle = String(body.handle || '').replace(/^@+/, '').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 60);
+            const displayName = planoTexto(body.displayName || body.nome || '', 80);
+            const nome = displayName && handle && displayName.toLowerCase() !== handle.toLowerCase()
+                ? `${displayName} (@${handle})`.slice(0, 100)
+                : (handle ? `@${handle}` : displayName);
+            if (!nome) { res.status(400).json({ error: 'nome_vazio' }); return; }
+            const categoria = body.categoria === 'influenciador' ? 'Influenciador' : 'Lead TikTok';
+            const profileUrl = handle ? `https://www.tiktok.com/@${handle}` : '';
+            const videoUrl = planoTexto(body.videoUrl || '', 300);
+            const comentario = planoTexto(body.comentario || body.bio || '', 450);
+            const dm = planoTexto(body.dm || '', 600);
+            const notasPartes = [
+                profileUrl ? `Perfil TikTok: ${profileUrl}` : '',
+                videoUrl ? `Vídeo: ${videoUrl}` : '',
+                body.followers ? `Seguidores: ${Number(body.followers).toLocaleString('pt-BR')} (${planoTexto(body.tier || '', 40)})` : '',
+                comentario ? `${categoria === 'Influenciador' ? 'Bio' : 'Comentário'}: "${comentario}"` : '',
+                dm ? `DM sugerida: ${dm}` : '',
+            ].filter(Boolean);
+            const campos = crmContatoLimpo({
+                tipo: 'aluno',
+                nome,
+                origem: 'manual',
+                indicado_por: 'TikTok Radar',
+                objetivo: planoTexto(body.objetivo || comentario || `${categoria} encontrado no TikTok`, 300),
+                interesses: planoTexto(body.interesses || (categoria === 'Influenciador' ? 'TikTok · Influenciador' : `TikTok · Lead ${body.intentLevel || 'quente'}`), 300),
+                notas: notasPartes.join('\n'),
+                valor: categoria === 'Influenciador' ? 0 : 400,
+            });
+            try {
+                const novoArr = await sb('/crm_contatos', {
+                    method: 'POST',
+                    headers: { 'Prefer': 'return=representation' },
+                    body: JSON.stringify({ ...campos, etapa: 'novo' }),
+                });
+                const novo = Array.isArray(novoArr) ? novoArr[0] || null : null;
+                if (novo) {
+                    await sb('/crm_atividades', {
+                        method: 'POST',
+                        headers: { 'Prefer': 'return=minimal' },
+                        body: JSON.stringify({
+                            contato_id: novo.id,
+                            tipo: 'sistema',
+                            texto: `Capturado pelo TikTok Radar (Monid)${handle ? ` · @${handle}` : ''}.`,
+                            direcao: 'saida',
+                        }),
+                    });
+                }
+                res.status(200).json({ ok: true, contato: novo });
+            } catch (e) {
+                res.status(503).json({ error: 'crm_unavailable', message: 'Não consegui gravar no CRM (verifique se a migração 202612030001_crm_vendas.sql já foi rodada no Supabase).' });
+            }
+            return;
+        }
+
+        if (!Monid.isConfigured()) {
+            res.status(503).json({
+                error: 'monid_not_configured',
+                message: 'Adicione MONID_API_KEY nas variáveis de ambiente da Vercel (chave gerada em https://app.monid.ai/access/api-keys) e faça redeploy.',
+            });
+            return;
+        }
+
+        try {
+            if (acao === 'videos') {
+                const query = planoTexto(body.query || '', 120);
+                if (!query) { res.status(400).json({ error: 'query_vazia' }); return; }
+                const limit = Math.min(25, Math.max(5, Number(body.limit) || 15));
+                const postedWithin = ['today', 'this-week', 'this-month', 'all'].includes(body.postedWithin) ? body.postedWithin : 'this-month';
+                const sortBy = ['most-liked', 'relevance', 'recent'].includes(body.sortBy) ? body.sortBy : 'most-liked';
+                const run = await Monid.runIntentWithFallback('videos', { query, limit, postedWithin, sortBy });
+                if (!run || !run.ok) {
+                    res.status(502).json({ error: 'monid_run_failed', reason: (run && run.reason) || 'Provedor não retornou resultados.', provider: run && run.provider, endpoint: run && run.endpoint });
+                    return;
+                }
+                const videos = Monid.normalizeVideos(run.output);
+                res.status(200).json({
+                    ok: true, query, videos,
+                    meta: { provider: run.provider, endpoint: run.endpoint, costUsd: run.costUsd, total: videos.length },
+                });
+                return;
+            }
+
+            if (acao === 'comments') {
+                const videoUrl = planoTexto(body.videoUrl || '', 350);
+                const videoId = Monid.extractTikTokVideoId(body.videoId || videoUrl);
+                if (!videoUrl && !videoId) { res.status(400).json({ error: 'video_invalido' }); return; }
+                const limit = Math.min(50, Math.max(10, Number(body.limit) || 25));
+                const run = await Monid.runIntentWithFallback('comments', { videoUrl, videoId, limit });
+                if (!run || !run.ok) {
+                    res.status(502).json({ error: 'monid_run_failed', reason: (run && run.reason) || 'Não consegui ler os comentários deste vídeo.', provider: run && run.provider, endpoint: run && run.endpoint });
+                    return;
+                }
+                const comments = Monid.normalizeComments(run.output, videoUrl);
+                const resumo = {
+                    total: comments.length,
+                    quentes: comments.filter(c => c.intentLevel === 'quente').length,
+                    mornos: comments.filter(c => c.intentLevel === 'morno').length,
+                };
+                res.status(200).json({
+                    ok: true, videoUrl, videoId, comments, resumo,
+                    meta: { provider: run.provider, endpoint: run.endpoint, costUsd: run.costUsd },
+                });
+                return;
+            }
+
+            if (acao === 'influencers') {
+                const rawQuery = planoTexto(body.query || '', 120);
+                if (!rawQuery) { res.status(400).json({ error: 'query_vazia' }); return; }
+                const minFollowers = Math.max(0, Number(body.minFollowers) || 0);
+                const maxFollowers = Math.max(0, Number(body.maxFollowers) || 0);
+                const limit = Math.min(25, Math.max(5, Number(body.limit) || 15));
+
+                // Se começou com @, consulta o perfil direto; caso contrário busca criadores pelo nicho (e enriquece via vídeos virais).
+                if (rawQuery.startsWith('@')) {
+                    const run = await Monid.runIntentWithFallback('profile', { username: rawQuery.slice(1) });
+                    if (!run || !run.ok) {
+                        res.status(502).json({ error: 'monid_run_failed', reason: (run && run.reason) || 'Perfil não encontrado.', provider: run && run.provider, endpoint: run && run.endpoint });
+                        return;
+                    }
+                    const influencers = Monid.normalizeInfluencers(run.output, { minFollowers, maxFollowers });
+                    res.status(200).json({
+                        ok: true, query: rawQuery, influencers,
+                        meta: { provider: run.provider, endpoint: run.endpoint, costUsd: run.costUsd, total: influencers.length },
+                    });
+                    return;
+                }
+
+                let run = null;
+                let fromVideos = [];
+                let rawUsers = null;
+                try {
+                    const userRun = await Monid.runIntentWithFallback('users', { query: rawQuery, limit });
+                    if (userRun && userRun.ok) { run = userRun; rawUsers = userRun.output; }
+                } catch (_) { /* cai na descoberta por vídeos do nicho */ }
+                if (!rawUsers || !Monid.normalizeInfluencers(rawUsers).length) {
+                    const vidRun = await Monid.runIntentWithFallback('videos', { query: rawQuery, limit, sortBy: 'most-liked', postedWithin: 'this-month' });
+                    if (vidRun && vidRun.ok) {
+                        run = vidRun;
+                        fromVideos = Monid.normalizeVideos(vidRun.output);
+                    }
+                }
+                if (!run || !run.ok) {
+                    res.status(502).json({ error: 'monid_run_failed', reason: (run && run.reason) || 'Não consegui buscar influenciadores agora.' });
+                    return;
+                }
+                const influencers = Monid.normalizeInfluencers(rawUsers, { fromVideos, minFollowers, maxFollowers });
+                res.status(200).json({
+                    ok: true, query: rawQuery, influencers,
+                    meta: { provider: run.provider, endpoint: run.endpoint, costUsd: run.costUsd, total: influencers.length },
+                });
+                return;
+            }
+
+            res.status(404).json({ error: 'acao_desconhecida' });
+        } catch (e) {
+            const st = (e && e.status >= 400 && e.status < 600) ? e.status : 502;
+            res.status(st).json({ error: e.message || 'monid_error' });
+        }
+        return;
+    }
+    // ── fim do TikTok Radar ───────────────────────────────────────────────────
 
     if (req.method === 'GET' && url === '/api/admin/campaign') {
         if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
@@ -8019,8 +8609,10 @@ Rules:
     // ── OpenAI TTS ───────────────────────────────────────────────────────────
     // GET /api/tts?text=hello&voice=nova&lang=en  → streams MP3 from OpenAI TTS
     // lang=fr uses gpt-4o-mini-tts with native French accent instructions
+    // With ELEVENLABS_API_KEY set, ElevenLabs speaks first (Yara's voice);
+    // OpenAI stays as the fallback when ElevenLabs is missing or fails.
     if (req.method === 'GET' && url === '/api/tts') {
-        if (!API_KEY) { res.status(503).json({ error: 'OPENAI_API_KEY not set' }); return; }
+        if (!API_KEY && !ELEVENLABS_API_KEY) { res.status(503).json({ error: 'tts_not_configured' }); return; }
         const qs2 = new URL(req.url, 'http://localhost').searchParams;
         const text = (qs2.get('text') || '').slice(0, 500);
         if (!text.trim()) { res.status(400).json({ error: 'text required' }); return; }
@@ -8036,9 +8628,11 @@ Rules:
         const isTr = lang === 'tr';
         const isEs = lang === 'es';
         const isIt = lang === 'it';
+        const isDe = lang === 'de';
 
         function doOpenAiTts() {
-            const ttsModel = (isFr || isTr || isEs || isIt) ? 'gpt-4o-mini-tts' : 'tts-1';
+            if (!API_KEY) { res.status(502).json({ error: 'tts_unavailable' }); return; }
+            const ttsModel = (isFr || isTr || isEs || isIt || isDe) ? 'gpt-4o-mini-tts' : 'tts-1';
             const bodyObj = { model: ttsModel, input: text, voice, response_format: 'mp3' };
             if (isFr) {
                 bodyObj.instructions = 'You are a native French speaker. Pronounce every word with a perfect, authentic French accent — no English influence. Speak clearly and naturally like a French teacher.';
@@ -8048,6 +8642,9 @@ Rules:
             }
             if (isEs || isIt) {
                 bodyObj.instructions = 'Speak in native '+idiomaDe(lang)+'. Read only the supplied text, clearly and naturally for a Brazilian beginner. Do not translate it or use an English accent.';
+            }
+            if (isDe) {
+                bodyObj.instructions = 'You are a native German speaker. Pronounce every German word clearly and naturally with standard German pronunciation, without an English accent.';
             }
             const body = JSON.stringify(bodyObj);
             const ttsReq = https.request({
@@ -8071,6 +8668,7 @@ Rules:
                     return;
                 }
                 res.setHeader('Content-Type', 'audio/mpeg');
+                res.setHeader('X-TTS-Provider', 'openai');
                 res.setHeader('Cache-Control', 'public, max-age=86400');
                 ttsRes.pipe(res);
             });
@@ -8079,7 +8677,60 @@ Rules:
             ttsReq.end();
         }
 
-        doOpenAiTts();
+        // ElevenLabs first. Anything other than a 200 before the audio starts
+        // (no credits, bad key, timeout) falls back to OpenAI, so the student
+        // always hears something. The key stays on the server (xi-api-key).
+        // A voice of its own (the French one) that fails first tries Yara's
+        // ElevenLabs voice; that stand-in is CDN-cached for a day only, so the
+        // right voice takes over as soon as it works.
+        function doElevenLabsTts(vozId = vozElevenLabs(voice, lang), substituta = false) {
+            const body = JSON.stringify(corpoElevenLabs(text, lang));
+            let caiu = false;
+            const reserva = motivo => {
+                if (caiu || res.headersSent) return;
+                caiu = true;
+                console.error('[tts] elevenlabs', motivo);
+                if (!substituta && vozId !== ELEVENLABS_VOICE_ID) doElevenLabsTts(ELEVENLABS_VOICE_ID, true);
+                else doOpenAiTts();
+            };
+            const elReq = https.request({
+                hostname: 'api.elevenlabs.io',
+                path: `/v1/text-to-speech/${encodeURIComponent(vozId)}?output_format=mp3_44100_128`,
+                method: 'POST',
+                timeout: 8000,
+                headers: {
+                    'xi-api-key': ELEVENLABS_API_KEY,
+                    'Content-Type': 'application/json',
+                    'Accept': 'audio/mpeg',
+                    'Content-Length': Buffer.byteLength(body),
+                },
+            }, elRes => {
+                if (elRes.statusCode !== 200) {
+                    let d = '';
+                    elRes.on('data', c => d += c);
+                    elRes.on('end', () => reserva(elRes.statusCode + ' ' + String(d).slice(0, 300)));
+                    return;
+                }
+                caiu = true;
+                res.setHeader('Content-Type', 'audio/mpeg');
+                res.setHeader('X-TTS-Provider', 'elevenlabs');
+                res.setHeader('Cache-Control', 'public, max-age=86400');
+                // Same text + voice = same audio: Vercel's CDN keeps it for a year,
+                // so each lesson line costs ElevenLabs credits once, not on every play.
+                // Only on ElevenLabs success: an OpenAI fallback never gets stuck in cache.
+                // Never when this response carries cookies (a session refreshed on
+                // this request): the CDN would hand them to the next visitor.
+                if (!res.getHeader('Set-Cookie')) res.setHeader('Vercel-CDN-Cache-Control', substituta ? 'max-age=86400' : 'max-age=31536000');
+                elRes.pipe(res);
+            });
+            elReq.on('timeout', () => elReq.destroy(new Error('timeout')));
+            elReq.on('error', e => reserva('request ' + e.message));
+            elReq.write(body);
+            elReq.end();
+        }
+
+        if (ELEVENLABS_API_KEY) doElevenLabsTts();
+        else doOpenAiTts();
         return;
     }
 
@@ -8291,6 +8942,7 @@ Rules:
 
 // Pure helpers, exposed for tests only (tests/security.test.js and others).
 module.exports._internos = {
+    corpoElevenLabs, vozElevenLabs,
     caminhoInterno, textoLivreParaPrompt, listaParaPrompt, limparCorpoIa, senhaVazada, rateLimitedResponse,
     buscarJsonExterno, checkRateLimit, icsDaAgenda,
 };

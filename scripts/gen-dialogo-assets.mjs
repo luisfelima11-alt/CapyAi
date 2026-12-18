@@ -110,6 +110,13 @@ function corpoTTS(voz, texto) {
 
 async function gerarAudio(slug) {
     const d = carregar(slug);
+    // "audio": "elevenlabs" no dialogo.json: a aula fala ao vivo pelo /api/tts
+    // (ElevenLabs, voz de cada personagem), sem mp3 gravado. Gravar aqui traria
+    // de volta a voz antiga da OpenAI, porque o construtor prefere o arquivo.
+    if (d.audio === 'elevenlabs') {
+        console.log(`  · ${slug}: áudio ao vivo pela ElevenLabs ("audio": "elevenlabs"), nada a gravar`);
+        return 0;
+    }
     const dir = path.join(RAIZ, 'assets/audio', pastaAudio(d));
     fs.mkdirSync(dir, { recursive: true });
     let feitos = 0, pulados = 0, falhas = 0;

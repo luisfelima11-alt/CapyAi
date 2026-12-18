@@ -1,176 +1,166 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html class="dark" lang="pt-BR">
 <head>
 <meta charset="utf-8"/>
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
-  <meta http-equiv="Pragma" content="no-cache"/>
-  <meta http-equiv="Expires" content="0"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta http-equiv="Pragma" content="no-cache"/>
+<meta http-equiv="Expires" content="0"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Rankings — Capy Yara English</title>
-<meta name="description" content="Ranking do Capy English: veja quem mais ganhou XP estudando inglês com a Yara e suba de posição estudando um pouco todo dia."/>
+<title>Ranking Global — Capy English</title>
+<meta name="description" content="Ranking do Capy English: suba no pódio estudando inglês com a Yara e conquiste medalhas 3D exclusivas de Top 10, Pódio e Campeão!"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800;900&family=Be+Vietnam+Pro:wght@400;500;700&family=Lexend:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800;900&amp;family=Lexend:wght@500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script id="tailwind-config">
-tailwind.config = {
-  darkMode:"class",
-  theme:{ extend:{
-    colors:{
-      "navy":"#001f3f","navy-light":"#002a54",
-      "pink-brand":"#ec4899","green-brand":"#10b981",
-      "gold":"#fbbf24","silver":"#94a3b8","bronze":"#b45309"
-    },
-    fontFamily:{"headline":["Plus Jakarta Sans"],"body":["Be Vietnam Pro"],"label":["Lexend"]},
-    borderRadius:{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"}
-  }}
-}
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: { "navy": "#001f3f", "pink-brand": "#ec4899", "green-brand": "#10b981", "gold": "#fbbf24", "silver": "#cbd5e1", "bronze": "#d97706" },
+        fontFamily: { "headline": ["Plus Jakarta Sans", "sans-serif"], "body": ["Plus Jakarta Sans", "sans-serif"], "label": ["Lexend", "sans-serif"] }
+      }
+    }
+  };
 </script>
+<link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg/>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga3"/>
 <style>
+  body.theme-rank {
+    --a-orb1: #f59e0b; --a-orb2: #ec4899; --a-orb3: #6366f1;
+    --a-accent: #fbbf24; --a-accent-2: #f472b6;
+    --a-ring: rgba(251, 191, 36, 0.55); --a-glow: rgba(245, 158, 11, 0.38);
+  }
   .material-symbols-outlined { font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24; }
-
-  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
-  @keyframes popIn  { 0%{transform:scale(0.8)} 80%{transform:scale(1.05)} 100%{transform:scale(1)} }
-  @keyframes shimmer { 0%{background-position:-400px 0} 100%{background-position:400px 0} }
-  @keyframes float  { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
-  @keyframes pulse-ring { 0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,0.5)} 50%{box-shadow:0 0 0 10px rgba(251,191,36,0)} }
-
-  .fade-up  { animation: fadeUp 0.5s ease both; }
-  .pop-in   { animation: popIn  0.5s cubic-bezier(0.175,0.885,0.32,1.275) both; }
-  .float    { animation: float  3s ease-in-out infinite; }
-
-  .skeleton {
-    background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.04) 75%);
-    background-size: 400px 100%;
-    animation: shimmer 1.4s infinite;
-    border-radius: 12px;
-  }
-
-  .you-row {
-    background: linear-gradient(135deg, rgba(236,72,153,0.15), rgba(16,185,129,0.10));
-    border-left: 3px solid #ec4899;
-  }
-
   .podium-block { border-radius: 1.5rem 1.5rem 0 0; }
-
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 5px; }
-  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 99px; }
+  .podium-gold   { background: linear-gradient(180deg, rgba(251,191,36,0.92), rgba(217,119,6,0.88)); box-shadow: 0 -8px 34px -6px rgba(251,191,36,0.55); }
+  .podium-silver { background: linear-gradient(180deg, rgba(226,232,240,0.88), rgba(100,116,139,0.85)); box-shadow: 0 -6px 26px -6px rgba(148,163,184,0.4); }
+  .podium-bronze { background: linear-gradient(180deg, rgba(245,158,11,0.82), rgba(146,64,14,0.88)); box-shadow: 0 -6px 26px -6px rgba(217,119,6,0.4); }
+  .you-row {
+    background: linear-gradient(135deg, rgba(236,72,153,0.22), rgba(16,185,129,0.14));
+    border-left: 3px solid #f472b6;
+  }
+  .rk-badge-img.locked { filter: grayscale(0.8) brightness(0.65); opacity: 0.65; }
+  @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
-<meta property="og:type" content="website"/>
-<meta property="og:site_name" content="Capy Yara English"/>
-<meta property="og:locale" content="pt_BR"/>
-<meta property="og:url" content="https://www.capyenglish.com.br/leaderboard.html"/>
-<meta property="og:title" content="Rankings — Capy Yara English"/>
-<meta property="og:description" content="Ranking do Capy English: veja quem mais ganhou XP estudando inglês com a Yara e suba de posição estudando um pouco todo dia."/>
-<meta property="og:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
-<meta property="og:image:width" content="1200"/>
-<meta property="og:image:height" content="630"/>
-<meta property="og:image:alt" content="A Yara, capivara professora, ao lado da frase Aprenda inglês conversando."/>
-<meta name="twitter:card" content="summary_large_image"/>
-<meta name="twitter:title" content="Rankings — Capy Yara English"/>
-<meta name="twitter:description" content="Ranking do Capy English: veja quem mais ganhou XP estudando inglês com a Yara e suba de posição estudando um pouco todo dia."/>
-<meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
 </head>
-<body class="bg-navy font-body text-white min-h-screen">
+<body class="arcade-page theme-rank lg-home font-body text-white min-h-screen">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
-<!-- Nav placeholders -->
 <div id="top-nav-placeholder"></div>
 <div id="side-nav-placeholder"></div>
 
-<main class="md:pl-32 pt-28 pb-24 px-4 max-w-4xl mx-auto">
+<main class="relative z-10 md:pl-32 pt-24 md:pt-28 pb-32 md:pb-16 px-4 max-w-5xl mx-auto space-y-6">
 
-  <!-- Header -->
-  <div class="text-center mb-12 fade-up">
-    <div class="float inline-block mb-4">
-      <div class="w-20 h-20 rounded-full overflow-hidden border-4 border-gold/60 shadow-2xl shadow-gold/20 mx-auto">
-        <img src="yara.png?v=3" alt="Yara" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='yara.svg'"/>
+  <!-- Hero Header -->
+  <header class="glass-card rounded-[2rem] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-left">
+    <div class="flex flex-col sm:flex-row items-center gap-4">
+      <div class="holo-foil w-20 h-20 rounded-2xl overflow-hidden border-2 border-amber-300/65 shadow-2xl shrink-0">
+        <img src="assets/img/badges/rank_champion.jpg?v=b1" alt="Troféu do Ranking" class="w-full h-full object-cover"/>
+      </div>
+      <div>
+        <span class="inline-block text-[10px] font-black uppercase tracking-[.2em] px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/35 mb-1.5">🏆 Liga Capy English</span>
+        <h1 class="font-headline text-3xl sm:text-4xl font-black text-white leading-tight">
+          Ranking <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-pink-300 to-sky-300">Global</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1">Ganhe XP em aulas, jogos e trilhas para subir no pódio e desbloquear medalhas 3D exclusivas!</p>
       </div>
     </div>
-    <h1 class="font-headline text-4xl md:text-5xl font-black text-white mb-2">
-      Global Rankings 🏆
-    </h1>
-    <p class="font-body text-slate-400 max-w-md mx-auto">
-      Top explorers from around the world! Earn XP to climb the ranks.
-    </p>
-  </div>
+    <div class="flex flex-wrap justify-center gap-2 shrink-0">
+      <a href="shop.html" class="lg-botao lg-claro !py-2.5 !px-4 text-xs">🐾 Trocar Capivara</a>
+      <a href="5_Game_Pavilion_Forest_Edition.html" class="lg-botao lg-rosa !py-2.5 !px-4 text-xs">🎮 Ganhar XP nos Jogos</a>
+    </div>
+  </header>
 
-  <!-- Your stat pill -->
-  <div id="your-pill" class="hidden mb-8 fade-up">
-    <div class="flex items-center justify-center gap-3 bg-pink-500/15 border border-pink-500/30 rounded-full px-6 py-3 w-fit mx-auto">
-      <span class="text-2xl" id="your-avatar">🐾</span>
-      <span class="font-label font-bold text-pink-300 text-sm" id="your-name">You</span>
-      <span class="text-white/30">·</span>
-      <span class="material-symbols-outlined text-yellow-400 text-sm">star</span>
-      <span class="font-label font-bold text-yellow-300 text-sm" id="your-xp">0 XP</span>
-      <span class="text-white/30">·</span>
-      <span class="font-label font-bold text-white/60 text-sm">Rank #<span id="your-rank">—</span></span>
+  <!-- Your Rank & Goal Banner -->
+  <div id="your-pill" class="hidden glass-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border border-pink-400/35">
+    <div class="flex items-center gap-3.5">
+      <div id="your-avatar" class="w-12 h-12 rounded-full overflow-hidden ring-2 ring-pink-400 shadow-lg shrink-0"></div>
+      <div>
+        <p class="text-[11px] font-black uppercase tracking-wider text-pink-300">Sua posição agora</p>
+        <p class="text-base sm:text-lg font-black text-white">
+          <span id="your-name">Você</span>
+          <span class="text-amber-300 ml-2">#<span id="your-rank">—</span></span>
+        </p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <span class="px-3.5 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/35 text-amber-200 font-black text-xs sm:text-sm">⭐ <span id="your-xp">0 XP</span></span>
+      <span id="your-goal" class="text-xs font-bold text-emerald-300"></span>
     </div>
   </div>
 
+  <!-- Ranking 3D Medals Strip -->
+  <section class="glass-card rounded-3xl p-5 space-y-3" aria-label="Medalhas do Ranking">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h2 class="text-sm sm:text-base font-black text-white">🏅 Medalhas de Ranking &amp; XP (Desbloqueio Automático!)</h2>
+        <p class="text-[11px] text-slate-300">Suba no ranking ou alcance metas de XP para acender estas medalhas 3D na sua coleção:</p>
+      </div>
+      <a href="5_Game_Pavilion_Forest_Edition.html#trophies" class="text-xs font-extrabold text-amber-300 hover:text-amber-200">Ver todas as 40 medalhas →</a>
+    </div>
+    <div id="ranking-badges-strip" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"></div>
+  </section>
+
   <!-- Loading -->
-  <div id="loading" class="flex flex-col items-center justify-center py-20">
+  <div id="loading" class="flex flex-col items-center justify-center py-16">
     <div class="w-12 h-12 border-4 border-pink-500/20 border-t-pink-500 rounded-full mb-4" style="animation:spin 1s linear infinite;"></div>
-    <p class="font-label text-slate-400 font-bold">Summoning Rankings…</p>
+    <p class="font-label text-slate-300 font-bold text-sm">Carregando o Ranking Global…</p>
   </div>
 
-  <style>@keyframes spin{to{transform:rotate(360deg)}}.spin-anim{animation:spin 1s linear infinite;}</style>
-
   <!-- Error -->
-  <div id="error-box" class="hidden flex-col items-center justify-center py-20 text-center">
-    <span class="material-symbols-outlined text-6xl text-red-400 mb-4">wifi_off</span>
-    <p class="font-label text-slate-300 font-bold mb-2">Could not reach the server.</p>
-    <p class="font-body text-slate-500 text-sm mb-5">Make sure the server is running on port 8765.</p>
-    <button onclick="fetchLeaderboard()"
-            class="px-6 py-2.5 bg-pink-500 hover:bg-pink-400 text-white rounded-full font-label font-bold text-sm active:scale-95 transition-all">
-      Try Again
+  <div id="error-box" class="hidden glass-card rounded-3xl flex-col items-center justify-center py-14 px-6 text-center">
+    <span class="material-symbols-outlined text-5xl text-rose-400 mb-3">wifi_off</span>
+    <p class="font-headline text-white font-black text-lg mb-1">Não foi possível conectar ao ranking agora.</p>
+    <p class="text-slate-300 text-xs mb-5">Verifique sua conexão e tente novamente.</p>
+    <button type="button" onclick="fetchLeaderboard()" class="arcade-cta px-6 py-2.5 bg-gradient-to-r from-pink-500 to-violet-600 text-white rounded-full font-black text-sm">
+      🔄 Tentar novamente
     </button>
   </div>
 
-  <!-- Content -->
-  <div id="leaderboard-content" class="hidden flex-col gap-10">
+  <!-- Leaderboard Content -->
+  <div id="leaderboard-content" class="hidden flex-col gap-8">
 
-    <!-- Podium -->
-    <div id="podium" class="flex items-end justify-center gap-3 md:gap-6 h-72 fade-up"></div>
+    <!-- Animated Top 3 Podium -->
+    <div id="podium" class="flex items-end justify-center gap-3 md:gap-6 pt-8 pb-2"></div>
 
-    <!-- List (rank 4+) -->
-    <div class="bg-navy-light border border-white/8 rounded-[2rem] overflow-hidden fade-up" style="animation-delay:0.15s;">
-      <div class="px-6 py-4 border-b border-white/5 bg-white/4 flex gap-4 font-label text-xs uppercase tracking-widest text-slate-500 font-bold">
+    <!-- Rank 4+ List -->
+    <div class="glass-card rounded-[2rem] overflow-hidden">
+      <div class="px-6 py-3.5 border-b border-white/10 bg-white/[0.04] flex gap-4 font-label text-[11px] uppercase tracking-widest text-slate-300 font-black">
         <div class="w-8 text-center">#</div>
-        <div class="flex-1 pl-2">Explorer</div>
-        <div class="w-20 text-right">Badges</div>
+        <div class="flex-1 pl-2">Explorador</div>
         <div class="w-24 text-right">XP</div>
       </div>
-      <div id="list-container" class="flex flex-col divide-y divide-white/5"></div>
+      <div id="list-container" class="flex flex-col divide-y divide-white/10"></div>
     </div>
 
-    <!-- XP tips -->
-    <div class="bg-gradient-to-br from-emerald-900/40 to-navy-light border border-emerald-500/20 rounded-[2rem] p-7 fade-up" style="animation-delay:0.3s;">
-      <h3 class="font-headline text-lg font-bold text-emerald-300 mb-4">⚡ How to climb the ranks</h3>
+    <!-- How to climb -->
+    <div class="glass-card rounded-[2rem] p-6">
+      <h3 class="font-headline text-base sm:text-lg font-black text-emerald-300 mb-4">⚡ Como subir mais rápido no Ranking</h3>
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div class="bg-white/5 rounded-2xl p-4 text-center">
+        <a href="2_Flashcard_Journey_Expedition_Edition.html" class="rounded-2xl bg-white/[0.06] hover:bg-white/12 border border-white/10 p-4 text-center transition no-underline">
           <div class="text-2xl mb-1">🃏</div>
-          <p class="font-label text-xs font-bold text-white">Flashcards</p>
-          <p class="font-body text-xs text-emerald-400 mt-0.5">+50 XP / deck</p>
-        </div>
-        <div class="bg-white/5 rounded-2xl p-4 text-center">
+          <p class="font-label text-xs font-black text-white">Flashcards</p>
+          <p class="text-xs font-bold text-emerald-300 mt-0.5">+50 XP / baralho</p>
+        </a>
+        <a href="5_Game_Pavilion_Forest_Edition.html" class="rounded-2xl bg-white/[0.06] hover:bg-white/12 border border-white/10 p-4 text-center transition no-underline">
           <div class="text-2xl mb-1">🎮</div>
-          <p class="font-label text-xs font-bold text-white">Games</p>
-          <p class="font-body text-xs text-emerald-400 mt-0.5">+10–30 XP</p>
-        </div>
-        <div class="bg-white/5 rounded-2xl p-4 text-center">
+          <p class="font-label text-xs font-black text-white">32 Jogos</p>
+          <p class="text-xs font-bold text-emerald-300 mt-0.5">+10 a +30 XP</p>
+        </a>
+        <a href="ai_chat.html" class="rounded-2xl bg-white/[0.06] hover:bg-white/12 border border-white/10 p-4 text-center transition no-underline">
           <div class="text-2xl mb-1">💬</div>
-          <p class="font-label text-xs font-bold text-white">Chat with Yara</p>
-          <p class="font-body text-xs text-emerald-400 mt-0.5">+5 XP / msg</p>
-        </div>
-        <div class="bg-white/5 rounded-2xl p-4 text-center">
+          <p class="font-label text-xs font-black text-white">Falar com a Yara</p>
+          <p class="text-xs font-bold text-emerald-300 mt-0.5">+5 XP / mensagem</p>
+        </a>
+        <a href="learn.html" class="rounded-2xl bg-white/[0.06] hover:bg-white/12 border border-white/10 p-4 text-center transition no-underline">
           <div class="text-2xl mb-1">🔥</div>
-          <p class="font-label text-xs font-bold text-white">Daily Streak</p>
-          <p class="font-body text-xs text-emerald-400 mt-0.5">+20–250 XP</p>
-        </div>
+          <p class="font-label text-xs font-black text-white">Sequência Diária</p>
+          <p class="text-xs font-bold text-emerald-300 mt-0.5">+20 a +250 XP</p>
+        </a>
       </div>
     </div>
 
@@ -181,90 +171,136 @@ tailwind.config = {
 <div id="footer-placeholder"></div>
 <div id="mobile-nav-placeholder"></div>
 
-<script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=seg3"></script>
-<script src="store.js?v=st6"></script>
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="badge-toast.js?v=c52d7db"></script>
-<script src="components.js?v=seg6"></script>
+<script src="badge-toast.js?v=bt3"></script>
+<script src="components.js?v=seg9"></script>
+<script src="celebration.js?v=cel3"></script>
 <script>
   Components.mount('top-nav-placeholder', Components.renderTopNav('leaderboard'));
   Components.mount('side-nav-placeholder', Components.renderSideNav('leaderboard'));
   Components.mount('mobile-nav-placeholder', Components.renderMobileNav('leaderboard'));
   Components.mount('footer-placeholder', Components.renderFooter());
 
-  // ── Avatar colour by name hash ──────────────────────────────────────────────
-  const AV_COLS = [
-    'bg-blue-500','bg-pink-500','bg-emerald-500',
-    'bg-purple-500','bg-orange-500','bg-teal-500','bg-rose-500','bg-amber-500'
+  const RANK_BADGES = [
+    { id: 'xp_500',        name: '500 XP',       rule: '500+ XP',    rarity: 'Comum' },
+    { id: 'xp_2000',       name: '2.000 XP',     rule: '2.000+ XP',  rarity: 'Épica' },
+    { id: 'xp_5000',       name: '5.000 XP',     rule: '5.000+ XP',  rarity: 'Épica' },
+    { id: 'xp_10000',      name: '10.000 XP',    rule: '10.000+ XP', rarity: 'Lendária' },
+    { id: 'rank_top10',    name: 'Top 10',       rule: 'Top 10',     rarity: 'Rara' },
+    { id: 'rank_podium',   name: 'Pódio Top 3',  rule: 'Top 3',      rarity: 'Épica' },
+    { id: 'rank_champion', name: 'Campeão #1',   rule: '1º Lugar',   rarity: 'Lendária' }
   ];
+
+  const AV_COLS = ['bg-blue-500','bg-pink-500','bg-emerald-500','bg-purple-500','bg-orange-500','bg-teal-500','bg-rose-500','bg-amber-500'];
   function avColor(str) {
     if (!str) return AV_COLS[0];
-    const sum = Array.from(str).reduce((a,c) => a + c.charCodeAt(0), 0);
-    return AV_COLS[sum % AV_COLS.length];
+    return AV_COLS[Array.from(str).reduce((a, c) => a + c.charCodeAt(0), 0) % AV_COLS.length];
   }
-
-  // Names and avatars are typed by other students and rendered for everyone
-  // who opens the ranking: always escape them before they go into innerHTML.
   function escHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
-  // ── Get current player from Store ──────────────────────────────────────────
+  function renderRankingBadgesStrip() {
+    const unlocked = (window.Store && Store.state.badges) || [];
+    document.getElementById('ranking-badges-strip').innerHTML = RANK_BADGES.map(b => {
+      const has = unlocked.includes(b.id);
+      const foil = (b.rarity === 'Lendária' || b.rarity === 'Épica') && has ? 'holo-foil' : '';
+      return `
+        <div class="rounded-2xl py-3 px-2 border ${has ? 'bg-amber-400/12 border-amber-300/50' : 'bg-white/[0.04] border-white/10'} flex flex-col items-center text-center gap-1.5">
+          <div class="w-14 h-14 rounded-xl overflow-hidden shrink-0 ${foil} bg-slate-950/70">
+            <img src="assets/img/badges/${b.id}.jpg?v=b1" alt="${b.name}" class="w-full h-full object-cover rk-badge-img ${has ? '' : 'locked'}"/>
+          </div>
+          <div class="w-full min-w-0">
+            <p class="text-[11px] font-black text-white leading-tight truncate">${b.name}</p>
+            <p class="text-[10px] font-bold mt-0.5 ${has ? 'text-emerald-300' : 'text-slate-400'}">${has ? '✅ Ganhou' : '🔒 ' + b.rule}</p>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function checkAndUnlockRankingBadges(rankPos, xp) {
+    if (!window.Store || typeof Store.unlockBadge !== 'function') return;
+    let newlyEarned = false;
+    const before = new Set(Store.state.badges || []);
+    if (xp >= 500 && !before.has('xp_500'))       { Store.unlockBadge('xp_500'); newlyEarned = true; }
+    if (xp >= 2000 && !before.has('xp_2000'))     { Store.unlockBadge('xp_2000'); newlyEarned = true; }
+    if (xp >= 5000 && !before.has('xp_5000'))     { Store.unlockBadge('xp_5000'); newlyEarned = true; }
+    if (xp >= 10000 && !before.has('xp_10000'))   { Store.unlockBadge('xp_10000'); newlyEarned = true; }
+    if (rankPos > 0 && rankPos <= 10 && !before.has('rank_top10'))   { Store.unlockBadge('rank_top10'); newlyEarned = true; }
+    if (rankPos > 0 && rankPos <= 3 && !before.has('rank_podium'))   { Store.unlockBadge('rank_podium'); newlyEarned = true; }
+    if (rankPos === 1 && !before.has('rank_champion'))               { Store.unlockBadge('rank_champion'); newlyEarned = true; }
+    if (newlyEarned && window.CapyCelebrate && typeof CapyCelebrate.confetti === 'function') {
+      CapyCelebrate.confetti();
+    }
+    renderRankingBadgesStrip();
+  }
+
   function getLocalPlayer() {
     try {
       const sess = JSON.parse(localStorage.getItem('capySession') || 'null');
-      const name = sess?.name || Store.state.playerName || 'You';
-      const avatar = sess?.avatar || '🐾';
+      const name = sess?.name || Store.state.playerName || 'Você';
+      const avatar = sess?.avatar || localStorage.getItem('capyLocalAvatar') || CapySkins.defaultId;
       const xp = Store.state.xp || 0;
       const badges = (Store.state.badges || []).length;
       return { id: '__local__', name, avatar, xp, badgesCount: badges, isYou: true };
-    } catch(e) {
-      return { id: '__local__', name: 'You', avatar: '🐾', xp: 0, badgesCount: 0, isYou: true };
+    } catch (_) {
+      return { id: '__local__', name: 'Você', avatar: CapySkins.defaultId, xp: 0, badgesCount: 0, isYou: true };
     }
   }
-
-  // ── Fetch & render ──────────────────────────────────────────────────────────
-  let confFired = false;
 
   async function fetchLeaderboard() {
     const ld  = document.getElementById('loading');
     const err = document.getElementById('error-box');
     const ct  = document.getElementById('leaderboard-content');
 
-    ld.style.display  = 'flex';
-    err.classList.add('hidden');    err.classList.remove('flex');
-    ct.classList.add('hidden');     ct.classList.remove('flex');
+    renderRankingBadgesStrip();
+    ld.style.display = 'flex';
+    err.classList.add('hidden'); err.classList.remove('flex');
+    ct.classList.add('hidden');  ct.classList.remove('flex');
 
     try {
-      const res  = await fetch('/api/db/leaderboard');
+      const res = await fetch('/api/db/leaderboard');
       if (!res.ok) throw new Error('bad status');
       const remote = await res.json();
 
-      // Inject local player, deduplicate by name
       const local = getLocalPlayer();
       const merged = [...remote];
       const dup = merged.findIndex(u => u.name.toLowerCase() === local.name.toLowerCase());
       if (dup >= 0) {
-        // Merge XP — take the higher value so local progress shows
         merged[dup].xp = Math.max(merged[dup].xp, local.xp);
         merged[dup].isYou = true;
+        merged[dup].avatar = local.avatar || merged[dup].avatar;
         merged[dup].badgesCount = Math.max(merged[dup].badgesCount || 0, local.badgesCount);
-      } else if (local.xp > 0 || local.name !== 'You') {
+      } else if (local.xp > 0 || local.name !== 'Você') {
         merged.push(local);
       }
 
-      // Sort by XP desc
       merged.sort((a, b) => b.xp - a.xp);
 
-      // Find player rank
       const youIdx = merged.findIndex(u => u.isYou);
       if (youIdx >= 0) {
+        const rankPos = youIdx + 1;
+        const myXp = merged[youIdx].xp;
         document.getElementById('your-pill').classList.remove('hidden');
-        document.getElementById('your-avatar').innerHTML = '<span style="display:block;width:32px;height:32px;border-radius:50%">' + CapySkins.image(local.avatar, 32) + '</span>';
-        document.getElementById('your-name').textContent   = local.name;
-        document.getElementById('your-xp').textContent     = `${local.xp} XP`;
-        document.getElementById('your-rank').textContent   = youIdx + 1;
+        document.getElementById('your-avatar').innerHTML = CapySkins.image(local.avatar, 48);
+        document.getElementById('your-name').textContent = local.name;
+        document.getElementById('your-xp').textContent   = `${myXp.toLocaleString('pt-BR')} XP`;
+        document.getElementById('your-rank').textContent = rankPos;
+
+        const goalEl = document.getElementById('your-goal');
+        if (youIdx === 0) {
+          goalEl.textContent = '👑 Você está em 1º lugar no Ranking!';
+        } else {
+          const above = merged[youIdx - 1];
+          const diff = Math.max(1, (above.xp - myXp) + 1);
+          goalEl.textContent = `⚡ Faltam ${diff.toLocaleString('pt-BR')} XP para subir para #${youIdx}!`;
+        }
+        checkAndUnlockRankingBadges(rankPos, myXp);
+      } else {
+        checkAndUnlockRankingBadges(0, local.xp);
       }
 
       renderPodium(merged);
@@ -273,100 +309,83 @@ tailwind.config = {
       ld.style.display = 'none';
       ct.classList.remove('hidden');
       ct.classList.add('flex');
-
-    } catch(e) {
+    } catch (_) {
       ld.style.display = 'none';
       err.classList.remove('hidden');
       err.classList.add('flex');
     }
   }
 
-  // ── Podium ──────────────────────────────────────────────────────────────────
   function podiumCard(user, rank) {
     if (!user) {
-      return `<div class="w-full h-full flex items-center justify-center opacity-20 bg-white/5 rounded-t-3xl border-t-4 border-dashed border-white/20 text-slate-600 text-3xl font-headline">?</div>`;
+      return `<div class="w-full h-36 flex items-center justify-center opacity-20 bg-white/5 rounded-t-3xl border-t-2 border-dashed border-white/20 text-slate-500 text-3xl font-black">?</div>`;
     }
-    const col    = avColor(user.name);
-    const medals = ['🥇','🥈','🥉'];
-    const heights = ['h-48 md:h-56','h-36 md:h-44','h-28 md:h-36'];
-    const bgs    = ['bg-[#fbbf24]','bg-[#94a3b8]','bg-[#b45309]'];
-    const rings  = ['ring-4 ring-gold/40','ring-4 ring-silver/40','ring-4 ring-bronze/40'];
-    const youBadge = user.isYou ? `<span class="absolute -top-1 -left-1 bg-pink-500 text-white text-[9px] font-label font-black px-1.5 py-0.5 rounded-full">YOU</span>` : '';
+    const medals  = ['🥇','🥈','🥉'];
+    const heights = ['h-44 sm:h-52','h-36 sm:h-42','h-28 sm:h-34'];
+    const bgs     = ['podium-gold holo-foil','podium-silver','podium-bronze'];
+    const rings   = ['ring-4 ring-amber-300 shadow-[0_0_26px_rgba(251,191,36,0.55)]','ring-4 ring-slate-300/70','ring-4 ring-amber-600/80'];
+    const crown   = rank === 1 ? '<span class="crown-float text-3xl mb-1" aria-hidden="true">👑</span>' : '';
+    const youTag  = user.isYou ? '<span class="absolute -bottom-1 left-1/2 -translate-x-1/2 bg-pink-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow">VOCÊ</span>' : '';
 
     return `
-      <div class="flex flex-col items-center w-full">
-        <!-- Avatar -->
-        <div class="flex flex-col items-center mb-3 pop-in" style="animation-delay:${(rank-1)*0.1}s">
-          <div class="relative ${col} w-14 h-14 md:w-18 md:h-18 rounded-full flex items-center justify-center text-2xl md:text-3xl shadow-xl ${rings[rank-1]} mb-1">
-            ${CapySkins.image(user.avatar, 56)}
-            ${youBadge}
+      <div class="flex flex-col items-center w-full stagger-in" style="animation-delay:${(rank - 1) * 0.08}s">
+        ${crown}
+        <div class="flex flex-col items-center mb-3">
+          <div class="relative ${avColor(user.name)} w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden ${rings[rank - 1]} mb-1.5">
+            ${CapySkins.image(user.avatar, 80)}
+            ${youTag}
           </div>
-          <p class="font-headline font-bold text-white text-xs md:text-sm text-center truncate w-28 px-1 ${user.isYou ? 'text-pink-300' : ''}">${escHtml(user.name)}</p>
-          <p class="font-label text-xs text-slate-400">${user.xp.toLocaleString()} XP</p>
+          <p class="font-headline font-black text-xs sm:text-sm text-center truncate w-28 sm:w-36 px-1 ${user.isYou ? 'text-pink-300' : 'text-white'}">${escHtml(user.name)}</p>
+          <p class="font-label text-xs font-extrabold text-amber-200">${Number(user.xp || 0).toLocaleString('pt-BR')} XP</p>
         </div>
-        <!-- Block -->
-        <div class="w-full ${heights[rank-1]} ${bgs[rank-1]} podium-block flex flex-col items-center justify-start pt-3 shadow-2xl relative overflow-hidden">
-          <div class="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent"></div>
-          <span class="text-2xl relative z-10">${medals[rank-1]}</span>
-          <span class="font-headline font-black text-slate-900 text-lg relative z-10">${rank}</span>
-          <span class="font-label text-xs text-slate-800/60 relative z-10">${user.badgesCount} 🏅</span>
+        <div class="w-full ${heights[rank - 1]} ${bgs[rank - 1]} podium-block flex flex-col items-center justify-start pt-3.5 relative overflow-hidden">
+          <span class="text-2xl relative z-10">${medals[rank - 1]}</span>
+          <span class="font-headline font-black text-slate-950 text-xl relative z-10">#${rank}</span>
+          <span class="font-label text-[11px] font-extrabold text-slate-900/75 relative z-10 mt-0.5">${user.badgesCount || 0} 🏅</span>
         </div>
       </div>`;
   }
 
   function renderPodium(data) {
     const podium = document.getElementById('podium');
-    // Order: 2nd, 1st, 3rd (classic podium layout)
-    const order = [data[1], data[0], data[2]];
+    const order  = [data[1], data[0], data[2]];
     const ranks  = [2, 1, 3];
-    const widths = ['w-28 md:w-36','w-32 md:w-44','w-28 md:w-36'];
-    const offsets= ['translate-y-8','','translate-y-14'];
-
+    const widths = ['w-28 sm:w-40', 'w-32 sm:w-48', 'w-28 sm:w-40'];
     podium.innerHTML = order.map((user, i) => `
-      <div class="flex flex-col items-end ${widths[i]} ${offsets[i]}">
-        ${podiumCard(user, ranks[i])}
-      </div>`
-    ).join('');
+      <div class="flex flex-col items-end ${widths[i]}">${podiumCard(user, ranks[i])}</div>
+    `).join('');
   }
 
-  // ── List (rank 4+) ──────────────────────────────────────────────────────────
   function renderList(data) {
     const container = document.getElementById('list-container');
     const rest = data.slice(3);
-
-    if (rest.length === 0) {
-      container.innerHTML = `<div class="py-10 text-center text-slate-500 font-label text-sm italic">
-        Keep playing to see more explorers here! 🌿
-      </div>`;
+    if (!rest.length) {
+      container.innerHTML = `<div class="py-10 text-center text-slate-300 text-sm">Continue jogando e estudando para ver mais exploradores por aqui! 🌿</div>`;
       return;
     }
-
     container.innerHTML = rest.map((user, i) => {
       const rank = i + 4;
-      const col  = avColor(user.name);
-      const youCls = user.isYou ? 'you-row' : 'hover:bg-white/[0.03]';
+      const youCls = user.isYou ? 'you-row' : 'hover:bg-white/[0.04]';
       return `
-        <div class="px-5 py-4 flex gap-3 items-center transition-colors ${youCls}" style="animation:fadeUp 0.4s ease ${i*0.05}s both;">
-          <div class="w-8 text-center font-headline font-black text-slate-500 text-sm">${rank}</div>
-          <div class="${col} w-10 h-10 rounded-full flex items-center justify-center text-lg flex-shrink-0 shadow-inner relative">
-            ${CapySkins.image(user.avatar, 40)}
-            ${user.isYou ? '<span class="absolute -top-1 -right-1 w-3.5 h-3.5 bg-pink-500 rounded-full border border-navy"></span>' : ''}
+        <div class="px-5 py-3.5 flex gap-3 items-center transition-colors ${youCls} stagger-in" style="animation-delay:${Math.min(i * 0.04, 0.4)}s">
+          <div class="w-8 text-center font-headline font-black text-slate-300 text-sm">#${rank}</div>
+          <div class="${avColor(user.name)} w-11 h-11 rounded-full overflow-hidden flex-shrink-0 ring-2 ring-white/15">
+            ${CapySkins.image(user.avatar, 44)}
           </div>
           <div class="flex-1 min-w-0">
-            <p class="font-headline font-bold text-sm ${user.isYou ? 'text-pink-300' : 'text-white'} truncate">
-              ${escHtml(user.name)}${user.isYou ? ' <span class="font-label text-xs text-pink-400/70">(You)</span>' : ''}
+            <p class="font-headline font-extrabold text-sm ${user.isYou ? 'text-pink-300' : 'text-white'} truncate">
+              ${escHtml(user.name)}${user.isYou ? ' <span class="text-[11px] text-pink-200/80">(Você)</span>' : ''}
             </p>
-            <p class="font-body text-xs text-slate-500">${user.badgesCount} badge${user.badgesCount !== 1 ? 's' : ''} earned</p>
+            <p class="text-[11px] text-slate-400">${user.badgesCount || 0} medalha${(user.badgesCount || 0) === 1 ? '' : 's'}</p>
           </div>
           <div class="text-right flex-shrink-0">
-            <span class="font-label font-bold text-sm ${user.isYou ? 'text-pink-300' : 'text-slate-300'}">${user.xp.toLocaleString()}</span>
-            <span class="font-label text-xs text-slate-600 ml-1">XP</span>
+            <span class="font-label font-black text-sm ${user.isYou ? 'text-pink-300' : 'text-amber-200'}">${Number(user.xp || 0).toLocaleString('pt-BR')}</span>
+            <span class="text-[11px] text-slate-400 ml-1">XP</span>
           </div>
         </div>`;
     }).join('');
   }
 
-  // Boot
   document.addEventListener('DOMContentLoaded', fetchLeaderboard);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchLeaderboard(); });
 </script>

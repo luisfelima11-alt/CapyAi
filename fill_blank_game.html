@@ -124,8 +124,10 @@ tailwind.config = {
 <meta name="twitter:description" content="Complete 130+ frases reais em inglês: dia a dia, tempos verbais, viagem, trabalho, Agro English, GPS Tronic e saúde!"/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga2"/>
 </head>
-<body class="bg-primary font-body text-white min-h-screen flex flex-col">
+<body class="arcade-page theme-amber bg-primary font-body text-white min-h-screen flex flex-col">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <!-- Header -->
 <header class="flex flex-wrap items-center gap-3 px-4 sm:px-6 py-3.5 border-b border-white/10 bg-primary/95 backdrop-blur flex-shrink-0 z-20">
@@ -134,6 +136,7 @@ tailwind.config = {
           title="Voltar ao Pavilhão">
     <span class="material-symbols-outlined text-xl">arrow_back</span>
   </button>
+  <div class="arcade-logo-sm"><img src="assets/img/games/fill-blank.jpg?v=g1" alt="Fill in the Blank"/></div>
   <div class="min-w-0">
     <p class="font-label text-[11px] text-orange-400 uppercase tracking-widest font-extrabold">Complete a Frase · 130+ Desafios</p>
     <h1 class="font-headline font-extrabold text-white text-base sm:text-lg leading-tight truncate">Escolha a Palavra Exata! ✏️</h1>
@@ -255,12 +258,12 @@ tailwind.config = {
 
 </main>
 
-<script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=seg3"></script>
-<script src="store.js?v=st6"></script>
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="levelup-overlay.js?v=land1"></script>
-<script src="badge-toast.js?v=c52d7db"></script>
+<script src="levelup-overlay.js?v=yn1"></script>
+<script src="badge-toast.js?v=bt3"></script>
 <script>
 const TRACK_LABELS = {
   all: '🎲 Mix Geral',
@@ -473,6 +476,7 @@ function shuffleArr(arr) {
 
 // ── Áudio TTS ────────────────────────────────────────────────────────────────
 function speakText(text, rate = 0.94) {
+  if (window.CapyVoz && text) { CapyVoz.falar(String(text), { rate }); return; }
   if (!text || !('speechSynthesis' in window)) return;
   try {
     window.speechSynthesis.cancel();
@@ -868,5 +872,6 @@ startNewSession();
 </script>
 <script src="celebration.js?v=cel3"></script>
 <script src="game-celebra.js?v=gc1"></script>
+<script src="voz-capy.js?v=vc2"></script>
 </body>
 </html>

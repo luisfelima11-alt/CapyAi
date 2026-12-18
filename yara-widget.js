@@ -203,7 +203,7 @@
   document.head.appendChild(style);
 
   // ── HTML ─────────────────────────────────────────────────────────────────
-  const avatarSrc = 'yara-avatar.png?v=3';
+  const avatarSrc = 'yara-avatar.png?v=4';
   const ON_BOARD_PAGE = /\/quadro\.html$/.test(location.pathname);
   const ICONE_TELEFONE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>';
 
@@ -563,7 +563,7 @@
       aoErro(mensagem, info) {
         const erro = info && info.erro;
         if (erro === 'plano_sem_voz' && info.teste === 'confirmar_email') {
-          addAviso('Confirme seu e-mail para usar a ligação de teste grátis (3 minutos).');
+          addAviso('Para a ligação grátis de 3 minutos, confirme seu e-mail. Leva um minuto.', { href: 'account.html#confirmar-email', texto: 'Confirmar meu e-mail' });
         } else if (erro === 'plano_sem_voz') {
           addAviso('Sua ligação de teste grátis já foi usada. Ligar sem limite faz parte do plano Super.', { href: 'account.html', texto: 'Ver planos' });
         } else if (erro === 'cota_de_voz') {

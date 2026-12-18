@@ -776,3 +776,66 @@ test('the security headers reach the static pages: vercel.json routes carry ever
   }
   assert.throws(() => fonteParaRegex('/(.*)\\.js\\?v=:version'), /query string/);
 });
+
+test('TTS: ElevenLabs key stays on the server and OpenAI remains the fallback', () => {
+  const api = fs.readFileSync(path.join(ROOT, 'api', 'index.js'), 'utf8');
+  const { corpoElevenLabs } = require(path.join(ROOT, 'api', 'index.js'))._internos;
+  assert.deepEqual(Object.keys(corpoElevenLabs('Bonjour', 'fr')).sort(), ['language_code', 'model_id', 'text']);
+  assert.equal(corpoElevenLabs('Bonjour', 'fr').language_code, 'fr');
+  assert.equal(corpoElevenLabs('x'.repeat(900), 'xx').text.length, 500);
+  assert.equal(corpoElevenLabs('hi', 'xx').language_code, undefined);
+  assert.match(api, /'xi-api-key': ELEVENLABS_API_KEY/);
+  assert.match(api, /if \(ELEVENLABS_API_KEY\) doElevenLabsTts\(\);\s*else doOpenAiTts\(\);/);
+  // The key never reaches a page.
+  for (const f of fs.readdirSync(ROOT).filter(n => /\.(html|js)$/.test(n))) {
+    assert.doesNotMatch(fs.readFileSync(path.join(ROOT, f), 'utf8'), /ELEVENLABS_API_KEY|xi-api-key/, f);
+  }
+  assert.match(api, /process\.env\.ELEVENLABS_API_KEY2 \|\| process\.env\.ELEVENLABS_API_KEY/);
+});
+
+test('TTS: dialogue characters get their own ElevenLabs voice, and only ElevenLabs audio is CDN-cached', () => {
+  const api = fs.readFileSync(path.join(ROOT, 'api', 'index.js'), 'utf8');
+  const { vozElevenLabs } = require(path.join(ROOT, 'api', 'index.js'))._internos;
+  const yara = vozElevenLabs('nova');
+  assert.notEqual(vozElevenLabs('onyx'), yara);
+  assert.notEqual(vozElevenLabs('echo'), yara);
+  assert.notEqual(vozElevenLabs('onyx'), vozElevenLabs('echo'));
+  for (const v of ['nova', 'alloy', 'shimmer', 'constructor', '__proto__', undefined]) assert.equal(vozElevenLabs(v), yara, String(v));
+  assert.match(api, /function doElevenLabsTts\(vozId = vozElevenLabs\(voice, lang\), substituta = false\)/);
+  assert.match(api, /text-to-speech\/\$\{encodeURIComponent\(vozId\)\}/);
+  // The long CDN cache sits inside the ElevenLabs success branch, never on the OpenAI fallback.
+  const el = api.slice(api.indexOf('function doElevenLabsTts('), api.indexOf('if (ELEVENLABS_API_KEY) doElevenLabsTts();'));
+  assert.ok(el.length > 200);
+  assert.match(el, /Vercel-CDN-Cache-Control/);
+  // A response that refreshed the session carries Set-Cookie: it must never be CDN-cached.
+  assert.match(el, /if \(!res\.getHeader\('Set-Cookie'\)\) res\.setHeader\('Vercel-CDN-Cache-Control'/);
+  const oa = api.slice(api.indexOf('function doOpenAiTts()'), api.indexOf('function doElevenLabsTts('));
+  assert.ok(oa.length > 200);
+  assert.doesNotMatch(oa, /CDN-Cache-Control/);
+});
+
+test('TTS: the French course speaks with a native French ElevenLabs voice, on a new address', () => {
+  const api = fs.readFileSync(path.join(ROOT, 'api', 'index.js'), 'utf8');
+  const { vozElevenLabs } = require(path.join(ROOT, 'api', 'index.js'))._internos;
+  const yara = vozElevenLabs('nova');
+  const fr = vozElevenLabs('nova', 'fr');
+  assert.notEqual(fr, yara);
+  for (const v of ['nova', 'onyx', 'echo', 'shimmer', undefined]) assert.equal(vozElevenLabs(v, 'fr'), fr, String(v));
+  assert.equal(vozElevenLabs('nova', 'en'), yara);
+  assert.equal(vozElevenLabs('onyx', 'en'), vozElevenLabs('onyx'));
+  assert.match(api, /process\.env\.ELEVENLABS_VOICE_FR/);
+  // A French voice that fails tries Yara's ElevenLabs voice once, then OpenAI;
+  // the stand-in is CDN-cached for a day, not a year.
+  const el = api.slice(api.indexOf('function doElevenLabsTts('), api.indexOf('if (ELEVENLABS_API_KEY) doElevenLabsTts();'));
+  assert.match(el, /if \(!substituta && vozId !== ELEVENLABS_VOICE_ID\) doElevenLabsTts\(ELEVENLABS_VOICE_ID, true\);\s*else doOpenAiTts\(\);/);
+  assert.match(el, /substituta \? 'max-age=86400' : 'max-age=31536000'/);
+  // Every page path that asks for French audio uses the new address and device-cache key,
+  // so nobody keeps hearing the American voice cached under the old one.
+  const ler = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  assert.match(ler('tts-fr.js'), /&lang=fr&vz=fr2'/);
+  assert.match(ler('tts-fr.js'), /__capy-tts-cache\/fr2\//);
+  assert.match(ler('components.js'), /const vz = apiLang === 'fr' \? '&vz=fr2' : '';/);
+  assert.equal((ler('components.js').match(/'&voice=nova&lang=' \+ apiLang \+ vz/g) || []).length, 3);
+  assert.match(ler('listening-lab.js'), /'&voice=nova&lang=' \+ API_LANG \+ VZ/);
+  assert.match(ler('voz-capy.js'), /\(lang === 'fr' \? '&vz=fr2' : ''\)/);
+});

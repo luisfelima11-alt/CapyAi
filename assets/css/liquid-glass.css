@@ -175,3 +175,27 @@ body.lg-home {
     .lg-revela { opacity: 0; transform: translateY(24px) scale(.98); transition: opacity .55s ease, transform .65s cubic-bezier(.22, 1, .36, 1); }
     .lg-revela.lg-visivel { opacity: 1; transform: none; }
 }
+
+/* ── Botão do meio: ligar para a Yara (redesign aprovado em 16/dez/2026).
+      Bola rosa que sobe da barra; a barra deixa de cortar o que passa da borda. */
+.lg-barra:has(.lg-ligar), .lg-barra.lg-com-ligar { overflow: visible; }
+.lg-barra button.lg-ligar {
+    background: transparent !important; box-shadow: none !important;
+    color: var(--lg-rosa) !important; margin-top: -30px;
+}
+.lg-ligar-bola {
+    width: 58px !important; height: 58px; border-radius: 50%;
+    display: flex !important; align-items: center; justify-content: center;
+    font-size: 28px !important; color: #fff;
+    background: linear-gradient(135deg, #ec4899, #db2777 55%, #be185d);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 0 5px rgba(3, 18, 43, .85), 0 10px 24px rgba(236, 72, 153, .55);
+}
+.lg-barra.lg-encolhe .lg-ligar-bola { width: 46px !important; height: 46px; font-size: 24px !important; }
+.lg-barra.lg-encolhe button.lg-ligar { margin-top: -14px; }
+@media (prefers-reduced-motion: no-preference) {
+    .lg-ligar-bola { animation: lgChama 2.4s ease-out infinite; }
+    @keyframes lgChama {
+        0% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 0 5px rgba(3, 18, 43, .85), 0 0 0 5px rgba(236, 72, 153, .6); }
+        70%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 0 5px rgba(3, 18, 43, .85), 0 0 0 16px rgba(236, 72, 153, 0); }
+    }
+}

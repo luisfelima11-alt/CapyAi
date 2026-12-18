@@ -1,0 +1,142 @@
+{
+  "aula": 2,
+  "curso": "diplomacy",
+  "titulo": "How Did the Meeting Go?",
+  "cena": "Depois de uma reunião em Bucareste sobre um programa de intercâmbio, Andrei pede um resumo à Clara. Ela explica o que foi discutido, conta o que ficou em aberto e diz o que vai fazer amanhã.",
+  "gramatica": "Relatar uma reunião: Who did you meet with?, I met with…, We talked about…, We agreed to…, We didn’t get a chance to… e I’ll follow up with…",
+  "papeis": {
+    "yara": "Clara (brasileira, analista de políticas)",
+    "client": "Andrei (romeno, Ministério das Relações Exteriores)"
+  },
+  "vozes": {
+    "yara": "nova",
+    "client": "onyx"
+  },
+  "imagem": {
+    "arquivo": "assets/img/diplomacy02-dialogue.jpg",
+    "alt": "Clara conta a Andrei como foi a reunião em uma sala de trabalho em Bucareste.",
+    "prompt": "Clara and Andrei at a bright Bucharest conference table, discussing a meeting recap, with blank notes and mugs. Warm flat editorial illustration, no text."
+  },
+  "linhas": [
+    {
+      "who": "client",
+      "en": "Hey, Clara. How did the meeting go?",
+      "pt": "Oi, Clara. Como foi a reunião?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Pretty well. I met with Elena, the cultural officer.",
+      "pt": "Foi bem. Reuni-me com a Elena, a responsável pela área cultural.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Did anyone else join the meeting?",
+      "pt": "Mais alguém participou da reunião?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Yes, a colleague from the embassy joined us.",
+      "pt": "Sim, uma colega da embaixada participou com a gente.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "The one you met at the reception?",
+      "pt": "Aquela que você conheceu na recepção?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Exactly. We talked about the student exchange program.",
+      "pt": "Isso. Conversamos sobre o programa de intercâmbio estudantil.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Did you settle on a date for the visit?",
+      "pt": "Vocês definiram uma data para a visita?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Not yet. We agreed to check our calendars first.",
+      "pt": "Ainda não. Combinamos de conferir nossas agendas primeiro.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Why didn’t you choose a date then?",
+      "pt": "Por que vocês não escolheram uma data na hora?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "The partner school needed more time.",
+      "pt": "A escola parceira precisava de mais tempo.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "What about the budget?",
+      "pt": "E o orçamento?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "We didn't get a chance to discuss it.",
+      "pt": "A gente não teve oportunidade de discutir isso.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Was there a problem?",
+      "pt": "Deu algum problema?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "No, Elena had another meeting right after ours.",
+      "pt": "Não, a Elena tinha outra reunião logo depois da nossa.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "I see. So what’s the next step?",
+      "pt": "Entendi. Então qual é o próximo passo?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "I'll follow up with Elena tomorrow and suggest two dates.",
+      "pt": "Vou retomar o contato com a Elena amanhã e sugerir duas datas.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Did you say tomorrow or Thursday?",
+      "pt": "Você disse amanhã ou quinta?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Tomorrow. I can email her in the morning.",
+      "pt": "Amanhã. Posso mandar o e-mail de manhã.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Could you copy me in?",
+      "pt": "Pode me colocar em cópia?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Of course. I'll send you my notes this afternoon.",
+      "pt": "Claro. Mando minhas anotações ainda hoje à tarde.",
+      "extra": false
+    }
+  ]
+}

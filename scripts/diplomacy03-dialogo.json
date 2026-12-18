@@ -1,0 +1,142 @@
+{
+  "aula": 3,
+  "curso": "diplomacy",
+  "titulo": "How Was Your Trip?",
+  "cena": "Clara voltou de uma conferência em Bruxelas. No escritório, em Bucareste, Andrei pergunta como foi a viagem. Ela conta o que fez, o que não deu tempo de fazer e fala de um concerto.",
+  "gramatica": "Contar uma viagem no passado: I went…, I attended…, I gave…, I didn’t have…, Did you…? Yes, I did. / No, I didn’t., What did you do there?",
+  "papeis": {
+    "yara": "Clara (brasileira, analista de políticas)",
+    "client": "Andrei (romeno, Ministério das Relações Exteriores)"
+  },
+  "vozes": {
+    "yara": "nova",
+    "client": "onyx"
+  },
+  "imagem": {
+    "arquivo": "assets/img/diplomacy02-dialogue.jpg",
+    "alt": "Clara conta a Andrei como foi a viagem de trabalho, numa mesa de reunião em Bucareste.",
+    "prompt": "Reusa a imagem da Aula 2. Para uma nova: Clara back from a work trip, telling Andrei about it at a bright Bucharest office table, a small suitcase beside her. Warm flat editorial illustration, no text."
+  },
+  "linhas": [
+    {
+      "who": "client",
+      "en": "Welcome back, Clara! How was your trip to Brussels?",
+      "pt": "Bem-vinda de volta, Clara! Como foi a viagem a Bruxelas?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "It was great, thanks. I got back last night.",
+      "pt": "Foi ótima, obrigada. Voltei ontem à noite.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "When did you leave?",
+      "pt": "Quando você foi?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "I left on Monday morning. The flight was short.",
+      "pt": "Saí na segunda de manhã. O voo foi curto.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "So, what did you do there?",
+      "pt": "E aí, o que você fez lá?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "I attended a conference on cultural cooperation.",
+      "pt": "Participei de uma conferência sobre cooperação cultural.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Did you give your presentation?",
+      "pt": "Você fez a sua apresentação?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Yes, I did. I spoke for about ten minutes.",
+      "pt": "Sim, fiz. Falei por uns dez minutos.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Were you nervous?",
+      "pt": "Você ficou nervosa?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "A little, but people asked good questions.",
+      "pt": "Um pouco, mas as pessoas fizeram boas perguntas.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Did you see the city?",
+      "pt": "Você viu a cidade?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "No, I didn’t. I didn’t have much free time.",
+      "pt": "Não, não vi. Não tive muito tempo livre.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Where did you have dinner?",
+      "pt": "Onde vocês jantaram?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "We had dinner near the Grand Place.",
+      "pt": "Jantamos perto da Grand Place.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "What did you do in the evenings?",
+      "pt": "O que você fez à noite?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "On Tuesday, I went to a concert with two delegates.",
+      "pt": "Na terça, fui a um concerto com dois delegados.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "A concert? What was it like?",
+      "pt": "Um concerto? Como foi?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Beautiful. They played Enescu, actually!",
+      "pt": "Lindo. Tocaram Enescu, acredita?",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Nice! Did you take notes for the report?",
+      "pt": "Que legal! Você fez anotações para o relatório?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Of course. I wrote a summary on the plane back.",
+      "pt": "Claro. Escrevi um resumo no avião, na volta.",
+      "extra": false
+    }
+  ]
+}

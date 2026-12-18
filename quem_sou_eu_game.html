@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html class="dark" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Quem Sou Eu? em Inglês (Adivinhe na Testa!) — Capy English</title>
+<meta name="description" content="Jogo Quem Sou Eu? / Heads Up em inglês para duplas, grupos ou na lousa: 6 baralhos (124 cartas, incluindo Kids, Animais, Comidas, Profissões, Ações e Viagem), placar e revisão com áudio."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+  body {
+    background: radial-gradient(circle at top left, #0a355c 0%, #051733 55%, #020b1a 100%);
+    color: #f8fafc;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+  }
+  .deck-card { transition: all 0.18s ease; }
+  .deck-card.active {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.3), rgba(139, 92, 246, 0.3));
+    border-color: #38bdf8;
+    box-shadow: 0 0 22px rgba(56, 189, 248, 0.3);
+  }
+  .flash-green { background: rgba(16, 185, 129, 0.35) !important; border-color: #34d399 !important; }
+  .flash-amber { background: rgba(245, 158, 11, 0.28) !important; border-color: #fbbf24 !important; }
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga1"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
+<script src="analytics.js?v=ga1" defer></script>
+</head>
+<body class="arcade-page theme-quemsoueu pb-16">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="sticky top-0 z-40 arcade-header">
+  <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button type="button" onclick="capyVoltar()" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold text-white">← Jogos</button>
+      <div class="flex items-center gap-2.5">
+        <div class="arcade-logo-sm"><img src="assets/img/games/quem-sou-eu.jpg?v=g1" alt="Quem Sou Eu?"/></div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black text-white leading-none">Quem Sou Eu? (Adivinhe na Testa!)</h1>
+          <p class="text-[11px] text-sky-200 font-semibold">Segure na testa ou fique de costas para a lousa enquanto o grupo dá dicas em inglês!</p>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="btn-sound" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-extrabold text-white">🔊 Som ON</button>
+      <button type="button" onclick="backToSetup()" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-bold text-slate-300">⚙️ Baralhos</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 pt-6 flex flex-col gap-6">
+
+  <!-- SETUP PANEL -->
+  <section id="setup-panel" class="glass-card rounded-3xl p-5 sm:p-7 flex flex-col gap-6">
+    <div class="arcade-hero">
+      <div class="arcade-logo-hero"><img src="assets/img/games/quem-sou-eu.jpg?v=g1" alt="Quem Sou Eu?"/></div>
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-1.5 mb-1">
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-sky-400/20 text-sky-200 border border-sky-300/35">2 a 10 Jogadores</span>
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/35">6 Baralhos · 124 Cartas</span>
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-indigo-400/20 text-indigo-200 border border-indigo-300/35">Revisão com áudio</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-black text-white leading-tight">Adivinhe na Testa em <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-cyan-200 to-amber-300">Inglês!</span></h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Escolha o baralho (inclusive Kids &amp; Animais), faça a contagem 3-2-1 e tente acertar o máximo antes do tempo acabar!</p>
+      </div>
+    </div>
+    <!-- Players -->
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-black uppercase tracking-wider text-sky-300">1. Jogadores ou Equipes (2 a 10)</h2>
+        <div class="flex gap-2 w-full sm:w-auto">
+          <input id="player-input" type="text" maxlength="20" placeholder="Nome do jogador / time..."
+                 class="flex-1 sm:w-52 rounded-xl bg-slate-950/60 border border-white/20 px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-400 focus:border-sky-400 focus:ring-0"/>
+          <button type="button" onclick="addPlayer()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm shrink-0">+ Adicionar</button>
+        </div>
+      </div>
+      <div id="players-setup" class="flex flex-wrap gap-2"></div>
+    </div>
+
+    <!-- Deck Picker -->
+    <div>
+      <h2 class="text-sm font-black uppercase tracking-wider text-amber-300 mb-3">2. Escolha o Baralho (124 cartas)</h2>
+      <div id="decks-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <button type="button" data-deck="kids" onclick="selectDeck('kids')" class="deck-card active rounded-2xl bg-white/5 border border-white/15 p-4 text-left">
+          <div class="text-3xl mb-1">🎈</div>
+          <p class="font-black text-sm text-white">Kids &amp; Animais</p>
+          <p class="text-[11px] text-slate-300">24 cartas super fáceis</p>
+        </button>
+        <button type="button" data-deck="food" onclick="selectDeck('food')" class="deck-card rounded-2xl bg-white/5 border border-white/15 p-4 text-left">
+          <div class="text-3xl mb-1">🍕</div>
+          <p class="font-black text-sm text-white">Comidas &amp; Bebidas</p>
+          <p class="text-[11px] text-slate-300">20 cartas saborosas</p>
+        </button>
+        <button type="button" data-deck="jobs" onclick="selectDeck('jobs')" class="deck-card rounded-2xl bg-white/5 border border-white/15 p-4 text-left">
+          <div class="text-3xl mb-1">👩‍⚕️</div>
+          <p class="font-black text-sm text-white">Profissões &amp; Pessoas</p>
+          <p class="text-[11px] text-slate-300">20 personagens reais</p>
+        </button>
+        <button type="button" data-deck="actions" onclick="selectDeck('actions')" class="deck-card rounded-2xl bg-white/5 border border-white/15 p-4 text-left">
+          <div class="text-3xl mb-1">🎬</div>
+          <p class="font-black text-sm text-white">Ações &amp; Mímica</p>
+          <p class="text-[11px] text-slate-300">20 verbos para atuar</p>
+        </button>
+        <button type="button" data-deck="travel" onclick="selectDeck('travel')" class="deck-card rounded-2xl bg-white/5 border border-white/15 p-4 text-left">
+          <div class="text-3xl mb-1">✈️</div>
+          <p class="font-black text-sm text-white">Lugares &amp; Viagem</p>
+          <p class="text-[11px] text-slate-300">20 lugares famosos</p>
+        </button>
+        <button type="button" data-deck="objects" onclick="selectDeck('objects')" class="deck-card rounded-2xl bg-white/5 border border-white/15 p-4 text-left">
+          <div class="text-3xl mb-1">🚜</div>
+          <p class="font-black text-sm text-white">Objetos, Tech &amp; Agro</p>
+          <p class="text-[11px] text-slate-300">20 objetos do mundo real</p>
+        </button>
+      </div>
+    </div>
+
+    <!-- Time -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-black uppercase text-slate-400">Tempo por rodada:</span>
+        <button type="button" data-sec="60" onclick="setDuration(60)" class="dur-btn px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-black text-xs">60s</button>
+        <button type="button" data-sec="90" onclick="setDuration(90)" class="dur-btn px-3 py-1.5 rounded-xl bg-white/10 text-slate-200 font-bold text-xs">90s</button>
+        <button type="button" data-sec="120" onclick="setDuration(120)" class="dur-btn px-3 py-1.5 rounded-xl bg-white/10 text-slate-200 font-bold text-xs">2 min</button>
+      </div>
+      <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+        <input id="chk-show-pt" type="checkbox" checked class="rounded bg-slate-900 border-white/25 text-sky-500 focus:ring-0"/>
+        <span>Mostrar tradução pequena embaixo (ajuda o grupo a dar dicas)</span>
+      </label>
+    </div>
+
+    <button type="button" onclick="startGame()" class="arcade-cta w-full py-4 rounded-2xl bg-gradient-to-r from-sky-400 via-blue-500 to-violet-600 text-white font-black text-base sm:text-lg">
+      ❓ Começar Quem Sou Eu!
+    </button>
+  </section>
+
+  <!-- STAGE PANEL -->
+  <section id="stage-panel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="lg:col-span-8 glass-card rounded-3xl p-5 sm:p-8 flex flex-col items-center gap-5">
+      <div class="w-full flex items-center justify-between gap-2">
+        <span id="active-player-pill" class="px-4 py-1.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200 font-black text-sm">🦊 Vez de Jogador 1</span>
+        <span id="stage-timer" class="text-3xl sm:text-4xl font-black text-amber-300 tabular-nums">01:00</span>
+      </div>
+
+      <!-- Ready / Countdown -->
+      <div id="view-ready" class="w-full rounded-3xl bg-black/30 border border-white/15 p-8 text-center flex flex-col items-center gap-4">
+        <div id="countdown-icon" class="text-6xl">📱</div>
+        <h2 id="ready-heading" class="text-2xl sm:text-3xl font-black text-white">Pronto para adivinhar?</h2>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-md">Coloque a tela na testa (ou fique de costas para a lousa/monitor). Os colegas dão dicas em inglês — ou fazem mímica — sem dizer a palavra!</p>
+        <button id="btn-go-countdown" type="button" onclick="startCountdown()" class="mt-2 px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-black text-lg shadow-xl transition active:scale-95">
+          ▶ Começar Contagem (3, 2, 1!)
+        </button>
+      </div>
+
+      <!-- Active Big Card -->
+      <div id="view-playing" class="hidden w-full flex flex-col items-center gap-5">
+        <div id="big-card" class="w-full min-h-[240px] sm:min-h-[270px] rounded-[2rem] bg-gradient-to-br from-sky-900/60 via-indigo-900/60 to-violet-900/60 border-4 border-sky-400/50 p-6 flex flex-col items-center justify-center text-center shadow-2xl transition-all duration-150">
+          <span id="card-emoji" class="text-6xl sm:text-7xl mb-3 select-none">🦁</span>
+          <h2 id="card-en" class="text-4xl sm:text-6xl font-black text-white tracking-tight uppercase leading-none">LION</h2>
+          <p id="card-pt-sub" class="text-sm sm:text-base font-bold text-amber-200/90 mt-3"></p>
+        </div>
+
+        <div class="w-full grid grid-cols-2 gap-3">
+          <button type="button" onclick="markCard(false)" class="py-5 rounded-3xl bg-amber-500/20 hover:bg-amber-500/35 border-2 border-amber-400/50 text-amber-200 font-black text-lg sm:text-xl transition active:scale-95">
+            ⏭️ PASSAR
+          </button>
+          <button type="button" onclick="markCard(true)" class="py-5 rounded-3xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-black text-lg sm:text-xl shadow-xl shadow-emerald-500/30 transition active:scale-95">
+            ✅ ACERTOU! (+1)
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400 font-semibold">Atalhos no PC: <strong>Seta Direita / Espaço</strong> = Acertou · <strong>Seta Esquerda</strong> = Passar</p>
+      </div>
+
+      <!-- Turn Review -->
+      <div id="view-review" class="hidden w-full rounded-3xl bg-black/30 border border-white/15 p-6 text-center flex flex-col gap-4">
+        <h3 id="review-title" class="text-2xl font-black text-amber-300">⏰ Tempo Esgotado!</h3>
+        <p id="review-sub" class="text-sm font-bold text-slate-200"></p>
+        <div id="review-list" class="flex flex-wrap justify-center gap-2"></div>
+        <p class="text-[11px] text-slate-400">Toque em qualquer palavra acima para ouvir a pronúncia em inglês 🔊</p>
+        <button type="button" onclick="advancePlayer()" class="mx-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-sky-400 to-violet-600 text-white font-black text-sm sm:text-base shadow-lg">
+          Próximo Jogador →
+        </button>
+      </div>
+    </div>
+
+    <!-- Scoreboard -->
+    <aside class="lg:col-span-4 glass-card rounded-3xl p-5 flex flex-col gap-4">
+      <h3 class="text-sm font-black text-white">🏆 Placar da Turma</h3>
+      <div id="players-ranking" class="flex flex-col gap-2.5"></div>
+    </aside>
+  </section>
+</main>
+
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
+<script src="streak-overlay.js?v=land1"></script>
+<script src="components.js?v=seg9"></script>
+<script src="celebration.js?v=cel3"></script>
+<script>
+const DECKS = {
+  kids: [
+    { e:'🦁', en:'Lion', pt:'Leão' }, { e:'🐘', en:'Elephant', pt:'Elefante' }, { e:'🐶', en:'Dog', pt:'Cachorro' }, { e:'🐱', en:'Cat', pt:'Gato' },
+    { e:'🐒', en:'Monkey', pt:'Macaco' }, { e:'🦈', en:'Shark', pt:'Tubarão' }, { e:'🦋', en:'Butterfly', pt:'Borboleta' }, { e:'🐧', en:'Penguin', pt:'Pinguim' },
+    { e:'🦖', en:'Dinosaur', pt:'Dinossauro' }, { e:'🦒', en:'Giraffe', pt:'Girafa' }, { e:'🐸', en:'Frog', pt:'Sapo' }, { e:'🐝', en:'Bee', pt:'Abelha' },
+    { e:'🐢', en:'Turtle', pt:'Tartaruga' }, { e:'🦄', en:'Unicorn', pt:'Unicórnio' }, { e:'🦸', en:'Superhero', pt:'Super-herói' }, { e:'🤖', en:'Robot', pt:'Robô' },
+    { e:'🚀', en:'Rocket', pt:'Foguete' }, { e:'🌈', en:'Rainbow', pt:'Arco-íris' }, { e:'🎂', en:'Birthday Cake', pt:'Bolo de aniversário' }, { e:'🎈', en:'Balloon', pt:'Balão' },
+    { e:'⚽', en:'Soccer Ball', pt:'Bola de futebol' }, { e:'🚲', en:'Bicycle', pt:'Bicicleta' }, { e:'🎸', en:'Guitar', pt:'Violão / Guitarra' }, { e:'👑', en:'Princess', pt:'Princesa' }
+  ],
+  food: [
+    { e:'🍕', en:'Pizza', pt:'Pizza' }, { e:'🍔', en:'Hamburger', pt:'Hambúrguer' }, { e:'🍦', en:'Ice Cream', pt:'Sorvete' }, { e:'☕', en:'Coffee', pt:'Café' },
+    { e:'🍫', en:'Chocolate', pt:'Chocolate' }, { e:'🍓', en:'Strawberry', pt:'Morango' }, { e:'🍌', en:'Banana', pt:'Banana' }, { e:'🧀', en:'Cheese', pt:'Queijo' },
+    { e:'🥖', en:'Bread', pt:'Pão' }, { e:'🍿', en:'Popcorn', pt:'Pipoca' }, { e:'🍣', en:'Sushi', pt:'Sushi' }, { e:'🌮', en:'Taco', pt:'Taco' },
+    { e:'🍉', en:'Watermelon', pt:'Melancia' }, { e:'🥑', en:'Avocado', pt:'Abacate' }, { e:'🍩', en:'Donut', pt:'Rosquinha' }, { e:'🍋', en:'Lemonade', pt:'Limonada' },
+    { e:'🍝', en:'Pasta', pt:'Macarrão' }, { e:'🥩', en:'Barbecue', pt:'Churrasco' }, { e:'🍳', en:'Fried Egg', pt:'Ovo frito' }, { e:'🥐', en:'Croissant', pt:'Croissant' }
+  ],
+  jobs: [
+    { e:'🩺', en:'Doctor', pt:'Médico(a)' }, { e:'👩‍🏫', en:'Teacher', pt:'Professor(a)' }, { e:'🚒', en:'Firefighter', pt:'Bombeiro(a)' }, { e:'✈️', en:'Pilot', pt:'Piloto' },
+    { e:'👨‍🍳', en:'Chef', pt:'Chef de cozinha' }, { e:'👮', en:'Police Officer', pt:'Policial' }, { e:'🧑‍💻', en:'Programmer', pt:'Programador(a)' }, { e:'🎤', en:'Singer', pt:'Cantor(a)' },
+    { e:'🦷', en:'Dentist', pt:'Dentista' }, { e:'📸', en:'Photographer', pt:'Fotógrafo(a)' }, { e:'🚜', en:'Farmer', pt:'Fazendeiro / Produtor rural' }, { e:'⚖️', en:'Lawyer', pt:'Advogado(a)' },
+    { e:'🏗️', en:'Engineer', pt:'Engenheiro(a)' }, { e:'🎨', en:'Artist', pt:'Artista' }, { e:'🧑‍🚀', en:'Astronaut', pt:'Astronauta' }, { e:'⚽', en:'Soccer Player', pt:'Jogador(a) de futebol' },
+    { e:'🛎️', en:'Receptionist', pt:'Recepcionista' }, { e:'🛠️', en:'Mechanic', pt:'Mecânico(a)' }, { e:'💉', en:'Nurse', pt:'Enfermeiro(a)' }, { e:'🎬', en:'Actor', pt:'Ator / Atriz' }
+  ],
+  actions: [
+    { e:'🏊', en:'Swimming', pt:'Nadando' }, { e:'💃', en:'Dancing', pt:'Dançando' }, { e:'😴', en:'Sleeping', pt:'Dormindo' }, { e:'🍳', en:'Cooking', pt:'Cozinhando' },
+    { e:'🚗', en:'Driving', pt:'Dirigindo' }, { e:'📖', en:'Reading', pt:'Lendo' }, { e:'🏃', en:'Running', pt:'Correndo' }, { e:'🎤', en:'Singing', pt:'Cantando' },
+    { e:'📸', en:'Taking a Selfie', pt:'Tirando selfie' }, { e:'🪥', en:'Brushing Teeth', pt:'Escovando os dentes' }, { e:'🎣', en:'Fishing', pt:'Pescando' }, { e:'🎸', en:'Playing Guitar', pt:'Tocando violão' },
+    { e:'🏋️', en:'Lifting Weights', pt:'Fazendo musculação' }, { e:'🧹', en:'Sweeping', pt:'Varrendo' }, { e:'☎️', en:'Calling Someone', pt:'Ligando para alguém' }, { e:'✈️', en:'Flying a Plane', pt:'Pilotando avião' },
+    { e:'⌨️', en:'Typing', pt:'Digitando' }, { e:'🧘', en:'Meditating', pt:'Meditando' }, { e:'🛒', en:'Shopping', pt:'Fazendo compras' }, { e:'🌧️', en:'Opening an Umbrella', pt:'Abrindo guarda-chuva' }
+  ],
+  travel: [
+    { e:'🛫', en:'Airport', pt:'Aeroporto' }, { e:'🏖️', en:'Beach', pt:'Praia' }, { e:'🏨', en:'Hotel', pt:'Hotel' }, { e:'🏛️', en:'Museum', pt:'Museu' },
+    { e:'🗽', en:'New York', pt:'Nova York' }, { e:'🗼', en:'Paris', pt:'Paris' }, { e:'🎡', en:'London', pt:'Londres' }, { e:'🚇', en:'Subway', pt:'Metrô' },
+    { e:'🧳', en:'Suitcase', pt:'Mala' }, { e:'🛂', en:'Passport', pt:'Passaporte' }, { e:'🗺️', en:'City Map', pt:'Mapa da cidade' }, { e:'🛳️', en:'Cruise Ship', pt:'Navio de cruzeiro' },
+    { e:'🏔️', en:'Mountain', pt:'Montanha' }, { e:'⛺', en:'Camping', pt:'Acampamento' }, { e:'🎟️', en:'Boarding Pass', pt:'Cartão de embarque' }, { e:'🍽️', en:'Restaurant', pt:'Restaurante' },
+    { e:'🚌', en:'Tour Bus', pt:'Ônibus turístico' }, { e:'🎢', en:'Theme Park', pt:'Parque de diversões' }, { e:'🏥', en:'Hospital', pt:'Hospital' }, { e:'🛍️', en:'Shopping Mall', pt:'Shopping' }
+  ],
+  objects: [
+    { e:'📱', en:'Smartphone', pt:'Celular' }, { e:'💻', en:'Laptop', pt:'Notebook' }, { e:'🎧', en:'Headphones', pt:'Fones de ouvido' }, { e:'🕶️', en:'Sunglasses', pt:'Óculos de sol' },
+    { e:'🔑', en:'Key', pt:'Chave' }, { e:'☂️', en:'Umbrella', pt:'Guarda-chuva' }, { e:'⏰', en:'Alarm Clock', pt:'Despertador' }, { e:'🪞', en:'Mirror', pt:'Espelho' },
+    { e:'🚜', en:'Tractor', pt:'Trator' }, { e:'🛰️', en:'GPS Satellite', pt:'Satélite GPS' }, { e:'🌾', en:'Combine Harvester', pt:'Colheitadeira' }, { e:'🔧', en:'Wrench', pt:'Chave de boca' },
+    { e:'🔋', en:'Battery', pt:'Bateria' }, { e:'🔌', en:'Charger', pt:'Carregador' }, { e:'🎒', en:'Backpack', pt:'Mochila' }, { e:'💳', en:'Credit Card', pt:'Cartão de crédito' },
+    { e:'📷', en:'Camera', pt:'Câmera' }, { e:'🛋️', en:'Sofa', pt:'Sofá' }, { e:'🧊', en:'Refrigerator', pt:'Geladeira' }, { e:'🩺', en:'Stethoscope', pt:'Estetoscópio' }
+  ]
+};
+
+const AVATARS = ['🦊','🐼','🦁','🐸','🐙','🦄','🐯','🐨','🦉','🐝'];
+let players = [
+  { id:'p1', name:'Jogador 1', avatar:'🦊', score:0 },
+  { id:'p2', name:'Jogador 2', avatar:'🐼', score:0 }
+];
+let chosenDeck = 'kids';
+let durationSec = 60;
+let soundOn = true;
+
+let cardsQueue = [];
+let activeIdx = 0;
+let timeLeft = 60;
+let timerId = null;
+let isPlaying = false;
+let currentCard = null;
+let turnLog = [];
+let audioCtx = null;
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+function beep(freq, dur = 0.14, type = 'sine', vol = 0.15) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + dur + 0.02);
+  } catch (_) {}
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('btn-sound').textContent = soundOn ? '🔊 Som ON' : '🔇 Som OFF';
+}
+
+function renderPlayersSetup() {
+  document.getElementById('players-setup').innerHTML = players.map(p => `
+    <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-extrabold text-white">
+      <span>${p.avatar}</span><span>${esc(p.name)}</span>
+      <button type="button" onclick="removePlayer('${p.id}')" class="text-slate-400 hover:text-rose-300">✕</button>
+    </span>
+  `).join('');
+}
+
+function addPlayer() {
+  const inp = document.getElementById('player-input');
+  const name = (inp.value || '').trim();
+  if (!name || players.length >= 10) return;
+  players.push({ id:'p'+Date.now()+Math.random(), name, avatar: AVATARS[players.length % AVATARS.length], score: 0 });
+  inp.value = '';
+  renderPlayersSetup();
+}
+
+function removePlayer(id) {
+  if (players.length <= 2) return;
+  players = players.filter(p => p.id !== id);
+  renderPlayersSetup();
+}
+
+function selectDeck(d) {
+  chosenDeck = d;
+  document.querySelectorAll('#decks-grid button').forEach(b => b.classList.toggle('active', b.dataset.deck === d));
+}
+
+function setDuration(s) {
+  durationSec = s;
+  document.querySelectorAll('.dur-btn').forEach(b => {
+    const active = Number(b.dataset.sec) === s;
+    b.className = active
+      ? 'dur-btn px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-black text-xs'
+      : 'dur-btn px-3 py-1.5 rounded-xl bg-white/10 text-slate-200 font-bold text-xs';
+  });
+}
+
+function refillCards() {
+  const list = DECKS[chosenDeck] || DECKS.kids;
+  cardsQueue = [...list].sort(() => Math.random() - 0.5);
+}
+
+function nextCard() {
+  if (!cardsQueue.length) refillCards();
+  currentCard = cardsQueue.pop();
+  document.getElementById('card-emoji').textContent = currentCard.e;
+  document.getElementById('card-en').textContent = currentCard.en;
+  const showPt = document.getElementById('chk-show-pt').checked;
+  const ptEl = document.getElementById('card-pt-sub');
+  ptEl.textContent = showPt ? `🇧🇷 ${currentCard.pt}` : '';
+  ptEl.classList.toggle('hidden', !showPt);
+}
+
+function startGame() {
+  players.forEach(p => p.score = 0);
+  activeIdx = 0;
+  refillCards();
+  document.getElementById('setup-panel').classList.add('hidden');
+  document.getElementById('stage-panel').classList.remove('hidden');
+  prepareReady();
+}
+
+function backToSetup() {
+  clearInterval(timerId); timerId = null; isPlaying = false;
+  document.getElementById('stage-panel').classList.add('hidden');
+  document.getElementById('setup-panel').classList.remove('hidden');
+  renderPlayersSetup();
+}
+
+function renderRanking() {
+  const sorted = [...players].sort((a, b) => b.score - a.score);
+  const medals = ['🥇','🥈','🥉'];
+  document.getElementById('players-ranking').innerHTML = sorted.map((p, i) => `
+    <div class="rounded-2xl p-3 border flex items-center justify-between ${p.id === players[activeIdx]?.id ? 'bg-sky-500/20 border-sky-400' : 'bg-white/5 border-white/10'}">
+      <span class="font-extrabold text-sm text-white">${medals[i] || `#${i+1}`} ${p.avatar} ${esc(p.name)}</span>
+      <span class="font-black text-amber-300">${p.score} pts</span>
+    </div>
+  `).join('');
+}
+
+function formatSec(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+function prepareReady() {
+  clearInterval(timerId); timerId = null; isPlaying = false;
+  timeLeft = durationSec;
+  turnLog = [];
+  const p = players[activeIdx];
+  document.getElementById('active-player-pill').textContent = `${p.avatar} Vez de: ${p.name}`;
+  document.getElementById('ready-heading').textContent = `${p.avatar} ${p.name}, prepare-se!`;
+  document.getElementById('countdown-icon').textContent = '📱';
+  document.getElementById('btn-go-countdown').disabled = false;
+  document.getElementById('stage-timer').textContent = formatSec(timeLeft);
+
+  document.getElementById('view-ready').classList.remove('hidden');
+  document.getElementById('view-playing').classList.add('hidden');
+  document.getElementById('view-review').classList.add('hidden');
+  renderRanking();
+}
+
+function startCountdown() {
+  const btn = document.getElementById('btn-go-countdown');
+  const icon = document.getElementById('countdown-icon');
+  btn.disabled = true;
+  let n = 3;
+  icon.textContent = '3';
+  beep(520, 0.12);
+  const cd = setInterval(() => {
+    n--;
+    if (n > 0) {
+      icon.textContent = String(n);
+      beep(520 + (3 - n) * 140, 0.12);
+    } else {
+      clearInterval(cd);
+      beep(980, 0.22);
+      beginRound();
+    }
+  }, 750);
+}
+
+function beginRound() {
+  isPlaying = true;
+  document.getElementById('view-ready').classList.add('hidden');
+  document.getElementById('view-playing').classList.remove('hidden');
+  nextCard();
+
+  timerId = setInterval(() => {
+    timeLeft--;
+    document.getElementById('stage-timer').textContent = formatSec(timeLeft);
+    if (timeLeft > 0 && timeLeft <= 5) beep(860, 0.08, 'triangle', 0.14);
+    if (timeLeft <= 0) endTurn();
+  }, 1000);
+}
+
+function markCard(hit) {
+  if (!isPlaying || !currentCard) return;
+  const cardBox = document.getElementById('big-card');
+  if (hit) {
+    players[activeIdx].score++;
+    beep(880, 0.12); setTimeout(() => beep(1174, 0.16), 65);
+    cardBox.classList.add('flash-green');
+    setTimeout(() => cardBox.classList.remove('flash-green'), 160);
+  } else {
+    beep(340, 0.1, 'triangle', 0.1);
+    cardBox.classList.add('flash-amber');
+    setTimeout(() => cardBox.classList.remove('flash-amber'), 160);
+  }
+  turnLog.push({ ...currentCard, hit });
+  renderRanking();
+  nextCard();
+}
+
+function speakWord(w) {
+  if (window.CapyTTS && typeof window.CapyTTS.speak === 'function') window.CapyTTS.speak(w, 'en');
+  else if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(w); u.lang = 'en-US'; window.speechSynthesis.speak(u); } catch (_) {}
+  }
+}
+
+function endTurn() {
+  clearInterval(timerId); timerId = null; isPlaying = false;
+  beep(300, 0.4, 'sawtooth', 0.15);
+
+  const p = players[activeIdx];
+  const hits = turnLog.filter(x => x.hit).length;
+  document.getElementById('view-playing').classList.add('hidden');
+  document.getElementById('view-review').classList.remove('hidden');
+  document.getElementById('review-title').textContent = `⏰ Fim do Turno — ${p.avatar} ${p.name}!`;
+  document.getElementById('review-sub').textContent = `Você acertou ${hits} palavra${hits === 1 ? '' : 's'} em inglês!`;
+  document.getElementById('review-list').innerHTML = turnLog.length
+    ? turnLog.map(c => `
+        <button type="button" onclick="speakWord(${JSON.stringify(c.en).replace(/"/g,'&quot;')})"
+                class="px-3 py-1.5 rounded-full text-xs font-extrabold border ${c.hit ? 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200' : 'bg-amber-500/15 border-amber-400/30 text-amber-200'}">
+          ${c.hit ? '✅' : '⏭️'} ${c.e} ${esc(c.en)} (${esc(c.pt)}) 🔊
+        </button>
+      `).join('')
+    : '<span class="text-xs text-slate-400">Nenhuma carta jogada.</span>';
+
+  if (window.Store) {
+    try {
+      Store.addXP(10 + hits * 2);
+      Store.completeActivity('games'); if (typeof Store.unlockBadge === 'function') Store.unlockBadge('party_star');
+      if (typeof Store.activateStreak === 'function') Store.activateStreak();
+    } catch (_) {}
+  }
+  if (hits >= 5 && window.CapyCelebrate && typeof window.CapyCelebrate.confetti === 'function') window.CapyCelebrate.confetti();
+}
+
+function advancePlayer() {
+  activeIdx = (activeIdx + 1) % players.length;
+  prepareReady();
+}
+
+document.getElementById('player-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addPlayer(); } });
+document.addEventListener('keydown', e => {
+  if (!isPlaying) return;
+  if (e.code === 'ArrowRight' || e.code === 'Space') { e.preventDefault(); markCard(true); }
+  else if (e.code === 'ArrowLeft') { e.preventDefault(); markCard(false); }
+});
+
+function capyVoltar() { window.location.href = '5_Game_Pavilion_Forest_Edition.html'; }
+renderPlayersSetup();
+</script>
+<script src="game-celebra.js?v=gc1"></script>
+</body>
+</html>

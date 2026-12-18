@@ -180,6 +180,19 @@ ${tabela}
 `;
 }
 
+// Roteiro de conversa opcional, incorporado só às aulas que o declaram.
+function blocoSpeakingLab(data) {
+    const esc = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
+    const rounds = data.rounds.map(round =>
+        `<div class="rounded-2xl border border-emerald-200 bg-white p-4"><h4 class="font-black text-navy">${esc(round.label)}</h4><p class="text-slate-600 text-sm mt-2">${esc(round.text)}</p>` +
+        (round.cards || []).map(card => `<details class="rounded-xl border border-slate-200 p-3 mt-2"><summary class="cursor-pointer font-bold text-navy">${esc(card.label)}</summary><p lang="en" class="text-sm text-slate-700 mt-2">${esc(card.text)}</p></details>`).join('') + '</div>').join('');
+    return `<section id="diplomacy-speaking-lab" aria-labelledby="diplomacy-speaking-lab-title" class="rounded-3xl border border-emerald-200 bg-emerald-50 p-5 mb-6" tabindex="-1">
+<h3 id="diplomacy-speaking-lab-title" class="text-xl font-black text-navy">${esc(data.title)}</h3>
+<p class="text-slate-700 text-sm mt-2 mb-4">${esc(data.intro)}</p><div class="space-y-3">${rounds}</div>
+<p class="text-sm font-bold text-emerald-800 mt-4">${esc(data.outro)}</p></section>
+`;
+}
+
 function construir(n) {
     const nn = String(n).padStart(2, '0');
     const d = JSON.parse(fs.readFileSync(path.join(RAIZ, `scripts/diplomacy${nn}-dialogo.json`), 'utf8'));
@@ -191,6 +204,7 @@ function construir(n) {
     t = t.replace(/<script src="folha-da-aula\.js[^>]*><\/script>\n?/, '');
     const sufixo = c.sufixo;                          // diplomacy1
     const pastaAudio = `diplomacy${nn}`;
+    const patternArt = /^diplomacy\d{2}$/.test(c.patternArt || '') ? c.patternArt : pastaAudio;
 
     // 1. SEO
     t = t.split('Walk Me Through It — suporte por telefone em inglês — Aula 9 GPS Tronic').join(c.seo.titulo);
@@ -211,10 +225,18 @@ function construir(n) {
     // 3. Seções com conteúdo
     t = entre(t, '<div id="tab-dialogue" class="tab-content fade-in">', '<!-- VOCAB', blocoDialogo(c, d));
     t = entre(t, '<div id="tab-grammar" class="tab-content fade-in hidden">', '<!-- CONVERSATION',
-        c.gramatica.slides ? blocoGramaticaSlides(c, { slug: pastaAudio, raiz: RAIZ }) : blocoGramatica(c));   // slides: padrão desde 05/10/2026
+        c.gramatica.slides ? blocoGramaticaSlides(c, { slug: patternArt, raiz: RAIZ }) : blocoGramatica(c));   // slides: padrão desde 05/10/2026
     // O subtítulo das Key Expressions do molde é do GPS ("quem atende no telefone").
     t = trocar(t, 'Frases prontas de quem atende no telefone. Clique para ver o uso.',
         c.expressoesSub || 'Frases prontas para usar na conversa. Uma por slide.', 'o subtítulo das Expressions');
+    if (c.speakingLab) {
+        const grid = '  <div class="space-y-5" id="conv-grid"></div>';
+        t = trocar(t, grid, blocoSpeakingLab(c.speakingLab) + grid, 'o quadro de prática oral');
+        const shortcut = `<p class="mb-5"><button type="button" class="bg-emerald-700 text-white rounded-xl font-bold px-4 py-3" onclick="irParaPasso(ROTA.findIndex(s => s.id === 'conversation'));document.getElementById('diplomacy-speaking-lab').focus()">Ir direto para a prática oral</button></p>
+`;
+        const dia = '  <div class="space-y-3 mb-6" id="dialogue-lines"';
+        t = trocar(t, dia, shortcut + dia, 'atalho oral junto ao diálogo');
+    }
     if (temPadraoNovo(c)) {
         t = trocar(t, '<!-- CONVERSATION', SECAO_TRADUCAO + '<!-- CONVERSATION', 'a âncora da Conversation');
         t = trocar(t, '<!-- SPEAK', SECAO_LACUNAS + '<!-- SPEAK', 'a âncora do Speak');
@@ -359,7 +381,7 @@ function validar({ t, d, c, n, nn }) {
     if (!img) console.log(`    ⚠ imagem ainda não gerada: ${d.imagem.arquivo} (Higgsfield, prompt em scripts/diplomacy${nn}-dialogo.json)`);
 
     // Gramática em slides de exemplos (regra do Luis, 05/out/2026): scripts/lib/gramatica-slides.mjs.
-    checarSlides(c, ok, { teto: c.tetoPalavras || 14, slug: `diplomacy${nn}`, raiz: RAIZ });
+    checarSlides(c, ok, { teto: c.tetoPalavras || 14, slug: /^diplomacy\d{2}$/.test(c.patternArt || '') ? c.patternArt : `diplomacy${nn}`, raiz: RAIZ });
     checarHomework(c, t, ok);
     checarPreparacao(c, t, ok, { paginaNova: false });
 
