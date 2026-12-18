@@ -1,5 +1,34 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-18 — Guarda-Roupa: a skin "não salva e não troca"
+
+**Sintoma (produção):** o Luis, no iPhone, escolhia uma skin no Guarda-Roupa (`shop.html`, aberto pelo
+pop-up de Natal, pelo Ranking e pela medalha "Estilista da Yara"), tocava "Usar como Meu Avatar", via
+"🎉 … agora é o seu avatar em todo o site!" e, na página seguinte, a capivara antiga voltava.
+
+**Causa raiz:** a Boutique em Liquid Glass (`0825340`, 17/dez) gravava a skin só no `localStorage` e mandava
+ao servidor com `Auth.apiFetch('/api/profile')`, dentro de `if (typeof Auth.apiFetch === 'function')`. Essa
+função não existe no `auth-secure.js`, então o pedido nunca saía, sem erro nenhum. Em qualquer página
+seguinte o `Auth.ready()` lê `/api/auth/session` e regrava o `capySession` com a skin da conta, desfazendo a
+troca. (O endereço certo é `POST /api/account/avatar`; `/api/profile` nem tem o campo `avatar`.)
+
+**Correção:** o `equipPreviewSkin()` usa `await Auth.saveAvatar(skin.id)`, o mesmo caminho das Configurações
+(conta: `POST /api/account/avatar`; visitante: `capyGuestSkin:<id>` neste navegador). O avatar só troca
+depois que a gravação deu certo; se falhar, a mensagem de erro aparece e a skin anterior fica. O provador
+também escuta `capy:session` para mostrar a skin da conta quando a sessão confirmada chega.
+
+**Como pegar isso de novo:**
+```bash
+grep -rn "Auth.apiFetch" --include=*.html --include=*.js . | grep -v node_modules   # tem que voltar vazio
+node --test tests/skin-provador.test.js
+```
+
+**Regra:** gravação da conta passa por uma função que existe no `auth-secure.js` e é esperada com `await`.
+Nunca `if (typeof X === 'function')` em volta de uma gravação: se X não existe, a gravação some calada.
+Mensagem de sucesso só depois da resposta do servidor.
+
+---
+
 ## 2026-12-17 — Microfone da trilha no iPhone: fala certa, "Você disse: Sous-titres réalisés para la communauté d'Amara.org"
 
 **Sintoma (produção):** o Luis, no iPhone, na fala da trilha de francês (frase 2/8). Falava certo e levava
