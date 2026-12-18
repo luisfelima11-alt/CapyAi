@@ -266,8 +266,11 @@ function tokenHarness(options = {}) {
     // e 13 testes que nao tem nada a ver com isso caem junto.
     isAdminReq: async () => options.admin !== false,
     // A ligacao de teste (28/out): por padrao ja usada, para os testes antigos de plano sem voz.
-    liberarTesteDeVoz: async () => options.teste || { ok: false, motivo: 'usado' },
-    getUserPlan: async () => options.plano || 'super',
+    liberarTesteDeVoz: async () => { checks.push('teste'); return options.teste || { ok: false, motivo: 'usado' }; },
+    planoParaVoz: async () => {
+      if (options.planoFalhou) throw new Security.HttpError(503, 'plano_indisponivel');
+      return options.plano || 'super';
+    },
     VOZ_MINUTOS_MES: { free: 0, pro: 0, super: 60 },
     VOZ_TETO_USD_MES: 50,
     // Reserva no servidor: o token emitido ja conta minutos, o relato do
@@ -499,6 +502,42 @@ test('plano sem voz responde 403 e nao fala com a OpenAI', async () => {
   assert.equal(h.res.body.error, 'plano_sem_voz');
   assert.equal(h.res.body.plano, 'pro');
   assert.equal(h.requests.length, 0);
+});
+
+test('Super não gasta o teste; falha ao ler o plano ou o teste dá 503, não "teste usado"', async () => {
+  const nomes = require('../api/security').COOKIE_NAMES;
+  const logado = { cookie: nomes.access + '=mock-session; ' + nomes.csrf + '=mock-csrf', 'x-csrf-token': 'mock-csrf' };
+  const base = { admin: false, aluno: 'aluno-super', plano: 'super', headers: logado };
+  const ok = tokenHarness(base);
+  await ok.run();
+  assert.equal(ok.res.statusCode, 200);
+  assert.equal(ok.checks.includes('teste'), false);
+  const semPlano = tokenHarness({ ...base, planoFalhou: true });
+  await semPlano.run();
+  assert.equal(semPlano.res.statusCode, 503);
+  assert.equal(semPlano.res.body.error, 'plano_indisponivel');
+  assert.equal(semPlano.checks.includes('teste'), false);
+  assert.equal(semPlano.requests.length, 0);
+  const semTeste = tokenHarness({ ...base, plano: 'free', teste: { ok: false, motivo: 'indisponivel' } });
+  await semTeste.run();
+  assert.equal(semTeste.res.statusCode, 503);
+  assert.equal(semTeste.res.body.error, 'teste_de_voz_indisponivel');
+  assert.equal(semTeste.requests.length, 0);
+});
+
+test('planoParaVoz: leitura que falhou vira erro; getUserPlan segue rebaixando para free', async () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'api', 'index.js'), 'utf8');
+  const pedaco = nome => { const i = source.indexOf(nome); const j = source.indexOf('\n}\n', i); return source.slice(i, j + 2); };
+  const montar = resposta => new Function('sb', 'HttpError',
+    pedaco('function planoAtivo(') + pedaco('async function getUserPlan(') + pedaco('async function planoParaVoz(') +
+    '\nreturn { getUserPlan, planoParaVoz };')(async () => resposta, require('../api/security').HttpError);
+  const falhou = montar(null);
+  assert.equal(await falhou.getUserPlan('a'), 'free');
+  await assert.rejects(falhou.planoParaVoz('a'), e => e.code === 'plano_indisponivel' || /plano/.test(e.message));
+  await assert.rejects(montar({ code: 'PGRST301', message: 'JWT expired' }).planoParaVoz('a'));
+  assert.equal(await montar([{ plan: 'super', plan_expires_at: null }]).planoParaVoz('a'), 'super');
+  assert.equal(await montar([{ plan: 'super', plan_expires_at: '2000-01-01T00:00:00Z' }]).planoParaVoz('a'), 'free');
+  assert.equal(await montar([]).planoParaVoz('a'), 'free');
 });
 
 test('teto global de gasto barra antes da cota individual', async () => {

@@ -1,5 +1,24 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-18 — Aluno Super ouvia "seu teste grátis já foi usado" ao ligar para a Yara
+
+**Sintoma (achado na revisão do PR #93):** quando a leitura do plano falhava, um aluno Super era tratado
+como grátis na ligação: ouvia "Sua ligação de teste grátis já foi usada" e ainda gastava o teste.
+
+**Causa raiz:** `sb()` devolve `null` (ou o objeto de erro do PostgREST) num GET que falha, e o `getUserPlan`
+transformava isso em `'free'`. A rota `/api/realtime-token` usava o `getUserPlan` para decidir a cota.
+
+**Correção:** a rota lê o plano com `planoParaVoz`, que lança erro quando a resposta não é uma lista, e responde
+503 `plano_indisponivel`. `liberarTesteDeVoz` com motivo `indisponivel` vira 503 `teste_de_voz_indisponivel`.
+Plano lido para decidir acesso pago nunca pode cair em `'free'` por falha nossa.
+
+**Como pegar isso de novo:**
+```bash
+node --test --test-name-pattern="planoParaVoz|Super não gasta" tests/realtime-voice.test.js
+```
+
+---
+
 ## 2026-12-12 — Conta Super via "Limite diário do plano grátis atingido. Assine Pro" na fala da aula
 
 **Sintoma (produção):** o Luis (plano Super até 2036) fazia a aula 6 de francês no celular. Na 4ª fala, o
