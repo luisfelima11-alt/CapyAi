@@ -94,3 +94,17 @@ a{color:inherit}a:focus-visible,button:focus-visible,summary:focus-visible{outli
 @media(min-width:831px){
  .cn-visual{mask-image:linear-gradient(90deg,transparent,#000 25%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 25%)}
 }
+
+/* Capy navy below the red Christmas hero. Parchment and illustration stay warm. */
+:root{--capy-navy:#001f3f;--capy-navy-raised:#0b3054;--capy-navy-deep:#01182f;--capy-light:#f8f2e5;--capy-light-muted:#d9e5f2;--capy-line:#f9d59045}
+body{background:var(--capy-navy);color:var(--capy-light)}
+.cn-letter{color:var(--ink)}
+.cn-story-copy>p:not(.cn-kicker),.cn-grid p:not(.cn-number),.cn-faq details p{color:var(--capy-light-muted)}
+.cn-story-copy h2 em,.cn-story-copy .cn-kicker,.cn-start .cn-kicker,.cn-faq .cn-kicker,.cn-number{color:var(--gold)}
+.cn-tags li{color:#e0f3e8;background:#133f3b}
+.cn-start{background:linear-gradient(145deg,var(--capy-navy-deep),#06294c);border-color:var(--capy-line)}
+.cn-grid article{background:var(--capy-navy-raised);box-shadow:inset 0 1px 0 #ffffff21,inset 0 0 0 1px #ffffff13}
+.cn-number span{color:#dbe7ef}
+.cn-faq details,.cn-faq details:last-child{border-color:var(--capy-line)}
+.cn-start .cn-primary-red{background:#ffdf9c;color:#48131a}
+.cn-start .cn-primary-red:hover{background:#fff0c6}
