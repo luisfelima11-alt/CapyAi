@@ -91,6 +91,7 @@ function harness(options = {}) {
         if (name === '../capy-skins') return require('../capy-skins');
         if (name === 'crypto') return crypto;
         if (name === './security' && security) return security;
+        if (name === './monid') return require('../api/monid'); // TikTok Radar (admin), sem rede ao carregar
         if (name === 'https') return { request() { unexpected.push('https.request'); throw new Error('Unexpected HTTPS request'); } };
         throw new Error('Unexpected module dependency: ' + name);
       },
