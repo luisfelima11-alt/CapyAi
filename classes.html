@@ -316,6 +316,7 @@
     <li><a href="classes_diplomacy.html" class="text-slate-500 hover:text-navy underline decoration-dotted">English for Diplomacy — relações internacionais</a></li>
     <li><a href="classes_med.html" class="text-slate-500 hover:text-navy underline decoration-dotted">Medical English — inglês para médicos</a></li>
           <li><a href="classes_interview.html" class="text-slate-500 hover:text-navy underline decoration-dotted">Entrevista de Emprego em Inglês</a></li>
+          <li><a href="classes_holidays.html" class="text-slate-500 hover:text-navy underline decoration-dotted">English for the Holidays — Natal, Ano Novo &amp; Thanksgiving</a></li>
     <li><a href="placement_test.html" class="text-slate-500 hover:text-navy underline decoration-dotted">Teste de Nível</a></li>
   </ul>
 </nav>
@@ -358,6 +359,7 @@ const CURSOS = {
   med:          'classes_med.html',
   interview:    'classes_interview.html',
   diplomacy:    'classes_diplomacy.html',
+  holidays:     'classes_holidays.html',
 };
 // O `starter` e o unico que NAO navega: as aulas dele ficam aqui mesmo
 // (#lessons-panel). Por isso fica fora do mapa, mas entra na lista de cursos.
@@ -369,7 +371,8 @@ const GRUPOS = [
   { nome: 'Inglês geral', cor: '#7c3aed', cursos: [
     { id: 'starter',      em: '🎓', nome: 'Starter',               nivel: 'A1 → B1', aulas: 44 },
     { id: 'intermediate', em: '📗', nome: 'Intermediate',          nivel: 'B1 → B2', aulas: 28 },
-    { id: 'advanced',     em: '🎯', nome: 'Advanced',              nivel: 'B2 → C1', aulas: 10 } ] },
+    { id: 'advanced',     em: '🎯', nome: 'Advanced',              nivel: 'B2 → C1', aulas: 10 },
+    { id: 'holidays',     em: '🎄', nome: 'English for the Holidays', nivel: 'Especial · A1 → B1', aulas: 3 } ] },
   { nome: 'Inglês para o trabalho', cor: '#2563eb', cursos: [
     { id: 'business',     em: '💼', nome: 'Business',              nivel: 'B1 → B2', aulas: 15 },
     { id: 'interview',    em: '🎤', nome: 'Entrevista de Emprego', nivel: 'B1 → B2', aulas: 8 },
@@ -397,6 +400,7 @@ const VISUAL = {
   starter:      { cor: '#7c3aed', claro: '#f3e8ff', busca: 'ingles geral iniciante basico comecar do zero jadson verbos' },
   intermediate: { cor: '#059669', claro: '#d1fae5', busca: 'ingles geral intermediario', chave: 'capyIntermediateCompleted', prefixo: 'intermediate' },
   advanced:     { cor: '#db2777', claro: '#fce7f3', busca: 'ingles geral avancado fluencia', chave: 'capyAdvancedCompleted', prefixo: 'advanced' },
+  holidays:     { cor: '#b91c1c', claro: '#fee2e2', busca: 'natal christmas ano novo new year thanksgiving festas feriados holidays especial dezembro', chave: 'capyHolidaysCompleted', prefixo: 'holidays' },
   business:     { cor: '#2563eb', claro: '#dbeafe', busca: 'negocios trabalho empresa reuniao email corporativo', chave: 'capyBizCompleted', prefixo: 'business' },
   diplomacy:    { cor: '#1e40af', claro: '#dbeafe', busca: 'diplomacia diplomacy relacoes internacionais ciencia politica embaixada governo ong organizacao internacional trabalho', chave: 'capyDiplomacyCompleted', prefixo: 'diplomacy' },
   interview:    { cor: '#a21caf', claro: '#fae8ff', busca: 'entrevista emprego vaga curriculo trabalho', chave: 'capyInterviewCompleted', prefixo: 'interview' },
