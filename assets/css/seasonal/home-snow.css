@@ -1,26 +1,19 @@
-/* Natal no bosque: only the public landing hero; never intercept taps. */
-.landing-hero[data-capy-home-snow]{position:relative;isolation:isolate;overflow:hidden}
-.capysnow-layer,.capysnow-glints{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.capysnow-layer{z-index:0}
-.landing-hero[data-capy-home-snow] .hero-grid{position:relative;z-index:1}
-.capysnow-layer::before,.capysnow-layer::after,.capysnow-glints::before,.capysnow-glints::after{
-  content:"";position:absolute;inset:-220px -44px 0;background-repeat:repeat;
-  animation:capysnow-drift 14s linear infinite;
+
+/* Natal no bosque • Início do aluno, atrás dos cartões do Liquid Glass. */
+.capysnow-backdrop{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.capysnow-backdrop::before,.capysnow-backdrop::after{
+  content:"";position:absolute;inset:-240px -72px 0;pointer-events:none;
+  animation:capysnow-student-fall 16s linear infinite;background-repeat:repeat
 }
-.capysnow-layer::before{background-size:148px 110px;background-image:radial-gradient(circle at 22px 15px,#466a9770 0 1.5px,transparent 2.1px),radial-gradient(circle at 103px 75px,#6585a967 0 1.3px,transparent 2px)}
-.capysnow-layer::after{animation-duration:24s;animation-delay:-9s;background-size:201px 220px;background-image:radial-gradient(circle at 58px 183px,#6884a560 0 2.4px,transparent 3.1px),radial-gradient(circle at 131px 55px,#577b9d63 0 2px,transparent 2.7px)}
-.capysnow-glints{z-index:1;border-radius:inherit}
-.capysnow-glints::before{background-size:152px 110px;background-image:radial-gradient(circle at 21px 18px,#fffef2d1 0 1.5px,transparent 2.5px),radial-gradient(circle at 92px 63px,#fffbe5d5 0 1.3px,transparent 2.2px),radial-gradient(circle at 131px 92px,#fff 0 1.5px,transparent 2.35px)}
-.capysnow-glints::after{background-size:203px 220px;animation-duration:23s;animation-delay:-8s;background-image:radial-gradient(circle at 42px 47px,#fffde9e6 0 2.6px,transparent 3.4px),radial-gradient(circle at 162px 167px,#fffaf1e0 0 2.3px,transparent 3.2px)}
-.capysnow-glints i{position:absolute;z-index:1;color:#ffe4a2;font:20px/1 Georgia,serif;text-shadow:0 0 8px #ffc96a;animation:capysnow-gold 4.1s ease-in-out infinite alternate}
-.capysnow-glints i:nth-child(1){left:17%;top:30%;animation-delay:-1.2s}.capysnow-glints i:nth-child(2){left:72%;top:11%;animation-delay:-2.7s}.capysnow-glints i:nth-child(3){left:68%;top:55%;animation-delay:-3.8s}.capysnow-glints i:nth-child(4){left:28%;top:72%;animation-delay:-2.1s}.capysnow-glints i:nth-child(5){left:83%;top:77%;animation-delay:-.8s}
-.landing-hero[data-capy-home-snow] .hero-art{position:relative}
-.capysnow-layer{mask-image:linear-gradient(90deg,#0004 0%,#0000 12%,#0000 34%,#000 56%);-webkit-mask-image:linear-gradient(90deg,#0004 0%,#0000 12%,#0000 34%,#000 56%)}
-.capysnow-controls{position:relative;z-index:2;display:flex;justify-content:flex-end;padding-block:7px}
-.capysnow-controls button{min-height:44px;border:1px solid #56779944;border-radius:999px;color:#001f3f;background:#fffefa;padding:0 14px;font:inherit;font-size:.78rem;font-weight:800;line-height:1.3;cursor:pointer}
-.capysnow-controls button:focus-visible{outline:3px solid #ec4899;outline-offset:2px}
-[data-capy-snow-paused] :is(.capysnow-layer,.capysnow-glints)::before,[data-capy-snow-paused] :is(.capysnow-layer,.capysnow-glints)::after,[data-capy-snow-paused] .capysnow-glints i{animation-play-state:paused}
-@media(max-width:760px){.capysnow-layer{mask-image:linear-gradient(90deg,#000 0%,transparent 5%,transparent 95%,#000 100%);-webkit-mask-image:linear-gradient(90deg,#000 0%,transparent 5%,transparent 95%,#000 100%)}}
-@media(prefers-reduced-motion:reduce){.capysnow-layer,.capysnow-glints,.capysnow-controls{display:none}}
-@keyframes capysnow-drift{from{transform:translate(0,0)}to{transform:translate(44px,220px)}}
-@keyframes capysnow-gold{from{opacity:.18;transform:scale(.78)}to{opacity:.85;transform:scale(1.1)}}
+.capysnow-backdrop::before{background-size:157px 120px;background-image:radial-gradient(circle at 15px 22px,#fffc 0 1.1px,transparent 1.9px),radial-gradient(circle at 85px 60px,#fffa 0 1.3px,transparent 2.1px),radial-gradient(circle at 122px 109px,#e8effcaa 0 1.4px,transparent 2.3px)}
+.capysnow-backdrop::after{animation-duration:25s;animation-delay:-10s;background-size:217px 240px;background-image:radial-gradient(circle at 43px 62px,#fff8e5df 0 2.3px,transparent 3.2px),radial-gradient(circle at 164px 186px,#fff8e5d0 0 1.8px,transparent 2.8px)}
+.capysnow-backdrop span{position:absolute;color:#ffe4a2;font:19px/1 Georgia,serif;text-shadow:0 0 11px #ffc96a;animation:capysnow-student-gold 4s ease-in-out infinite alternate}
+.capysnow-backdrop span:nth-child(1){left:15%;top:23%;animation-delay:-1.2s}.capysnow-backdrop span:nth-child(2){left:87%;top:15%;animation-delay:-2.5s}.capysnow-backdrop span:nth-child(3){left:89%;top:56%;animation-delay:-3s}.capysnow-backdrop span:nth-child(4){left:11%;top:69%;animation-delay:-1.8s}
+.capysnow-control-row{display:flex;justify-content:flex-end}
+.capysnow-toggle{min-height:44px;display:inline-flex;align-items:center;gap:.36rem;border:0;border-radius:999px;background:#102948;color:#f7e6ba;padding:0 13px;font:inherit;font-size:.75rem;font-weight:800;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff22}
+.capysnow-toggle:focus-visible{outline:3px solid #ffd289;outline-offset:2px}
+[data-capy-snow-paused] .capysnow-backdrop::before,[data-capy-snow-paused] .capysnow-backdrop::after,[data-capy-snow-paused] .capysnow-backdrop span{animation-play-state:paused}
+@media(max-width:600px){.capysnow-backdrop{mask-image:linear-gradient(90deg,#000 0%,#0006 17%,#0005 83%,#000 100%);-webkit-mask-image:linear-gradient(90deg,#000 0%,#0006 17%,#0005 83%,#000 100%)}}
+@media(prefers-reduced-motion:reduce){.capysnow-backdrop,.capysnow-control-row{display:none}}
+@keyframes capysnow-student-fall{from{transform:translate(0,0)}to{transform:translate(44px,240px)}}
+@keyframes capysnow-student-gold{from{opacity:.18;transform:scale(.8)}to{opacity:.85;transform:scale(1.1)}}
