@@ -46,8 +46,11 @@ test('atalhos de trilha ficam na trilha e provas continuam nos cursos', () => {
     assert.doesNotMatch(trail, /href="(?:classes_[^"]+|mini_prova|[^"]+_prova|intermediate_revisao)\.html/);
     assert.match(trail, /lesson=\$\{lessonId\}&mini=\$\{miniNum\}&guided=1/);
   }
-  for (const [, , hub] of Object.values(courses)) {
-    assert.doesNotMatch(read(hub.split('#')[0]), /href="learn(?:_[a-z]+)?\.html(?:\?[^"]*)?"/);
+  for (const [id, , hub] of Object.entries(courses).map(([id, row]) => [id, ...row.slice(1)])) {
+    // O mini-curso de Natal tem a própria mini-trilha (learn_holidays.html) por escolha do Luis
+    // (pop-up de Natal, 18/dez). Só esse atalho é aceito, e só no hub dele.
+    const html = read(hub.split('#')[0]);
+    assert.doesNotMatch(id === 'holidays' ? html.replaceAll('href="learn_holidays.html"', '') : html, /href="learn(?:_[a-z]+)?\.html(?:\?[^"]*)?"/);
   }
   for (const tag of ['agro','gpstronic','intermediate']) {
     const hub = read('classes_' + tag + '.html');
