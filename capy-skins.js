@@ -191,6 +191,54 @@
     "color": "#fff1bf",
     "rarity": "lendaria",
     "src": "assets/skins/gold.png"
+  },
+  {
+    "id": "capy-santa",
+    "name": "Capy Noel",
+    "color": "#ffd8dc",
+    "rarity": "lendaria",
+    "season": "natal",
+    "src": "assets/skins/santa.png"
+  },
+  {
+    "id": "capy-reindeer",
+    "name": "Rena do Polo Norte",
+    "color": "#f7e2c6",
+    "rarity": "epica",
+    "season": "natal",
+    "src": "assets/skins/reindeer.png"
+  },
+  {
+    "id": "capy-elf",
+    "name": "Duende dos Presentes",
+    "color": "#ccefd8",
+    "rarity": "rara",
+    "season": "natal",
+    "src": "assets/skins/elf.png"
+  },
+  {
+    "id": "capy-snowman",
+    "name": "Boneco de Neve",
+    "color": "#d4eeff",
+    "rarity": "rara",
+    "season": "natal",
+    "src": "assets/skins/snowman.png"
+  },
+  {
+    "id": "capy-gingerbread",
+    "name": "Biscoito de Natal",
+    "color": "#ffe3c2",
+    "rarity": "epica",
+    "season": "natal",
+    "src": "assets/skins/gingerbread.png"
+  },
+  {
+    "id": "capy-nutcracker",
+    "name": "Quebra-Nozes Real",
+    "color": "#e6d6ff",
+    "rarity": "lendaria",
+    "season": "natal",
+    "src": "assets/skins/nutcracker.png"
   }
 ].map(Object.freeze));
   const defaultId = 'capy-astronaut';
