@@ -29,3 +29,18 @@ test('não ultrapassa teto e reutiliza MP3 sem repetir pedido',async()=>{
     assert.equal(calls,1);
   } finally {fs.rmSync(out,{recursive:true,force:true});}
 });
+
+test('manifest acumula os lotes: gerar a aula 2 não apaga a aula 1',async()=>{
+  const out=fs.mkdtempSync(path.join(os.tmpdir(),'capy-audio-test-'));
+  const mp3=Buffer.alloc(200);mp3.write('ID3');
+  const opt={out,voice:'DemoVoice01',key:'fake-test-key',max:100,log:()=>{},
+    fetcher:async()=>({ok:true,arrayBuffer:async()=>mp3})};
+  try {
+    await exportClips([{text:'Water',chars:5}],opt);
+    await exportClips([{text:'Coffee',chars:6}],opt);
+    const m=JSON.parse(fs.readFileSync(path.join(out,'manifest.json'),'utf8'));
+    assert.deepEqual(Object.keys(m.clips).sort(),['Coffee','Water']);
+    fs.writeFileSync(path.join(out,'manifest.json'),'{quebrado');
+    await assert.rejects(exportClips([{text:'Tea',chars:3}],opt),/ilegível/);
+  } finally {fs.rmSync(out,{recursive:true,force:true});}
+});

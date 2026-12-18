@@ -41,10 +41,20 @@ function existsMp3(file) {
 }
 
 async function exportClips(clips, { out, voice, key, max, fetcher=fetch, log=console.log }) {
-  if (!/^[A-Za-z0-9_-]{8,80}$/.test(voice||'') || !key) throw new Error('Configure ELEVENLABS_API_KEY e ELEVENLABS_VOICE_ID somente no ambiente privado.');
+  if (!/^[A-Za-z0-9_-]{8,80}$/.test(voice||'') || !key) throw new Error('Configure ELEVENLABS_API_KEY2 (ou ELEVENLABS_API_KEY) e ELEVENLABS_VOICE_ID somente no ambiente privado.');
   if (!Number.isSafeInteger(max) || max < 1 || max > 30_000) throw new Error('Informe --max-creditos (1 a 30000), dentro do saldo disponível.');
   fs.mkdirSync(out,{recursive:true});
+  // O manifest acumula os lotes: gerar a aula 2 não pode apagar a aula 1.
   const manifest = Object.create(null);
+  const manifestFile = path.join(out,'manifest.json');
+  let anterior = null;
+  try { anterior = JSON.parse(fs.readFileSync(manifestFile,'utf8')); }
+  catch (err) { if (err.code !== 'ENOENT') throw new Error('manifest.json ilegível em ' + out + '. Lote interrompido para não apagá-lo.'); }
+  if (anterior && anterior.model === MODEL && anterior.format === FORMAT && anterior.clips && typeof anterior.clips === 'object') {
+    for (const [text, filename] of Object.entries(anterior.clips)) {
+      if (typeof filename === 'string' && /^[a-f0-9]{24}\.mp3$/.test(filename) && existsMp3(path.join(out, filename))) manifest[text] = filename;
+    }
+  }
   let reserved = 0, generated = 0, reused = 0;
   for (const clip of clips) {
     const id = clipId(voice,clip.text), filename = id + '.mp3', file = path.join(out,filename);
@@ -69,8 +79,8 @@ async function exportClips(clips, { out, voice, key, max, fetcher=fetch, log=con
     } else reused++;
     manifest[clip.text] = filename;
   }
-  fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify({language:'en',model:MODEL,format:FORMAT,clips:manifest},null,2)+'\n');
-  return {reserved,generated,reused,selected:clips.length,completed:Object.keys(manifest).length};
+  fs.writeFileSync(manifestFile,JSON.stringify({language:'en',model:MODEL,format:FORMAT,clips:manifest},null,2)+'\n');
+  return {reserved,generated,reused,selected:clips.length,completed:clips.filter(c => c.text in manifest).length};
 }
 
 const usage = 'node scripts/elevenlabs-trilha.js [--aulas 1,2] [--grupo vocab|expressoes|frases|todos] [--json] [--gerar --max-creditos 200]';
@@ -100,7 +110,7 @@ async function main() {
   if (!clips.length) throw new Error('Nenhum trecho selecionado.');
   const result=await exportClips(clips,{
     out:path.join(root,'assets','audio','trilha-elevenlabs',clipId(process.env.ELEVENLABS_VOICE_ID,'colecao')),
-    voice:process.env.ELEVENLABS_VOICE_ID,key:process.env.ELEVENLABS_API_KEY,max:opts.max,
+    voice:process.env.ELEVENLABS_VOICE_ID,key:process.env.ELEVENLABS_API_KEY2 || process.env.ELEVENLABS_API_KEY,max:opts.max,
   });
   console.log(JSON.stringify(result,null,2));
 }
