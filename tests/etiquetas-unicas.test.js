@@ -38,9 +38,11 @@ test('nenhuma página nem script do site desregistra o service worker', () => {
   assert.deepEqual(comUnregister, []);
 });
 
-test('o service worker não guarda páginas nem JS (só imagens)', () => {
+// Desde o sw.js v5 (18/dez/2026) o worker guarda JS/CSS COM ?v= (regras em
+// tests/sw-cache.test.js); páginas continuam fora.
+test('o service worker não guarda páginas', () => {
   const sw = ler('sw.js');
-  assert.match(sw, /req\.mode === 'navigate'/);
+  assert.match(sw, /mode === 'navigate'/);
   assert.match(sw, /const CACHE = 'capy-v\d+'/);
   assert.doesNotMatch(sw, /cache\.put\([^)]*\.(html|js)/);
 });

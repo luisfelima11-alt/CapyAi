@@ -442,7 +442,12 @@ Valid `activeTab` values: `'home'`, `'classes'`, `'lessons'`, `'games'`, `'chat'
 **Cache busting:** pages load shared files as `name.js?v=<tag>`. After changing a shared JS/CSS file
 (`components.js`, `store.js`, `auth-secure.js`…), give it a new tag on every page that loads it (a
 Node `fs` loop over the `.html` files, not sed); `npm run bump` rewrites every tag to the commit SHA
-if you prefer. Hardened pages use the prebuilt `assets/css/security-pages.css`: after adding
+if you prefer. **Since `sw.js` v5 (18/dez/2026) this is mandatory, not hygiene:** the service worker
+serves same-origin `.js`/`.css` **with `?v=`** cache-first (no network trip at all on page switches).
+A changed file with the same tag reaches the student only through the worker's daily background
+re-check (copy older than 1 day), i.e. a day late and on the visit after. HTML, `/api/`, files without
+`?v=` and non-200 answers never enter that cache (`tests/sw-cache.test.js`). Changing a file that keeps
+its name (image in `PRECACHE`, image re-encoded in place) needs a new `CACHE` in `sw.js`. Hardened pages use the prebuilt `assets/css/security-pages.css`: after adding
 Tailwind classes to them, rebuild it (`npm run build:security-assets`, or only its `tailwindcss` step).
 
 **⚠️ Sound on iPhone:** any audio that waits for the network must play through `CapyAudio.play(src, {onended, onerror, rate})` (components.js), never a `new Audio()` created after an `await`: iOS only plays an element first unlocked inside a tap. See BUGS-APRENDIDOS.md (2026-10-18).
