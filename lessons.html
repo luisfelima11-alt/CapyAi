@@ -475,7 +475,7 @@
 <script src="memory.js?v=mem2"></script>
 <script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="components.js?v=seg9"></script>
+<script src="components.js?v=mic1"></script>
 <script src="celebration.js?v=cel3"></script>
 <script src="yara-widget.js?v=yw12"></script>
 <script>
@@ -506,7 +506,7 @@ async function garantirLicao(id) {
   const custom = (window.Store && Store.state && Store.state.customLessons || []).find(l => l.id === id);
   if (custom) { LICOES_CARREGADAS.set(id, custom); return custom; }
   try {
-    const r = await fetch('data/lessons/' + id + '.json?v=fr1');
+    const r = await fetch('data/lessons/' + id + '.json?v=quiz1');
     if (!r.ok) return null;
     const licao = await r.json();
     LICOES_CARREGADAS.set(id, licao);
@@ -1226,6 +1226,9 @@ let shuffledSentences = [];
 let shuffledSpeak     = [];
 // AI-generated content
 let aiQuizQuestions = [];   // AI quiz replaces static quiz in guided mode
+// Perguntas do quiz em uso. Fica travada na primeira pergunta: antes, a resposta
+// da IA chegava no meio do quiz e trocava o conjunto (17/dez/2026).
+let quizFonte = null;
 // AI Chat state
 let chatHistory   = [];
 let chatExchanges = 0;
@@ -1245,12 +1248,32 @@ function nivelDaLicao(lesson) {
   if (id >= 201) return 'A1';   // frances
   return id > 60 ? 'B1' : 'A1'; // ingles base
 }
+// Pergunta da IA só entra se dá para responder lendo só ela: a resposta está
+// entre as opções, 3 ou 4 opções diferentes e a pergunta tem lacuna (___) ou o
+// contexto entre aspas/parênteses. "What do they want?" (sem contexto, o aluno
+// adivinhava) caía aqui no Dia 1 da lição 1 (17/dez/2026).
+function perguntaDaIAValida(q) {
+  if (!q || typeof q.q !== 'string' || q.q.trim().length < 6) return false;
+  const opts = q.opts || q.choices;
+  const certa = q.a || q.ans;
+  if (!Array.isArray(opts) || opts.length < 3 || opts.length > 4) return false;
+  if (!opts.every(o => typeof o === 'string' && o.trim())) return false;
+  if (new Set(opts.map(o => o.trim().toLowerCase())).size !== opts.length) return false;
+  if (typeof certa !== 'string' || !opts.includes(certa)) return false;
+  return /_{2,}/.test(q.q) || /["“”'‘’(]/.test(q.q);
+}
+function filtrarQuizDaIA(lista) {
+  const boas = Array.isArray(lista) ? lista.filter(perguntaDaIAValida) : [];
+  return boas.length >= 4 ? boas : [];   // poucas boas: fica o quiz da lição
+}
 async function loadAIQuiz(lesson) {
+  // Lição com quiz revisado à mão (quizRevisado no JSON) não usa a IA na trilha.
+  if (lesson && lesson.quizRevisado) { aiQuizQuestions = []; return; }
   const today = capyHojeBR();
-  const cacheKey = 'capyAIQuiz_v2_' + lesson.id + '_' + today;
+  const cacheKey = 'capyAIQuiz_v3_' + lesson.id + '_' + today;
   const cached = localStorage.getItem(cacheKey);
   if (cached) {
-    try { aiQuizQuestions = JSON.parse(cached); return; } catch(e) {}
+    try { aiQuizQuestions = filtrarQuizDaIA(JSON.parse(cached)); return; } catch(e) {}
   }
   try {
     const vocab = lesson.vocab.map(v => v.en).slice(0, 10);
@@ -1271,9 +1294,9 @@ async function loadAIQuiz(lesson) {
     const text = data.candidates[0].content.parts[0].text;
     // Strip markdown fences if present
     const clean = text.replace(/```json\n?|\n?```/g, '').trim();
-    const parsed = JSON.parse(clean);
+    const parsed = filtrarQuizDaIA(JSON.parse(clean));
     aiQuizQuestions = parsed;
-    localStorage.setItem(cacheKey, JSON.stringify(parsed));
+    if (parsed.length) localStorage.setItem(cacheKey, JSON.stringify(parsed));
   } catch(e) {
     aiQuizQuestions = []; // fall back to static quiz on error
   }
@@ -2148,6 +2171,7 @@ async function loadLesson(id) {
   shuffledSpeak     = shuffle([...currentLesson.speak]);
   // Pre-fetch AI quiz in background (cached by lesson+date)
   aiQuizQuestions = [];
+  quizFonte = null;
   if (GUIDED_MODE) loadAIQuiz(currentLesson);
   renderHeader();
   renderProgressDashboard();
@@ -2377,11 +2401,18 @@ function exTopo(atual, total, combo, acertos) {
   return [topo, barra];
 }
 
-function renderQuiz() {
-  // In guided mode, prefer AI questions (if loaded); fall back to static
-  const qs = (GUIDED_MODE && aiQuizQuestions.length > 0)
+// Na trilha usa as perguntas da IA (se chegaram e passaram no filtro), senão o
+// quiz da lição. A escolha vale do começo ao fim do quiz.
+function questoesDoQuiz() {
+  if (quizFonte) return quizFonte;
+  const qs = (GUIDED_MODE && aiQuizQuestions.length > 0 && !currentLesson.quizRevisado)
     ? aiQuizQuestions
-    : (shuffledQuiz.length ? shuffledQuiz : currentLesson.quiz);
+    : (shuffledQuiz.length ? shuffledQuiz : (currentLesson.quiz || []));
+  if (qs.length) quizFonte = qs;
+  return qs;
+}
+function renderQuiz() {
+  const qs = questoesDoQuiz();
   const painel = document.getElementById('panel-quiz');
   if (!qs || !qs.length) { painel.textContent = ''; painel.append(exEl('p', 'text-center text-slate-400 py-10', 'Sem quiz para esta aula ainda.')); return; }
   if (quizDone) { renderQuizFinish(); return; }
@@ -2437,8 +2468,7 @@ function answerQuiz(btn, chosen, correct) {
       fb.id = 'quiz-feedback';
       grade.parentNode.appendChild(fb);
     }
-    const qs  = (GUIDED_MODE && aiQuizQuestions.length > 0) ? aiQuizQuestions
-              : (shuffledQuiz.length ? shuffledQuiz : currentLesson.quiz);
+    const qs  = questoesDoQuiz();
     const porque = (qs && qs[quizIdx] && (qs[quizIdx].why || qs[quizIdx].rule || qs[quizIdx].explain)) || '';
     fb.className = 'exa-fb ' + (isCorrect ? 'certo' : 'quase');
     fb.setAttribute('role', 'status');
@@ -2459,9 +2489,7 @@ function answerQuiz(btn, chosen, correct) {
     }
   })();
   quizIdx++;
-  const qLen = (GUIDED_MODE && aiQuizQuestions.length > 0)
-    ? aiQuizQuestions.length
-    : (shuffledQuiz.length || currentLesson.quiz.length);
+  const qLen = questoesDoQuiz().length;
   const acabou = quizIdx >= qLen;
   if (acabou) quizDone = true;
   avancarDepois('quiz', isCorrect ? 1100 : 2600,   // tempo de ler a confirmação, sobretudo no erro
@@ -2476,9 +2504,7 @@ function answerQuiz(btn, chosen, correct) {
 // de aba chama renderQuiz() de novo, que redesenha esta tela: antes ela pagava
 // o XP outra vez a cada clique (Quiz → Flashcards → Quiz = XP infinito).
 function renderQuizFinish(concluiuAgora = false) {
-  const qLen = (GUIDED_MODE && aiQuizQuestions.length > 0)
-    ? aiQuizQuestions.length
-    : (shuffledQuiz.length || currentLesson.quiz.length);
+  const qLen = questoesDoQuiz().length;
   const pct = Math.round((quizScore / qLen) * 100);
   const stars = pct === 100 ? 3 : pct >= 60 ? 2 : 1;
   if (concluiuAgora) {
@@ -2967,7 +2993,9 @@ async function toggleMic(phrase) {
     const lang = _lessonLanguage();
     const { text, empty, error } = await CapyMic.stopAndTranscribe({ lang });
     if (turn !== englishSpeechTurn) return;
-    if (empty)  { showSpeakFeedback(false, '(nada foi ouvido)', phrase); return; }
+    // Sem fala (áudio mudo, toque duplo, frase inventada cortada no servidor):
+    // pede de novo, sem "Quase!", sem "Faltou:" e sem marcar palavra fraca.
+    if (empty)  { showSpeakError('Não ouvi sua voz. Toque no microfone, fale a frase e toque de novo para enviar.', phrase); return; }
     if (error) { showSpeakError(error, phrase); return; }
     const spoken = String(text || '').trim();
     const ok = window.CapyFala
