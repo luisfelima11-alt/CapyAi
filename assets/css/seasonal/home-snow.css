@@ -17,3 +17,12 @@
 @media(prefers-reduced-motion:reduce){.capysnow-backdrop,.capysnow-control-row{display:none}}
 @keyframes capysnow-student-fall{from{transform:translate(0,0)}to{transform:translate(44px,240px)}}
 @keyframes capysnow-student-gold{from{opacity:.18;transform:scale(.8)}to{opacity:.85;transform:scale(1.1)}}
+
+/* One short sweep on the continuation card; no repetition and no pointer capture. */
+#home-curso.capysnow-lit-card{position:relative;isolation:isolate}
+.capysnow-card-lights{position:absolute;top:2px;right:10px;width:min(44%,168px);height:auto;pointer-events:none;z-index:2;opacity:.98}
+.capysnow-card-lights .capysnow-wire{fill:none;stroke:#ffe2a576;stroke-width:1.5}
+.capysnow-card-lights .capysnow-bulb{fill:#ffde8e;stroke:#ffe7ad;stroke-width:.5;opacity:.76;filter:drop-shadow(0 0 3px #ffca62);animation:capysnow-card-on .50s ease-out both;animation-delay:calc(var(--bulb,0) * .075s)}
+@keyframes capysnow-card-on{0%{opacity:.18;filter:none}65%{opacity:1;filter:drop-shadow(0 0 5px #fff0be)}100%{opacity:.76;filter:drop-shadow(0 0 3px #ffca62)}}
+@media(max-width:420px){.capysnow-card-lights{width:min(38%,123px);right:7px;top:2px}}
+@media(prefers-reduced-motion:reduce){.capysnow-card-lights .capysnow-bulb{animation:none}}
