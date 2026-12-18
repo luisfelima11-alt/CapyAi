@@ -5839,6 +5839,11 @@ Respond ONLY with valid JSON, no markdown:
             `The students are Brazilian ADULTS learning ${targetLanguage}. Never write for children.`,
             `Vocabulary to test: ${(vocab || []).join(', ')}.`,
             grammar ? `Pattern / structure of this lesson: ${grammar}. At least 2 of the 5 questions must test it.` : '',
+            // Perguntas sem contexto ("What do they want?") deixavam o aluno
+            // adivinhando, e mais de uma opção servia (17/dez/2026).
+            'Each question must be answerable from its own text alone: a full sentence with ___ where the missing word goes, or a question that quotes the sentence it asks about. Never ask about people, wishes or situations the question does not describe (bad: "What do they want?").',
+            'Exactly ONE option is correct. The other options must be clearly wrong in that sentence (wrong verb form, wrong word or wrong meaning), never another answer that would also work.',
+            'When the question tests a verb form, write the base verb in parentheses at the end, like "She ___ to work every day. (go)".',
             'Every option must be a real, plausible answer. NEVER use "A", "B", "C" or "D" as option text.',
             'The value of "a" must be the exact text of one of the options.',
             'Return ONLY a valid JSON array of 5 objects:',

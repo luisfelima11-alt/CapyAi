@@ -36,6 +36,28 @@ de uma gravação. E texto do Whisper nunca é tratado como fala sem passar pelo
 
 ---
 
+## 2026-12-17 — Quiz do Dia 1 da trilha com pergunta de adivinhar ("What do they want?")
+
+**Sintoma (produção):** o Luis fez o Dia 1 da lição 1 (To Have, Want, Need, Like) e o quiz perguntava
+"What do they want?" com opções como Water/Food/Coffee: nada na pergunta dizia qual era a certa.
+
+**Causa raiz:** no modo trilha o quiz do Dia 1 vem da IA (`/api/lesson-quiz`), e o prompt não exigia pergunta
+que se responde lendo só ela nem uma única opção certa. O quiz fixo das lições 1 a 5 (o reserva) também tinha
+perguntas com mais de uma certa ("We ___ more time": have/want/need) e inglês errado ("She says the story").
+Além disso a resposta da IA podia chegar no meio do quiz e trocar o conjunto de perguntas.
+
+**Correção:** lições 1 a 5 com quiz revisado (`quizRevisado: true` no JSON, verbo entre parênteses ou a frase
+em português, explicação em `why`); lição revisada não chama a IA na trilha. Perguntas da IA passam por
+`perguntaDaIAValida` (resposta entre as opções, opções diferentes, lacuna ou contexto); com menos de 4 boas,
+fica o quiz da lição. `questoesDoQuiz()` trava a fonte no começo do quiz. Prompt do `/api/lesson-quiz` pede
+pergunta autocontida e uma só certa. Para revisar mais lições: reescreva o `quiz` e marque `quizRevisado`.
+
+**Como pegar isso de novo:**
+```bash
+node --test tests/quiz-trilha.test.js
+```
+
+---
 ## 2026-12-12 — Conta Super via "Limite diário do plano grátis atingido. Assine Pro" na fala da aula
 
 **Sintoma (produção):** o Luis (plano Super até 2036) fazia a aula 6 de francês no celular. Na 4ª fala, o
