@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Aula 1: Thanksgiving &amp; Gratitude — English for the Holidays | Capy English</title>
+<meta name="description" content="Aprenda a expressar gratidão, falar de comidas típicas e conversar à mesa no Thanksgiving em inglês. Aula 1 do Mini-Curso English for the Holidays."/>
+<link rel="canonical" href="https://www.capyenglish.com.br/holidays_aula_01.html"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script>tailwind.config={theme:{extend:{colors:{navy:'#001f3f'},fontFamily:{sans:['Plus Jakarta Sans','sans-serif']}}}}</script>
+<style>
+  *{font-family:'Plus Jakarta Sans',sans-serif}
+  .flip-card{perspective:900px;cursor:pointer}
+  .flip-card-inner{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d}
+  .flip-card.flipped .flip-card-inner{transform:rotateY(180deg)}
+  .flip-front,.flip-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .flip-back{transform:rotateY(180deg)}
+  .rota-trilho{height:4px;background:#e2e8f0}
+  .rota-preenche{height:100%;background:linear-gradient(90deg,#be123c,#10b981);transition:width .35s ease}
+  .rota-item{display:flex;align-items:center;gap:.75rem;width:100%;padding:.65rem .85rem;border-radius:.85rem;text-align:left}
+  .rota-item:hover{background:#fff1f2}
+  .rota-item[aria-current="true"]{background:#ffe4e6;box-shadow:inset 0 0 0 2px #fda4af}
+  .rota-num{width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.7rem;flex-shrink:0}
+  .dlg-bolha{max-width:86%;border-radius:1.1rem;padding:.8rem 1rem;transition:box-shadow .2s,transform .2s}
+  .dlg-linha.tocando .dlg-bolha{box-shadow:0 0 0 3px #10b981;transform:scale(1.01)}
+  .dlg-acao{font-size:.7rem;font-weight:800;opacity:.75;padding:.2rem .6rem;border-radius:999px;background:rgba(0,0,0,.08)}
+  @media (prefers-reduced-motion:reduce){.flip-card-inner,.rota-preenche,.dlg-bolha{transition:none!important}}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
+<script src="analytics.js?v=ga1" defer></script>
+</head>
+<body class="bg-slate-50 min-h-screen overflow-x-hidden">
+<div id="top-nav-placeholder"></div>
+<div id="side-nav-placeholder"></div>
+
+<main class="md:pl-24 pb-32 md:pb-12">
+  <!-- Hero -->
+  <header class="relative overflow-hidden bg-gradient-to-br from-[#5b120e] via-[#9a3412] to-[#7f1d1d] text-white">
+    <div class="relative max-w-5xl mx-auto px-6 pt-24 pb-11">
+      <a href="classes_holidays.html" class="inline-flex items-center gap-1 text-white/75 hover:text-white text-sm font-bold mb-4">← English for the Holidays</a>
+      <div class="inline-flex items-center gap-2 bg-white/15 border border-white/25 rounded-full px-3.5 py-1 text-xs font-black uppercase tracking-wider mb-3">
+        Aula 01 · Thanksgiving
+      </div>
+      <h1 class="text-3xl md:text-5xl font-black leading-tight">🦃 Thanksgiving &amp; <span class="text-rose-200">Gratitude</span></h1>
+      <p class="text-rose-100/90 text-sm md:text-base mt-2 max-w-xl">
+        No jantar de Ação de Graças nos EUA, a Yara visita a família da Emma. Aprenda a agradecer com naturalidade, falar de comidas típicas e contar pelo que você é grato!
+      </p>
+      <div class="mt-5 max-w-xs">
+        <div class="h-2.5 rounded-full bg-white/15 overflow-hidden">
+          <div id="section-bar-fill" class="h-full rounded-full bg-gradient-to-r from-emerald-300 to-white transition-all" style="width:0%"></div>
+        </div>
+        <p id="section-label" class="text-white/75 text-xs font-bold mt-1.5">0 / 6 etapas concluídas</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Step Bar -->
+  <div class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-100 shadow-sm">
+    <div class="rota-trilho"><div class="rota-preenche" id="rota-preenche" style="width:16%"></div></div>
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center gap-3">
+      <button id="rota-indice-btn" type="button" class="flex items-center gap-1.5 text-slate-600 hover:text-rose-700 font-black text-xs px-2.5 py-1.5 rounded-lg hover:bg-rose-50 shrink-0" aria-expanded="false" aria-controls="rota-indice">
+        <span aria-hidden="true">☰</span> Etapas
+      </button>
+      <div class="flex-1 min-w-0">
+        <p class="font-black text-navy text-sm truncate" id="rota-titulo">🎭 Diálogo</p>
+        <p class="text-[11px] text-slate-400 font-bold" id="rota-passo">Passo 1 de 6</p>
+      </div>
+      <button type="button" id="rota-voltar" class="w-9 h-9 rounded-xl border-2 border-slate-200 text-slate-500 hover:border-rose-300 hover:text-rose-700 flex items-center justify-center font-black shrink-0 disabled:opacity-30" aria-label="Etapa anterior">←</button>
+      <button type="button" id="rota-avancar" class="w-9 h-9 rounded-xl bg-gradient-to-r from-rose-600 to-red-700 text-white flex items-center justify-center font-black shrink-0 disabled:opacity-30" aria-label="Próxima etapa">→</button>
+    </div>
+    <div id="rota-indice" class="hidden border-t border-slate-100 bg-white">
+      <div class="max-w-5xl mx-auto px-3 py-2 grid sm:grid-cols-2 gap-1" id="rota-indice-lista"></div>
+    </div>
+  </div>
+
+  <div class="max-w-5xl mx-auto px-4 md:px-6 py-8">
+    <!-- 1. Diálogo -->
+    <section id="tab-dialogue" class="space-y-5">
+      <div>
+        <h2 class="text-2xl font-black text-navy">🎭 Around the Thanksgiving Table</h2>
+        <p class="text-slate-500 text-sm mt-1">Ouça o jantar completo em inglês primeiro e depois revele a tradução.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="dlg-play" class="inline-flex items-center gap-2 bg-gradient-to-r from-rose-600 to-red-700 text-white font-black text-sm px-5 py-3 rounded-2xl shadow-md">
+          🎧 <span id="dlg-play-txt">Ouvir o diálogo</span>
+        </button>
+        <button type="button" id="dlg-speed" class="border-2 border-slate-200 bg-white text-slate-700 font-black text-xs px-4 py-2.5 rounded-2xl hover:border-rose-300">⚡ Velocidade: Normal</button>
+        <button type="button" id="dlg-pt" class="border-2 border-slate-200 bg-white text-slate-700 font-black text-xs px-4 py-2.5 rounded-2xl hover:border-rose-300">🇧🇷 Mostrar tradução</button>
+      </div>
+      <div id="dialogue-lines" class="space-y-3"></div>
+      <div class="flex flex-wrap gap-3 pt-2">
+        <button type="button" id="dlg-done-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm px-6 py-3 rounded-2xl">✓ Ouvi o diálogo (+20 XP)</button>
+        <button type="button" data-next-step class="bg-navy text-white font-black text-sm px-6 py-3 rounded-2xl">Próxima etapa →</button>
+      </div>
+    </section>
+
+    <!-- 2. Vocabulário -->
+    <section id="tab-vocab" class="hidden space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-black text-navy">🃏 Vocabulário de Thanksgiving</h2>
+          <p class="text-slate-500 text-sm mt-1">Toque nos cartões para ouvir a pronúncia e ver a tradução com exemplo.</p>
+        </div>
+        <div class="text-right shrink-0">
+          <div id="vocab-count" class="text-2xl font-black text-rose-600">0</div>
+          <div class="text-xs font-bold text-slate-400">de 12 virados</div>
+        </div>
+      </div>
+      <div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div id="vocab-bar" class="h-full bg-gradient-to-r from-rose-500 to-emerald-500 transition-all" style="width:0%"></div></div>
+      <div id="vocab-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+      <button type="button" data-next-step class="bg-navy text-white font-black text-sm px-6 py-3 rounded-2xl">Ir para Expressões →</button>
+    </section>
+
+    <!-- 3. Expressões -->
+    <section id="tab-expressions" class="hidden space-y-5">
+      <div>
+        <h2 class="text-2xl font-black text-navy">✨ Expressões de Gratidão</h2>
+        <p class="text-slate-500 text-sm mt-1">Toque em cada cartão para abrir o contexto e ouça com o botão 🔊.</p>
+      </div>
+      <div id="expr-grid" class="grid gap-3"></div>
+      <button type="button" data-next-step class="bg-navy text-white font-black text-sm px-6 py-3 rounded-2xl">Ver Padrões →</button>
+    </section>
+
+    <!-- 4. Padrões -->
+    <section id="tab-patterns" class="hidden space-y-5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-2xl font-black text-navy">🧩 Padrões para Agradecer</h2>
+          <p class="text-slate-500 text-sm mt-1">Estruturas simples que você usa no Thanksgiving e o ano inteiro.</p>
+        </div>
+        <span id="pattern-pos" class="text-xs font-black text-slate-400">Card 1 de 3</span>
+      </div>
+      <div id="pattern-slide"></div>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex gap-2">
+          <button type="button" id="pat-prev" class="px-4 py-2.5 rounded-xl border-2 border-slate-200 bg-white font-black text-xs text-navy">← Anterior</button>
+          <button type="button" id="pat-next" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white font-black text-xs">Próximo card →</button>
+        </div>
+        <button type="button" data-next-step class="bg-navy text-white font-black text-sm px-6 py-3 rounded-2xl">Ir para o Quiz →</button>
+      </div>
+    </section>
+
+    <!-- 5. Quiz -->
+    <section id="tab-practice" class="hidden space-y-5">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <h2 class="text-2xl font-black text-navy">🎯 Quiz Rápido</h2>
+          <p class="text-slate-500 text-sm mt-1">Teste o que você aprendeu antes de praticar a fala.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-black">
+          <span id="prac-score" class="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800">0/6</span>
+          <span id="prac-streak" class="px-3 py-1.5 rounded-full bg-rose-100 text-rose-800">🔥 0</span>
+        </div>
+      </div>
+      <div class="h-2 rounded-full bg-slate-200 overflow-hidden"><div id="prac-bar" class="h-full bg-gradient-to-r from-rose-500 to-emerald-500 transition-all" style="width:0%"></div></div>
+      <div id="practice-area"></div>
+      <button type="button" data-next-step class="bg-navy text-white font-black text-sm px-6 py-3 rounded-2xl">Ir para Prática de Fala →</button>
+    </section>
+
+    <!-- 6. Fala -->
+    <section id="tab-speak" class="hidden space-y-5">
+      <div>
+        <h2 class="text-2xl font-black text-navy">🗣️ Fale em Voz Alta</h2>
+        <p class="text-slate-500 text-sm mt-1">Ouça cada frase, repita em voz alta e marque como feita.</p>
+      </div>
+      <div id="speak-grid" class="grid gap-3"></div>
+      <div class="pt-3 flex flex-wrap gap-3">
+        <button type="button" id="finish-lesson-btn" class="bg-gradient-to-r from-emerald-600 to-green-700 text-white font-black text-sm px-7 py-3.5 rounded-2xl shadow-lg">🎉 Concluir Aula 1 (+60 XP)</button>
+      </div>
+      <div id="next-lesson-cta" class="hidden rounded-3xl bg-emerald-50 border-2 border-emerald-200 p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="font-black text-navy text-base">🦃 Aula 1 concluída!</p>
+          <p class="text-xs sm:text-sm text-slate-600">Pronto para entrar no clima do Natal na Aula 2?</p>
+        </div>
+        <a href="holidays_aula_02.html" class="bg-rose-600 hover:bg-rose-700 text-white font-black text-sm px-5 py-3 rounded-2xl">Ir para Aula 2: Christmas →</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="mobile-nav-placeholder"></div>
+<div id="footer-placeholder"></div>
+
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=cad1"></script>
+<script src="store.js?v=st8"></script>
+<script src="streak-overlay.js?v=land1"></script>
+<script src="badge-toast.js?v=bt3" defer></script>
+<script src="components.js?v=mic1"></script>
+<script>
+window.HOLIDAY_LESSON = {
+  n: 1,
+  dialogue: [
+    { side: 'left',  speaker: '🏡 Emma', en: 'Welcome, Yara! Happy Thanksgiving! I am so glad you could join us.', pt: 'Bem-vinda, Yara! Feliz Dia de Ação de Graças! Que bom que você pôde vir.' },
+    { side: 'right', speaker: '🦫 Yara', en: 'Happy Thanksgiving, Emma! Everything smells amazing. Thank you for inviting me!', pt: 'Feliz Ação de Graças, Emma! Tudo está com um cheiro incrível. Obrigada por me convidar!' },
+    { side: 'left',  speaker: '🏡 Emma', en: 'Have a seat! We have roast turkey, mashed potatoes, gravy, and homemade pumpkin pie.', pt: 'Sente-se! Temos peru assado, purê de batatas, molho e torta de abóbora caseira.' },
+    { side: 'right', speaker: '🦫 Yara', en: 'Wow, what a feast! Could you pass the cranberry sauce, please?', pt: 'Uau, que banquete! Você pode passar o molho de cranberry, por favor?' },
+    { side: 'left',  speaker: '🏡 Emma', en: 'Of course! Before we eat, we always go around the table. What are you grateful for this year?', pt: 'Claro! Antes de comer, a gente sempre faz uma rodada na mesa. Pelo que você é grata este ano?' },
+    { side: 'right', speaker: '🦫 Yara', en: 'I am truly grateful for my health, my friends, and every new thing I learned this year.', pt: 'Sou verdadeiramente grata pela minha saúde, pelos meus amigos e por cada coisa nova que aprendi este ano.' },
+    { side: 'left',  speaker: '🏡 Emma', en: 'That is so sweet! I am thankful for having great people around this table. Let\'s dig in!', pt: 'Que lindo! Sou grata por ter pessoas maravilhosas ao redor desta mesa. Vamos comer!' }
+  ],
+  vocab: [
+    { emoji: '🦃', en: 'roast turkey', pt: 'peru assado', ex: 'We always make roast turkey for Thanksgiving.' },
+    { emoji: '🥔', en: 'mashed potatoes', pt: 'purê de batatas', ex: 'Pass the mashed potatoes, please.' },
+    { emoji: '🥣', en: 'gravy', pt: 'molho de carne', ex: 'Do you want some gravy on your turkey?' },
+    { emoji: '🥧', en: 'pumpkin pie', pt: 'torta de abóbora', ex: 'Save room for pumpkin pie!' },
+    { emoji: '🫐', en: 'cranberry sauce', pt: 'molho de cranberry', ex: 'Cranberry sauce is sweet and tangy.' },
+    { emoji: '🍽️', en: 'feast', pt: 'banquete', ex: 'What a delicious Thanksgiving feast!' },
+    { emoji: '🙏', en: 'grateful / thankful', pt: 'grato / agradecido', ex: 'I am so grateful for my family.' },
+    { emoji: '🍞', en: 'stuffing', pt: 'recheio / farofa temperada', ex: 'My mom makes the best stuffing.' },
+    { emoji: '🍂', en: 'autumn / fall', pt: 'outono', ex: 'Thanksgiving happens in late fall.' },
+    { emoji: '📦', en: 'leftovers', pt: 'sobras de comida', ex: 'Turkey sandwiches are the best leftovers!' },
+    { emoji: '🏡', en: 'gathering', pt: 'reunião em família', ex: 'We love our annual family gathering.' },
+    { emoji: '❤️', en: 'blessing', pt: 'bênção', ex: 'Good health is a huge blessing.' }
+  ],
+  expressions: [
+    { emoji: '🙏', expr: 'What are you grateful for?', pt: 'Pelo que você é grato(a)?', usage: 'A pergunta clássica feita na mesa de Thanksgiving antes do jantar.', example: 'Before dessert, tell us: what are you grateful for this year?' },
+    { emoji: '🍽️', expr: 'Let\'s dig in!', pt: 'Vamos atacar! / Vamos comer!', usage: 'Forma super natural e animada de convidar todos a começarem a comer.', example: 'Everything is hot and ready — let\'s dig in!' },
+    { emoji: '🥧', expr: 'Save room for dessert!', pt: 'Guarde espaço para a sobremesa!', usage: 'Aviso divertido para não encher o prato só no prato principal.', example: 'Don\'t eat too much bread, save room for pumpkin pie!' },
+    { emoji: '💛', expr: 'Thank you for having me.', pt: 'Obrigado(a) por me receber.', usage: 'Expressão elegante para agradecer quem te convidou para a casa dele.', example: 'Dinner was wonderful. Thank you so much for having me!' },
+    { emoji: '🥘', expr: 'Could you pass the...?', pt: 'Você poderia passar o/a...?', usage: 'Jeito educado de pedir qualquer prato ou molho à mesa.', example: 'Could you pass the gravy, please?' }
+  ],
+  patterns: [
+    {
+      badge: '🙏 Gratidão com substantivo',
+      title: 'I am grateful for + pessoa / coisa',
+      explain: 'Use "grateful for" ou "thankful for" seguidos de um substantivo para dizer pelo que você agradece.',
+      formula: 'I am grateful for + [my family / my health / this opportunity]',
+      examples: [
+        { en: 'I am grateful for my family and friends.', pt: 'Sou grato(a) pela minha família e amigos.' },
+        { en: 'We are thankful for a great year together.', pt: 'Somos gratos por um ótimo ano juntos.' }
+      ]
+    },
+    {
+      badge: '✨ Agradecer por uma ação',
+      title: 'Thank you for + verbo com -ing',
+      explain: 'Sempre que agradecer alguém por FAZER algo, o verbo logo depois de "for" ganha -ing.',
+      formula: 'Thank you for + [inviting / cooking / helping / coming]',
+      examples: [
+        { en: 'Thank you for inviting me to dinner!', pt: 'Obrigado(a) por me convidar para o jantar!' },
+        { en: 'Thank you for cooking such a wonderful meal.', pt: 'Obrigado(a) por cozinhar uma refeição tão maravilhosa.' }
+      ]
+    },
+    {
+      badge: '🍽️ Pedidos educados à mesa',
+      title: 'Could you pass the..., please?',
+      explain: 'Em jantares em família ou com amigos, "Could you...?" soa muito mais gentil que "Give me".',
+      formula: 'Could you + [pass / hand me / try] + ... , please?',
+      examples: [
+        { en: 'Could you pass the mashed potatoes, please?', pt: 'Você pode passar o purê de batatas, por favor?' },
+        { en: 'Could I have a small slice of pumpkin pie?', pt: 'Posso pegar uma fatia pequena de torta de abóbora?' }
+      ]
+    }
+  ],
+  quiz: [
+    { q: 'Como perguntar "Pelo que você é grato este ano?" em inglês?', opts: ['What are you grateful for this year?', 'What you grateful this year?', 'Which grateful are you for?', 'How are you grateful this year?'], a: 'What are you grateful for this year?', tip: 'Use "What are you grateful for...?"' },
+    { q: 'Complete corretamente: "Thank you for ___ me to dinner!"', opts: ['inviting', 'invite', 'to invite', 'invited'], a: 'inviting', tip: 'Depois de "Thank you for", o verbo leva -ing: inviting.' },
+    { q: 'O que significa "Let\'s dig in!" à mesa?', opts: ['Vamos comer / atacar!', 'Vamos lavar a louça!', 'Vamos embora!', 'Vamos esperar!'], a: 'Vamos comer / atacar!', tip: '"Let\'s dig in!" é o convite informal para começar a refeição.' },
+    { q: 'Qual é a tradução de "leftovers"?', opts: ['Sobras de comida do jantar', 'Talheres de prata', 'Guardanapos de pano', 'Sobremesa gelada'], a: 'Sobras de comida do jantar', tip: 'Leftovers são as sobras deliciosas do dia seguinte.' },
+    { q: 'Como pedir o molho educadamente na mesa?', opts: ['Could you pass the gravy, please?', 'Give the gravy now.', 'Pass me for gravy.', 'You pass the gravy?'], a: 'Could you pass the gravy, please?', tip: '"Could you pass the..., please?" é super educado.' },
+    { q: 'O que significa "Thank you for having me"?', opts: ['Obrigado(a) por me receber', 'Obrigado(a) pelo presente', 'Obrigado(a) pela carona', 'Obrigado(a) pela ligação'], a: 'Obrigado(a) por me receber', tip: 'Perfeita ao chegar ou se despedir da casa de alguém.' }
+  ],
+  speak: [
+    { en: 'Happy Thanksgiving! Thank you for having me.', pt: 'Feliz Ação de Graças! Obrigado(a) por me receber.' },
+    { en: 'Everything smells amazing! What a feast!', pt: 'Tudo está com um cheiro incrível! Que banquete!' },
+    { en: 'Could you pass the mashed potatoes, please?', pt: 'Você poderia passar o purê de batatas, por favor?' },
+    { en: 'I am grateful for my health and my family.', pt: 'Sou grato(a) pela minha saúde e minha família.' },
+    { en: 'Thank you for cooking this delicious pumpkin pie!', pt: 'Obrigado(a) por fazer essa torta de abóbora deliciosa!' },
+    { en: 'Save room for dessert — let\'s dig in!', pt: 'Guarde espaço para a sobremesa — vamos comer!' }
+  ]
+};
+</script>
+<script src="assets/js/pages/holidays-lesson.js?v=hol1" defer></script>
+</body>
+</html>

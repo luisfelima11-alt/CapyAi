@@ -50,7 +50,7 @@ const {chromium}=require('playwright');
    await page.locator('#listen-opts button[data-certa="1"]').click();
    await page.waitForFunction(()=>listenIdx===1);
    await page.evaluate(()=>switchTool('quiz',true));
-   const answer=await page.evaluate(()=>(aiQuizQuestions.length ? aiQuizQuestions : shuffledQuiz)[quizIdx].a);
+   const answer=await page.evaluate(()=>questoesDoQuiz()[quizIdx].a);
    await page.locator('#quiz-opts button').filter({hasText:answer}).first().click();
    await page.waitForFunction(()=>quizIdx===1);
    assert(requests.some(r=>r.path==='/api/lesson-quiz'&&r.body.lang===lang));

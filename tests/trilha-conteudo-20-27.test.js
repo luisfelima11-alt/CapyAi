@@ -1,6 +1,7 @@
 // Conteúdo das lições 20 a 27 da trilha de inglês (data/lessons/<id>.json).
-// Auditoria de dez/2026: quiz com duas respostas certas, sem `why`, frase com
-// "grammar" na tela do aluno e travessão virando peça solta no Build.
+// Auditoria de dez/2026: frase com "grammar" na tela do aluno, tradução
+// repetida no vocabulário e travessão virando peça solta no Build.
+// O quiz fica com tests/quiz-trilha-20-50.test.js.
 // Roda sem rede: node --test tests/trilha-conteudo-20-27.test.js
 const test = require('node:test');
 const assert = require('node:assert');
@@ -21,17 +22,6 @@ function textos(v, out = []) {
 }
 
 for (const id of IDS) {
-  test(`lição ${id}: quiz com 4 opções, uma resposta e o porquê`, () => {
-    const l = ler(id);
-    assert.ok(Array.isArray(l.quiz) && l.quiz.length > 0, 'sem quiz');
-    l.quiz.forEach((q, i) => {
-      assert.strictEqual(q.opts.length, 4, `quiz[${i}] não tem 4 opções`);
-      assert.strictEqual(q.opts.filter(o => o === q.a).length, 1, `quiz[${i}]: a resposta "${q.a}" tem que estar uma vez nas opções`);
-      assert.strictEqual(new Set(q.opts).size, 4, `quiz[${i}] tem opção repetida`);
-      assert.ok(typeof q.why === 'string' && q.why.trim().length > 0, `quiz[${i}] sem why`);
-    });
-  });
-
   test(`lição ${id}: tradução única no vocabulário`, () => {
     const vistos = new Map();
     for (const v of ler(id).vocab) {

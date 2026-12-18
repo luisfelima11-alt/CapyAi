@@ -172,8 +172,10 @@ test('contrato do CapyMic: trava guarda o áudio, transcreve uma vez, respeita c
     assert.deepEqual(await page.evaluate(() => CapyMic.stopAndTranscribe({ lang: 'fr' })), { text: FALA, empty: false });
     assert.deepEqual(transcricoes.map(t => t.lang), ['fr']);
 
-    // Dois pedidos para a mesma gravação: uma transcrição só.
+    // Dois pedidos para a mesma gravação: uma transcrição só. (Fala de 1s: menos
+    // de CapyMic.MIN_MS é toque duplo e nem vai ao servidor.)
     await page.evaluate(() => CapyMic.start());
+    await page.clock.runFor(1_000);
     const [a, b] = await page.evaluate(() => Promise.all([CapyMic.stopAndTranscribe({ lang: 'en' }), CapyMic.stopAndTranscribe({ lang: 'en' })]));
     assert.deepEqual(a, { text: FALA, empty: false });
     assert.deepEqual(b, { text: '', empty: true });
@@ -234,6 +236,11 @@ function transcribeHarness(body) {
     MAX_AUDIO_BODY: 8 * 1024 * 1024, CHAT_KEY: 'k', API_KEY: 'k',
     TRANSCRIBE_LANGS: vm.runInNewContext(langs[1]),
   });
+  // A rota passa a resposta do Whisper por falaDoWhisper (corta a fala inventada).
+  const ini = source.indexOf('const FALA_INVENTADA = [');
+  const fim = source.indexOf('\n}\n', source.indexOf('function falaDoWhisper(', ini)) + 2;
+  assert.ok(ini > 0 && fim > ini, 'falaDoWhisper tem que existir no topo do api/index.js');
+  vm.runInContext(source.slice(ini, fim), context);
   vm.runInContext('async function rota() {\n' + source.slice(start, end) + '\n}', context);
   return { run: () => context.rota(), res, corpo: () => Buffer.concat(enviados[0].partes).toString('latin1') };
 }

@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Guarda-Roupa &amp; Boutique da Yara — Capy English</title>
-<meta name="description" content="Personalize sua Capivara com 27 skins 3D exclusivas e troque suas Star Berries por acessórios especiais na Boutique da Yara!"/>
+<meta name="description" content="Personalize sua Capivara com 33 skins 3D exclusivas (incluindo edição especial de Natal) e troque suas Star Berries por acessórios especiais na Boutique da Yara!"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800;900&amp;family=Lexend:wght@500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script id="tailwind-config">
@@ -61,6 +61,21 @@
     background: rgba(251,191,36,0.24);
     border-color: rgba(251,191,36,0.75);
     color: #fef08a;
+  }
+  .rarity-filter.natal-pill {
+    border-color: rgba(248,113,113,0.45);
+    background: linear-gradient(135deg, rgba(220,38,38,0.22), rgba(16,185,129,0.2));
+    color: #fecaca;
+  }
+  .rarity-filter.natal-pill.active {
+    background: linear-gradient(135deg, #dc2626, #16a34a);
+    border-color: rgba(253,224,71,0.85);
+    color: #fff;
+    box-shadow: 0 6px 18px -6px rgba(220,38,38,0.65);
+  }
+  .skin-card.natal-card:not(.equipped):not(.previewing) {
+    border-color: rgba(248,113,113,0.38);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 14px 30px -16px rgba(220,38,38,0.45);
   }
   .skin-card {
     background: linear-gradient(155deg, rgba(30, 41, 82, 0.72), rgba(8, 15, 40, 0.64));
@@ -117,7 +132,9 @@
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/35 text-[11px] font-black uppercase tracking-wider text-pink-200">
         <span>🐾 Guarda-Roupa Capy English</span>
         <span class="opacity-45">•</span>
-        <span>27 Capivaras 3D</span>
+        <span>33 Capivaras 3D</span>
+        <span class="opacity-45">•</span>
+        <span class="text-amber-200">🎄 Especial de Natal</span>
       </div>
       <h1 class="font-headline text-3xl sm:text-5xl font-black text-white leading-tight tracking-tight">
         Boutique da <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-300 via-amber-200 to-violet-300">Capy Yara</span>
@@ -172,12 +189,13 @@
   <!-- Section Switcher Tabs -->
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div class="flex flex-wrap gap-2">
-      <button type="button" id="tab-skins" onclick="setShopTab('skins')" class="shop-tab active">🐾 Capivaras 3D (27)</button>
-      <button type="button" id="tab-accessories" onclick="setShopTab('accessories')" class="shop-tab">🍓 Acessórios Star Berries (10)</button>
+      <button type="button" id="tab-skins" onclick="setShopTab('skins')" class="shop-tab active">🐾 Capivaras 3D (33)</button>
+      <button type="button" id="tab-accessories" onclick="setShopTab('accessories')" class="shop-tab">🍓 Acessórios Star Berries (13)</button>
     </div>
     <div id="rarity-bar" class="flex flex-wrap gap-1.5">
-      <button type="button" class="rarity-filter active" data-rf="all" onclick="setRarityFilter('all')">Todas (27)</button>
-      <button type="button" class="rarity-filter" data-rf="new" onclick="setRarityFilter('new')">✨ Novas (12)</button>
+      <button type="button" class="rarity-filter active" data-rf="all" onclick="setRarityFilter('all')">Todas (33)</button>
+      <button type="button" class="rarity-filter natal-pill" data-rf="natal" onclick="setRarityFilter('natal')">🎄 Natal (6)</button>
+      <button type="button" class="rarity-filter" data-rf="new" onclick="setRarityFilter('new')">✨ Novas (18)</button>
       <button type="button" class="rarity-filter" data-rf="rara" onclick="setRarityFilter('rara')">💖 Raras</button>
       <button type="button" class="rarity-filter" data-rf="epica" onclick="setRarityFilter('epica')">💜 Épicas</button>
       <button type="button" class="rarity-filter" data-rf="lendaria" onclick="setRarityFilter('lendaria')">👑 Lendárias</button>
@@ -212,7 +230,7 @@
 <script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
 <script src="badge-toast.js?v=bt3"></script>
-<script src="components.js?v=seg9"></script>
+<script src="components.js?v=mic1"></script>
 <script src="celebration.js?v=cel3"></script>
 <script>
   Components.mount('top-nav-placeholder', Components.renderTopNav('shop'));
@@ -221,6 +239,7 @@
   Components.mount('footer-placeholder', Components.renderFooter());
 
   const NEW_SKIN_IDS = new Set([
+    'capy-santa','capy-reindeer','capy-elf','capy-snowman','capy-gingerbread','capy-nutcracker',
     'capy-racer','capy-rocker','capy-gamer','capy-agro','capy-doctor','capy-paris',
     'capy-ninja','capy-scientist','capy-surfer','capy-hero','capy-mime','capy-gold'
   ]);
@@ -236,6 +255,9 @@
   };
 
   const CATALOG = [
+    { id: 'hat_santa',      type: 'hat',       emoji: '🎅', name: 'Gorro de Natal',    desc: 'Clima natalino no seu avatar!',         price: 40 },
+    { id: 'neck_bell',      type: 'neck',      emoji: '🔔', name: 'Sino Dourado',      desc: 'Jingle bells em cada lição.',           price: 65 },
+    { id: 'comp_tree',      type: 'companion', emoji: '🎄', name: 'Pinheirinho Amigo', desc: 'Companheiro mágico de dezembro.',       price: 110 },
     { id: 'hat_explorer',   type: 'hat',       emoji: '🤠', name: 'Chapéu Explorador', desc: 'Estilo aventura na floresta.',          price: 50 },
     { id: 'hat_magic',      type: 'hat',       emoji: '🧙‍♀️', name: 'Chapéu Mágico',    desc: 'Para magos do vocabulário.',            price: 150 },
     { id: 'hat_crown',      type: 'hat',       emoji: '👑', name: 'Coroa Real',        desc: 'A realeza do inglês!',                  price: 300 },
@@ -289,7 +311,7 @@
     document.getElementById('stage-skin-name').textContent = skin.name;
     const pill = document.getElementById('stage-rarity-pill');
     pill.className = `inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full mb-1 ${rm.cls}`;
-    pill.textContent = rm.label + (NEW_SKIN_IDS.has(skin.id) ? ' · ✨ NOVA' : '');
+    pill.textContent = rm.label + (skin.season === 'natal' ? ' · 🎄 NATAL' : (NEW_SKIN_IDS.has(skin.id) ? ' · ✨ NOVA' : ''));
 
     const eqSkin = CapySkins.get(equippedSkinId);
     document.getElementById('current-skin-label').textContent = eqSkin.name;
@@ -353,31 +375,37 @@
   }
 
   function renderSkinsGrid() {
-    const list = CapySkins.items.filter(s => {
+    const filtered = CapySkins.items.filter(s => {
       if (rarityFilter === 'all') return true;
+      if (rarityFilter === 'natal') return s.season === 'natal';
       if (rarityFilter === 'new') return NEW_SKIN_IDS.has(s.id);
       return skinRarity(s) === rarityFilter;
     });
+    // Destaque sazonal: skins de Natal aparecem primeiro no topo do provador
+    const list = [...filtered].sort((a, b) => (b.season === 'natal' ? 1 : 0) - (a.season === 'natal' ? 1 : 0));
 
     document.getElementById('panel-skins').innerHTML = list.map((s, idx) => {
       const rar = skinRarity(s);
       const rm = RARITY_META[rar] || RARITY_META.comum;
       const isEq = s.id === equippedSkinId;
       const isPrev = s.id === previewSkinId;
+      const isNatal = s.season === 'natal';
       const isNew = NEW_SKIN_IDS.has(s.id);
       const foil = (rar === 'epica' || rar === 'lendaria') ? 'holo-foil' : '';
       return `
         <button type="button" onclick="selectSkinPreview('${s.id}')"
-                class="skin-card stagger-in ${isEq ? 'equipped' : ''} ${isPrev ? 'previewing' : ''} rounded-2xl p-2.5 flex flex-col gap-2 text-left cursor-pointer"
+                class="skin-card stagger-in ${isNatal ? 'natal-card' : ''} ${isEq ? 'equipped' : ''} ${isPrev ? 'previewing' : ''} rounded-2xl p-2.5 flex flex-col gap-2 text-left cursor-pointer"
                 style="animation-delay:${Math.min(idx * 0.025, 0.35)}s">
           <div class="skin-img-box ${foil}" style="background:${s.color};">
             <img src="${s.src}" alt="Capy: ${s.name}" loading="lazy"/>
             <span class="absolute top-1.5 left-1.5 text-[9px] font-black uppercase px-2 py-0.5 rounded-full backdrop-blur-md ${rm.cls}">${rm.label}</span>
             ${isEq
               ? '<span class="absolute top-1.5 right-1.5 bg-emerald-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">EM USO</span>'
-              : isNew
-                ? '<span class="absolute top-1.5 right-1.5 bg-pink-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow">NOVA</span>'
-                : ''
+              : isNatal
+                ? '<span class="absolute top-1.5 right-1.5 bg-gradient-to-r from-red-600 to-emerald-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow">🎄 NATAL</span>'
+                : isNew
+                  ? '<span class="absolute top-1.5 right-1.5 bg-pink-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow">NOVA</span>'
+                  : ''
             }
           </div>
           <div class="px-1 pb-0.5">

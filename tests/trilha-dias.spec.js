@@ -37,8 +37,7 @@ async function responderQuizCerto(page) {
     if (fim) break;
     const idx = await page.evaluate(() => quizIdx);
     const certa = await page.evaluate(() => {
-      const qs = (GUIDED_MODE && aiQuizQuestions.length > 0) ? aiQuizQuestions
-        : (shuffledQuiz.length ? shuffledQuiz : currentLesson.quiz);
+      const qs = questoesDoQuiz();
       return qs[quizIdx].a || qs[quizIdx].ans;
     });
     await page.locator('#quiz-opts .choice-btn', { hasText: certa }).first().click();

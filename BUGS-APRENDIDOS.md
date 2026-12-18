@@ -1,5 +1,63 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-17 — Microfone da trilha no iPhone: fala certa, "Você disse: Sous-titres réalisés para la communauté d'Amara.org"
+
+**Sintoma (produção):** o Luis, no iPhone, na fala da trilha de francês (frase 2/8). Falava certo e levava
+"Quase! Tente novamente", com "Você disse: Sous-titres réalisés para la communauté d'Amara.org" e
+"Faltou:" com todas as palavras. Log da Vercel: `POST /api/transcribe 200`, nenhum erro.
+
+**Causa raiz:** duas camadas.
+1. O áudio chegava **mudo**. O `CapyAudio` (`components.js`) põe `navigator.audioSession.type = 'playback'`
+   para a voz do "Ouvir exemplo" tocar com a chave de silencioso, e só volta a `'auto'` no `ended`/`error`.
+   No iOS a sessão `playback` não grava. Quem tocava o exemplo e logo o microfone (voz ainda tocando, ou
+   pausada pelo sistema, que dispara `pause` e nunca `ended`) gravava silêncio. Também valia ao contrário:
+   o `CapyTTS` terminava o fetch depois do toque no mic e trocava a sessão para `playback` no meio da gravação.
+   (Inferido do código e do sintoma; não reproduzido num iPhone de verdade.)
+2. Com silêncio, o Whisper não devolve vazio: inventa crédito de legenda de vídeo. O servidor repassava o
+   texto, e a trilha o comparava com a frase-alvo como se fosse a fala do aluno.
+
+**Correção:** `CapyMic.start` para a voz (`CapyAudio.stop`) e grava com a sessão em `play-and-record`,
+devolvendo `auto` no fim; `CapyAudio.prepare` não troca para `playback` enquanto grava; `pause` também
+solta a sessão. O `/api/transcribe` pede `verbose_json`, corta trecho que o próprio Whisper marca como
+silêncio (`no_speech_prob > 0.6` e `avg_logprob < -1`) e créditos de legenda conhecidos (Amara.org etc.),
+e devolve `{ text: '', semVoz: true }`. O `CapyMic` trata isso (e gravação de menos de 0,35s) como
+`empty`, e a trilha mostra "Não ouvi sua voz", sem "Quase!", sem "Faltou:" e sem marcar palavra fraca.
+O log da rota agora mostra `bytes`, `mime`, `segundos` e `semVoz` (nunca o texto falado).
+
+**Como pegar isso de novo:**
+```bash
+node --test tests/fala-sem-voz.test.js
+npx playwright test tests/mic-iphone.spec.js
+# no log da Vercel: muitos "[transcribe] ... semVoz:true" do mesmo aparelho = mic gravando mudo de novo
+```
+
+**Regra:** quem abre o microfone devolve a sessão de áudio para gravação; voz nunca troca a sessão no meio
+de uma gravação. E texto do Whisper nunca é tratado como fala sem passar pelo filtro de silêncio.
+
+---
+
+## 2026-12-17 — Quiz do Dia 1 da trilha com pergunta de adivinhar ("What do they want?")
+
+**Sintoma (produção):** o Luis fez o Dia 1 da lição 1 (To Have, Want, Need, Like) e o quiz perguntava
+"What do they want?" com opções como Water/Food/Coffee: nada na pergunta dizia qual era a certa.
+
+**Causa raiz:** no modo trilha o quiz do Dia 1 vem da IA (`/api/lesson-quiz`), e o prompt não exigia pergunta
+que se responde lendo só ela nem uma única opção certa. O quiz fixo das lições 1 a 5 (o reserva) também tinha
+perguntas com mais de uma certa ("We ___ more time": have/want/need) e inglês errado ("She says the story").
+Além disso a resposta da IA podia chegar no meio do quiz e trocar o conjunto de perguntas.
+
+**Correção:** lições 1 a 5 com quiz revisado (`quizRevisado: true` no JSON, verbo entre parênteses ou a frase
+em português, explicação em `why`); lição revisada não chama a IA na trilha. Perguntas da IA passam por
+`perguntaDaIAValida` (resposta entre as opções, opções diferentes, lacuna ou contexto); com menos de 4 boas,
+fica o quiz da lição. `questoesDoQuiz()` trava a fonte no começo do quiz. Prompt do `/api/lesson-quiz` pede
+pergunta autocontida e uma só certa. Para revisar mais lições: reescreva o `quiz` e marque `quizRevisado`.
+
+**Como pegar isso de novo:**
+```bash
+node --test tests/quiz-trilha.test.js
+```
+
+---
 ## 2026-12-12 — Conta Super via "Limite diário do plano grátis atingido. Assine Pro" na fala da aula
 
 **Sintoma (produção):** o Luis (plano Super até 2036) fazia a aula 6 de francês no celular. Na 4ª fala, o

@@ -1456,18 +1456,27 @@ window.CapyMic = {
             onError && onError('not_supported');
             return false;
         }
+        // iPhone: a voz do "Ouvir exemplo" põe a sessão de áudio em 'playback'
+        // (para tocar com a chave de silencioso) e só devolve no fim do clipe.
+        // Em 'playback' o iOS não grava: o mic entregava silêncio e o Whisper
+        // inventava "Sous-titres réalisés par la communauté d'Amara.org".
+        // Antes de abrir o mic, para a voz e pede a sessão de gravação.
+        try { if (window.CapyAudio) CapyAudio.stop(); } catch (e) {}
+        this._sessao('play-and-record');
         let stream;
         try {
             stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         } catch (e) {
+            this._sessao('auto');
             onError && onError('permission_denied');
             return false;
         }
         this.cancel(); // gravação anterior esquecida aberta: solta o mic dela
+        this._sessao('play-and-record'); // o cancel acima devolve 'auto'
         const mimeType = ['audio/webm', 'audio/mp4', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported(t)) || '';
         const rec = {
             stream, recorder: new MediaRecorder(stream, mimeType ? { mimeType } : undefined),
-            chunks: [], timer: 0, stopped: null, claimed: false,
+            chunks: [], timer: 0, stopped: null, claimed: false, t0: Date.now(),
         };
         rec.recorder.ondataavailable = e => { if (e.data && e.data.size) rec.chunks.push(e.data); };
         rec.recorder.start();
@@ -1484,13 +1493,25 @@ window.CapyMic = {
 
     isRecording() { return !!(this._rec && this._rec.recorder.state === 'recording'); },
 
+    // Sessão de áudio do iPhone (Audio Session API; outros navegadores não têm).
+    _sessao(tipo) {
+        try { if (navigator.audioSession) navigator.audioSession.type = tipo; } catch (e) {}
+    },
+
+    // Toque duplo sem querer: menos que isto não é fala, e nem vai ao servidor.
+    MIN_MS: 350,
+
     // Para o gravador (uma vez só) e resolve quando o último pedaço de áudio chegou:
     // sem timeslice, o MediaRecorder entrega todo o áudio no dataavailable do stop.
     _stop(rec) {
         clearTimeout(rec.timer);
         if (!rec.stopped) {
             rec.stopped = new Promise(resolve => {
-                rec.recorder.onstop = () => { rec.stream.getTracks().forEach(t => t.stop()); resolve(); };
+                rec.recorder.onstop = () => {
+                    rec.stream.getTracks().forEach(t => t.stop());
+                    if (!this._rec || this._rec === rec) this._sessao('auto');
+                    resolve();
+                };
             });
             if (rec.recorder.state !== 'inactive') rec.recorder.stop();
             else rec.recorder.onstop(); // parou sozinho (ex.: mic desconectado)
@@ -1509,10 +1530,14 @@ window.CapyMic = {
         this._rec = null;
         await this._stop(rec);
         if (!rec.chunks.length) return { text: '', empty: true };
+        if (Date.now() - rec.t0 < this.MIN_MS) return { text: '', empty: true };
         const mimeType = rec.recorder.mimeType || 'audio/webm';
         const blob = new Blob(rec.chunks, { type: mimeType });
         try {
-            const text = await this._sendToWhisper(blob, mimeType, lang, uso);
+            const { text, semVoz } = await this._sendToWhisper(blob, mimeType, lang, uso);
+            // Áudio mudo (o servidor cortou a frase inventada) ou sem texto:
+            // "não ouvi", nunca uma comparação contra a frase-alvo.
+            if (semVoz || !String(text || '').trim()) return { text: '', empty: true };
             return { text, empty: false };
         } catch (e) {
             return { text: '', empty: false, error: e.message || 'Erro na transcrição.' };
@@ -1546,7 +1571,7 @@ window.CapyMic = {
         // quem batia no limite diário via "rate_limited" na tela em vez de
         // "Limite diário do plano grátis atingido".
         if (!r.ok || data.error) throw new Error(data.message || data.error || 'Erro na transcrição.');
-        return data.text || '';
+        return { text: data.text || '', semVoz: data.semVoz === true };
     }
 };
 
@@ -1704,7 +1729,9 @@ window.CapyAudio = (function () {
     // Set only while a voice plays, since it pauses the student's own music;
     // release() hands the session back so the music resumes and CapySound's
     // beeps obey the silent switch again.
+    // Nunca durante uma gravação: em 'playback' o iPhone grava silêncio.
     function prepare() {
+        try { if (window.CapyMic && CapyMic.isRecording()) return; } catch (e) {}
         try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     }
 
@@ -1747,6 +1774,7 @@ window.CapyAudio = (function () {
         if (!el) return;
         el.onended = null;
         el.onerror = null;
+        el.onpause = null;
         try { el.pause(); } catch (e) {}
     }
 
@@ -1761,6 +1789,9 @@ window.CapyAudio = (function () {
         prepare();
         a.onended = finish(opts.onended);
         a.onerror = finish(opts.onerror);
+        // O iOS pausa a voz sozinho (ligação, outro app, o mic abrindo) sem
+        // disparar 'ended': sem isto a sessão ficava presa em 'playback'.
+        a.onpause = () => { if (mine === turn && !a.ended) release(); };
         a.defaultPlaybackRate = opts.rate || 1;
         a.src = src;
         a.playbackRate = opts.rate || 1;
@@ -2484,4 +2515,21 @@ document.addEventListener('DOMContentLoaded', () => {
         img.style.display = 'none';
         if (img.parentElement) img.parentElement.textContent = '🐾';
     }, true);
+})();
+
+// Pop-up sazonal de Natal: carrega de forma leve em páginas de alunos.
+(function capyNatalPopupLoader() {
+    if (typeof window === 'undefined' || typeof document === 'undefined' || !document.head) return;
+    if (window.__capyNatalPopupQueued) return;
+    window.__capyNatalPopupQueued = true;
+    const p = (window.location && window.location.pathname || '').toLowerCase();
+    if (/\/(?:admin[^/]*|4_login[^/]*|set-password|account|professor|turma|teacher_homework|lessons|placement_test|ai_chat|board)\.html$/i.test(p)) return;
+    const load = () => {
+        const s = document.createElement('script');
+        s.src = 'assets/js/seasonal/natal-popup.js?v=np1';
+        s.defer = true;
+        document.head.appendChild(s);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load, { once: true });
+    else load();
 })();

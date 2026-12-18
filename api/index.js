@@ -2,6 +2,7 @@ const https = require('https');
 const crypto = require('crypto');
 const Security = require('./security');
 const CapySkins = require('../capy-skins');
+const Monid = require('./monid');
 
 // Material das aulas para a ligacao guiada (scripts/gera-contexto-aulas.js).
 // So carrega quando alguem liga de dentro de uma aula: ~320 KB que as outras
@@ -53,6 +54,49 @@ const {
 const MAX_JSON_BODY = 256 * 1024;
 const MAX_AUDIO_BODY = 8 * 1024 * 1024;
 const TRANSCRIBE_LANGS = ['en', 'fr', 'tr', 'es', 'it', 'pt']; // idiomas aceitos pelo Whisper
+
+// Com áudio mudo ou só ruído, o Whisper não devolve vazio: inventa uma frase de
+// legenda de vídeo que decorou no treino ("Sous-titres réalisés par la
+// communauté d'Amara.org"). A trilha comparava isso com a frase-alvo e o aluno
+// levava "Quase! Faltou: au, petit, ..." mesmo falando certo (17/dez/2026).
+// Créditos de legenda nunca são fala de aluno: saem sempre.
+const FALA_INVENTADA = [
+    /amara\.org/, /sous-?titr/, /altyaz/, /sottotitol/, /subtitulos? (realizados|por)/,
+    /legendas? (pela|por)/, /subtitles? (by|from)/, /untertitel/,
+];
+// Despedida de vídeo pode ser frase de aula: só sai quando o segmento
+// também tem cara de silêncio.
+const FIM_DE_VIDEO = [
+    /merci d'avoir regarde/, /thanks? (you )?(so much )?for watching/, /obrigad[oa] por (assistir|ver)/,
+    /gracias por (ver|mirar)/, /grazie per (la visione|aver guardato)/, /izledi[gk]iniz icin/,
+];
+const semAcento = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2019`]/g, "'").toLowerCase();
+
+// Recebe a resposta verbose_json do Whisper e devolve { text, semVoz }.
+// semVoz: true quando não sobrou fala (o cliente mostra "Não ouvi sua voz").
+function falaDoWhisper(parsed) {
+    const inventada = (texto, prob) => {
+        const t = semAcento(texto);
+        if (FALA_INVENTADA.some(r => r.test(t))) return true;
+        return prob >= 0.2 && FIM_DE_VIDEO.some(r => r.test(t));
+    };
+    const segs = Array.isArray(parsed && parsed.segments) ? parsed.segments : null;
+    let text;
+    if (segs && segs.length) {
+        text = segs.filter(s => {
+            const prob = Number(s.no_speech_prob) || 0;
+            const logprob = Number.isFinite(Number(s.avg_logprob)) ? Number(s.avg_logprob) : 0;
+            // Mesma regra de silêncio do próprio Whisper.
+            if (prob > 0.6 && logprob < -1) return false;
+            return !inventada(s.text, prob);
+        }).map(s => String(s.text || '').trim()).filter(Boolean).join(' ');
+    } else {
+        text = String((parsed && parsed.text) || '');
+        if (inventada(text, 1)) text = '';
+    }
+    text = text.replace(/\s+/g, ' ').trim();
+    return { text, semVoz: !text };
+}
 const MAX_WEBHOOK_BODY = 1024 * 1024;
 const AI_ROUTE_KEYS = new Map([
     ['/api/chat', 'chat'], ['/api/quiz', 'quiz'], ['/api/translate', 'translate'],
@@ -5795,6 +5839,11 @@ Respond ONLY with valid JSON, no markdown:
             `The students are Brazilian ADULTS learning ${targetLanguage}. Never write for children.`,
             `Vocabulary to test: ${(vocab || []).join(', ')}.`,
             grammar ? `Pattern / structure of this lesson: ${grammar}. At least 2 of the 5 questions must test it.` : '',
+            // Perguntas sem contexto ("What do they want?") deixavam o aluno
+            // adivinhando, e mais de uma opção servia (17/dez/2026).
+            'Each question must be answerable from its own text alone: a full sentence with ___ where the missing word goes, or a question that quotes the sentence it asks about. Never ask about people, wishes or situations the question does not describe (bad: "What do they want?").',
+            'Exactly ONE option is correct. The other options must be clearly wrong in that sentence (wrong verb form, wrong word or wrong meaning), never another answer that would also work.',
+            'When the question tests a verb form, write the base verb in parentheses at the end, like "She ___ to work every day. (go)".',
             'Every option must be a real, plausible answer. NEVER use "A", "B", "C" or "D" as option text.',
             'The value of "a" must be the exact text of one of the options.',
             'Return ONLY a valid JSON array of 5 objects:',
@@ -6677,6 +6726,9 @@ Rules:
         const boundary = '----CapyBoundary' + crypto.randomBytes(12).toString('hex');
         const parts = [
             Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="model"\r\n\r\nwhisper-1\r\n`),
+            // verbose_json traz o no_speech_prob de cada trecho: é como se sabe
+            // que o áudio veio mudo (ver falaDoWhisper).
+            Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="response_format"\r\n\r\nverbose_json\r\n`),
         ];
         // `lang` vem do cliente e vai cru para dentro do corpo multipart: só passa
         // idioma da lista. Fora dela, o campo não vai e o Whisper detecta sozinho.
@@ -6703,7 +6755,10 @@ Rules:
                     const parsed = JSON.parse(data);
                     bumpTokens(req?.url?.split('?')[0], parsed?.usage);
                     if (parsed.error) { console.error('[transcribe] upstream', String(parsed.error.message || '').slice(0, 300)); res.status(502).json({ error: 'Erro na transcrição.' }); return; }
-                    res.status(200).json({ text: (parsed.text || '').trim() });
+                    const fala = falaDoWhisper(parsed);
+                    // Diagnóstico sem o conteúdo da fala: tamanho, formato e se veio mudo.
+                    console.log('[transcribe] ' + JSON.stringify({ bytes: audioBuf.length, mime: String(ct).slice(0, 40), lang: language, segundos: Math.round((Number(parsed.duration) || 0) * 10) / 10, semVoz: fala.semVoz }));
+                    res.status(200).json(fala.semVoz ? { text: '', semVoz: true } : { text: fala.text });
                 } catch (e) { res.status(500).json({ error: 'Erro ao processar a transcrição.' }); }
             });
         });
@@ -7712,6 +7767,189 @@ Rules:
         return;
     }
     // ── fim do admin novo ─────────────────────────────────────────────────────
+
+    // ── TikTok Radar (Monid API — 17/dez/2026) ────────────────────────────────
+    // Busca vídeos virais do nicho, extrai comentários com intenção de compra
+    // ("quero aprender inglês"), descobre influenciadores e salva no CRM.
+    if (req.method === 'GET' && url === '/api/admin/tiktok/status') {
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        try {
+            const st = await Monid.getStatus();
+            res.status(200).json(st);
+        } catch (e) {
+            res.status(200).json({ configured: Monid.isConfigured(), valid: false, error: e.message || 'monid_error' });
+        }
+        return;
+    }
+
+    if (req.method === 'POST' && url.startsWith('/api/admin/tiktok/')) {
+        assertCsrf(req);
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const body = (await readBody(req)) || {};
+        const acao = url.slice('/api/admin/tiktok/'.length);
+
+        if (acao === 'save-lead') {
+            const handle = String(body.handle || '').replace(/^@+/, '').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 60);
+            const displayName = planoTexto(body.displayName || body.nome || '', 80);
+            const nome = displayName && handle && displayName.toLowerCase() !== handle.toLowerCase()
+                ? `${displayName} (@${handle})`.slice(0, 100)
+                : (handle ? `@${handle}` : displayName);
+            if (!nome) { res.status(400).json({ error: 'nome_vazio' }); return; }
+            const categoria = body.categoria === 'influenciador' ? 'Influenciador' : 'Lead TikTok';
+            const profileUrl = handle ? `https://www.tiktok.com/@${handle}` : '';
+            const videoUrl = planoTexto(body.videoUrl || '', 300);
+            const comentario = planoTexto(body.comentario || body.bio || '', 450);
+            const dm = planoTexto(body.dm || '', 600);
+            const notasPartes = [
+                profileUrl ? `Perfil TikTok: ${profileUrl}` : '',
+                videoUrl ? `Vídeo: ${videoUrl}` : '',
+                body.followers ? `Seguidores: ${Number(body.followers).toLocaleString('pt-BR')} (${planoTexto(body.tier || '', 40)})` : '',
+                comentario ? `${categoria === 'Influenciador' ? 'Bio' : 'Comentário'}: "${comentario}"` : '',
+                dm ? `DM sugerida: ${dm}` : '',
+            ].filter(Boolean);
+            const campos = crmContatoLimpo({
+                tipo: 'aluno',
+                nome,
+                origem: 'manual',
+                indicado_por: 'TikTok Radar',
+                objetivo: planoTexto(body.objetivo || comentario || `${categoria} encontrado no TikTok`, 300),
+                interesses: planoTexto(body.interesses || (categoria === 'Influenciador' ? 'TikTok · Influenciador' : `TikTok · Lead ${body.intentLevel || 'quente'}`), 300),
+                notas: notasPartes.join('\n'),
+                valor: categoria === 'Influenciador' ? 0 : 400,
+            });
+            try {
+                const novoArr = await sb('/crm_contatos', {
+                    method: 'POST',
+                    headers: { 'Prefer': 'return=representation' },
+                    body: JSON.stringify({ ...campos, etapa: 'novo' }),
+                });
+                const novo = Array.isArray(novoArr) ? novoArr[0] || null : null;
+                if (novo) {
+                    await sb('/crm_atividades', {
+                        method: 'POST',
+                        headers: { 'Prefer': 'return=minimal' },
+                        body: JSON.stringify({
+                            contato_id: novo.id,
+                            tipo: 'sistema',
+                            texto: `Capturado pelo TikTok Radar (Monid)${handle ? ` · @${handle}` : ''}.`,
+                            direcao: 'saida',
+                        }),
+                    });
+                }
+                res.status(200).json({ ok: true, contato: novo });
+            } catch (e) {
+                res.status(503).json({ error: 'crm_unavailable', message: 'Não consegui gravar no CRM (verifique se a migração 202612030001_crm_vendas.sql já foi rodada no Supabase).' });
+            }
+            return;
+        }
+
+        if (!Monid.isConfigured()) {
+            res.status(503).json({
+                error: 'monid_not_configured',
+                message: 'Adicione MONID_API_KEY nas variáveis de ambiente da Vercel (chave gerada em https://app.monid.ai/access/api-keys) e faça redeploy.',
+            });
+            return;
+        }
+
+        try {
+            if (acao === 'videos') {
+                const query = planoTexto(body.query || '', 120);
+                if (!query) { res.status(400).json({ error: 'query_vazia' }); return; }
+                const limit = Math.min(25, Math.max(5, Number(body.limit) || 15));
+                const postedWithin = ['today', 'this-week', 'this-month', 'all'].includes(body.postedWithin) ? body.postedWithin : 'this-month';
+                const sortBy = ['most-liked', 'relevance', 'recent'].includes(body.sortBy) ? body.sortBy : 'most-liked';
+                const run = await Monid.runIntentWithFallback('videos', { query, limit, postedWithin, sortBy });
+                if (!run || !run.ok) {
+                    res.status(502).json({ error: 'monid_run_failed', reason: (run && run.reason) || 'Provedor não retornou resultados.', provider: run && run.provider, endpoint: run && run.endpoint });
+                    return;
+                }
+                const videos = Monid.normalizeVideos(run.output);
+                res.status(200).json({
+                    ok: true, query, videos,
+                    meta: { provider: run.provider, endpoint: run.endpoint, costUsd: run.costUsd, total: videos.length },
+                });
+                return;
+            }
+
+            if (acao === 'comments') {
+                const videoUrl = planoTexto(body.videoUrl || '', 350);
+                const videoId = Monid.extractTikTokVideoId(body.videoId || videoUrl);
+                if (!videoUrl && !videoId) { res.status(400).json({ error: 'video_invalido' }); return; }
+                const limit = Math.min(50, Math.max(10, Number(body.limit) || 25));
+                const run = await Monid.runIntentWithFallback('comments', { videoUrl, videoId, limit });
+                if (!run || !run.ok) {
+                    res.status(502).json({ error: 'monid_run_failed', reason: (run && run.reason) || 'Não consegui ler os comentários deste vídeo.', provider: run && run.provider, endpoint: run && run.endpoint });
+                    return;
+                }
+                const comments = Monid.normalizeComments(run.output, videoUrl);
+                const resumo = {
+                    total: comments.length,
+                    quentes: comments.filter(c => c.intentLevel === 'quente').length,
+                    mornos: comments.filter(c => c.intentLevel === 'morno').length,
+                };
+                res.status(200).json({
+                    ok: true, videoUrl, videoId, comments, resumo,
+                    meta: { provider: run.provider, endpoint: run.endpoint, costUsd: run.costUsd },
+                });
+                return;
+            }
+
+            if (acao === 'influencers') {
+                const rawQuery = planoTexto(body.query || '', 120);
+                if (!rawQuery) { res.status(400).json({ error: 'query_vazia' }); return; }
+                const minFollowers = Math.max(0, Number(body.minFollowers) || 0);
+                const maxFollowers = Math.max(0, Number(body.maxFollowers) || 0);
+                const limit = Math.min(25, Math.max(5, Number(body.limit) || 15));
+
+                // Se começou com @, consulta o perfil direto; caso contrário busca criadores pelo nicho (e enriquece via vídeos virais).
+                if (rawQuery.startsWith('@')) {
+                    const run = await Monid.runIntentWithFallback('profile', { username: rawQuery.slice(1) });
+                    if (!run || !run.ok) {
+                        res.status(502).json({ error: 'monid_run_failed', reason: (run && run.reason) || 'Perfil não encontrado.', provider: run && run.provider, endpoint: run && run.endpoint });
+                        return;
+                    }
+                    const influencers = Monid.normalizeInfluencers(run.output, { minFollowers, maxFollowers });
+                    res.status(200).json({
+                        ok: true, query: rawQuery, influencers,
+                        meta: { provider: run.provider, endpoint: run.endpoint, costUsd: run.costUsd, total: influencers.length },
+                    });
+                    return;
+                }
+
+                let run = null;
+                let fromVideos = [];
+                let rawUsers = null;
+                try {
+                    const userRun = await Monid.runIntentWithFallback('users', { query: rawQuery, limit });
+                    if (userRun && userRun.ok) { run = userRun; rawUsers = userRun.output; }
+                } catch (_) { /* cai na descoberta por vídeos do nicho */ }
+                if (!rawUsers || !Monid.normalizeInfluencers(rawUsers).length) {
+                    const vidRun = await Monid.runIntentWithFallback('videos', { query: rawQuery, limit, sortBy: 'most-liked', postedWithin: 'this-month' });
+                    if (vidRun && vidRun.ok) {
+                        run = vidRun;
+                        fromVideos = Monid.normalizeVideos(vidRun.output);
+                    }
+                }
+                if (!run || !run.ok) {
+                    res.status(502).json({ error: 'monid_run_failed', reason: (run && run.reason) || 'Não consegui buscar influenciadores agora.' });
+                    return;
+                }
+                const influencers = Monid.normalizeInfluencers(rawUsers, { fromVideos, minFollowers, maxFollowers });
+                res.status(200).json({
+                    ok: true, query: rawQuery, influencers,
+                    meta: { provider: run.provider, endpoint: run.endpoint, costUsd: run.costUsd, total: influencers.length },
+                });
+                return;
+            }
+
+            res.status(404).json({ error: 'acao_desconhecida' });
+        } catch (e) {
+            const st = (e && e.status >= 400 && e.status < 600) ? e.status : 502;
+            res.status(st).json({ error: e.message || 'monid_error' });
+        }
+        return;
+    }
+    // ── fim do TikTok Radar ───────────────────────────────────────────────────
 
     if (req.method === 'GET' && url === '/api/admin/campaign') {
         if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
@@ -8760,7 +8998,7 @@ Rules:
 module.exports._internos = {
     corpoElevenLabs, vozElevenLabs,
     caminhoInterno, textoLivreParaPrompt, listaParaPrompt, limparCorpoIa, senhaVazada, rateLimitedResponse,
-    buscarJsonExterno, checkRateLimit, icsDaAgenda,
+    buscarJsonExterno, checkRateLimit, icsDaAgenda, falaDoWhisper,
 };
 // For tests: the teacher panel's pure helpers (tests/professor.test.js).
 module.exports._professor = { deltaAtividade, resumoAluno, novoCodigoTurma };
