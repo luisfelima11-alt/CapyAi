@@ -16,7 +16,8 @@ test('todos os hubs do catálogo oferecem revisão no topo, com destino exclusiv
     const banner = renderBanner(id);
     assert.equal(html.split(banner).length, 2, hub);
     assert.ok(html.includes('assets/css/pages/course-review.css?v=crv1'), hub);
-    const list = {starter:'id="blocos"', tr:'id="chapter-tabs"', es:'class="rc-course-list"', it:'class="rc-course-list"'}[id] || 'id="lessons-grid"';
+    const list = {starter:'id="blocos"', tr:'id="chapter-tabs"', es:'class="rc-course-list"', it:'class="rc-course-list"', holidays:'<h2 class="text-2xl font-black text-navy">As 3 Aulas Especiais</h2>'}[id] || 'id="lessons-grid"';
+    assert.ok(html.includes(list), hub);
     assert.ok(html.indexOf(banner) < html.indexOf(list), hub);
   }
 });
@@ -34,6 +35,10 @@ test('o catálogo está atualizado e inclui prática para cada aula sem IDs ou l
   assert.equal(data.fr.lang,'fr');
   assert.match(data.agro.lessons[0].prompt,/feira do agro/);
   assert.match(data.intermediate.lessons[0].prompt,/fim de semana/);
+  assert.deepEqual(data.holidays.lessons.map(l => [l.n, l.title]), [
+    [1, 'Thanksgiving & Gratitude'], [2, 'Christmas Eve & Traditions'], [3, "New Year's Eve & Resolutions"],
+  ]);
+  assert.ok(data.holidays.lessons.every(l => l.chunks.length === 4));
 });
 
 test('atalhos de trilha ficam na trilha e provas continuam nos cursos', () => {
@@ -46,8 +51,12 @@ test('atalhos de trilha ficam na trilha e provas continuam nos cursos', () => {
     assert.doesNotMatch(trail, /href="(?:classes_[^"]+|mini_prova|[^"]+_prova|intermediate_revisao)\.html/);
     assert.match(trail, /lesson=\$\{lessonId\}&mini=\$\{miniNum\}&guided=1/);
   }
-  for (const [, , hub] of Object.values(courses)) {
-    assert.doesNotMatch(read(hub.split('#')[0]), /href="learn(?:_[a-z]+)?\.html(?:\?[^"]*)?"/);
+  for (const [id, [, , hub]] of Object.entries(courses)) {
+    const html = read(hub.split('#')[0]);
+    // The existing Holiday Mini-Trilha is thematic, not the Daily Trail.
+    const thematicLink = 'href="learn_holidays.html"';
+    if (id === 'holidays') assert.ok(html.includes(thematicLink));
+    assert.doesNotMatch(id === 'holidays' ? html.replaceAll(thematicLink, '') : html, /href="learn(?:_[a-z]+)?\.html(?:\?[^"]*)?"/);
   }
   for (const tag of ['agro','gpstronic','intermediate']) {
     const hub = read('classes_' + tag + '.html');
