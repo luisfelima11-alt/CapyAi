@@ -24,6 +24,19 @@ globalThis.capyDiasEntre = globalThis.capyDiasEntre || function (a, b) {
     return Number.isNaN(ms) ? null : Math.round(ms / 86400000);
 };
 
+// ── Os cursos e a lista de aulas feitas que cada página usa ───────────────────
+// Até 19/dez/2026 a aula de curso feita só existia nessa lista do aparelho, e o
+// hub contava por ela: o aluno trocava de celular ou de tablet e via "0 de 24".
+// Agora a conta guarda `cursosConcluidos` ("agro:5"), por união, e as duas
+// listas se completam. O prefixo é o do arquivo: agro_aula_05.html.
+var CAPY_CURSOS = window.CAPY_CURSOS || {
+    agro: 'capyAgroCompleted', advanced: 'capyAdvancedCompleted', business: 'capyBizCompleted',
+    diplomacy: 'capyDiplomacyCompleted', fr: 'capyFrCompleted', gpstronic: 'capyGpstronicCompleted',
+    holidays: 'capyHolidaysCompleted', intermediate: 'capyIntermediateCompleted',
+    interview: 'capyInterviewCompleted', med: 'capyMedCompleted', travel: 'capyTravelCompleted'
+};
+window.CAPY_CURSOS = CAPY_CURSOS;
+
 const Store = {
     state: {
         xp: 0,
@@ -64,7 +77,13 @@ const Store = {
         bossesBeaten: [],
         // Os dias em que praticou (AAAA-MM-DD, até 400): o mini calendário da
         // home. Só cresce, como uma medalha (12/dez/2026).
-        diasPraticados: []
+        diasPraticados: [],
+        // ── Aulas dos cursos (19/dez/2026) ───────────────────────────
+        // "agro:5" = aula 5 do Agro feita. Antes só existia a lista do
+        // aparelho (capyAgroCompleted...): trocar de aparelho zerava o curso.
+        cursosConcluidos: [],
+        // A última aula aberta de cada curso: { agro: { n: 5, em: 1734... } }
+        cursoUltimaAula: {}
     },
     
     init() {
@@ -82,6 +101,10 @@ const Store = {
         this.migrarStreakBR();   // backfill de lastPracticeDate, antes do reset
         this.checkDailyReset();
         if (this._diasDaSequencia()) this.save({ postar: false });
+        // Antes da página do curso ler a lista do aparelho: o que a conta já
+        // sabe (da última leitura do servidor) entra nela.
+        if (this._cursosSincronizar().estado) this.save({ postar: false });
+        this._cursoPaginaIniciar();
         // Background-sync plan from /api/me (fresh after Kiwify webhook updates it).
         // Forces immediate sync if URL has ?refresh=1 (used after Kiwify checkout return).
         const forceSync = new URLSearchParams(window.location.search).get('refresh') === '1';
@@ -184,8 +207,13 @@ const Store = {
             const depois = JSON.stringify([this.state.streakDays, this.state.streakActive,
                                            this.state.streakFreezes, this.state.streakCoveredThrough]);
 
+            // As listas de curso do aparelho e as da conta, nos dois sentidos.
+            const cursos = this._cursosSincronizar();
+            if (cursos.estado) mudou = true;
+
             this._remoteReady = true;
             if (mudou || antes !== depois || this._postPendente) this.save();
+            if (cursos.aparelho) this._cursoHubAtualizar();
         } catch (e) { /* offline ou sem sessão: segue com o que tem local */ }
     },
 
@@ -198,7 +226,7 @@ const Store = {
         const diaLocal = s.lastPracticeDate || '', diaRemoto = typeof remoto.lastPracticeDate === 'string' ? remoto.lastPracticeDate : '';
         if (diaLocal > diaRemoto) return true;
         if (diaLocal === diaRemoto && (Number(s.streakDays) || 0) > (Number(remoto.streakDays) || 0)) return true;
-        for (const k of ['badges', 'completedLessons', 'completedMinis', 'bossesBeaten', 'chestsOpened', 'purchasedItems', 'diasPraticados']) {
+        for (const k of ['badges', 'completedLessons', 'completedMinis', 'bossesBeaten', 'chestsOpened', 'purchasedItems', 'diasPraticados', 'cursosConcluidos']) {
             const daqui = Array.isArray(s[k]) ? s[k] : [];
             const de_la = new Set(Array.isArray(remoto[k]) ? remoto[k].map(v => JSON.stringify(v)) : []);
             if (daqui.some(v => !de_la.has(JSON.stringify(v)))) return true;
@@ -231,7 +259,7 @@ const Store = {
     _mesclar(remoto) {
         const maior = ['xp', 'streakDays', 'starBerries'];
         const uniao = ['badges', 'completedLessons', 'completedMinis',
-                       'purchasedItems', 'bossesBeaten', 'chestsOpened'];
+                       'purchasedItems', 'bossesBeaten', 'chestsOpened', 'cursosConcluidos'];
         let mudou = false;
 
         for (const k of maior) {
@@ -273,6 +301,14 @@ const Store = {
         for (const k of ['lastPracticeDate', 'streakCoveredThrough']) {
             const v = typeof remoto[k] === 'string' ? remoto[k] : '';
             if (dataISO.test(v) && v > (this.state[k] || '')) { this.state[k] = v; mudou = true; }
+        }
+        // Última aula aberta de cada curso: fica a mais recente.
+        if (remoto.cursoUltimaAula && typeof remoto.cursoUltimaAula === 'object' && !Array.isArray(remoto.cursoUltimaAula)) {
+            const alvo = (this.state.cursoUltimaAula && typeof this.state.cursoUltimaAula === 'object') ? this.state.cursoUltimaAula : (this.state.cursoUltimaAula = {});
+            for (const [curso, v] of Object.entries(remoto.cursoUltimaAula)) {
+                if (!CAPY_CURSOS[curso] || !v || !(Number(v.n) > 0)) continue;
+                if ((Number(v.em) || 0) > (Number(alvo[curso]?.em) || 0)) { alvo[curso] = { n: Number(v.n), em: Number(v.em) || 0 }; mudou = true; }
+            }
         }
         // streakFreezes fica FORA do merge de propósito: é saldo gastável,
         // e entrar por MAIOR reembolsaria o freeze a cada sincronização.
@@ -559,6 +595,9 @@ const Store = {
     },
 
     addXP(amount) {
+        // A aula do curso pode ter acabado de ser concluída: confere depois que
+        // a função da página termina (ela grava a lista dela depois do XP).
+        if (this._cursoDaPagina()) setTimeout(() => this._cursoConferirAula(), 0);
         const levelBefore = this.getLevel();
         this.state.xp += amount;
         this.state.starBerries += Math.ceil(amount / 2); // Earn berries alongside XP
@@ -787,6 +826,154 @@ const Store = {
         return Math.max(0, base) + (this.state.aiCreditsExtra || 0);
     },
 
+    // ── Aulas dos cursos ──────────────────────────────────────────────────────
+    _cursoListaAparelho(curso) {
+        try {
+            const v = JSON.parse(localStorage.getItem(CAPY_CURSOS[curso]) || '[]');
+            return Array.isArray(v) ? v.map(Number).filter(n => Number.isInteger(n) && n > 0) : [];
+        } catch (e) { return []; }
+    },
+
+    // As aulas feitas de um curso, juntando a conta e o aparelho.
+    cursoAulasFeitas(curso) {
+        if (!CAPY_CURSOS[curso]) return [];
+        const daConta = (Array.isArray(this.state.cursosConcluidos) ? this.state.cursosConcluidos : [])
+            .map(String).filter(k => k.startsWith(curso + ':')).map(k => Number(k.slice(curso.length + 1)))
+            .filter(n => Number.isInteger(n) && n > 0);
+        return [...new Set([...daConta, ...this._cursoListaAparelho(curso)])].sort((a, b) => a - b);
+    },
+
+    // Completa as duas listas. { estado, aparelho }: quem mudou.
+    _cursosSincronizar() {
+        const r = { estado: false, aparelho: false };
+        if (!Array.isArray(this.state.cursosConcluidos)) this.state.cursosConcluidos = [];
+        for (const curso of Object.keys(CAPY_CURSOS)) {
+            const todas = this.cursoAulasFeitas(curso);
+            for (const n of todas) {
+                const k = curso + ':' + n;
+                if (!this.state.cursosConcluidos.includes(k)) { this.state.cursosConcluidos.push(k); r.estado = true; }
+            }
+            let bruto = [];
+            try { bruto = JSON.parse(localStorage.getItem(CAPY_CURSOS[curso]) || '[]'); } catch (e) { bruto = []; }
+            if (!Array.isArray(bruto)) bruto = [];
+            const faltam = todas.filter(n => !bruto.map(Number).includes(n));
+            if (faltam.length) {
+                try { localStorage.setItem(CAPY_CURSOS[curso], JSON.stringify([...bruto, ...faltam])); r.aparelho = true; } catch (e) { /* cheio */ }
+            }
+        }
+        return r;
+    },
+
+    cursoMarcarFeita(curso, n) {
+        n = Number(n);
+        if (!CAPY_CURSOS[curso] || !Number.isInteger(n) || n <= 0) return false;
+        if (!Array.isArray(this.state.cursosConcluidos)) this.state.cursosConcluidos = [];
+        const k = curso + ':' + n;
+        const nova = !this.state.cursosConcluidos.includes(k);
+        if (nova) this.state.cursosConcluidos.push(k);
+        const local = this._cursoListaAparelho(curso);
+        if (!local.includes(n)) { try { localStorage.setItem(CAPY_CURSOS[curso], JSON.stringify([...local, n])); } catch (e) { /* cheio */ } }
+        if (nova) this.save();
+        return nova;
+    },
+
+    // A aula de curso desta página: { curso, n } ou null.
+    _cursoDaPagina() {
+        try {
+            const m = String(location.pathname || '').match(/(?:^|\/)([a-z]+)_aula_(\d{1,3})(?:\.html)?$/);
+            if (!m || !CAPY_CURSOS[m[1]]) return null;
+            return { curso: m[1], n: Number(m[2]) };
+        } catch (e) { return null; }
+    },
+
+    // A página da aula diz que acabou? Cada molde tem o seu jeito: a lista do
+    // curso (gravada no Homework), as seções contadas (TOTAL_SECTIONS) ou a
+    // rota de seções (aula-molde). Os nomes são globais das páginas.
+    _cursoConferirAula() {
+        const a = this._cursoDaPagina();
+        if (!a) return false;
+        let feita = this._cursoListaAparelho(a.curso).includes(a.n);
+        if (!feita) {
+            try {
+                // eslint-disable-next-line no-undef
+                if (typeof sectionsDone !== 'undefined' && typeof TOTAL_SECTIONS !== 'undefined' && Number(TOTAL_SECTIONS) > 0 && Number(sectionsDone) >= Number(TOTAL_SECTIONS)) feita = true;
+            } catch (e) { /* página sem contador */ }
+        }
+        if (!feita) {
+            try {
+                // eslint-disable-next-line no-undef
+                if (typeof creditadas !== 'undefined' && typeof ROTA !== 'undefined' && creditadas instanceof Set && Array.isArray(ROTA) && ROTA.length && ROTA.every(s => creditadas.has(s.id))) feita = true;
+            } catch (e) { /* página sem rota */ }
+        }
+        if (feita) this.cursoMarcarFeita(a.curso, a.n);
+        return feita;
+    },
+
+    // Abriu uma aula de curso: guarda onde parou e confere de novo ao sair.
+    _cursoPaginaIniciar() {
+        const a = this._cursoDaPagina();
+        if (!a) return;
+        if (!this.state.cursoUltimaAula || typeof this.state.cursoUltimaAula !== 'object' || Array.isArray(this.state.cursoUltimaAula)) this.state.cursoUltimaAula = {};
+        this.state.cursoUltimaAula[a.curso] = { n: a.n, em: Date.now() };
+        this.save();
+        try {
+            window.addEventListener('pagehide', () => this._cursoConferirAula());
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this._cursoConferirAula(); });
+        } catch (e) { /* sem document */ }
+    },
+
+    // A aula para "continuar de onde parou": a última aberta, se ainda não
+    // foi feita; senão a primeira que falta. `aulas` = [{ n, href, available }].
+    cursoProximaAula(curso, aulas) {
+        const lista = (Array.isArray(aulas) ? aulas : []).filter(l => l && l.available !== false && Number(l.n) > 0);
+        if (!lista.length) return null;
+        const feitas = new Set(this.cursoAulasFeitas(curso));
+        const ultima = Number(this.state.cursoUltimaAula?.[curso]?.n) || 0;
+        const aberta = lista.find(l => Number(l.n) === ultima && !feitas.has(Number(l.n)));
+        if (aberta) return aberta;
+        return lista.slice().sort((a, b) => a.n - b.n).find(l => !feitas.has(Number(l.n))) || null;
+    },
+
+    // No hub do curso (classes_agro.html...): o botão "Continuar de onde parou"
+    // e o contador, que a página já montou com a lista do aparelho.
+    _cursoHubDaPagina() {
+        try {
+            const m = String(location.pathname || '').match(/(?:^|\/)classes_([a-z]+)(?:\.html)?$/);
+            return m && CAPY_CURSOS[m[1]] ? m[1] : null;
+        } catch (e) { return null; }
+    },
+
+    _cursoHubAtualizar() {
+        const curso = this._cursoHubDaPagina();
+        if (!curso) return;
+        // O servidor trouxe aula feita em outro aparelho: a página contou antes
+        // dela. Recarrega uma vez só por visita.
+        try {
+            const marca = 'capyCursoRecarregou_' + curso;
+            if (!sessionStorage.getItem(marca)) { sessionStorage.setItem(marca, '1'); location.reload(); }
+        } catch (e) { /* sem sessionStorage */ }
+    },
+
+    cursoHubBotaoContinuar() {
+        const curso = this._cursoHubDaPagina();
+        if (!curso) return;
+        let aulas = [];
+        // eslint-disable-next-line no-undef
+        try { if (typeof LESSONS !== 'undefined' && Array.isArray(LESSONS)) aulas = LESSONS; } catch (e) { aulas = []; }
+        const rotulo = document.getElementById('progress-label');
+        if (!aulas.length || !rotulo || document.getElementById('curso-continuar')) return;
+        const feitas = this.cursoAulasFeitas(curso).filter(n => aulas.some(l => Number(l.n) === n)).length;
+        const prox = this.cursoProximaAula(curso, aulas);
+        if (!prox) return;
+        const n2 = String(prox.n).padStart(2, '0');
+        const a = document.createElement('a');
+        a.id = 'curso-continuar';
+        a.href = prox.href || (curso + '_aula_' + n2 + '.html');
+        a.className = 'inline-flex items-center gap-2 mt-3 bg-white text-slate-900 font-black text-sm px-4 py-2 rounded-full shadow hover:scale-105 transition-transform';
+        a.textContent = (feitas || this.state.cursoUltimaAula?.[curso] ? 'Continuar de onde parou: aula ' : 'Começar pela aula ') + prox.n + ' →';
+        rotulo.insertAdjacentElement('afterend', a);
+    },
+
     addCredits(amount) {
         this.state.aiCreditsExtra = (this.state.aiCreditsExtra || 0) + amount;
         this.save();
@@ -822,6 +1009,13 @@ window.Store = Store;
 
 // O estado de quem nunca usou o app, para começar do zero sem herdar a memória.
 Store._inicial = JSON.stringify(Store.state);
+
+// Hub de curso: o botão de continuar entra depois que a página montou a lista.
+try {
+    const _cursoBotao = () => Store.cursoHubBotaoContinuar();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _cursoBotao);
+    else setTimeout(_cursoBotao, 0);
+} catch (e) { /* sem document */ }
 
 // Immediately initialize
 Store.init();

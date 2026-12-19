@@ -1,5 +1,28 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-19 — Cursos: "0 de 24 aulas concluídas" depois de fazer várias aulas
+
+**Sintoma:** o aluno fazia aulas de um curso (Agro, Business, Intermediário...) no tablet, abria o curso no
+celular ou no computador e via "0 de N aulas concluídas", com todas as aulas em "✨ Começar". Em Business,
+Travel, Holidays (às vezes), boa parte do Advanced e do Intermediário, o contador não subia nem no mesmo aparelho.
+
+**Causa raiz:** o hub (`classes_<curso>.html`) conta pela lista do aparelho (`capyAgroCompleted`,
+`capyBizCompleted`...), que nunca ia para o servidor: o `user_state` não tinha nenhuma chave de curso. E as
+páginas de aula de vários moldes nunca gravavam essa lista (só somavam XP por seção).
+
+**Correção:** o `store.js` guarda na conta `cursosConcluidos` ("agro:5", por união, também no
+`LISTAS_QUE_SO_CRESCEM` do servidor) e `cursoUltimaAula`. As duas listas se completam ao abrir qualquer página e
+depois do merge. Na página da aula, cada `addXP` confere se a página fechou a aula (a lista do curso, ou
+`sectionsDone >= TOTAL_SECTIONS`, ou a `ROTA` toda creditada). O hub ganha "Continuar de onde parou: aula N".
+
+**Como pegar isso de novo:** `tests/cursos-progresso.test.js` (tablet → conta → celular, Business por seções,
+Agro pelo Homework, retomada, e o servidor que não deixa a lista descer).
+
+**Por que aconteceu:** cada curso nasceu com a sua chave no `localStorage`, copiada de página em página, fora do
+`store.js`. Progresso que o aluno espera ver em outro aparelho mora no estado sincronizado, nunca numa chave solta.
+
+---
+
 ## 2026-12-18 — Guarda-Roupa: a skin "não salva e não troca"
 
 **Sintoma (produção):** o Luis, no iPhone, escolhia uma skin no Guarda-Roupa (`shop.html`, aberto pelo
