@@ -169,7 +169,7 @@ O aluno aprende ouvindo (botão 🔊) e vendo o francês escrito.
 - **Dialogue sem tradução à vista (pedido do Luis, 19/dez/2026):** a tradução de cada fala nasce escondida
   (`.dlg-pt hidden`). "🇧🇷 ver tradução" embaixo da fala abre só ela; "🇧🇷 Mostrar tradução", ao lado do
   "Ouvir diálogo completo", abre e fecha todas. Um `<p>` por fala, e ele é o francês. Teste:
-  `tests/frances-dialogo-traducao.test.js` e `.spec.js`.
+  `tests/frances-dialogo-traducao.test.js` e o fim de `tests/dialogo-audio.spec.js`.
 
 ## Lição de casa chega ao professor (18/out/2026)
 
