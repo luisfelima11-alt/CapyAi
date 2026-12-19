@@ -150,12 +150,15 @@ let qNum      = 0;
 let score     = 0;
 let answered  = false;
 const TOTAL   = 10;
+let pendingTimer = null; // timer da próxima pergunta/fim; cancelado ao trocar de modo
 
 // ── Boot ───────────────────────────────────────────────────────────────────────
 nextQuestion();
 
 // ── Mode ───────────────────────────────────────────────────────────────────────
 function setMode(m, btn) {
+  clearTimeout(pendingTimer);
+  pendingTimer = null;
   mode = m;
   document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
@@ -193,7 +196,7 @@ function genCountQ() {
   document.getElementById('q-text').textContent = '';
   renderAnswerGrid([n], () => {
     const opts = new Set([n]);
-    while(opts.size < 4){ opts.add(Math.max(1, n + Math.floor(Math.random()*5) - 2)); }
+    while(opts.size < 4){ opts.add(Math.max(1, n + Math.floor(Math.random()*7) - 3)); }
     return [...opts].sort(() => Math.random()-0.5);
   }, n, v => String(v));
 }
@@ -298,9 +301,9 @@ function checkAns(btn, chosen, correct) {
 
   qNum++;
   if (qNum >= TOTAL) {
-    setTimeout(showGameOver, 1200);
+    pendingTimer = setTimeout(showGameOver, 1200);
   } else {
-    setTimeout(() => {
+    pendingTimer = setTimeout(() => {
       document.getElementById('feedback').classList.add('hidden');
       nextQuestion();
     }, 1300);
