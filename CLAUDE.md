@@ -166,6 +166,10 @@ O aluno aprende ouvindo (botão 🔊) e vendo o francês escrito.
   `CapyAudio` (funciona no iPhone) e cai na voz do navegador só se a OpenAI falhar. Ela lê só a frase em
   francês: o que está entre parênteses (tradução, "(e)" de Enchanté(e)) fica na tela e a voz pula.
 - Teste: `tests/frances-sem-pronuncia.test.js`.
+- **Dialogue sem tradução à vista (pedido do Luis, 19/dez/2026):** a tradução de cada fala nasce escondida
+  (`.dlg-pt hidden`). "🇧🇷 ver tradução" embaixo da fala abre só ela; "🇧🇷 Mostrar tradução", ao lado do
+  "Ouvir diálogo completo", abre e fecha todas. Um `<p>` por fala, e ele é o francês. Teste:
+  `tests/frances-dialogo-traducao.test.js` e `.spec.js`.
 
 ## Lição de casa chega ao professor (18/out/2026)
 
