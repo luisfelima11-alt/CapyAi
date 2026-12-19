@@ -167,7 +167,18 @@
   document.addEventListener('DOMContentLoaded', async () => {
     const session = await Auth.ready();
     owner = identity(session);
-    if (!owner || opening !== owner) {
+    if (!owner) {
+      // Visitante (19/dez): "atualize a página" não resolve para quem nunca entrou.
+      switched = true;
+      host.textContent = 'Entre na sua conta para ver sua jornada. ';
+      const entrar = document.createElement('a');
+      entrar.href = '4_Login_Capy_Yara_Welcomes_You.html';
+      entrar.textContent = 'Entrar →';
+      entrar.className = 'font-bold underline';
+      host.appendChild(entrar);
+      return;
+    }
+    if (opening !== owner) {
       switched = true;
       host.textContent = 'Confirme sua sessão e atualize a página para ver sua jornada.';
       return;

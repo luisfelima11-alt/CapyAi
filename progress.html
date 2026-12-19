@@ -200,7 +200,8 @@
   <!-- Reset progress -->
   <div class="border-t border-slate-100 pt-8 flex flex-col items-center gap-3">
     <p class="font-label text-slate-400 text-sm">Deseja recomeçar do zero?</p>
-    <button onclick="resetProgress()"
+    <!-- O reset passa pela verificação dos pais, que fica em Ajustes (19/dez). -->
+    <button onclick="location.href='settings.html#reset'"
             class="bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-500
                    font-label font-bold px-8 py-3 rounded-full border border-slate-200
                    hover:border-red-200 transition-all active:scale-95 text-sm">
@@ -213,7 +214,7 @@
 <div id="mobile-nav-placeholder"></div>
 
 <script src="capy-skins.js?v=skins2"></script>
-<script src="capy-ranks.js?v=ranks6"></script>
+<script src="capy-ranks.js?v=ranks7"></script>
 <script src="auth-secure.js?v=cad1"></script>
     <script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
@@ -555,15 +556,6 @@
               style="${done ? "font-variation-settings:'FILL' 1;" : ''}">${done ? 'check_circle' : 'radio_button_unchecked'}</span>
       </a>`;
     }).join('');
-  }
-
-  async function resetProgress() {
-    if (!confirm('Tem certeza que deseja zerar todo o seu progresso? Esta ação não pode ser desfeita.')) return;
-    // Store.resetProgress zera também no servidor; só apagar o localStorage
-    // deixava o merge trazer tudo de volta para quem tem conta.
-    const ok = await Store.resetProgress();
-    if (!ok) { alert('Não foi possível zerar agora. Confira a internet e tente de novo.'); return; }
-    location.reload();
   }
 
   // Auto-unlock 'legend' when all other 14 badges earned
