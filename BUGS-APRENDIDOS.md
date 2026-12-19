@@ -1,5 +1,35 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-19 — Practice: a resposta certa "quase sempre é a primeira"
+
+**Sintoma (produção):** o Luis, no quiz interativo do Practice do curso de francês, via a resposta certa
+quase sempre na primeira opção. O mesmo valia para os outros cursos com esse quiz.
+
+**Causa raiz:** duas camadas.
+1. Nos dados (`QUIZ` das aulas, gerados ou escritos à mão), a resposta certa é quase sempre `opts[0]`.
+2. O embaralhamento na tela era `[...q.opts].sort(() => Math.random() - .5)`. Comparador aleatório não
+   sorteia por igual: no V8 (Chrome/Android), com 4 opções, a primeira continua em 1º lugar em ~36% das vezes
+   e vai para o último em ~31%. O `shuffle()` do `lesson-engine.js` (aulas 20+ do inglês) e o da `aula_28` tinham
+   o mesmo defeito. No curso de inglês (`aula_01..13`, `36` e `37`) o quiz por índice (`ans:0`) nem embaralhava:
+   a certa era sempre a A.
+
+**Correção:** Fisher-Yates na hora de mostrar, sem mexer nos dados. A correção continua presa à resposta: o
+texto (`ans === q.a`) no Practice comum; no quiz por índice, `capyOrdem()` sorteia pares `[opção, índice]` e o
+botão guarda o índice original em `data-oi`. O gerador do francês (`scripts/build-fr-aulas.mjs`) foi junto, e o
+`lesson-engine.js` ganhou a etiqueta `?v=emb1`.
+
+**Como pegar isso de novo:**
+```bash
+grep -ln "q.opts\].sort(" *.html scripts/*.mjs   # tem que voltar vazio
+grep -n "sort(() => Math.random" lesson-engine.js # tem que voltar vazio
+node --test tests/quiz-embaralhado.test.js
+```
+
+**Regra:** embaralhar é sempre Fisher-Yates (`for i… j = floor(random*(i+1))`), nunca `sort` com
+`Math.random()`. Correção de quiz compara com a resposta (texto ou índice original), nunca com a posição.
+
+---
+
 ## 2026-12-18 — Guarda-Roupa: a skin "não salva e não troca"
 
 **Sintoma (produção):** o Luis, no iPhone, escolhia uma skin no Guarda-Roupa (`shop.html`, aberto pelo
