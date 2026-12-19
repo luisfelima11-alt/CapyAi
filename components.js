@@ -566,6 +566,13 @@ const Components = {
             document.querySelectorAll('.sticky.top-0').forEach(el => {
                 if (!nav.contains(el)) el.style.top = h + 'px';
             });
+            // Só no celular (onde o menu cobria os botões): rolar até um
+            // elemento desconta o menu, e nada tocável começa embaixo dele.
+            // No computador fica como antes (os testes de desktop do Playwright
+            // travavam com o scroll-padding).
+            const celular = window.innerWidth < 768;
+            document.documentElement.style.scrollPaddingTop = celular ? h + 'px' : '';
+            this.afastarDoMenu(celular ? h : 0);
         };
         aplicar();
         if (this._stickiesPosicionados) return;
@@ -573,6 +580,32 @@ const Components = {
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aplicar);
         window.addEventListener('load', aplicar);
         window.addEventListener('resize', aplicar);
+    },
+
+    // Nada tocável começa embaixo do menu fixo. O topo das aulas (py-12 = 48px)
+    // é mais baixo que o menu (~63px): "← Classes" e "Next →" ficavam meio
+    // cobertos e o toque caía no menu. Em vez de mexer em ~220 aulas, o primeiro
+    // bloco da página ganha o que falta de padding (o fundo dele desce junto).
+    afastarDoMenu(h) {
+        const main = document.querySelector('main');
+        const bloco = main && main.firstElementChild;
+        if (!bloco) return;
+        const pos = getComputedStyle(bloco).position;
+        if (pos === 'fixed' || pos === 'sticky') return;
+        if (bloco.dataset.capyPadOrig === undefined) bloco.dataset.capyPadOrig = bloco.style.paddingTop || '';
+        bloco.style.paddingTop = bloco.dataset.capyPadOrig;
+        if (!h) return;
+        let topo = Infinity;
+        bloco.querySelectorAll('a[href], button').forEach((el, i) => {
+            if (i > 12) return;
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            topo = Math.min(topo, r.top + window.scrollY);
+        });
+        const falta = Math.ceil(h + 8 - topo);
+        if (topo === Infinity || falta <= 0 || falta > 120) return;
+        const atual = parseFloat(getComputedStyle(bloco).paddingTop) || 0;
+        bloco.style.paddingTop = (atual + falta) + 'px';
     },
 
     // ── Icon system — outline SVGs replacing chapter/course emojis ───────────
@@ -2526,7 +2559,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (/\/(?:admin[^/]*|4_login[^/]*|set-password|account|professor|turma|teacher_homework|lessons|placement_test|ai_chat|board)\.html$/i.test(p)) return;
     const load = () => {
         const s = document.createElement('script');
-        s.src = 'assets/js/seasonal/natal-popup.js?v=np1';
+        s.src = 'assets/js/seasonal/natal-popup.js?v=np2';
         s.defer = true;
         document.head.appendChild(s);
     };
