@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createFlight, flap, step, regionOf, X, FLOOR, GATE_W, STEP } = require('../assets/js/pages/capy-bird.js');
+const { createFlight, flap, step, regionOf, X, FLOOR, GATE_W, STEP } = require('../assets/js/games/capy-bird.js');
 
 test('Capy Bird: classic score and XP are emitted once per passed portal', () => {
   const f = createFlight(false, () => .5);
