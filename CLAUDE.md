@@ -344,7 +344,7 @@ node scripts/dev-server.js   # http://localhost:8765 — pages + every /api/* th
 handler (`api/index.js`); change the API there, never by adding routes to the dev server.
 Local `.env` (never committed): `OPENAI_API_KEY`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
 `SUPABASE_SECRET_KEY`, `SESSION_COOKIE_SECRET`, `APP_ORIGIN`; optional `OPENAI_MODEL`
-(default `gpt-4o-mini`), `OPENROUTER_API_KEY`, `PORT`.
+(default `gpt-6-luna`; the GPT-4o and GPT-4.1 models shut down on 14/jan/2027, see `corpoDeChat` in `api/index.js`), `OPENROUTER_API_KEY`, `PORT`.
 
 Tests: `npm run test:security` (node --test, no network or keys needed); `npm run security:check`
 adds `scripts/audit.js`, which the CI runs too: `npm audit` at high, where the production dependencies
