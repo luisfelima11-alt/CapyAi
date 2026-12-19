@@ -2558,6 +2558,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const p = (window.location && window.location.pathname || '').toLowerCase();
     if (/\/(?:admin[^/]*|4_login[^/]*|set-password|account|professor|turma|teacher_homework|lessons|placement_test|ai_chat|board)\.html$/i.test(p)) return;
     const load = () => {
+        if (/\/(?:6_home_forest_expedition|landing)\.html$/i.test(p) || p === '/') {
+            const intro = document.createElement('script');
+            intro.src = 'assets/js/seasonal/natal-home-intro.js?v=nh1';
+            intro.defer = true;
+            document.head.appendChild(intro);
+        }
         const s = document.createElement('script');
         s.src = 'assets/js/seasonal/natal-popup.js?v=np2';
         s.defer = true;
