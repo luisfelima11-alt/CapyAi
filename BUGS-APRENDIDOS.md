@@ -2280,6 +2280,15 @@ node -e "console.log(require('./vercel.json').builds.map(b=>b.src).join('\n'))"
 - **Correção:** ao voltar a uma aba aguardando código, consultar o estado no servidor. Apenas com aal2 e o mesmo fator verificado, recarregar o Admin para refazer todas as verificações normais. Não há confiança local, exceção para novos acessos nem mudança na duração das sessões.
 - **Denuncia:** `node --test tests/admin-retorno-mfa.test.js` com Chromium disponível (duas abas, API fictícia).
 
+## 2026-12-19 — Plano de hoje e Plano de Estudos tratavam o aluno logado como visitante
+
+- **Sintoma:** num aparelho novo (link de acesso, navegador do WhatsApp), o "Seu plano de hoje" mostrava a Yara como "usa 1 crédito" e sem as palavras do Smart Notebook; o "Seu Plano de Estudos" dizia "Faça login" e gerava o plano como `guest`. Recarregar resolvia.
+- **Causa raiz:** a mesma do learn.html (08/dez): `plano-hoje.js` e `study_plan.html` liam só o cache `capySession`, antes do `Auth.ready()` gravar a sessão que veio do servidor.
+- **Correção:** `await Auth.ready()` antes de ler o cache.
+- **Denuncia:** `node --test tests/plano-hoje.test.js` ("aluno logado com cache vazio…").
+
+---
+
 ## 2026-12-19 — Number Quest congelava a aba; Entrega de Presentes jogava escondida depois do Sair
 
 - **Sintoma:** em ~10% das aberturas o Number Quest (que também entra na trilha) parava de responder. No Capy Noel, tocar "✕ Sair" logo depois de uma resposta abria sozinho o resultado e pagava XP.
