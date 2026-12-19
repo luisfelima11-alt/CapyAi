@@ -483,6 +483,12 @@ let CUR_TTS_LANG = 'en-US';
 let LESSON_INDEX = [];               // {id, title, emoji, lang} de todas as lições
 const LICOES_CARREGADAS = new Map(); // cache das lições já baixadas nesta sessão
 
+// XP de cada lição da trilha, { id: xp }, copiado do TRAIL do learn.html por
+// scripts/build-trilha-xp.js. Chega bem antes do fim do primeiro dia.
+const XP_DA_TRILHA = {};
+fetch('data/trilha-xp.json?v=txp1').then(r => r.ok ? r.json() : {})
+  .then(m => Object.assign(XP_DA_TRILHA, m)).catch(() => {});
+
 async function carregarIndice() {
   if (LESSON_INDEX.length) return LESSON_INDEX;
   try {
@@ -577,13 +583,19 @@ function saveLessonProgress(id, data) {
 // revisit of an already completed mini-day must not replay the reward pulse.
 const pendingEnglishMiniPulses = new Set();
 
+// Dias que passaram de "não feito" para "feito" nesta visita: só eles pagam o
+// XP do dia (refazer um dia já feito pagava de novo).
+const diasConcluidosAgora = new Set();
+
 function completeGuidedMini(id, day, language) {
+  const jaFeito = Store.isMiniDone(id, day, language);
   const trackPulse = language === 'en' && day >= 1 && day <= 4
     && !Store.isMiniDone(id, day, language) && !Store.isTrailLessonDone(id, language);
   const lessonFinished = Store.completeMini(id, day, language);
   if (trackPulse && Store.isMiniDone(id, day, language)) {
     pendingEnglishMiniPulses.add(id + ':' + day);
   }
+  if (!jaFeito && Store.isMiniDone(id, day, language)) diasConcluidosAgora.add(id + ':' + day);
   return lessonFinished;
 }
 
@@ -1105,6 +1117,9 @@ async function sendBossMessage() {
     // A fala não contou: o aluno manda de novo.
     bossTurns--;
     bossHistory.pop();
+    // O selo e a barra voltam junto com o turno (antes ficavam no turno que não contou).
+    if (turnPill) turnPill.textContent = `Turno ${Math.min(bossTurns, BOSS_TOTAL_TURNS)} / ${BOSS_TOTAL_TURNS}`;
+    if (progBar) progBar.style.width = `${Math.min(100, Math.round((bossTurns / BOSS_TOTAL_TURNS) * 100))}%`;
     appendBossMsg('yara', 'Oops, I lost my train of thought! Try again? 🐾');
     input.disabled = false;
     input.focus();
@@ -1237,7 +1252,15 @@ function nivelDaLicao(lesson) {
   if (id >= 401) return 'B1';   // intermediate
   if (id >= 301) return 'A2';   // turco
   if (id >= 201) return 'A1';   // frances
-  return id > 60 ? 'B1' : 'A1'; // ingles base
+  // Inglês base: o nível segue o capítulo da trilha (CHAPTERS do learn.html).
+  // Até dez/2026 era A1 até a lição 60, e o capítulo "Intermediate" (17-24) e
+  // os de present perfect / used to (40+) pediam quiz de iniciante.
+  if (id <= 5)  return 'A1';     // cap. 1 Beginner
+  if (id <= 16) return 'A2';     // cap. 2 Elementary e 3 Pre-Intermediate
+  if (id <= 24) return 'B1';     // cap. 4 Intermediate
+  if (id <= 39) return 'A2';     // cap. 7-9 Everyday Life, Out & About, Health & Life
+  if (id <= 100) return 'B1';    // cap. 10-21 The Wider World … Mastery
+  return 'B2';                   // 101-112: Academic, Boardroom, Exam-Ready, Nuance…
 }
 // Pergunta da IA só entra se dá para responder lendo só ela: a resposta está
 // entre as opções, 3 ou 4 opções diferentes e a pergunta tem lacuna (___) ou o
@@ -1261,7 +1284,7 @@ async function loadAIQuiz(lesson) {
   // Lição com quiz revisado à mão (quizRevisado no JSON) não usa a IA na trilha.
   if (lesson && lesson.quizRevisado) { aiQuizQuestions = []; return; }
   const today = capyHojeBR();
-  const cacheKey = 'capyAIQuiz_v3_' + lesson.id + '_' + today;
+  const cacheKey = 'capyAIQuiz_v4_' + lesson.id + '_' + today;
   const cached = localStorage.getItem(cacheKey);
   if (cached) {
     try { aiQuizQuestions = filtrarQuizDaIA(JSON.parse(cached)); return; } catch(e) {}
@@ -1921,12 +1944,19 @@ function guidedLessonComplete() {
   const isLastMini = miniNum === 4;
   let lessonFinished = isFullMode || (!window.Store && isLastMini);
 
-  // Calculate XP for this session
-  const fullXP    = currentLesson.xp || 50;
+  // Calculate XP for this session. O XP vem do TRAIL do learn.html (data/trilha-xp.json),
+  // a mesma conta do "🏆 Earn N XP" da trilha. Os JSON das lições não têm xp: pagava 13 sempre.
+  const fullXP    = XP_DA_TRILHA[currentLesson.id] || currentLesson.xp || 50;
   const xpReward  = isFullMode ? fullXP : Math.ceil(fullXP / 4);
+  // Só a 1ª conclusão do dia paga (o último passo já marca o dia em markToolDone).
+  const chaveDia  = currentLesson.id + ':' + miniNum;
+  const pagaODia  = isFullMode || !window.Store || diasConcluidosAgora.has(chaveDia)
+    || !Store.isMiniDone(currentLesson.id, miniNum, _lessonLanguage());
+  diasConcluidosAgora.delete(chaveDia);
+  const xpPago    = pagaODia ? xpReward : 0;
 
   if (window.Store) {
-    Store.addXP(xpReward);
+    if (xpPago) Store.addXP(xpPago);
     if (isFullMode) {
       Store.completeFullTrailLesson(currentLesson.id, _lessonLanguage());
       if (_lessonLanguage() === 'en') Store.completeLesson('j' + currentLesson.id);
@@ -1952,7 +1982,7 @@ function guidedLessonComplete() {
   document.getElementById('gco-lesson-label').textContent =
     currentLesson.emoji + ' ' + currentLesson.title +
     (miniNum > 0 ? ` — Day ${miniNum}` : '');
-  document.getElementById('gco-xp').textContent = '+' + xpReward + ' XP';
+  document.getElementById('gco-xp').textContent = xpPago ? '+' + xpPago + ' XP' : '✓ XP deste dia já ganho';
 
   // Update overlay heading
   const overlayHeading = document.querySelector('#guided-complete-overlay h2');
@@ -2011,7 +2041,7 @@ function guidedLessonComplete() {
       tipo: 'licao',
       titulo: completionTitle.replace(/^[^\p{L}]+/u, ''),
       subtitulo: currentLesson.emoji + ' ' + currentLesson.title,
-      xp: xpReward,
+      xp: xpPago,
     });
     _mostraResumo();
     if (showRewardPulse) Promise.resolve(celebration).then(pulseReward, pulseReward);
@@ -2619,7 +2649,11 @@ function buildClear() {
   if (fb) { fb.className = 'hidden'; fb.textContent=''; }
 }
 let buildTentativas = {};
+let buildTravado = false;   // acerto mostrado, esperando a próxima frase
 function buildCheck(sent, idx) {
+  // Depois do acerto, novos toques em "Verificar" (1,2 s até a próxima frase)
+  // pulavam frases e pagavam o XP de novo.
+  if (buildTravado || idx !== buildSentIdx) return;
   const built = buildBuilt.map(x=>x.w).join(' ');
   const fb = document.getElementById('build-feedback');
   const card = document.getElementById('build-card');
@@ -2631,7 +2665,8 @@ function buildCheck(sent, idx) {
     speakWord(sent, CUR_TTS_LANG);
     if (window.Store) Store.addXP(5);
     exConfete(card, 22);
-    setTimeout(() => { buildSentIdx++; renderBuild(); }, 1200);
+    buildTravado = true;
+    setTimeout(() => { buildSentIdx++; buildTravado = false; renderBuild(); }, 1200);
   } else {
     buildStreak = 0;
     if (window.CapySound) CapySound.wrong();
@@ -3383,6 +3418,15 @@ function checkTyping() {
     const target = frenchTypingTarget(correct, compareTyped);
     correct = target.normalized;
     frenchDisplay = target.label;
+  } else if (isEnToPt) {
+    // "Retorno (opinião sobre o trabalho)", "Cronograma/horários": a explicação
+    // entre parênteses não é resposta, e cada alternativa vale sozinha.
+    const semParenteses = correct.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    const opcoes = [correct, semParenteses, ...semParenteses.split(/\s*\/\s*|,\s+/)]
+      .map(o => o.trim()).filter(Boolean);
+    const tolerancia = o => o.length <= 5 ? 1 : o.length <= 12 ? 2 : 3;
+    correct = (typed && opcoes.find(o => levenshtein(typed, o) <= tolerancia(o)))
+      || opcoes.reduce((a, b) => levenshtein(typed, b) < levenshtein(typed, a) ? b : a);
   }
   // Mantém a tolerância de digitação já usada pelo exercício.
   const maxErr = correct.length <= 5 ? 1 : correct.length <= 12 ? 2 : 3;
@@ -3402,6 +3446,14 @@ function checkTyping() {
       return span;
     }));
   }
+  // A cor das letras sozinha não diz o que aconteceu (daltônico não vê
+  // verde/vermelho): o texto confirma o acerto e, no erro, mostra a resposta.
+  const typeFb = document.getElementById('type-feedback') || document.createElement('p');
+  typeFb.id = 'type-feedback';
+  typeFb.setAttribute('role', 'status');
+  typeFb.className = 'exa-fb ' + (ok ? 'certo' : 'quase') + ' text-center mb-3';
+  typeFb.textContent = ok ? '✅ Isso!' : '💡 Quase — a resposta é ' + (isEnToPt ? card.pt : card.en);
+  if (!typeFb.isConnected && charDiv) charDiv.after(typeFb);
   if (ok) {
     typeScore++;
     if (window.CapySound) CapySound.correct();
@@ -3544,8 +3596,11 @@ function answerSpeed(btn, isCorrect, en, pt) {
     btn.classList.add('correct');
     speedScore++;
     speedStreak++;
-    speedMultiplier = speedStreak >= 5 ? 3 : speedStreak >= 3 ? 2 : 1;
-    const xp = 10 * speedMultiplier;
+    // O Dia 2 sorteia Speed, Typing ou Scramble, e os três pagam 8 XP por acerto.
+    // Com o combo (até 3× de 10 XP) o Speed dava ~360 XP contra ~120 dos outros.
+    // O 🔥 da sequência continua na tela; o XP não multiplica mais.
+    speedMultiplier = 1;
+    const xp = 8;
     addXPToProgress(currentLesson.id, xp);
     removeWeakWord(currentLesson.id, en);
     if (fb) { fb.className = 'exa-fb certo'; fb.textContent = `⚡ Mandou bem! +${xp} XP${speedMultiplier > 1 ? ` (${speedMultiplier}× combo!)` : ''}`; }
@@ -3727,6 +3782,7 @@ function scrambleHintFn() {
     }
   }
 }
+let scrambleTentativas = {};   // erros por palavra ('<lição>:<palavra>')
 function scrambleCheckNow() {
   if (scrambleAnswered) return;
   const words = getScrambleWords();
@@ -3746,6 +3802,7 @@ function scrambleCheckNow() {
       fb.textContent = `✨ Correto! +${xpEarned} XP`;
     }
     exConfete(cardEl, 22);
+    delete scrambleTentativas[currentLesson.id + ':' + card.en];
     scrambleIdx++;
     scrambleHints = 0;
     const acabou = scrambleIdx >= words.length;
@@ -3759,6 +3816,18 @@ function scrambleCheckNow() {
     if (fb) {
       fb.className = 'exa-fb quase text-center';
       fb.textContent = '🔄 Tente novamente!';
+    }
+    // Como no Build: na 3ª tentativa errada a palavra aparece escrita, e fica
+    // na tela enquanto o aluno monta (o aviso acima some no próximo toque).
+    const chaveTent = currentLesson.id + ':' + card.en;
+    scrambleTentativas[chaveTent] = (scrambleTentativas[chaveTent] || 0) + 1;
+    if (scrambleTentativas[chaveTent] >= 3 && fb && !document.getElementById('scramble-revela')) {
+      const revela = document.createElement('p');
+      revela.id = 'scramble-revela';
+      revela.setAttribute('role', 'status');
+      revela.className = 'exa-fb quase text-center';
+      revela.textContent = '💡 A palavra é: ' + card.en;
+      fb.after(revela);
     }
   }
 }
