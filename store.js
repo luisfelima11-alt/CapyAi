@@ -969,7 +969,10 @@ const Store = {
         const a = document.createElement('a');
         a.id = 'curso-continuar';
         a.href = prox.href || (curso + '_aula_' + n2 + '.html');
-        a.className = 'inline-flex items-center gap-2 mt-3 bg-white text-slate-900 font-black text-sm px-4 py-2 rounded-full shadow hover:scale-105 transition-transform';
+        // Estilo direto, sem classes: o store.js entra no CSS pré-montado das
+        // páginas protegidas (tailwind.security.config.js), e classe nova aqui
+        // deixaria aquele CSS desatualizado.
+        a.style.cssText = 'display:inline-flex;align-items:center;gap:.5rem;margin-top:.75rem;background:#fff;color:#0f172a;font-weight:900;font-size:.875rem;padding:.5rem 1rem;border-radius:9999px;box-shadow:0 1px 3px rgba(0,0,0,.2)';
         a.textContent = (feitas || this.state.cursoUltimaAula?.[curso] ? 'Continuar de onde parou: aula ' : 'Começar pela aula ') + prox.n + ' →';
         rotulo.insertAdjacentElement('afterend', a);
     },
