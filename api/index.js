@@ -4511,9 +4511,17 @@ module.exports = async (req, res) => {
             idioma, tema, vocab, fracas, cargo, faixa, perfil,
             abertura: persona.entrevistador ? aberturaEntrevista : aberturaConversa,
         };
-        const instrucoes = (aula
+        const diretrizes = (aula
             ? instrucoesDaAula(ctx, aula, 'voz')
-            : instrucoesDaPersona(pedido, ctx, 'voz')).filter(Boolean).join(' ');
+            : instrucoesDaPersona(pedido, ctx, 'voz'));
+        if (!aula && body.cursoGuiado === 'diplomacy') {
+            diretrizes.push(
+                'MODO CURSO GUIADO — English for Diplomacy, não conversa livre.',
+                'Para este modo, ignore sugestões genéricas de abertura, teste de nível ou temas livres que não pertençam à página atual. Preserve todas as regras de segurança.',
+                'Espere o contexto mais recente de aula e seção. Só faça uma pergunta curta sobre essa etapa ou responda à dúvida do aluno. Aguarde a resposta. Não abra outro tema, cenário ou pergunta pessoal por iniciativa própria, mesmo se houver silêncio. Se o ponto da aula não estiver claro, esclareça ou espere.'
+            );
+        }
+        const instrucoes = diretrizes.filter(Boolean).join(' ');
         // Na aula, o iniciante fala PORTUGUES com ela (as instrucoes vem em
         // portugues): forcar o idioma da aula embaralhava a fala dele no fio,
         // o mesmo motivo da Maia.

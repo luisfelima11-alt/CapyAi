@@ -1,0 +1,12 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const node=(id)=>({id,dataset:{view:id},hidden:false,disabled:false,handlers:{},addEventListener(type,fn){this.handlers[type]=fn},removeEventListener(){},setAttribute(){},removeAttribute(){},focus(){}});
+const els=new Map(),get=(id)=>els.get(id)||els.set(id,node(id)).get(id), tabs=['curso','aula1','aula2','revisao'].map(node);
+const frame=get('dg-frame');let pending;Object.defineProperty(frame,'src',{set:v=>pending=v});const log=[];
+let audioMuted=false;const doc={getElementById:get,querySelectorAll:()=>tabs,addEventListener(){}};
+const create=(o)=>({ligado:()=>log.some(a=>a[0]==='start'),pendente:()=>false,ligar(body){log.push(['start',body,o.contextoInicial(),o.aberturaGuia()])},atualizarContexto(c,stop){log.push(['context',c,stop]);return true},orientarEtapa(c){log.push(['orient',c])},pausar(b){audioMuted=b;log.push(['mute',b]);return true}});
+vm.runInNewContext(fs.readFileSync(require.resolve('../diplomacy-guia.js'),'utf8'),{document:doc,window:{CapyChamada:create,Auth:{ready:async()=>({role:'student'})}},URL,location:new URL('https://example.test/diplomacy-guia.html'),MutationObserver:class{observe(){} disconnect(){}},setTimeout,clearTimeout});
+function load(active){const inner=node('inner');frame.contentWindow={location:{href:pending}};frame.contentDocument=Object.assign(inner,{title:'Aula',body:{},URL:pending,getElementById:id=>id===('tab-'+active)?{classList:{contains:()=>false}}:null,querySelector:s=>s.includes('ll-contador')?{textContent:'2 / 6'}:null});frame.handlers.load();return inner;}
+(async()=>{load();await new Promise(r=>setImmediate(r));get('dg-call').handlers.click();assert.match(log[0][3],/Abra uma/);tabs[2].handlers.click();const inner=load('listening');assert.match(get('dg-pedagogia').textContent,/escute até o fim, sem ler nem repetir/);assert.equal(get('dg-repetir').hidden,true);
+inner.handlers.click({target:{closest:()=>true}});assert.equal(audioMuted,true);assert.equal(get('dg-repetir').hidden,false);assert.equal(get('dg-pause').disabled,true);
+get('dg-repetir').handlers.click();assert.equal(audioMuted,false);assert.match(get('dg-pedagogia').textContent,/Repita em voz alta/);assert.equal(get('dg-repetir').hidden,true);assert.equal(log.filter(x=>x[0]==='start').length,1);
+assert.match(log.filter(x=>x[0]==='orient').at(-1)[1],/repita/);console.log('PASS ouvir, mic mudo, confirmação do aluno, repetir, uma ligação');})().catch(e=>{console.error(e);process.exitCode=1});
