@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Yara atravessa um portal no bosque">
+ <defs>
+ <linearGradient id="sky" x2=".14" y2="1"><stop stop-color="#001f3f"/><stop offset="1" stop-color="#39838b"/></linearGradient>
+ <linearGradient id="stone"><stop stop-color="#285469"/><stop offset=".5" stop-color="#164053"/><stop offset="1" stop-color="#396874"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#c8ffe3" stop-opacity=".7"/><stop offset="1" stop-color="#c8ffe3" stop-opacity="0"/></radialGradient>
+ <linearGradient id="fur" x2=".4" y2="1"><stop stop-color="#d49568"/><stop offset="1" stop-color="#8e543a"/></linearGradient>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h640v420H0z"/>
+ <circle cx="436" cy="106" r="120" fill="url(#sun)"/><circle cx="436" cy="106" r="38" fill="#e8ffea"/>
+ <path fill="#457e87" d="M0 242 132 119l71 85 62-33 93 89 105-126 177 100v186H0z"/>
+ <path fill="#24556a" d="m0 284 141-43 93 22 124-56 119 35 163-46v224H0z"/>
+ <path fill="#123a4c" d="M0 335c95 22 109-49 191-43s111 65 204 34 175-115 245-81v175H0z"/>
+ <path fill="#173b4b" d="M0 377h640v43H0z"/>
+ <path fill="#b0eccc" d="M0 375h640v2H0z"/>
+ <path fill="#153c48" d="M16 380l24-90 25 90zm56 0 31-110 24 110zm433 0 29-83 22 83zm86 0 21-99 27 99z"/>
+ <path fill="url(#stone)" d="M505 0h78v119h-78zm0 265h78v111h-78z"/>
+ <path fill="#a1e5c1" d="M505 107h78v12h-78zm0 158h78v12h-78z"/>
+ <path fill="#daffec" d="m544 185 9 13-9 13-9-13z"/>
+ <g fill="#d8ffea"><circle cx="68" cy="44" r="2"/><circle cx="87" cy="109" r="3"/><circle cx="177" cy="55" r="2"/><circle cx="331" cy="42" r="3"/><circle cx="383" cy="147" r="2"/><circle cx="609" cy="128" r="3"/><circle cx="586" cy="219" r="2"/></g>
+ <g transform="translate(287 203) rotate(-10)">
+  <path fill="#f380b6" d="M-22 7c-85-18-101-99-128-68-23 35 34 114 108 95z"/>
+  <path fill="#ffc2df" d="M-44 18c-49-5-75-33-96-62 0 24 37 70 96 62z"/>
+  <ellipse cx="-14" cy="34" rx="74" ry="55" fill="url(#fur)"/>
+  <circle cx="-13" cy="-69" r="18" fill="#aa6b50"/><circle cx="45" cy="-65" r="14" fill="#995737"/>
+  <path fill="url(#fur)" d="M-41-43c14-37 77-43 99-14 20 22 20 42 36 51 22 12 16 42-13 52-27 10-92 7-108-12-16-18-25-52-14-77z"/>
+  <ellipse cx="76" cy="14" rx="32" ry="23" fill="#ac7355"/>
+  <circle cx="89" cy="8" r="4" fill="#533023"/><circle cx="72" cy="10" r="3" fill="#533023"/>
+  <path fill="none" stroke="#222441" stroke-width="5" d="M-15-30c18-5 39-8 61-12m-1 12h12m26-6 14-5"/><circle cx="27" cy="-25" r="17" fill="#283752" stroke="#f5c6df" stroke-width="5"/><circle cx="70" cy="-30" r="14" fill="#283752" stroke="#f5c6df" stroke-width="4"/>
+  <path fill="#f6eaf0" opacity=".75" d="m18-30 10-5 4 2-11 5zm47-5 9-5 2 3-9 5z"/>
+  <circle cx="8" cy="-69" r="12" fill="#f0a06b"/><path stroke="#a7e4ba" stroke-width="4" stroke-linecap="round" d="M9-79q4-9 12-9"/>
+ </g>
+ <path stroke="#f6a5cf" stroke-linecap="round" stroke-width="5" opacity=".8" d="M93 226h26m-47 23h38m14 27h35"/>
+</svg>

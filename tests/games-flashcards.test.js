@@ -61,8 +61,10 @@ test('game pavilion only completes the games mission after a real game ends', ()
   const ticTacToe = read('tictactoe_game.html');
   assert.doesNotMatch(pavilion, /Store\.completeActivity\('games'\)/);
   assert.doesNotMatch(legacyPavilion, /Store\.completeActivity\('games'\)/);
+  assert.match(flappy, /assets\/js\/games\/capy-bird\.js/);
+  assert.match(read('assets/js/games/capy-bird.js'), /Store\.completeActivity\('games'\)/);
+  assert.match(ticTacToe, /Store\.completeActivity\('games'\)/);
   for (const game of [flappy, ticTacToe]) {
-    assert.match(game, /Store\.completeActivity\('games'\)/);
     assert.match(game, /5_Game_Pavilion_Forest_Edition\.html/);
     assert.doesNotMatch(game, /9_Game_Pavilion_Yaras_Expedition\.html/);
   }
