@@ -226,11 +226,11 @@
 </div>
 
 <script src="capy-skins.js?v=skins2"></script>
-<script src="auth-secure.js?v=cad1"></script>
+<script src="auth-secure.js?v=sexp1"></script>
 <script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
 <script src="badge-toast.js?v=bt3"></script>
-<script src="components.js?v=mic1"></script>
+<script src="components.js?v=sexp1"></script>
 <script src="celebration.js?v=cel3"></script>
 <script>
   Components.mount('top-nav-placeholder', Components.renderTopNav('shop'));
@@ -362,7 +362,17 @@
       equipping = false;
       btn.disabled = false;
       status.className = 'text-xs font-bold text-rose-300 min-h-[1rem]';
-      status.textContent = (error && error.message) || 'Não foi possível salvar sua skin. Tente novamente.';
+      if ((error && error.code === 'sessao_expirou') || (window.Auth && Auth.sessaoExpirou)) {
+        // Sessão caída (18/dez/2026): diz o que fazer e leva ao login.
+        status.textContent = 'Sua sessão expirou. Entre de novo para salvar sua skin. ';
+        const entrar = document.createElement('a');
+        entrar.href = (window.CapyAvisoSessao && CapyAvisoSessao.linkEntrar()) || '4_Login_Capy_Yara_Welcomes_You.html';
+        entrar.textContent = 'Entrar';
+        entrar.className = 'underline text-pink-300';
+        status.appendChild(entrar);
+      } else {
+        status.textContent = (error && error.message) || 'Não foi possível salvar sua skin. Tente novamente.';
+      }
       updateStage();
       return;
     }

@@ -11,6 +11,28 @@
     CSRF_KEY: 'capyCsrf',
     _session: null,
     _readyPromise: null,
+    // Sessão que caiu sem o aluno saber (18/dez/2026): o aparelho parecia logado
+    // (o cache capySession), mas o /api/auth/session respondeu 401. A marca vive na
+    // aba (sessionStorage) para o aviso voltar nas próximas páginas, que já não têm
+    // o cache para comparar. Some quando uma sessão de verdade chega.
+    SESSAO_EXPIROU_KEY: 'capySessaoExpirou',
+    _avisouSessaoExpirou: false,
+    get sessaoExpirou() {
+      try { return sessionStorage.getItem(this.SESSAO_EXPIROU_KEY) === '1'; }
+      catch { return false; }
+    },
+    _ehConta(user) {
+      return Boolean(user && user.id && user.role !== 'guest' && !String(user.id).startsWith('guest'));
+    },
+    _limparSessaoExpirou() {
+      try { sessionStorage.removeItem(this.SESSAO_EXPIROU_KEY); } catch { /* sem armazenamento: só perde a marca */ }
+    },
+    _marcarSessaoExpirou() {
+      try { sessionStorage.setItem(this.SESSAO_EXPIROU_KEY, '1'); } catch { /* idem */ }
+      if (this._avisouSessaoExpirou) return;
+      this._avisouSessaoExpirou = true;
+      window.dispatchEvent(new CustomEvent('capy:sessao-expirou', { detail: {} }));
+    },
 
     _readDisplayCache() {
       try { return JSON.parse(localStorage.getItem(this.SESSION_KEY) || 'null'); }
@@ -62,16 +84,23 @@
     isLoggedIn() { return Boolean(this.getSession()); },
 
     async refreshSession() {
+      const antes = this._readDisplayCache();
       try {
         const data = await this._request('/api/auth/session');
+        // Conta que virou visitante sem o aluno escolher (o cookie de visitante
+        // antigo sobreviveu à sessão da conta) é a mesma sessão caída.
+        const caiu = this._ehConta(antes) && !this._ehConta(data.user);
+        if (this._ehConta(data.user)) this._limparSessaoExpirou();
         this._saveDisplayCache(data.user);
         this._setCsrf(data.csrfToken);
         this._confirmarLoginPendente(data.user);
+        if (caiu) this._marcarSessaoExpirou();
         return data.user;
       } catch (error) {
         if (error.status === 401) {
           this._saveDisplayCache(null);
           this._setCsrf('');
+          if (this._ehConta(antes)) this._marcarSessaoExpirou();
         }
         return null;
       }
@@ -95,6 +124,7 @@
       try {
         await this.ready();
         const data = await this._request('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+        this._limparSessaoExpirou();
         this._saveDisplayCache(data.user);
         this._setCsrf(data.csrfToken);
         this._readyPromise = Promise.resolve(data.user);
@@ -108,6 +138,7 @@
         await this.ready();
         const data = await this._request('/api/auth/signup', { method: 'POST', body: JSON.stringify({ name, email, password, avatar }) });
         if (data.user) {
+          this._limparSessaoExpirou();
           this._saveDisplayCache(data.user);
           this._setCsrf(data.csrfToken);
           this._readyPromise = Promise.resolve(data.user);
@@ -133,6 +164,7 @@
       try {
         await this.ready();
         const data = await this._request('/api/auth/guest', { method: 'POST', body: '{}' });
+        this._limparSessaoExpirou();
         this._saveDisplayCache(data.user);
         this._setCsrf(data.csrfToken);
         this._readyPromise = Promise.resolve(data.user);
@@ -143,6 +175,7 @@
     },
     async logout() {
       try { await this._request('/api/auth/logout', { method: 'POST', body: '{}' }); } catch {}
+      this._limparSessaoExpirou();
       this._saveDisplayCache(null);
       this._setCsrf('');
       window.location.href = '4_Login_Capy_Yara_Welcomes_You.html';
@@ -160,13 +193,28 @@
     },
     async saveAvatar(avatar) {
       if (!window.CapySkins || !CapySkins.valid(avatar)) throw new Error('Escolha uma skin da coleção Capy.');
+      const expirou = () => Object.assign(new Error('Sua sessão expirou. Entre de novo para salvar sua skin.'), { code: 'sessao_expirou', status: 401 });
       const verified = await this.ready();
-      if (!verified) throw new Error('Entre na sua conta para salvar sua skin.');
+      if (!verified) {
+        if (this.sessaoExpirou) throw expirou();
+        throw new Error('Entre na sua conta para salvar sua skin.');
+      }
       const user = this.getSession();
       if (user.role === 'guest') {
         localStorage.setItem('capyGuestSkin:' + user.id, avatar);
       } else {
-        const data = await this._request('/api/account/avatar', { method: 'POST', body: JSON.stringify({ avatar }) });
+        let data;
+        try {
+          data = await this._request('/api/account/avatar', { method: 'POST', body: JSON.stringify({ avatar }) });
+        } catch (error) {
+          // A sessão caiu entre a abertura da página e o toque: confere e avisa.
+          if (error.status === 401) {
+            this._readyPromise = this.refreshSession();
+            await this._readyPromise;
+            if (this.sessaoExpirou) throw expirou();
+          }
+          throw error;
+        }
         if (data.avatar !== avatar) throw new Error('Não foi possível salvar sua skin. Tente novamente.');
       }
       this._saveDisplayCache({ ...user, avatar });
