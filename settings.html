@@ -314,12 +314,12 @@
 </div>
 
 <script src="capy-skins.js?v=skins2"></script>
-<script src="capy-ranks.js?v=ranks6"></script>
-<script src="auth-secure.js?v=cad1"></script>
+<script src="capy-ranks.js?v=ranks7"></script>
+<script src="auth-secure.js?v=sexp1"></script>
 <script src="store.js?v=st8"></script>
 <script src="streak-overlay.js?v=land1"></script>
 <script src="badge-toast.js?v=bt4"></script>
-<script src="components.js?v=mic1"></script>
+<script src="components.js?v=j1912"></script>
 <script>
   Components.mount('top-nav-placeholder', Components.renderTopNav(''));
   Components.mount('side-nav-placeholder', Components.renderSideNav(''));
@@ -624,7 +624,10 @@ function resetProgress() {
       const ipad = navigator.maxTouchPoints > 1 && !/iPhone/.test(navigator.userAgent);
       dica = `Toque em Compartilhar (${ipad ? 'canto superior direito' : 'barra de baixo'}) → Adicionar à Tela de Início. Depois abra o Capy por lá.`;
     } else if (st === 'ligado' && !ctx.logado) {
-      dica = 'Você está como visitante. Entre na sua conta para os lembretes chegarem de verdade.';
+      // Sessão que caiu não é visitante (18/dez/2026): o aluno está na conta dele.
+      dica = (window.Auth && Auth.sessaoExpirou)
+        ? 'Sua sessão expirou. Entre de novo para os lembretes chegarem de verdade.'
+        : 'Você está como visitante. Entre na sua conta para os lembretes chegarem de verdade.';
     }
     ajuda.classList.toggle('hidden', !dica);
     ajudaTexto.textContent = dica;
@@ -651,6 +654,9 @@ function resetProgress() {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(); }
   });
   rechecar.addEventListener('click', pintar);
+  // A sessão só se confirma depois do /api/auth/session: repinta quando ela chega ou cai.
+  window.addEventListener('capy:sessao-expirou', pintar);
+  if (window.Auth && typeof Auth.ready === 'function') Auth.ready().then(pintar, pintar);
   pintar();
 })();
 </script>

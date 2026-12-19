@@ -1,5 +1,36 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-18 — Login caído no celular, e o site seguia com cara de logado
+
+**Sintoma (produção):** o celular de um aluno tinha perdido o login (log da Vercel: todo `/api/auth/session`
+→ 401, sem cookie), mas o topo continuava com o avatar e a sequência. As Configurações diziam "Você está como
+visitante…", a jornada (`capy-ranks.js`) pedia "Confirme sua sessão e atualize a página" e a skin do
+Guarda-Roupa não salvava. Nada mandava entrar de novo.
+
+**Causa raiz:** o avatar e a sequência do topo vêm do `localStorage` (`capySession` e o Store). No 401, o
+`refreshSession()` só apagava o cache, em silêncio: a página já desenhada seguia igual, e as páginas seguintes,
+sem o cache, tratavam o aluno como visitante. Nenhum código distinguia "a sessão desta conta caiu" de
+"nunca entrou".
+
+**Correção:** o `auth-secure.js` compara o cache de antes com a resposta. Se havia uma conta (não visitante) e
+veio 401, ou veio um visitante que ninguém escolheu, ele marca `capySessaoExpirou` no `sessionStorage`
+(`Auth.sessaoExpirou`) e dispara `capy:sessao-expirou` uma vez por página. A marca some com sessão de verdade,
+login, cadastro, "Entrar como visitante" ou sair. O `components.js` mostra a faixa "Sua sessão expirou. Entre de
+novo para salvar seu progresso." com **Entrar** (`next` só da lista fechada do login), em todas as páginas
+menos o login. A jornada, as Configurações (lembretes) e o Guarda-Roupa (`Auth.saveAvatar`, erro
+`sessao_expirou`) dizem o mesmo.
+
+**Como pegar isso de novo:**
+```bash
+node --test tests/sessao-expirou.test.js
+PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npx playwright test tests/sessao-expirou.spec.js --trace off
+```
+
+**Regra:** quando o servidor diz que a sessão de uma conta acabou, o aluno precisa ler isso e ter um botão para
+entrar. Cache apagado em silêncio vira "visitante" nas páginas seguintes.
+
+---
+
 ## 2026-12-18 — Botões cobertos no celular: menu do topo, Yara/quadro e Natal
 
 **Sintoma (produção, 500 px):** na aula, "← Classes" e "Next →" ficavam meio embaixo do menu do topo; na
