@@ -133,3 +133,23 @@ test('Store.syncPlanFromServer: visitante assinado não pede /api/me', async () 
   await ctx.Store.syncPlanFromServer({ force: true });
   assert.deepEqual(pedidos.filter(u => u.startsWith('/api/me')), []);
 });
+
+// Varredura de 19/dez: o plano de hoje lia só o cache, antes do Auth.ready().
+test('plano de hoje: aluno logado com cache vazio espera a sessão e busca /api/me', async () => {
+  const valores = new Map();
+  const pedidos = [];
+  const ctx = {
+    localStorage: { getItem: k => valores.get(k) ?? null, setItem: (k, v) => valores.set(k, String(v)), removeItem: k => valores.delete(k) },
+    document: { dispatchEvent() {}, addEventListener() {} },
+    fetch: async url => { pedidos.push(String(url)); return { ok: false, json: async () => null }; },
+    URLSearchParams, Date, Set, Map, JSON, Number, String, Math, Promise, Object, Array, console,
+  };
+  ctx.window = ctx;
+  // O Auth de verdade grava o cache (capySession) quando a sessão do servidor chega.
+  ctx.Auth = { ready: async () => { valores.set('capySession', JSON.stringify({ id: 'u1', role: 'student' })); return { id: 'u1' }; } };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'plano-hoje.js'), 'utf8'), ctx);
+  await ctx.CapyPlano.hoje();
+  assert.ok(pedidos.includes('/api/me'), 'aluno logado foi tratado como visitante');
+});
+
