@@ -244,3 +244,39 @@ test('Natal: no Início o botão de Natal fica acima da barra de baixo', async (
   const r = await fab.evaluate(el => el.getBoundingClientRect().bottom);
   expect(r).toBeLessThanOrEqual(barra.top);
 });
+
+// O layout da Aula 44 precisa continuar montado mesmo quando o CDN de
+// utilitários não responde; sem ele os controles podem cair atrás da navegação.
+test('Aula 44: Chunks funciona no celular sem o CDN de estilos', async ({ page }) => {
+  await page.route('https://cdn.tailwindcss.com/**', route => route.abort());
+  await page.addInitScript(() => {
+    sessionStorage.setItem('capyNatalPopupSeen', '1');
+  });
+  await entrar(page, '/aula_44.html');
+  const tabs = page.locator('.sticky.top-0').filter({ has: page.locator('.tab-btn[data-tab=chunks]') });
+  await expect(tabs).toHaveCSS('position', 'sticky');
+  await tabs.getByRole('button', { name: /Chunks/ }).tap();
+  const first = page.locator('.chunk-card').first();
+  await first.locator(':scope > button').tap();
+  await expect(first.locator('.chunk-detail')).toBeVisible();
+});
+
+test('Início: pelo toque, desligar remove a neve; recarregar preserva a escolha', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-20T16:00:00Z'));
+  await entrar(page, '/6_Home_Forest_Expedition.html');
+  const neve = page.locator('.capysnow-backdrop');
+  const desligar = page.getByRole('button', { name: /Desligar neve/ });
+  const ligar = page.getByRole('button', { name: /Ligar neve/ });
+  await expect(neve).toHaveCount(1);
+  await desligar.tap();
+  await expect(neve).toHaveCount(0);
+  await expect(ligar).toBeVisible();
+  await page.reload();
+  await expect(ligar).toBeVisible();
+  await expect(neve).toHaveCount(0);
+  await ligar.tap();
+  await expect(neve).toHaveCount(1);
+  await expect(desligar).toBeVisible();
+  await expect(page.locator('#home-curso')).toBeVisible();
+  await page.locator('#home-curso').tap({ trial: true });
+});

@@ -1,6 +1,6 @@
 /**
  * Pop-up sazonal de Natal — Capy English
- * Aparece automaticamente a cada nova visita (1x por sessão, com opção "Não mostrar hoje")
+ * Exibe um convite em Cursos e no Início; o diálogo só abre sob demanda
  * chamando o aluno para o Jogo de Natal, Mini-Trilha de Festas, Mini-Curso Holidays e Skins 3D.
  * Forçar visualização em qualquer página: adicione ?natal_popup=1 na URL.
  */
@@ -26,14 +26,9 @@
   const BLOCKED_RE = /^(admin|4_login|set-password|account|professor|turma|teacher_homework|lessons\.html|placement_test|ai_chat|board|classes_holidays|holidays_aula_|learn_holidays|santa_gift_rush_game|natal\.html)/i;
   if (!forceShow && BLOCKED_RE.test(file)) return;
 
-  // Em classes.html usa notificação flutuante não-bloqueante para nunca cobrir busca/filtros.
+  // Convites automáticos ficam nas entradas de estudo, nunca no meio de uma tarefa.
   const FLOATING_ONLY = !forceShow && file === 'classes.html';
-
-  // O pop-up que cobre a tela e o botão "Especial de Natal" ficam só na vitrine
-  // (Início e Explorar). Na trilha, nas aulas e nas ferramentas eles cobriam o
-  // conteúdo e os botões de estudo; a trilha já tem o próprio cartão de Natal.
-  const VITRINE = /^(|6_home_forest_expedition\.html|explorar\.html)$/.test(file);
-  if (!forceShow && !VITRINE && !FLOATING_ONLY) return;
+  const HOME_ENTRY = file === '6_home_forest_expedition.html';
 
   // Altura que a barra de baixo do celular ocupa (a cápsula do Liquid Glass
   // flutua 12px acima da borda). Medida, não chutada.
@@ -263,7 +258,7 @@
 
   function mountFab() {
     if (fabEl || isMutedToday()) return;
-    if (FLOATING_ONLY) return;
+    if (!HOME_ENTRY) return;
     injectStyles();
     const btn = el('button', 'cnp-fab');
     btn.type = 'button';
@@ -459,14 +454,13 @@
       return;
     }
     if (isMutedToday()) return;
-    if (isSeenThisSession()) {
+    if (HOME_ENTRY) {
       mountFab();
       return;
     }
+    if (!FLOATING_ONLY || isSeenThisSession()) return;
     setTimeout(() => {
-      if (document.visibilityState === 'hidden') return;
-      if (FLOATING_ONLY) openFloatingToast();
-      else openModal();
+      if (document.visibilityState !== 'hidden') openFloatingToast();
     }, 700);
   }
 

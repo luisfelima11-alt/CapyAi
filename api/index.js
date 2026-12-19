@@ -3196,6 +3196,7 @@ const AULA_FAMILIAS = {
     agro_aula: { persona: 'agro', cena: 'In STEP 3 you play the other person in the field situation: the technician, the supplier or the client.' },
     diplomacy_aula: { persona: 'business', cena: 'In STEP 3 you play a colleague at an international event, a diplomat or someone from an international organization: professional but friendly.' },
     interview_aula: { persona: 'conversa', cena: 'In STEP 3 you are the recruiter: ask the questions, do not correct during the scene, and give short feedback when it ends.' },
+    holidays_aula: { persona: 'conversa', cena: 'In STEP 3 you play the host, the shop assistant or a friend at the holiday party.' },
     trilha_en: { persona: 'conversa' },
     trilha_fr: { persona: 'francais', nivel: 'iniciante', nivelFixo: true },
     trilha_tr: { persona: 'turkish', nivel: 'iniciante', nivelFixo: true },

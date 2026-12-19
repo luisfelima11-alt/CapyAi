@@ -14,8 +14,8 @@ então a medida dava 0. O `natal-popup.js` abria o modal em toda página de alun
 **Correção:** `Components.afastarDoMenu()` dá ao primeiro bloco do `<main>` o padding que falta para nada
 tocável começar embaixo do menu, e `scroll-padding-top` desconta o menu. A trilha para a rolagem antes de
 esconder a troca de idioma. A Yara mede a cápsula (folga de até 48 px) e o fim da página ganha espaço para
-o último botão subir acima dela. O Natal só abre no Início e no Explorar (Cursos mantém o aviso pequeno),
-sempre acima da barra.
+o último botão subir acima dela. O #179 já tirou o pop-up de Natal das telas de estudo; aqui o botão do
+Início e o aviso de Cursos passam a medir a cápsula e ficam acima dela.
 
 **Como pegar isso de novo:** `npx playwright test tests/celular.spec.js` (5 testes "botões cobertos").
 
