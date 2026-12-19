@@ -2279,3 +2279,10 @@ node -e "console.log(require('./vercel.json').builds.map(b=>b.src).join('\n'))"
 - **Causa:** o formulário continuava no estado inicial mesmo após outra aba do mesmo navegador validar a sessão.
 - **Correção:** ao voltar a uma aba aguardando código, consultar o estado no servidor. Apenas com aal2 e o mesmo fator verificado, recarregar o Admin para refazer todas as verificações normais. Não há confiança local, exceção para novos acessos nem mudança na duração das sessões.
 - **Denuncia:** `node --test tests/admin-retorno-mfa.test.js` com Chromium disponível (duas abas, API fictícia).
+
+## 2026-12-19 — Number Quest congelava a aba; Entrega de Presentes jogava escondida depois do Sair
+
+- **Sintoma:** em ~10% das aberturas o Number Quest (que também entra na trilha) parava de responder. No Capy Noel, tocar "✕ Sair" logo depois de uma resposta abria sozinho o resultado e pagava XP.
+- **Causa raiz:** no modo Count, para n = 1 as alternativas `Math.max(1, n + rand(-2..2))` só davam {1,2,3}, e o `while (opts.size < 4)` nunca terminava. Nos dois jogos, o `setTimeout` da próxima pergunta/rodada não era cancelado ao trocar de modo ou sair.
+- **Correção:** intervalo -3..+3 (sempre 4 valores); `pendingTimer` guardado e cancelado em `setMode`, no Sair e no `startGame`.
+- **Denuncia:** `node --test tests/jogos-timers.test.js`.

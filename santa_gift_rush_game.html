@@ -212,7 +212,7 @@
         <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 text-xs text-slate-300 leading-relaxed flex items-center gap-3">
           <img src="assets/skins/santa.png" alt="Capy Noel" class="w-12 h-12 rounded-xl object-cover shrink-0 bg-rose-100 border border-white/25"/>
           <div>
-            <strong class="text-amber-200">Presente Dourado ⭐:</strong> Aparece em algumas rodadas valendo <strong>pontos em dobro</strong>! Complete 12 entregas para conquistar a medalha <strong>Ajudante do Noel</strong>!
+            <strong class="text-amber-200">Presente Dourado ⭐:</strong> Aparece em algumas rodadas valendo <strong>pontos em dobro</strong>! Faça 6 entregas ou mais para conquistar a medalha <strong>Ajudante do Noel</strong>!
           </div>
         </div>
       </div>
@@ -387,6 +387,7 @@ let audioCtx = null;
 let queue = [];
 let roundIdx = 0;
 let totalRounds = 12;
+let pendingTimer = null; // próxima rodada/fim; cancelado no Sair e ao recomeçar
 let score = 0;
 let correctCount = 0;
 let combo = 1;
@@ -530,6 +531,8 @@ function stopLoop() {
 }
 
 function startGame() {
+  clearTimeout(pendingTimer);
+  pendingTimer = null;
   const pool = selectedPack === 'all' ? WORDS : WORDS.filter(w => w.pack === selectedPack);
   queue = shuffle(pool).slice(0, totalRounds);
   roundIdx = 0;
@@ -617,7 +620,7 @@ function tick(ts) {
     showBanner(`⏰ Passou! Era: ${currentTarget.en}`, false);
     updateHud();
     roundIdx++;
-    setTimeout(spawnRound, 1150);
+    pendingTimer = setTimeout(spawnRound, 1150);
     return;
   }
   rafId = requestAnimationFrame(tick);
@@ -639,7 +642,7 @@ function handlePick(gift) {
     showBanner(`✅ ${gift.word.en} = ${gift.word.pt}`, true);
     updateHud();
     roundIdx++;
-    setTimeout(spawnRound, 850);
+    pendingTimer = setTimeout(spawnRound, 850);
   } else {
     gift.el.classList.add('gift-wrong');
     gift.el.disabled = true;
@@ -654,7 +657,7 @@ function handlePick(gift) {
       stopLoop();
       missed.push(currentTarget);
       showBanner(`❄️ Era: ${currentTarget.en}`, false);
-      setTimeout(finishGame, 950);
+      pendingTimer = setTimeout(finishGame, 950);
     }
   }
 }
@@ -719,6 +722,9 @@ document.getElementById('btn-start').addEventListener('click', startGame);
 document.getElementById('btn-play-again').addEventListener('click', startGame);
 document.getElementById('btn-quit').addEventListener('click', () => {
   stopLoop();
+  clearTimeout(pendingTimer);
+  pendingTimer = null;
+  roundLocked = true;
   document.getElementById('play-panel').classList.add('hidden');
   document.getElementById('setup-panel').classList.remove('hidden');
 });
