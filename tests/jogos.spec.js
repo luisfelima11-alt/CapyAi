@@ -259,3 +259,77 @@ test.describe('Word Scramble (word_scramble_game.html)', () => {
     expect(await page.evaluate(() => window.__pagamentos)).toBe(1);
   });
 });
+
+test.describe('Capy Bird: voo, treino e revisão em contexto', () => {
+  const route = '/flappy_yara_game.html';
+  async function open(page) {
+    await entrarComoAluna(page);
+    await page.addInitScript(() => {
+      localStorage.setItem('capyConsent', 'no');
+      if (!localStorage.getItem('flappyYaraBest')) localStorage.setItem('flappyYaraBest', '7');
+      if (!localStorage.getItem('flappyQuizStreak')) localStorage.setItem('flappyQuizStreak', '2');
+    });
+    await page.goto(route);
+    await expect(page.getByRole('heading', {name:'Capy Bird.'})).toBeVisible();
+    await page.evaluate(() => {
+      window.birdCalls = { xp:[], missions:[] };
+      window.Store.addXP = n => window.birdCalls.xp.push(n);
+      window.Store.completeActivity = n => window.birdCalls.missions.push(n);
+    });
+  }
+
+  test('teclado, pausa, quiz só paga uma vez e recorde antigo reaparece', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await open(page);
+    const stage = page.locator('#cb-stage');
+    await expect(page.locator('#cb-best')).toHaveText('7');
+    await page.keyboard.press('Space');
+    await expect(stage).toHaveAttribute('data-state','flying');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('p');
+    await expect(stage).toHaveAttribute('data-state','paused');
+    await expect(page.getByRole('button',{name:'Continuar voo'})).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(stage).toHaveAttribute('data-state','flying');
+    await expect(stage).toHaveAttribute('data-state','ended',{timeout:5500});
+    const clue = (await page.locator('#cb-question').textContent()).match(/\(([^)]+)\)$/)[1];
+    const terms = { voar:'fly', sobre:'above', árvore:'tree', 'de novo':'again', limpo:'clear', cachoeira:'waterfall', 'mais alto':'higher', 'à esquerda':'left', largo:'wide', escuro:'dark', vento:'wind', pousar:'land' };
+    const answer = page.getByRole('button',{name:terms[clue],exact:true});
+    await answer.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('status').filter({hasText:'Certo!'})).toContainText('+7 XP');
+    await expect(answer).toBeDisabled();
+    await page.evaluate(() => [...document.querySelectorAll('#cb-choices button')].forEach(el => el.dispatchEvent(new MouseEvent('click'))));
+    expect(await page.evaluate(() => window.birdCalls)).toEqual({xp:[7],missions:['games']});
+    expect(await page.evaluate(() => localStorage.getItem('flappyQuizStreak'))).toBe('3');
+    await page.reload();
+    await expect(page.locator('#cb-best')).toHaveText('7');
+    await expect(page.locator('#cb-score')).toHaveText('0');
+    await expect(page.getByRole('link',{name:'Voltar'})).toHaveAttribute('href','5_Game_Pavilion_Forest_Edition.html');
+    expect(errors).toEqual([]);
+  });
+
+  test('toque em 390px, treino não altera a conta e permite reiniciar', async ({ browser }) => {
+    const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+    try {
+      const page = await context.newPage();
+      await open(page);
+      await page.getByRole('button',{name:/Treino/}).tap();
+      await expect(page.getByRole('button',{name:/Treino/})).toHaveAttribute('aria-pressed','true');
+      await page.getByRole('button',{name:/Decolar/}).tap();
+      const stage = page.locator('#cb-stage');
+      await expect(stage).toHaveAttribute('data-state','flying');
+      const y = await page.evaluate(() => scrollY);
+      await page.locator('#cb-canvas').tap({position:{x:100,y:120}});
+      expect(await page.evaluate(() => scrollY)).toBe(y);
+      await expect(stage).toHaveAttribute('data-state','ended',{timeout:5500});
+      await expect(page.locator('#cb-quiz')).toBeHidden();
+      expect(await page.evaluate(() => window.birdCalls)).toEqual({xp:[],missions:[]});
+      await page.getByRole('button',{name:/Voar de novo/}).tap();
+      await expect(stage).toHaveAttribute('data-state','flying');
+      await expect(page.locator('#cb-score')).toHaveText('0');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    } finally { await context.close(); }
+  });
+});
