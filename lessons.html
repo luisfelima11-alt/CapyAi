@@ -232,6 +232,7 @@
 <meta name="twitter:description" content="Aprenda inglês (e francês) conversando com a Yara: trilha diária, cursos completos, jogos e correção por IA. Comece de graça."/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
+<script src="assets/js/seasonal/trail-paws-2026.js"></script>
 </head>
 <body class="lg-home text-white min-h-screen">
 <div class="lg-fundo" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -592,6 +593,7 @@ function completeGuidedMini(id, day, language) {
   const lessonFinished = Store.completeMini(id, day, language);
   if (trackPulse && Store.isMiniDone(id, day, language)) {
     pendingEnglishMiniPulses.add(id + ':' + day);
+    window.CapyTrailPaws?.mark(id, day);
   }
   return lessonFinished;
 }

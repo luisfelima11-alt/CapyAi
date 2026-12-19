@@ -73,6 +73,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
 <script src="analytics.js?v=ga1" defer></script>
+<link rel="stylesheet" href="assets/css/seasonal/trail-paws-2026.css">
+<script src="assets/js/seasonal/trail-paws-2026.js"></script>
 </head>
 <body class="lg-home text-white min-h-screen">
 <div class="lg-fundo" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -2276,6 +2278,7 @@ function renderTrail() {
   });
 
   container.innerHTML = html;
+  window.CapyTrailPaws?.show(currentTrailLang, nextTarget, isMiniDone);
 }
 
 // ── Boss node ("Desafio da Yara") ──────────────────────────────────────────
