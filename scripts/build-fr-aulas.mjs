@@ -431,7 +431,7 @@ ${patternCardsHtml}
 <script src="tts-fr.js?v=fr2"></script>
 <script src="yara-widget.js?v=yw12"></script>
 <script src="vocab-focus.js?v=vf3"></script>
-<script src="listening-lab.js?v=som1"></script>
+<script src="listening-lab.js?v=som3"></script>
 <script src="self-study.js?v=ss4"></script>
 <script>
 Components.mount('top-nav-placeholder', Components.renderTopNav('classes'));
@@ -745,7 +745,7 @@ function buildPractice() {
       <div id="prac-feedback" class="hidden mt-4 p-3.5 rounded-xl text-sm font-bold"></div>
     </div>\`;
   const opts = document.getElementById('opts');
-  [...q.opts].sort(() => Math.random() - 0.5).forEach(o => {
+  ((a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;})([...q.opts]).forEach(o => {
     const btn = document.createElement('button');
     btn.className = 'w-full text-left border-2 border-slate-200 bg-white rounded-2xl px-4 py-3 text-sm font-semibold text-navy hover:border-blue-400 hover:bg-blue-50 transition-all';
     btn.textContent = o;

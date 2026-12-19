@@ -289,7 +289,7 @@ function showQuestion() {
   const l  = LESSONS[currentLesson];
   const q  = l.questions[quizIdx];
   const area = document.getElementById('lesson-area');
-  const opts = [...q.opts].sort(() => Math.random() - 0.5);
+  const opts = ((a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;})([...q.opts]);
   // A alternativa vai por índice, não como texto dentro do onclick: as
   // explicações têm aspas ("an") e cortavam o atributo, e o clique não fazia nada.
   currentOpts = opts;
