@@ -62,10 +62,13 @@ test.describe('celular', () => {
     await page.waitForURL(/\/ai_chat\.html$/);
   });
 
+  // Desde 16/dez/2026 os Jogos ficam no Explorar, numa folha escondida abaixo da
+  // tela. O teste tocava neles e só passava porque o CDN do Tailwind vinha vazio
+  // aqui; com o CSS pronto a folha fica fora da tela, como no site.
   test('página comum (Cursos): o menu continua navegando', async ({ page }) => {
     await abrir(page, 'classes.html');
-    await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Jogos/ }).tap();
-    await page.waitForURL(/\/5_Game_Pavilion_Forest_Edition\.html$/);
+    await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Explorar/ }).tap();
+    await page.waitForURL(/\/explorar\.html$/);
   });
 });
 

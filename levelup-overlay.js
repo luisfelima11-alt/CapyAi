@@ -24,7 +24,7 @@
                 <!-- Yara avatar with crown -->
                 <div class="relative z-10">
                     <div class="w-28 h-28 rounded-full overflow-hidden border-4 border-pink-500/80 shadow-2xl shadow-pink-500/40">
-                        <img src="yara-avatar.png?v=4" alt="Yara" style="width:100%;height:100%;object-fit:cover;"/>
+                        <img src="yara-avatar.png?v=5" alt="Yara" style="width:100%;height:100%;object-fit:cover;"/>
                     </div>
                     <!-- Crown -->
                     <div class="absolute -top-4 left-1/2 -translate-x-1/2 text-4xl select-none">👑</div>

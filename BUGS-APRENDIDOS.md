@@ -1,5 +1,154 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-19 — Cursos: "0 de 24 aulas concluídas" depois de fazer várias aulas
+
+**Sintoma:** o aluno fazia aulas de um curso (Agro, Business, Intermediário...) no tablet, abria o curso no
+celular ou no computador e via "0 de N aulas concluídas", com todas as aulas em "✨ Começar". Em Business,
+Travel, Holidays (às vezes), boa parte do Advanced e do Intermediário, o contador não subia nem no mesmo aparelho.
+
+**Causa raiz:** o hub (`classes_<curso>.html`) conta pela lista do aparelho (`capyAgroCompleted`,
+`capyBizCompleted`...), que nunca ia para o servidor: o `user_state` não tinha nenhuma chave de curso. E as
+páginas de aula de vários moldes nunca gravavam essa lista (só somavam XP por seção).
+
+**Correção:** o `store.js` guarda na conta `cursosConcluidos` ("agro:5", por união, também no
+`LISTAS_QUE_SO_CRESCEM` do servidor) e `cursoUltimaAula`. As duas listas se completam ao abrir qualquer página e
+depois do merge. Na página da aula, cada `addXP` confere se a página fechou a aula (a lista do curso, ou
+`sectionsDone >= TOTAL_SECTIONS`, ou a `ROTA` toda creditada). O hub ganha "Continuar de onde parou: aula N".
+
+**Como pegar isso de novo:** `tests/cursos-progresso.test.js` (tablet → conta → celular, Business por seções,
+Agro pelo Homework, retomada, e o servidor que não deixa a lista descer).
+
+**Por que aconteceu:** cada curso nasceu com a sua chave no `localStorage`, copiada de página em página, fora do
+`store.js`. Progresso que o aluno espera ver em outro aparelho mora no estado sincronizado, nunca numa chave solta.
+
+---
+
+## 2026-12-18 — Trilha (lições 20-50): 10 bugs de código achados na auditoria
+
+Todos com teste em `tests/trilha-codigo.spec.js` (falha antes, passa depois). Rodar um só:
+`PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npx playwright test tests/trilha-codigo.spec.js -g "<nome>"`.
+
+### Build (Dia 3): tocar "Verificar" de novo depois do acerto pulava frases e pagava XP outra vez
+
+**Sintoma:** 3 toques em "✓ Verificar" no 1,2 s depois do acerto: `buildSentIdx` ia de 0 para 3 e o XP subia +15 (lição 25).
+**Causa raiz:** `buildCheck()` agendava um `setTimeout(buildSentIdx++)` a cada acerto, sem trava (o mesmo do Phrase Path e do Word Scramble, 20/nov).
+**Correção:** `buildTravado` liga no acerto e desliga quando a próxima frase aparece; `buildCheck` também ignora um `idx` que não é a frase atual.
+**Como pegar (5 s):** `grep -n "buildTravado" lessons.html` (tem que ter a trava no `buildCheck`) e o teste "Build (Dia 3)".
+
+### Typing (Dia 2): acerto e erro só pela cor das letras
+
+**Sintoma:** nenhum texto dizia "certo" ou "a resposta é…" (regra "Confirmação de acerto e de erro"); o daltônico não sabia o que aconteceu.
+**Causa raiz:** `checkTyping()` só pintava `#type-feedback-chars` (hit/miss).
+**Correção:** `#type-feedback` (`role="status"`, `textContent`): "✅ Isso!" ou "💡 Quase — a resposta é <resposta inteira>".
+**Como pegar (5 s):** `grep -c "id = 'type-feedback'" lessons.html` → 1.
+
+### Typing EN → PT recusava "retorno" para "Retorno (opinião sobre o trabalho)"
+
+**Sintoma:** com as traduções esclarecidas pelo conteúdo ("Cronograma/horários", "Att. (fecho neutro)"), digitar só a palavra dava erro.
+**Causa raiz:** o modo EN → PT comparava com o `card.pt` inteiro (só o francês tirava parênteses, em `frenchTypingTarget`).
+**Correção:** no EN → PT (não francês) valem o texto inteiro, o texto sem `(…)` e cada alternativa separada por "/" ou ", ", cada uma com a tolerância de sempre. A resposta mostrada no erro é o `card.pt` inteiro. PT → EN não mudou.
+**Como pegar:** teste "Typing EN → PT".
+
+### Scramble (Dia 2): nunca revelava a palavra
+
+**Sintoma:** depois de 4 erros só aparecia "🔄 Tente novamente!"; o aluno ficava preso (o Build revela na 3ª).
+**Correção:** `scrambleTentativas['<lição>:<palavra>']`; na 3ª tentativa errada entra `#scramble-revela` "💡 A palavra é: X", que fica na tela enquanto ele monta (o `#scramble-feedback` some no próximo toque).
+**Como pegar (5 s):** `grep -c "scramble-revela" lessons.html` → 2 ou mais.
+
+### Speed (Dia 2) pagava ~360 XP, contra ~120 do Typing e do Scramble
+
+**Causa raiz:** 10 XP × combo de até 3× por acerto, e o Dia 2 sorteia o jogo por `id % 3`.
+**Correção:** 8 XP por acerto, sem multiplicar (o 🔥 da sequência continua na tela). Vale também fora da trilha.
+**Como pegar (5 s):** `grep -n "const xp = 10 \* speedMultiplier" lessons.html` tem que vir vazio.
+
+### Fim do dia pagava 13 XP, e a trilha prometia de 8 a 32 (e refazer pagava de novo)
+
+**Sintoma:** `learn.html` mostra "🏆 Earn N XP" com `N = Math.ceil(TRAIL.xp / 4)` (lição 36: 23). O `guidedLessonComplete` pagava `Math.ceil((currentLesson.xp || 50) / 4)` = 13, porque nenhum `data/lessons/<id>.json` tem `xp`. Refazer um dia pagava o XP do dia de novo.
+**Correção:** `scripts/build-trilha-xp.js` copia o `xp` do TRAIL (mais o turco e o catálogo es/it) para `data/trilha-xp.json`; o `lessons.html` lê esse arquivo (`XP_DA_TRILHA`). Só paga o dia que passou de "não feito" para "feito" nesta visita (`diasConcluidosAgora`, gravado em `completeGuidedMini`); no refazer, o resumo mostra "✓ XP deste dia já ganho".
+**Como pegar (5 s):** `node scripts/build-trilha-xp.js && git diff --stat data/trilha-xp.json` (vazio = em dia) e o teste "data/trilha-xp.json é a cópia exata". Mudou o `xp` do TRAIL? Regere e troque o `?v=txp…` do fetch.
+
+### Quiz de IA pedia A1 para toda lição até a 60
+
+**Causa raiz:** `nivelDaLicao()` devolvia `id > 60 ? 'B1' : 'A1'` no inglês base, inclusive no capítulo "Intermediate" (17-24).
+**Correção:** nível pelo capítulo: 1-5 A1, 6-16 A2, 17-24 B1, 25-39 A2, 40-100 B1, 101-112 B2. Cache `capyAIQuiz_v3` → `v4` (as perguntas guardadas hoje vieram no nível errado).
+**Como pegar (5 s):** teste "quiz de IA da trilha pede o nível do capítulo da lição".
+
+### Desafio da Yara: com a IA fora, o selo ficava "Turno 1 / 6"
+
+**Causa raiz:** o `catch` do `sendBossMessage` devolvia o turno (`bossTurns--`) e não redesenhava `#boss-turn-pill` e `#boss-prog-bar`.
+**Correção:** o `catch` reescreve os dois com o turno que vale.
+**Como pegar:** teste "Desafio da Yara".
+
+### Matching Pairs não comemorava o fim da partida
+
+**Causa raiz:** o `MAPA` do `game-celebra.js` apontava `showRoundEnd`, que não existe; a página termina em `finishGame()`. `__capyGameCelebra` = `{instalado:false}`.
+**Correção:** `matching_pairs_game: { fn: 'finishGame' }` (etiqueta `gc2`).
+**Como pegar (5 s):** no console do `matching_pairs_game.html`, `__capyGameCelebra.instalado` → `true`.
+
+### Hangman e Spelling Bee rolavam para o lado no iPhone
+
+**Sintoma:** iPhone 13 (390 px): Hangman com 413 px de largura (avatar do topo cortado), Spelling Bee com 393; a 320 px, 377 e 358.
+**Causa raiz:** a fileira Q…P do teclado (10 teclas de 38 px / mínimo 34 px + 9 espaços) é mais larga que a tela, e a fileira (item de um flex em coluna com `items-center`) não encolhia.
+**Correção:** `#keyboard > div { max-width: 100% }` e teclas que encolhem (`flex: 0 1 …; min-width: 0`; no Spelling Bee só até 480 px).
+**Como pegar:** teste "celular de 390px/320px › … não rola para o lado" (`scrollWidth === innerWidth`).
+
+---
+
+## 2026-12-18 — Login caído no celular, e o site seguia com cara de logado
+
+**Sintoma (produção):** o celular de um aluno tinha perdido o login (log da Vercel: todo `/api/auth/session`
+→ 401, sem cookie), mas o topo continuava com o avatar e a sequência. As Configurações diziam "Você está como
+visitante…", a jornada (`capy-ranks.js`) pedia "Confirme sua sessão e atualize a página" e a skin do
+Guarda-Roupa não salvava. Nada mandava entrar de novo.
+
+**Causa raiz:** o avatar e a sequência do topo vêm do `localStorage` (`capySession` e o Store). No 401, o
+`refreshSession()` só apagava o cache, em silêncio: a página já desenhada seguia igual, e as páginas seguintes,
+sem o cache, tratavam o aluno como visitante. Nenhum código distinguia "a sessão desta conta caiu" de
+"nunca entrou".
+
+**Correção:** o `auth-secure.js` compara o cache de antes com a resposta. Se havia uma conta (não visitante) e
+veio 401, ou veio um visitante que ninguém escolheu, ele marca `capySessaoExpirou` no `sessionStorage`
+(`Auth.sessaoExpirou`) e dispara `capy:sessao-expirou` uma vez por página. A marca some com sessão de verdade,
+login, cadastro, "Entrar como visitante" ou sair. O `components.js` mostra a faixa "Sua sessão expirou. Entre de
+novo para salvar seu progresso." com **Entrar** (`next` só da lista fechada do login), em todas as páginas
+menos o login. A jornada, as Configurações (lembretes) e o Guarda-Roupa (`Auth.saveAvatar`, erro
+`sessao_expirou`) dizem o mesmo.
+
+**Como pegar isso de novo:**
+```bash
+node --test tests/sessao-expirou.test.js
+PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npx playwright test tests/sessao-expirou.spec.js --trace off
+```
+
+**Regra:** quando o servidor diz que a sessão de uma conta acabou, o aluno precisa ler isso e ter um botão para
+entrar. Cache apagado em silêncio vira "visitante" nas páginas seguintes.
+
+---
+
+## 2026-12-18 — Botões cobertos no celular: menu do topo, Yara/quadro e Natal
+
+**Sintoma (produção, 500 px):** na aula, "← Classes" e "Next →" ficavam meio embaixo do menu do topo; na
+trilha, a rolagem até a primeira aula deixava a troca de idioma atrás do menu e o toque caía nele; a Yara e o
+quadro (📝) ficavam por cima de Trilha e Explorar; o pop-up de Natal abria por cima da trilha e de cada aula
+e depois o botão "🎄 Especial de Natal" ficava em cima do conteúdo.
+
+**Causa raiz:** o menu do topo é fixo (~63 px) e o topo das aulas tem `py-12` (48 px). O `yara-widget.js`
+media a barra de baixo exigindo que ela encostasse na borda; a cápsula do Liquid Glass flutua 12 px acima,
+então a medida dava 0. O `natal-popup.js` abria o modal em toda página de aluno.
+
+**Correção:** `Components.afastarDoMenu()` dá ao primeiro bloco do `<main>` o padding que falta para nada
+tocável começar embaixo do menu, e `scroll-padding-top` desconta o menu. A trilha para a rolagem antes de
+esconder a troca de idioma. A Yara mede a cápsula (folga de até 48 px) e o fim da página ganha espaço para
+o último botão subir acima dela. O #179 já tirou o pop-up de Natal das telas de estudo; aqui o botão do
+Início e o aviso de Cursos passam a medir a cápsula e ficam acima dela.
+
+**Como pegar isso de novo:** `npx playwright test tests/celular.spec.js` (5 testes "botões cobertos").
+
+**Regra:** elemento fixo novo mede o que existe (menu do topo, cápsula de baixo) em vez de chutar `bottom`;
+pop-up de campanha não abre em página de estudo.
+
+---
+
 ## 2026-12-18 — Guarda-Roupa: a skin "não salva e não troca"
 
 **Sintoma (produção):** o Luis, no iPhone, escolhia uma skin no Guarda-Roupa (`shop.html`, aberto pelo
@@ -2153,3 +2302,28 @@ node -e "console.log(require('./vercel.json').builds.map(b=>b.src).join('\n'))"
 - **Causa:** o formulário continuava no estado inicial mesmo após outra aba do mesmo navegador validar a sessão.
 - **Correção:** ao voltar a uma aba aguardando código, consultar o estado no servidor. Apenas com aal2 e o mesmo fator verificado, recarregar o Admin para refazer todas as verificações normais. Não há confiança local, exceção para novos acessos nem mudança na duração das sessões.
 - **Denuncia:** `node --test tests/admin-retorno-mfa.test.js` com Chromium disponível (duas abas, API fictícia).
+
+## 2026-12-19 — "Reiniciar Todo o Progresso" em progress.html pulava a verificação dos pais
+
+- **Sintoma:** em Progresso, uma criança apagava XP, medalhas e sequência (no aparelho e no servidor) com um único OK. Em Ajustes o mesmo reset pede a conta dos pais.
+- **Causa raiz:** o reset foi copiado para progress.html sem o `openParentGate`, que só existe em settings.html.
+- **Correção:** o botão de progress.html leva para `settings.html#reset`; a função duplicada saiu.
+- **Denuncia:** `node --test tests/perfil-varredura.test.js`.
+
+---
+
+## 2026-12-19 — Plano de hoje e Plano de Estudos tratavam o aluno logado como visitante
+
+- **Sintoma:** num aparelho novo (link de acesso, navegador do WhatsApp), o "Seu plano de hoje" mostrava a Yara como "usa 1 crédito" e sem as palavras do Smart Notebook; o "Seu Plano de Estudos" dizia "Faça login" e gerava o plano como `guest`. Recarregar resolvia.
+- **Causa raiz:** a mesma do learn.html (08/dez): `plano-hoje.js` e `study_plan.html` liam só o cache `capySession`, antes do `Auth.ready()` gravar a sessão que veio do servidor.
+- **Correção:** `await Auth.ready()` antes de ler o cache.
+- **Denuncia:** `node --test tests/plano-hoje.test.js` ("aluno logado com cache vazio…").
+
+---
+
+## 2026-12-19 — Number Quest congelava a aba; Entrega de Presentes jogava escondida depois do Sair
+
+- **Sintoma:** em ~10% das aberturas o Number Quest (que também entra na trilha) parava de responder. No Capy Noel, tocar "✕ Sair" logo depois de uma resposta abria sozinho o resultado e pagava XP.
+- **Causa raiz:** no modo Count, para n = 1 as alternativas `Math.max(1, n + rand(-2..2))` só davam {1,2,3}, e o `while (opts.size < 4)` nunca terminava. Nos dois jogos, o `setTimeout` da próxima pergunta/rodada não era cancelado ao trocar de modo ou sair.
+- **Correção:** intervalo -3..+3 (sempre 4 valores); `pendingTimer` guardado e cancelado em `setMode`, no Sair e no `startGame`.
+- **Denuncia:** `node --test tests/jogos-timers.test.js`.

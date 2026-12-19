@@ -7,9 +7,7 @@
 <meta http-equiv="Expires" content="0"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
 <title>Quadro Branco ao Vivo | Capy English</title>
-<script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
-<script>tailwind.config={theme:{extend:{colors:{navy:'#001f3f'},fontFamily:{sans:['Plus Jakarta Sans','sans-serif']}}}}</script>
 <style>
 *{font-family:'Plus Jakarta Sans',sans-serif}
 html,body{height:100%;overscroll-behavior:none}
@@ -50,6 +48,8 @@ html,body{height:100%;overscroll-behavior:none}
 <meta name="twitter:description" content="Aprenda inglês (e francês) conversando com a Yara: trilha diária, cursos completos, jogos e correção por IA. Comece de graça."/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
+<!-- tailwind-config: {"config":{"theme":{"extend":{"colors":{"navy":"#001f3f"},"fontFamily":{"sans":["Plus Jakarta Sans","sans-serif"]}}}},"plugins":[]} -->
+<link rel="stylesheet" href="/assets/css/tw/site.css?v=758053b833" data-tw/>
 </head>
 <body class="bg-slate-50 h-screen w-screen overflow-hidden flex flex-col select-none">
 
@@ -383,7 +383,7 @@ html,body{height:100%;overscroll-behavior:none}
 <div id="yw-fab-wrap" class="fixed right-4 bottom-20 z-40 flex items-center gap-2">
   <button id="yw-fab" type="button" class="group relative flex items-center gap-2.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-navy text-white pl-2 pr-4 py-2 rounded-full shadow-2xl border-2 border-white/90 hover:scale-105 active:scale-95 transition-all" aria-label="Abrir Chat IA da Yara na Lousa" title="Pedir frases ou textos para a Yara IA colar na lousa">
     <div class="relative w-11 h-11 rounded-full overflow-hidden border-2 border-emerald-300 bg-emerald-900 flex-shrink-0 shadow-md">
-      <img src="yara-avatar.png?v=4" alt="Yara IA" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+      <img src="yara-avatar.png?v=5" alt="Yara IA" class="w-full h-full object-cover" onerror="this.style.display='none'" />
       <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white"></span>
     </div>
     <div class="text-left leading-tight">
@@ -397,7 +397,7 @@ html,body{height:100%;overscroll-behavior:none}
   <!-- Header -->
   <div class="bg-gradient-to-r from-navy via-emerald-900 to-teal-800 text-white px-4 py-3 flex items-center justify-between flex-shrink-0">
     <div class="flex items-center gap-2.5 min-w-0">
-      <img src="yara-avatar.png?v=4" alt="Yara" class="w-10 h-10 rounded-full border-2 border-emerald-300 object-cover bg-emerald-950 flex-shrink-0" onerror="this.style.display='none'" />
+      <img src="yara-avatar.png?v=5" alt="Yara" class="w-10 h-10 rounded-full border-2 border-emerald-300 object-cover bg-emerald-950 flex-shrink-0" onerror="this.style.display='none'" />
       <div class="min-w-0">
         <div class="font-black text-sm truncate flex items-center gap-1.5">Yara IA · Gerador de Lousa <span class="text-[10px] bg-emerald-500/30 border border-emerald-300/40 px-1.5 py-0.5 rounded-full font-extrabold">Ao Vivo</span></div>
         <div class="text-[11px] text-emerald-200 truncate">Peça frases, vocabulário ou exercícios p/ colar no quadro</div>
@@ -2656,7 +2656,7 @@ async function carregarEExibirLicao(id) {
   if (loaded) loaded.classList.add('hidden');
 
   try {
-    const r = await fetch('data/lessons/' + id + '.json?v=quiz3');
+    const r = await fetch('data/lessons/' + id + '.json?v=quiz4');
     if (!r.ok) throw new Error('not_found');
     const data = await r.json();
     currentLibLessonData = data;

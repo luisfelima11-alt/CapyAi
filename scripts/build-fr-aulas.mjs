@@ -285,10 +285,16 @@ ${patternCardsHtml}
       <h2 class="text-2xl font-black text-navy mb-1">${escHtml(l.dialogueTitle)}</h2>
       <p class="text-slate-500 text-sm">${escHtml(l.dialogueSub)}</p>
     </div>
-    <button id="btn-play-dialogue" onclick="playFullDialogue()" class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black text-sm px-5 py-2.5 rounded-2xl shadow hover:scale-105 active:scale-95 transition-all">
-      🔊 Ouvir diálogo completo
-    </button>
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="btn-play-dialogue" onclick="playFullDialogue()" class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black text-sm px-5 py-2.5 rounded-2xl shadow hover:scale-105 active:scale-95 transition-all">
+        🔊 Ouvir diálogo completo
+      </button>
+      <button type="button" id="dlg-pt" onclick="dlgTrocarTraducao()" aria-pressed="false" class="border-2 border-slate-200 bg-white text-slate-600 font-black text-xs px-4 py-2.5 rounded-2xl hover:border-blue-300 hover:text-blue-600 transition-colors">
+        🇧🇷 Mostrar tradução
+      </button>
+    </div>
   </div>
+  <p class="text-slate-500 text-xs mb-3">Leia primeiro só em francês. Se travar numa fala, toque em "ver tradução" embaixo dela.</p>
   <div class="space-y-3 mb-6" id="dialogue-lines"></div>
   <button onclick="markSectionBtn(this,'dialogue')" class="mt-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black px-6 py-3 rounded-2xl transition-all hover:scale-105 active:scale-95">
     ✓ Li e ouvi o diálogo! (+20 XP)
@@ -423,15 +429,15 @@ ${patternCardsHtml}
 <div id="mobile-nav-placeholder"></div>
 
 <script src="capy-skins.js?v=skins2"></script>
-<script src="auth-secure.js?v=cad1"></script>
-<script src="store.js?v=st8"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+<script src="store.js?v=st9"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="components.js?v=mic1"></script>
+<script src="components.js?v=j1912"></script>
 <script>window.YARA_WIDGET={lang:'fr',lessonTitle:${JSON.stringify(l.title)},lessonNum:${l.num}};</script>
 <script src="tts-fr.js?v=fr2"></script>
-<script src="yara-widget.js?v=yw12"></script>
+<script src="yara-widget.js?v=yw13"></script>
 <script src="vocab-focus.js?v=vf3"></script>
-<script src="listening-lab.js?v=som1"></script>
+<script src="listening-lab.js?v=som3"></script>
 <script src="self-study.js?v=ss4"></script>
 <script>
 Components.mount('top-nav-placeholder', Components.renderTopNav('classes'));
@@ -689,12 +695,49 @@ function buildDialogue() {
           <button type="button" onclick="speak(DIALOGUE_LINES[\${i}].text)" class="w-7 h-7 rounded-full \${isYara ? 'bg-blue-100 hover:bg-blue-200 text-blue-700' : 'bg-white/15 hover:bg-white/25 text-white'} text-xs flex items-center justify-center flex-shrink-0 transition-all" title="Ouvir fala">🔊</button>
         </div>
         <p class="font-bold">\${l.text}</p>
-        <span class="block text-xs mt-1 \${isYara ? 'text-slate-500' : 'text-blue-200/80'}">🇧🇷 \${l.pt}</span>
+        <div id="dlg-pt-\${i}" class="dlg-pt hidden text-xs mt-1 \${isYara ? 'text-slate-500' : 'text-blue-200/80'}">🇧🇷 \${l.pt}</div>
+        <button type="button" id="dlg-pt-btn-\${i}" onclick="dlgTrocarLinha(\${i})" aria-expanded="false" aria-controls="dlg-pt-\${i}" class="dlg-pt-btn mt-1.5 text-[11px] font-black px-3 py-1.5 rounded-full transition-colors \${isYara ? 'bg-blue-100 hover:bg-blue-200 text-blue-700' : 'bg-white/15 hover:bg-white/25 text-white'}">🇧🇷 ver tradução</button>
       </div>\`;
     c.appendChild(div);
   });
 }
 buildDialogue();
+
+// A tradução nasce escondida (pedido do Luis, 19/dez/2026): o aluno lê primeiro
+// só em francês. "ver tradução" abre uma fala; "Mostrar tradução" abre todas.
+// A tradução fica num <div> e o botão é <button>: o listening-lab e o
+// self-study leem só o <p> da fala, então o português não vira ditado.
+function dlgMostrarLinha(i, mostrar) {
+  const pt = document.getElementById('dlg-pt-' + i);
+  const b = document.getElementById('dlg-pt-btn-' + i);
+  if (pt) pt.classList.toggle('hidden', !mostrar);
+  if (b) {
+    b.textContent = mostrar ? '🇧🇷 esconder tradução' : '🇧🇷 ver tradução';
+    b.setAttribute('aria-expanded', mostrar ? 'true' : 'false');
+  }
+}
+function dlgAtualizarBotaoGeral() {
+  const todas = DIALOGUE_LINES.every((_, i) => {
+    const pt = document.getElementById('dlg-pt-' + i);
+    return pt && !pt.classList.contains('hidden');
+  });
+  const b = document.getElementById('dlg-pt');
+  if (b) {
+    b.textContent = todas ? '🇧🇷 Esconder tradução' : '🇧🇷 Mostrar tradução';
+    b.setAttribute('aria-pressed', todas ? 'true' : 'false');
+  }
+  return todas;
+}
+function dlgTrocarLinha(i) {
+  const pt = document.getElementById('dlg-pt-' + i);
+  dlgMostrarLinha(i, !!(pt && pt.classList.contains('hidden')));
+  dlgAtualizarBotaoGeral();
+}
+function dlgTrocarTraducao() {
+  const mostrar = !dlgAtualizarBotaoGeral();
+  DIALOGUE_LINES.forEach((_, i) => dlgMostrarLinha(i, mostrar));
+  dlgAtualizarBotaoGeral();
+}
 
 function playFullDialogue() {
   const btn = document.getElementById('btn-play-dialogue');
