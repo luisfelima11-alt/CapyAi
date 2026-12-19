@@ -2280,6 +2280,15 @@ node -e "console.log(require('./vercel.json').builds.map(b=>b.src).join('\n'))"
 - **Correção:** ao voltar a uma aba aguardando código, consultar o estado no servidor. Apenas com aal2 e o mesmo fator verificado, recarregar o Admin para refazer todas as verificações normais. Não há confiança local, exceção para novos acessos nem mudança na duração das sessões.
 - **Denuncia:** `node --test tests/admin-retorno-mfa.test.js` com Chromium disponível (duas abas, API fictícia).
 
+## 2026-12-19 — "Reiniciar Todo o Progresso" em progress.html pulava a verificação dos pais
+
+- **Sintoma:** em Progresso, uma criança apagava XP, medalhas e sequência (no aparelho e no servidor) com um único OK. Em Ajustes o mesmo reset pede a conta dos pais.
+- **Causa raiz:** o reset foi copiado para progress.html sem o `openParentGate`, que só existe em settings.html.
+- **Correção:** o botão de progress.html leva para `settings.html#reset`; a função duplicada saiu.
+- **Denuncia:** `node --test tests/perfil-varredura.test.js`.
+
+---
+
 ## 2026-12-19 — Plano de hoje e Plano de Estudos tratavam o aluno logado como visitante
 
 - **Sintoma:** num aparelho novo (link de acesso, navegador do WhatsApp), o "Seu plano de hoje" mostrava a Yara como "usa 1 crédito" e sem as palavras do Smart Notebook; o "Seu Plano de Estudos" dizia "Faça login" e gerava o plano como `guest`. Recarregar resolvia.
