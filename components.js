@@ -566,9 +566,13 @@ const Components = {
             document.querySelectorAll('.sticky.top-0').forEach(el => {
                 if (!nav.contains(el)) el.style.top = h + 'px';
             });
-            // Rolar até um elemento (scrollIntoView, âncoras) desconta o menu.
-            document.documentElement.style.scrollPaddingTop = h + 'px';
-            this.afastarDoMenu(h);
+            // Só no celular (onde o menu cobria os botões): rolar até um
+            // elemento desconta o menu, e nada tocável começa embaixo dele.
+            // No computador fica como antes (os testes de desktop do Playwright
+            // travavam com o scroll-padding).
+            const celular = window.innerWidth < 768;
+            document.documentElement.style.scrollPaddingTop = celular ? h + 'px' : '';
+            this.afastarDoMenu(celular ? h : 0);
         };
         aplicar();
         if (this._stickiesPosicionados) return;
@@ -590,6 +594,7 @@ const Components = {
         if (pos === 'fixed' || pos === 'sticky') return;
         if (bloco.dataset.capyPadOrig === undefined) bloco.dataset.capyPadOrig = bloco.style.paddingTop || '';
         bloco.style.paddingTop = bloco.dataset.capyPadOrig;
+        if (!h) return;
         let topo = Infinity;
         bloco.querySelectorAll('a[href], button').forEach((el, i) => {
             if (i > 12) return;
