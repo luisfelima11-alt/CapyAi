@@ -7,20 +7,9 @@
   <meta http-equiv="Expires" content="0"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Lessons — Capy Yara English</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"/>
   <link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg/>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: { navy: '#001f3f', 'pink-brand': '#ec4899', 'green-brand': '#10b981' },
-          fontFamily: { sans: ['Plus Jakarta Sans','sans-serif'], headline: ['Plus Jakarta Sans','sans-serif'] }
-        }
-      }
-    };
-  </script>
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .flip-card { perspective: 900px; }
@@ -232,6 +221,8 @@
 <meta name="twitter:description" content="Aprenda inglês (e francês) conversando com a Yara: trilha diária, cursos completos, jogos e correção por IA. Comece de graça."/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
+<!-- tailwind-config: {"config":{"theme":{"extend":{"colors":{"navy":"#001f3f","pink-brand":"#ec4899","green-brand":"#10b981"},"fontFamily":{"sans":["Plus Jakarta Sans","sans-serif"],"headline":["Plus Jakarta Sans","sans-serif"]}}}},"plugins":[]} -->
+<link rel="stylesheet" href="/assets/css/tw/site-2ef0e088.css?v=9945aa33e8" data-tw/>
 </head>
 <body class="lg-home text-white min-h-screen">
 <div class="lg-fundo" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -244,7 +235,7 @@
   <aside id="lesson-sidebar" class="hidden md:flex flex-col w-72 fixed top-20 bottom-0 left-0 overflow-y-auto z-30">
     <div class="p-5 border-b border-white/10">
       <div class="flex items-center gap-3 mb-3">
-        <img src="yara-avatar.png?v=4" alt="Yara Teacher" width="56" height="56"
+        <img src="yara-avatar.png?v=5" alt="Yara Teacher" width="56" height="56"
              class="w-14 h-14 rounded-2xl object-cover shadow-lg border-2 border-pink-400/60 flex-shrink-0"/>
         <div class="min-w-0">
           <h1 class="font-headline text-base font-black text-white leading-tight">📖 Biblioteca de lições</h1>
@@ -356,7 +347,7 @@
       <div class="exa w-full max-w-md p-7 sm:p-8 flex flex-col items-center">
         <img src="assets/img/elements/crown-3d.png?v=y1" alt="" aria-hidden="true" class="w-12 h-12 object-contain -mb-2 relative z-10 drop-shadow-xl" onerror="this.style.display='none'"/>
         <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-pink-400/75 shadow-2xl mb-3">
-          <img src="yara-avatar.png?v=4" alt="Yara comemorando" class="w-full h-full object-cover"/>
+          <img src="yara-avatar.png?v=5" alt="Yara comemorando" class="w-full h-full object-cover"/>
         </div>
         <h2 class="text-2xl sm:text-3xl font-black text-white mb-1">Lesson Complete!</h2>
         <p id="gco-lesson-label" class="text-slate-300 text-sm mb-3"></p>
@@ -385,7 +376,7 @@
         <!-- Header -->
         <div class="px-5 py-4 flex items-center gap-3 border-b border-white/10" style="background:linear-gradient(135deg,rgba(236,72,153,.28),rgba(139,92,246,.24))">
           <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-pink-300/75 shadow-lg flex-shrink-0">
-            <img src="yara-avatar.png?v=4" alt="Yara" class="w-full h-full object-cover"/>
+            <img src="yara-avatar.png?v=5" alt="Yara" class="w-full h-full object-cover"/>
           </div>
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
@@ -471,13 +462,13 @@
 </div>
 
 <script src="capy-skins.js?v=skins2"></script>
-<script src="auth-secure.js?v=cad1"></script>
+<script src="auth-secure.js?v=sexp1"></script>
 <script src="memory.js?v=mem2"></script>
-<script src="store.js?v=st8"></script>
+<script src="store.js?v=st9"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="components.js?v=mic1"></script>
+<script src="components.js?v=j1912"></script>
 <script src="celebration.js?v=cel3"></script>
-<script src="yara-widget.js?v=yw12"></script>
+<script src="yara-widget.js?v=yw13"></script>
 <script>
 // ══════════════════════════════════════════════════════════════════════════════
 // LESSON DATA — All 24 Jadson lessons + custom lessons merged at boot
@@ -491,6 +482,12 @@ let CUR_TTS_LANG = 'en-US';
 // `node scripts/build-lesson-data.js` depois de mexer em qualquer fonte.
 let LESSON_INDEX = [];               // {id, title, emoji, lang} de todas as lições
 const LICOES_CARREGADAS = new Map(); // cache das lições já baixadas nesta sessão
+
+// XP de cada lição da trilha, { id: xp }, copiado do TRAIL do learn.html por
+// scripts/build-trilha-xp.js. Chega bem antes do fim do primeiro dia.
+const XP_DA_TRILHA = {};
+fetch('data/trilha-xp.json?v=txp1').then(r => r.ok ? r.json() : {})
+  .then(m => Object.assign(XP_DA_TRILHA, m)).catch(() => {});
 
 async function carregarIndice() {
   if (LESSON_INDEX.length) return LESSON_INDEX;
@@ -506,7 +503,7 @@ async function garantirLicao(id) {
   const custom = (window.Store && Store.state && Store.state.customLessons || []).find(l => l.id === id);
   if (custom) { LICOES_CARREGADAS.set(id, custom); return custom; }
   try {
-    const r = await fetch('data/lessons/' + id + '.json?v=quiz3');
+    const r = await fetch('data/lessons/' + id + '.json?v=quiz4');
     if (!r.ok) return null;
     const licao = await r.json();
     LICOES_CARREGADAS.set(id, licao);
@@ -586,13 +583,19 @@ function saveLessonProgress(id, data) {
 // revisit of an already completed mini-day must not replay the reward pulse.
 const pendingEnglishMiniPulses = new Set();
 
+// Dias que passaram de "não feito" para "feito" nesta visita: só eles pagam o
+// XP do dia (refazer um dia já feito pagava de novo).
+const diasConcluidosAgora = new Set();
+
 function completeGuidedMini(id, day, language) {
+  const jaFeito = Store.isMiniDone(id, day, language);
   const trackPulse = language === 'en' && day >= 1 && day <= 4
     && !Store.isMiniDone(id, day, language) && !Store.isTrailLessonDone(id, language);
   const lessonFinished = Store.completeMini(id, day, language);
   if (trackPulse && Store.isMiniDone(id, day, language)) {
     pendingEnglishMiniPulses.add(id + ':' + day);
   }
+  if (!jaFeito && Store.isMiniDone(id, day, language)) diasConcluidosAgora.add(id + ':' + day);
   return lessonFinished;
 }
 
@@ -969,7 +972,7 @@ async function initBossMode(chapterId, lessonIdsParam) {
         <div class="relative shrink-0">
           <img src="assets/img/elements/crown-3d.png?v=y1" alt="" aria-hidden="true" class="w-7 h-7 object-contain absolute -top-3 left-1/2 -translate-x-1/2 drop-shadow-lg" onerror="this.style.display='none'"/>
           <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-amber-300/80 shadow-lg">
-            <img src="yara-avatar.png?v=4" alt="Yara" class="w-full h-full object-cover"/>
+            <img src="yara-avatar.png?v=5" alt="Yara" class="w-full h-full object-cover"/>
           </div>
         </div>
         <div class="flex-1 min-w-0">
@@ -1114,6 +1117,9 @@ async function sendBossMessage() {
     // A fala não contou: o aluno manda de novo.
     bossTurns--;
     bossHistory.pop();
+    // O selo e a barra voltam junto com o turno (antes ficavam no turno que não contou).
+    if (turnPill) turnPill.textContent = `Turno ${Math.min(bossTurns, BOSS_TOTAL_TURNS)} / ${BOSS_TOTAL_TURNS}`;
+    if (progBar) progBar.style.width = `${Math.min(100, Math.round((bossTurns / BOSS_TOTAL_TURNS) * 100))}%`;
     appendBossMsg('yara', 'Oops, I lost my train of thought! Try again? 🐾');
     input.disabled = false;
     input.focus();
@@ -1246,7 +1252,15 @@ function nivelDaLicao(lesson) {
   if (id >= 401) return 'B1';   // intermediate
   if (id >= 301) return 'A2';   // turco
   if (id >= 201) return 'A1';   // frances
-  return id > 60 ? 'B1' : 'A1'; // ingles base
+  // Inglês base: o nível segue o capítulo da trilha (CHAPTERS do learn.html).
+  // Até dez/2026 era A1 até a lição 60, e o capítulo "Intermediate" (17-24) e
+  // os de present perfect / used to (40+) pediam quiz de iniciante.
+  if (id <= 5)  return 'A1';     // cap. 1 Beginner
+  if (id <= 16) return 'A2';     // cap. 2 Elementary e 3 Pre-Intermediate
+  if (id <= 24) return 'B1';     // cap. 4 Intermediate
+  if (id <= 39) return 'A2';     // cap. 7-9 Everyday Life, Out & About, Health & Life
+  if (id <= 100) return 'B1';    // cap. 10-21 The Wider World … Mastery
+  return 'B2';                   // 101-112: Academic, Boardroom, Exam-Ready, Nuance…
 }
 // Pergunta da IA só entra se dá para responder lendo só ela: a resposta está
 // entre as opções, 3 ou 4 opções diferentes e a pergunta tem lacuna (___) ou o
@@ -1270,7 +1284,7 @@ async function loadAIQuiz(lesson) {
   // Lição com quiz revisado à mão (quizRevisado no JSON) não usa a IA na trilha.
   if (lesson && lesson.quizRevisado) { aiQuizQuestions = []; return; }
   const today = capyHojeBR();
-  const cacheKey = 'capyAIQuiz_v3_' + lesson.id + '_' + today;
+  const cacheKey = 'capyAIQuiz_v4_' + lesson.id + '_' + today;
   const cached = localStorage.getItem(cacheKey);
   if (cached) {
     try { aiQuizQuestions = filtrarQuizDaIA(JSON.parse(cached)); return; } catch(e) {}
@@ -1365,7 +1379,7 @@ function appendChatMsg(who, text) {
   const div = document.createElement('div');
   if (who === 'yara') {
     div.className = 'flex gap-2.5 items-start';
-    div.innerHTML = `<img src="yara-avatar.png?v=4" alt="Yara" class="w-8 h-8 rounded-full object-cover border border-pink-300/60 mt-0.5 flex-shrink-0"/>
+    div.innerHTML = `<img src="yara-avatar.png?v=5" alt="Yara" class="w-8 h-8 rounded-full object-cover border border-pink-300/60 mt-0.5 flex-shrink-0"/>
       <div class="exa-chat-yara"></div>`;
   } else {
     div.className = 'flex gap-2 items-start justify-end';
@@ -1449,7 +1463,7 @@ async function sendChat() {
   const typing = document.createElement('div');
   typing.id = 'typing-indicator';
   typing.className = 'flex gap-2.5 items-start';
-  typing.innerHTML = `<img src="yara-avatar.png?v=4" alt="Yara" class="w-8 h-8 rounded-full object-cover border border-pink-300/60 mt-0.5 flex-shrink-0"/><div class="exa-chat-yara flex items-center py-3"><i class="exa-dot"></i><i class="exa-dot"></i><i class="exa-dot"></i></div>`;
+  typing.innerHTML = `<img src="yara-avatar.png?v=5" alt="Yara" class="w-8 h-8 rounded-full object-cover border border-pink-300/60 mt-0.5 flex-shrink-0"/><div class="exa-chat-yara flex items-center py-3"><i class="exa-dot"></i><i class="exa-dot"></i><i class="exa-dot"></i></div>`;
   el.appendChild(typing);
   el.scrollTop = el.scrollHeight;
   try {
@@ -1930,12 +1944,19 @@ function guidedLessonComplete() {
   const isLastMini = miniNum === 4;
   let lessonFinished = isFullMode || (!window.Store && isLastMini);
 
-  // Calculate XP for this session
-  const fullXP    = currentLesson.xp || 50;
+  // Calculate XP for this session. O XP vem do TRAIL do learn.html (data/trilha-xp.json),
+  // a mesma conta do "🏆 Earn N XP" da trilha. Os JSON das lições não têm xp: pagava 13 sempre.
+  const fullXP    = XP_DA_TRILHA[currentLesson.id] || currentLesson.xp || 50;
   const xpReward  = isFullMode ? fullXP : Math.ceil(fullXP / 4);
+  // Só a 1ª conclusão do dia paga (o último passo já marca o dia em markToolDone).
+  const chaveDia  = currentLesson.id + ':' + miniNum;
+  const pagaODia  = isFullMode || !window.Store || diasConcluidosAgora.has(chaveDia)
+    || !Store.isMiniDone(currentLesson.id, miniNum, _lessonLanguage());
+  diasConcluidosAgora.delete(chaveDia);
+  const xpPago    = pagaODia ? xpReward : 0;
 
   if (window.Store) {
-    Store.addXP(xpReward);
+    if (xpPago) Store.addXP(xpPago);
     if (isFullMode) {
       Store.completeFullTrailLesson(currentLesson.id, _lessonLanguage());
       if (_lessonLanguage() === 'en') Store.completeLesson('j' + currentLesson.id);
@@ -1961,7 +1982,7 @@ function guidedLessonComplete() {
   document.getElementById('gco-lesson-label').textContent =
     currentLesson.emoji + ' ' + currentLesson.title +
     (miniNum > 0 ? ` — Day ${miniNum}` : '');
-  document.getElementById('gco-xp').textContent = '+' + xpReward + ' XP';
+  document.getElementById('gco-xp').textContent = xpPago ? '+' + xpPago + ' XP' : '✓ XP deste dia já ganho';
 
   // Update overlay heading
   const overlayHeading = document.querySelector('#guided-complete-overlay h2');
@@ -2020,7 +2041,7 @@ function guidedLessonComplete() {
       tipo: 'licao',
       titulo: completionTitle.replace(/^[^\p{L}]+/u, ''),
       subtitulo: currentLesson.emoji + ' ' + currentLesson.title,
-      xp: xpReward,
+      xp: xpPago,
     });
     _mostraResumo();
     if (showRewardPulse) Promise.resolve(celebration).then(pulseReward, pulseReward);
@@ -2628,7 +2649,11 @@ function buildClear() {
   if (fb) { fb.className = 'hidden'; fb.textContent=''; }
 }
 let buildTentativas = {};
+let buildTravado = false;   // acerto mostrado, esperando a próxima frase
 function buildCheck(sent, idx) {
+  // Depois do acerto, novos toques em "Verificar" (1,2 s até a próxima frase)
+  // pulavam frases e pagavam o XP de novo.
+  if (buildTravado || idx !== buildSentIdx) return;
   const built = buildBuilt.map(x=>x.w).join(' ');
   const fb = document.getElementById('build-feedback');
   const card = document.getElementById('build-card');
@@ -2640,7 +2665,8 @@ function buildCheck(sent, idx) {
     speakWord(sent, CUR_TTS_LANG);
     if (window.Store) Store.addXP(5);
     exConfete(card, 22);
-    setTimeout(() => { buildSentIdx++; renderBuild(); }, 1200);
+    buildTravado = true;
+    setTimeout(() => { buildSentIdx++; buildTravado = false; renderBuild(); }, 1200);
   } else {
     buildStreak = 0;
     if (window.CapySound) CapySound.wrong();
@@ -3392,6 +3418,15 @@ function checkTyping() {
     const target = frenchTypingTarget(correct, compareTyped);
     correct = target.normalized;
     frenchDisplay = target.label;
+  } else if (isEnToPt) {
+    // "Retorno (opinião sobre o trabalho)", "Cronograma/horários": a explicação
+    // entre parênteses não é resposta, e cada alternativa vale sozinha.
+    const semParenteses = correct.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    const opcoes = [correct, semParenteses, ...semParenteses.split(/\s*\/\s*|,\s+/)]
+      .map(o => o.trim()).filter(Boolean);
+    const tolerancia = o => o.length <= 5 ? 1 : o.length <= 12 ? 2 : 3;
+    correct = (typed && opcoes.find(o => levenshtein(typed, o) <= tolerancia(o)))
+      || opcoes.reduce((a, b) => levenshtein(typed, b) < levenshtein(typed, a) ? b : a);
   }
   // Mantém a tolerância de digitação já usada pelo exercício.
   const maxErr = correct.length <= 5 ? 1 : correct.length <= 12 ? 2 : 3;
@@ -3411,6 +3446,14 @@ function checkTyping() {
       return span;
     }));
   }
+  // A cor das letras sozinha não diz o que aconteceu (daltônico não vê
+  // verde/vermelho): o texto confirma o acerto e, no erro, mostra a resposta.
+  const typeFb = document.getElementById('type-feedback') || document.createElement('p');
+  typeFb.id = 'type-feedback';
+  typeFb.setAttribute('role', 'status');
+  typeFb.className = 'exa-fb ' + (ok ? 'certo' : 'quase') + ' text-center mb-3';
+  typeFb.textContent = ok ? '✅ Isso!' : '💡 Quase — a resposta é ' + (isEnToPt ? card.pt : card.en);
+  if (!typeFb.isConnected && charDiv) charDiv.after(typeFb);
   if (ok) {
     typeScore++;
     if (window.CapySound) CapySound.correct();
@@ -3553,8 +3596,11 @@ function answerSpeed(btn, isCorrect, en, pt) {
     btn.classList.add('correct');
     speedScore++;
     speedStreak++;
-    speedMultiplier = speedStreak >= 5 ? 3 : speedStreak >= 3 ? 2 : 1;
-    const xp = 10 * speedMultiplier;
+    // O Dia 2 sorteia Speed, Typing ou Scramble, e os três pagam 8 XP por acerto.
+    // Com o combo (até 3× de 10 XP) o Speed dava ~360 XP contra ~120 dos outros.
+    // O 🔥 da sequência continua na tela; o XP não multiplica mais.
+    speedMultiplier = 1;
+    const xp = 8;
     addXPToProgress(currentLesson.id, xp);
     removeWeakWord(currentLesson.id, en);
     if (fb) { fb.className = 'exa-fb certo'; fb.textContent = `⚡ Mandou bem! +${xp} XP${speedMultiplier > 1 ? ` (${speedMultiplier}× combo!)` : ''}`; }
@@ -3736,6 +3782,7 @@ function scrambleHintFn() {
     }
   }
 }
+let scrambleTentativas = {};   // erros por palavra ('<lição>:<palavra>')
 function scrambleCheckNow() {
   if (scrambleAnswered) return;
   const words = getScrambleWords();
@@ -3755,6 +3802,7 @@ function scrambleCheckNow() {
       fb.textContent = `✨ Correto! +${xpEarned} XP`;
     }
     exConfete(cardEl, 22);
+    delete scrambleTentativas[currentLesson.id + ':' + card.en];
     scrambleIdx++;
     scrambleHints = 0;
     const acabou = scrambleIdx >= words.length;
@@ -3768,6 +3816,18 @@ function scrambleCheckNow() {
     if (fb) {
       fb.className = 'exa-fb quase text-center';
       fb.textContent = '🔄 Tente novamente!';
+    }
+    // Como no Build: na 3ª tentativa errada a palavra aparece escrita, e fica
+    // na tela enquanto o aluno monta (o aviso acima some no próximo toque).
+    const chaveTent = currentLesson.id + ':' + card.en;
+    scrambleTentativas[chaveTent] = (scrambleTentativas[chaveTent] || 0) + 1;
+    if (scrambleTentativas[chaveTent] >= 3 && fb && !document.getElementById('scramble-revela')) {
+      const revela = document.createElement('p');
+      revela.id = 'scramble-revela';
+      revela.setAttribute('role', 'status');
+      revela.className = 'exa-fb quase text-center';
+      revela.textContent = '💡 A palavra é: ' + card.en;
+      fb.after(revela);
     }
   }
 }
@@ -3796,7 +3856,7 @@ function renderScrambleFinish(concluiuAgora = false) {
 <div id="paywall-modal" class="hidden fixed inset-0 z-[200] flex items-center justify-center p-4" style="background:rgba(1,8,24,.82);backdrop-filter:blur(12px)">
   <div class="exa max-w-sm w-full p-7 text-center">
     <div class="w-20 h-20 rounded-full overflow-hidden border-2 border-pink-400/70 shadow-xl mx-auto mb-4">
-      <img src="yara-avatar.png?v=4" alt="Yara" class="w-full h-full object-cover"/>
+      <img src="yara-avatar.png?v=5" alt="Yara" class="w-full h-full object-cover"/>
     </div>
     <h2 class="font-headline font-black text-2xl text-white mb-2">A Yara precisa de uma pausa!</h2>
     <p class="text-slate-300 text-sm mb-6">Você usou suas conversas de IA de hoje.<br>Volte amanhã ou veja os planos para conversar muito mais.</p>

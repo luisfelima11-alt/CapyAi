@@ -203,7 +203,7 @@
   document.head.appendChild(style);
 
   // ── HTML ─────────────────────────────────────────────────────────────────
-  const avatarSrc = 'yara-avatar.png?v=4';
+  const avatarSrc = 'yara-avatar.png?v=5';
   const ON_BOARD_PAGE = /\/quadro\.html$/.test(location.pathname);
   const ICONE_TELEFONE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>';
 
@@ -299,11 +299,31 @@
       if (s.position !== 'fixed' || s.display === 'none' || s.visibility === 'hidden') continue;
       const r = el.getBoundingClientRect();
       if (r.height < 30 || r.width < innerWidth * 0.7) continue;
-      if (innerHeight - r.bottom > 4) continue;
+      // A barra do Liquid Glass e uma capsula que flutua 12px (+ safe area)
+      // acima da borda. Exigir r.bottom colado na borda deixava a medida em 0
+      // e a Yara e a lousa ficavam POR CIMA de Trilha e Explorar.
+      if (innerHeight - r.bottom > 48 || r.top >= innerHeight) continue;
       if (r.height > innerHeight * 0.4) continue;
-      if (r.height > maior) maior = r.height;
+      const ocupa = innerHeight - r.top;
+      if (ocupa > maior) maior = ocupa;
     }
     return maior;
+  }
+
+  // Com os botoes acima da barra, o fim da pagina precisa de espaco extra para
+  // o ultimo botao da aula subir acima deles (o pb-32 das paginas so cobre a barra).
+  function ajustarEspacoNoFim(barra) {
+    let esp = document.getElementById('yw-espaco');
+    const precisa = barra > 0 && ESTREITO() && !container.classList.contains('yw-guided-actions')
+      ? (fab.offsetHeight || 58) + FOLGA : 0;
+    if (!precisa) { if (esp) esp.remove(); return; }
+    if (!esp) {
+      esp = document.createElement('div');
+      esp.id = 'yw-espaco';
+      esp.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(esp);
+    }
+    esp.style.height = precisa + 'px';
   }
 
   function posicionarAtalho() {
@@ -343,7 +363,9 @@
 
   function posicionarFlutuantes() {
     if (!fab) return;
-    fab.style.bottom = (FOLGA + alturaDoMenuDeBaixo()) + 'px';
+    const barra = alturaDoMenuDeBaixo();
+    fab.style.bottom = (FOLGA + barra) + 'px';
+    ajustarEspacoNoFim(barra);
     posicionarAtalho();
     posicionarPainel();
     sincronizarVisibilidade();

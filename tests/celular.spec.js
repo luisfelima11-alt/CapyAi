@@ -175,6 +175,76 @@ test('menu "Mais": os rótulos não repetem o ícone e cabem numa linha', async 
   expect(textos.map(t => t.trim())).toEqual(expect.arrayContaining(['Flashcards', 'Quadro']));
 });
 
+// Botões cobertos (18/dez, pedido do Luis): o menu do topo cobria "← Classes" e
+// "Next →" nas aulas e a troca de idioma na trilha; a Yara e o quadro ficavam
+// por cima de Trilha/Explorar na cápsula do Liquid Glass; o pop-up de Natal
+// abria por cima da trilha e das aulas.
+const barraDeBaixo = page => page.evaluate(() => {
+  const r = document.querySelector('nav.md\\:hidden').getBoundingClientRect();
+  return { top: r.top, bottom: r.bottom };
+});
+
+test('aula: "← Classes" e "Next →" não ficam embaixo do menu do topo', async ({ page }) => {
+  await entrar(page, '/aula_01.html');
+  await page.waitForSelector('#top-nav-bar');
+  await page.waitForTimeout(600);
+  for (const texto of ['← Classes', 'Next →']) {
+    const link = page.locator('main a', { hasText: texto }).first();
+    const tocavel = await link.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      const menu = document.getElementById('top-nav-bar').getBoundingClientRect().bottom;
+      return r.top >= menu && el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    });
+    expect(tocavel, texto).toBe(true);
+  }
+});
+
+test('aula: a Yara e o quadro ficam acima da barra de baixo', async ({ page }) => {
+  await entrar(page, '/aula_01.html');
+  await page.waitForSelector('#yw-fab');
+  await page.waitForTimeout(1700);
+  const barra = await barraDeBaixo(page);
+  for (const id of ['yw-fab', 'yw-board']) {
+    const r = await page.evaluate(id => {
+      const el = document.getElementById(id);
+      return el ? el.getBoundingClientRect().bottom : null;
+    }, id);
+    if (r === null) continue;
+    expect(r, id).toBeLessThanOrEqual(barra.top);
+  }
+});
+
+test('trilha: a troca de idioma não fica meio escondida atrás do menu', async ({ page }) => {
+  await entrar(page, '/learn.html?lang=fr');
+  await page.waitForSelector('#trail-lang-toggle');
+  await page.waitForTimeout(1500);   // espera a rolagem até a próxima aula
+  const ok = await page.evaluate(() => {
+    const menu = document.getElementById('top-nav-bar').getBoundingClientRect().bottom;
+    const t = document.getElementById('trail-lang-toggle').getBoundingClientRect();
+    return t.bottom <= menu || t.top >= menu;
+  });
+  expect(ok).toBe(true);
+});
+
+test('Natal: nada de pop-up nem botão de Natal por cima da trilha e da aula', async ({ page }) => {
+  for (const url of ['/learn.html', '/aula_01.html']) {
+    await entrar(page, url);
+    await page.waitForTimeout(1500);
+    expect(await page.locator('.cnp-backdrop, #capy-natal-fab').count(), url).toBe(0);
+  }
+});
+
+test('Natal: no Início o botão de Natal fica acima da barra de baixo', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('capyNatalPopupSeen', '1'));
+  await entrar(page, '/6_Home_Forest_Expedition.html');
+  await page.waitForTimeout(1500);
+  const fab = page.locator('#capy-natal-fab');
+  if (await fab.count() === 0) return;   // fora da temporada (depois de 8/jan) não há botão
+  const barra = await barraDeBaixo(page);
+  const r = await fab.evaluate(el => el.getBoundingClientRect().bottom);
+  expect(r).toBeLessThanOrEqual(barra.top);
+});
+
 // O layout da Aula 44 precisa continuar montado mesmo quando o CDN de
 // utilitários não responde; sem ele os controles podem cair atrás da navegação.
 test('Aula 44: Chunks funciona no celular sem o CDN de estilos', async ({ page }) => {

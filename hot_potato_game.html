@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Batata Quente em Inglês — Capy English</title>
 <meta name="description" content="Jogo Batata Quente (Hot Potato) em inglês para 2 a 12 jogadores: revisão de vocabulário com áudio antes de cada tema, bomba com tempo secreto, temas Adulto e Kids sem repetição e vidas."/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet"/>
 <style>
   body {
@@ -75,11 +74,77 @@
   .bomb-mid  { animation: bombBeatSlow 0.42s ease-in-out infinite; }
   .bomb-fast { animation: bombBeatFast 0.18s ease-in-out infinite; }
   .bomb-boom { animation: boomShake 0.55s ease; }
+  /* Modo Frases (Falar + Traduzir) */
+  .phrase-stage {
+    width: 100%;
+    border-radius: 1.5rem;
+    padding: 1.25rem 1.35rem;
+    background: linear-gradient(145deg, rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.14) 55%, rgba(236, 72, 153, 0.14));
+    border: 1.5px solid rgba(56, 189, 248, 0.42);
+    box-shadow: 0 14px 36px -14px rgba(14, 165, 233, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    text-align: center;
+  }
+  .phrase-en-text {
+    font-size: clamp(1.25rem, 3.4vw, 1.85rem);
+    font-weight: 900;
+    line-height: 1.28;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+    animation: phrasePop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .phrase-steps-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #bae6fd;
+  }
+  .phrase-step-chip {
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .phrase-pt-box {
+    margin-top: 0.25rem;
+    padding: 0.7rem 0.95rem;
+    border-radius: 0.95rem;
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #d1fae5;
+    font-size: 0.9rem;
+    font-weight: 800;
+  }
+  .phrase-boom-box {
+    border-radius: 1rem;
+    padding: 0.85rem 1rem;
+    background: rgba(15, 23, 42, 0.58);
+    border: 1px solid rgba(251, 191, 36, 0.38);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  @keyframes phrasePop {
+    from { opacity: 0; transform: translateY(8px) scale(0.97); }
+    to   { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .phrase-en-text { animation: none !important; }
+  }
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any"/>
 <link rel="stylesheet" href="assets/css/game-arcade.css?v=ga1"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
 <script src="analytics.js?v=ga1" defer></script>
+<!-- tailwind-config: {"config":{},"plugins":["container-queries","forms"]} -->
+<link rel="stylesheet" href="/assets/css/tw/site-5c4a93a3.css?v=0488c4a02a" data-tw/>
 </head>
 <body class="arcade-page theme-potato pb-16">
 <div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -115,10 +180,10 @@
         <div class="flex flex-wrap items-center gap-1.5 mb-1">
           <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-orange-400/20 text-orange-200 border border-orange-300/35">2 a 12 jogadores</span>
           <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/35">60 temas · 720 palavras</span>
-          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-sky-400/20 text-sky-200 border border-sky-300/35">Com revisão &amp; áudio</span>
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/35">💬 Novo: 125 Frases</span>
         </div>
         <h2 class="text-xl sm:text-2xl font-black text-white leading-tight">Fale Rápido Antes de <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-300 to-rose-400">Estourar!</span></h2>
-        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Estude o vocabulário do tema junto com a turma, acenda o pavio secreto e passe a batata quente!</p>
+        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Jogue no modo clássico de <strong>Palavras por Tema</strong> ou no novo modo <strong>Frases (Leia em Inglês + Traduza)</strong> enquanto a bomba corre!</p>
       </div>
     </div>
     <div class="grid md:grid-cols-2 gap-6">
@@ -152,15 +217,33 @@
       <!-- Mode, Speed, Lives & Review Toggle -->
       <div class="flex flex-col gap-4">
         <div>
-          <span class="text-xs font-black uppercase tracking-wider text-sky-300 block mb-2">2. Público / Temas</span>
+          <span class="text-xs font-black uppercase tracking-wider text-emerald-300 block mb-2">2. Modo de Jogo</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="mode-words" onclick="setGameMode('words')" class="pill-opt active px-4 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">🗣️ Palavras por Tema</button>
+            <button type="button" id="mode-phrases" onclick="setGameMode('phrases')" class="pill-opt px-4 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">💬 Frases: Falar + Traduzir (125)</button>
+          </div>
+        </div>
+
+        <div id="setup-words-audience">
+          <span class="text-xs font-black uppercase tracking-wider text-sky-300 block mb-2">3. Público / Temas</span>
           <div class="flex flex-wrap gap-2">
             <button type="button" id="aud-adult" onclick="setAudience('adult')" class="pill-opt active px-4 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">🎓 Jovens &amp; Adultos (34 temas)</button>
             <button type="button" id="aud-kids" onclick="setAudience('kids')" class="pill-opt px-4 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">🎈 Modo Crianças (26 temas)</button>
           </div>
         </div>
 
+        <div id="setup-phrase-level" class="hidden">
+          <span class="text-xs font-black uppercase tracking-wider text-sky-300 block mb-2">3. Nível das Frases (Somente em Inglês na Tela)</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-plvl="all" onclick="setPhraseLevel('all')" class="plvl-btn pill-opt active px-3.5 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">🌟 Misturar Todas (125)</button>
+            <button type="button" data-plvl="kids" onclick="setPhraseLevel('kids')" class="plvl-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">🌱 Básico &amp; Kids (40)</button>
+            <button type="button" data-plvl="daily" onclick="setPhraseLevel('daily')" class="plvl-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">🔥 Dia a Dia &amp; Viagem (45)</button>
+            <button type="button" data-plvl="work" onclick="setPhraseLevel('work')" class="plvl-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-black border border-white/15 bg-white/5">⚡ Intermediário &amp; Trabalho (40)</button>
+          </div>
+        </div>
+
         <div>
-          <span class="text-xs font-black uppercase tracking-wider text-amber-300 block mb-2">3. Pavio Secreto da Bomba</span>
+          <span class="text-xs font-black uppercase tracking-wider text-amber-300 block mb-2">4. Pavio Secreto da Bomba</span>
           <div class="flex flex-wrap gap-2">
             <button type="button" data-fuse="short" onclick="setFuse('short')" class="fuse-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">⚡ Curto (14–28s)</button>
             <button type="button" data-fuse="medium" onclick="setFuse('medium')" class="fuse-btn pill-opt active px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">🔥 Médio (22–42s)</button>
@@ -169,7 +252,7 @@
         </div>
 
         <div>
-          <span class="text-xs font-black uppercase tracking-wider text-rose-300 block mb-2">4. Vidas por Jogador</span>
+          <span class="text-xs font-black uppercase tracking-wider text-rose-300 block mb-2">5. Vidas por Jogador</span>
           <div class="flex flex-wrap gap-2">
             <button type="button" data-lives="2" onclick="setLives(2)" class="lives-btn pill-opt px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">❤️❤️ 2 vidas</button>
             <button type="button" data-lives="3" onclick="setLives(3)" class="lives-btn pill-opt active px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">❤️❤️❤️ 3 vidas</button>
@@ -177,12 +260,16 @@
           </div>
         </div>
 
-        <div>
-          <span class="text-xs font-black uppercase tracking-wider text-emerald-300 block mb-2">5. Revisão de Palavras Antes de Cada Rodada</span>
+        <div id="setup-prereview-wrap">
+          <span class="text-xs font-black uppercase tracking-wider text-emerald-300 block mb-2">6. Revisão de Palavras Antes de Cada Rodada</span>
           <div class="flex flex-wrap gap-2">
             <button type="button" id="rev-on" onclick="setPreReview(true)" class="pill-opt active px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">📚 Sim, revisar antes (Recomendado)</button>
             <button type="button" id="rev-off" onclick="setPreReview(false)" class="pill-opt px-3.5 py-2 rounded-xl text-xs font-extrabold border border-white/15 bg-white/5">⚡ Ir direto pra bomba</button>
           </div>
+        </div>
+
+        <div id="setup-phrase-info" class="hidden rounded-2xl bg-emerald-500/10 border border-emerald-400/30 p-3.5 text-xs text-slate-200 leading-relaxed">
+          <strong>💬 Como funciona o Modo Frases:</strong> aparece uma <strong>frase escrita somente em inglês</strong> na tela. O jogador com a batata precisa <strong>1) falar a frase em inglês em voz alta</strong> e <strong>2) traduzir para o português</strong> antes de passar a batata!
         </div>
       </div>
     </div>
@@ -313,14 +400,31 @@
 
     <!-- Center Bomb Stage (8 cols) -->
     <div class="lg:col-span-8 glass-card rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center gap-5">
-      <!-- Topic Banner -->
-      <div class="w-full rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-pink-500/15 border border-amber-400/35 p-4">
+      <!-- Topic Banner (Modo Palavras) -->
+      <div id="topic-banner" class="w-full rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-pink-500/15 border border-amber-400/35 p-4">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
           <span id="arena-aud-pill" class="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200">Tema da Rodada</span>
           <button type="button" onclick="speakTopic()" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/35 text-sky-200">🔊 Ouvir tema</button>
         </div>
         <h2 id="topic-en" class="text-2xl sm:text-3xl font-black text-white"></h2>
         <p id="topic-pt" class="text-xs sm:text-sm text-amber-200 font-bold mt-0.5"></p>
+      </div>
+
+      <!-- Phrase Banner (Modo Frases: somente em inglês na tela!) -->
+      <div id="phrase-banner" class="hidden phrase-stage">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="phrase-lvl-pill" class="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/25 text-sky-200">💬 Modo Frases</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-speak-phrase" onclick="speakCurrentPhrase()" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/35 text-sky-200">🔊 Ouvir frase</button>
+            <button type="button" id="btn-check-phrase-pt" onclick="togglePhraseTranslation()" class="hidden text-xs font-extrabold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-amber-200">👁️ Conferir tradução</button>
+          </div>
+        </div>
+        <div class="phrase-steps-bar">
+          <span class="phrase-step-chip">1️⃣ Fale a frase em inglês</span>
+          <span class="phrase-step-chip">2️⃣ Traduza para o português</span>
+        </div>
+        <p id="phrase-en-text" class="phrase-en-text">Aperte "Acender Pavio" para revelar a 1ª frase em inglês!</p>
+        <div id="phrase-pt-reveal" class="hidden phrase-pt-box"></div>
       </div>
 
       <!-- Current Player Holding the Bomb -->
@@ -344,7 +448,7 @@
         <button type="button" onclick="igniteRound()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-300 hover:to-rose-400 text-slate-950 font-black text-lg shadow-xl transition active:scale-95">
           🔥 Acender Pavio &amp; Começar Rodada!
         </button>
-        <div class="flex flex-wrap items-center justify-center gap-4 pt-1">
+        <div id="arena-idle-words-links" class="flex flex-wrap items-center justify-center gap-4 pt-1">
           <button type="button" onclick="openCurrentTopicReview('pre')" class="text-xs font-extrabold text-sky-300 hover:text-sky-200">📚 Revisar palavras deste tema</button>
           <span class="text-white/20">•</span>
           <button type="button" onclick="swapTopicInArena()" class="text-xs font-bold text-slate-300 hover:text-white">🎲 Trocar tema</button>
@@ -361,8 +465,9 @@
       <div id="action-exploded" class="hidden w-full max-w-md rounded-2xl bg-rose-500/20 border-2 border-rose-400/50 p-5 flex flex-col gap-3">
         <h3 id="boom-title" class="text-xl sm:text-2xl font-black text-rose-200">💥 KABOOM!</h3>
         <p id="boom-sub" class="text-xs sm:text-sm text-slate-200 font-semibold"></p>
+        <div id="boom-phrase-reveal" class="hidden phrase-boom-box"></div>
         <div class="flex flex-wrap justify-center gap-2 pt-1">
-          <button type="button" onclick="openCurrentTopicReview('post')" class="px-4 py-3 rounded-2xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/40 text-sky-100 font-extrabold text-xs sm:text-sm">
+          <button type="button" id="btn-post-review" onclick="openCurrentTopicReview('post')" class="px-4 py-3 rounded-2xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/40 text-sky-100 font-extrabold text-xs sm:text-sm">
             📚 Ver palavras do tema
           </button>
           <button id="btn-next-round" type="button" onclick="prepareNextRound()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm shadow-lg">
@@ -379,7 +484,7 @@
         <span id="alive-count-pill" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200">2 vivos</span>
       </div>
       <div id="arena-players-list" class="flex flex-col gap-2.5"></div>
-      <div class="pt-3 border-t border-white/10 text-[11px] text-slate-400 leading-relaxed">
+      <div id="arena-rule-text" class="pt-3 border-t border-white/10 text-[11px] text-slate-400 leading-relaxed">
         <strong>Regra:</strong> diga uma palavra válida em inglês dentro do tema (sem repetir!) e aperte <strong>PASSAR A BATATA</strong>. Se estourar na sua mão, perde 1 ❤️!
       </div>
     </aside>
@@ -402,11 +507,12 @@
 </main>
 
 <script src="capy-skins.js?v=skins2"></script>
-<script src="auth-secure.js?v=cad1"></script>
-<script src="store.js?v=st8"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+<script src="store.js?v=st9"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="components.js?v=mic1"></script>
+<script src="components.js?v=j1912"></script>
 <script src="celebration.js?v=cel3"></script>
+<script src="assets/js/pages/hot-potato-phrases.js?v=hp1"></script>
 <script>
 const ADULT_TOPICS = [
   { id:'ha01', icon:'🍳', en:'Things in a Kitchen', pt:'Coisas em uma cozinha', words:[
@@ -721,6 +827,8 @@ let players = [
   { id: 'p2', name: 'Jogador 2', avatar: '🐼', lives: 3, words: 0 },
   { id: 'p3', name: 'Jogador 3', avatar: '🦁', lives: 3, words: 0 }
 ];
+let gameMode = 'words'; // 'words' | 'phrases'
+let phraseLevel = 'all'; // 'all' | 'kids' | 'daily' | 'work'
 let audience = 'adult';
 let fuseMode = 'medium';
 let startingLives = 3;
@@ -733,6 +841,12 @@ let currentTopic = null;
 let currentHolderIdx = 0;
 let roundPasses = 0;
 let totalWordsMatch = 0;
+
+// Phrase mode state
+let phraseDeck = [];
+let currentPhrase = null;
+let phrasePtVisible = false;
+let roundPhrasesLog = [];
 
 let bombActive = false;
 let bombEndTime = 0;
@@ -869,7 +983,7 @@ function stopSpeakAll() {
   document.querySelectorAll('.vocab-card.speaking').forEach(c => c.classList.remove('speaking'));
   const bRev = document.getElementById('btn-review-speak-all');
   const bGui = document.getElementById('btn-guide-speak-all');
-  if (bRev) bRev.textContent = '🔊 Ouvir todas (12)';
+  if (bRev) bRev.textContent = gameMode === 'phrases' ? `🔊 Ouvir todas (${roundPhrasesLog.length})` : '🔊 Ouvir todas (12)';
   if (bGui) bGui.textContent = '🔊 Ouvir todas';
 }
 
@@ -879,7 +993,9 @@ function toggleSpeakAll(scope) {
     return;
   }
   stopSpeakAll();
-  const topic = scope === 'review' ? currentTopic : getGuideTopic();
+  const topic = scope === 'review'
+    ? (gameMode === 'phrases' ? { words: roundPhrasesLog } : currentTopic)
+    : getGuideTopic();
   if (!topic || !topic.words || !topic.words.length) return;
 
   speakAllActive = true;
@@ -955,6 +1071,109 @@ function removePlayer(id) {
   if (players.length <= 2) { alert('Precisa de pelo menos 2 jogadores!'); return; }
   players = players.filter(p => p.id !== id);
   renderSetupPlayers();
+}
+
+function setGameMode(mode) {
+  gameMode = mode === 'phrases' ? 'phrases' : 'words';
+  document.getElementById('mode-words').classList.toggle('active', gameMode === 'words');
+  document.getElementById('mode-phrases').classList.toggle('active', gameMode === 'phrases');
+  document.getElementById('setup-words-audience').classList.toggle('hidden', gameMode !== 'words');
+  document.getElementById('setup-phrase-level').classList.toggle('hidden', gameMode !== 'phrases');
+  document.getElementById('setup-prereview-wrap').classList.toggle('hidden', gameMode === 'phrases');
+  document.getElementById('setup-phrase-info').classList.toggle('hidden', gameMode !== 'phrases');
+}
+
+function setPhraseLevel(lvl) {
+  phraseLevel = lvl || 'all';
+  document.querySelectorAll('.plvl-btn').forEach(b => b.classList.toggle('active', b.dataset.plvl === phraseLevel));
+}
+
+function getPhrasePool() {
+  const all = Array.isArray(window.HOT_POTATO_PHRASES) ? window.HOT_POTATO_PHRASES : [];
+  return phraseLevel === 'all' ? all : all.filter(p => p.lvl === phraseLevel);
+}
+
+function shuffleArr(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function phraseLevelBadge(lvl) {
+  if (lvl === 'kids') return '🌱 Básico & Kids';
+  if (lvl === 'work') return '⚡ Intermediário & Trabalho';
+  return '🔥 Dia a Dia & Viagem';
+}
+
+function drawNextPhrase() {
+  if (!phraseDeck.length) {
+    phraseDeck = shuffleArr(getPhrasePool());
+  }
+  currentPhrase = phraseDeck.pop() || { id: 'fallback', lvl: 'daily', en: 'I am learning English every day.', pt: 'Estou aprendendo inglês todos os dias.' };
+  phrasePtVisible = false;
+  if (!roundPhrasesLog.some(p => p.id === currentPhrase.id)) {
+    roundPhrasesLog.push(currentPhrase);
+  }
+  renderCurrentPhraseUI();
+}
+
+function renderCurrentPhraseUI() {
+  const textEl = document.getElementById('phrase-en-text');
+  const lvlEl = document.getElementById('phrase-lvl-pill');
+  const ptEl = document.getElementById('phrase-pt-reveal');
+  const checkBtn = document.getElementById('btn-check-phrase-pt');
+  if (!currentPhrase) {
+    if (lvlEl) lvlEl.textContent = '💬 Modo Frases · Falar + Traduzir';
+    if (textEl) textEl.textContent = 'Aperte "Acender Pavio" para revelar a 1ª frase em inglês!';
+    if (ptEl) ptEl.classList.add('hidden');
+    if (checkBtn) checkBtn.classList.add('hidden');
+    return;
+  }
+  if (lvlEl) lvlEl.textContent = `💬 Modo Frases · ${phraseLevelBadge(currentPhrase.lvl)}`;
+  if (textEl) {
+    textEl.classList.remove('phrase-en-text');
+    void textEl.offsetWidth;
+    textEl.classList.add('phrase-en-text');
+    textEl.textContent = `“${currentPhrase.en}”`;
+  }
+  if (ptEl) {
+    ptEl.textContent = `🇧🇷 ${currentPhrase.pt}`;
+    ptEl.classList.toggle('hidden', !phrasePtVisible);
+  }
+  if (checkBtn) {
+    checkBtn.classList.remove('hidden');
+    checkBtn.textContent = phrasePtVisible ? '🙈 Ocultar tradução' : '👁️ Conferir tradução';
+  }
+}
+
+function togglePhraseTranslation() {
+  if (!currentPhrase) return;
+  phrasePtVisible = !phrasePtVisible;
+  renderCurrentPhraseUI();
+}
+
+function speakCurrentPhrase() {
+  if (!currentPhrase) return;
+  speakEnglish(currentPhrase.en);
+}
+
+function syncModeArenaUI() {
+  const isPhrases = gameMode === 'phrases';
+  document.getElementById('topic-banner').classList.toggle('hidden', isPhrases);
+  document.getElementById('phrase-banner').classList.toggle('hidden', !isPhrases);
+  document.getElementById('arena-idle-words-links').classList.toggle('hidden', isPhrases);
+  document.getElementById('btn-pass-potato').textContent = isPhrases
+    ? '👉 FALEI E TRADUZI! PASSAR A BATATA!'
+    : '👉 FALEI! PASSAR A BATATA!';
+  document.getElementById('btn-post-review').textContent = isPhrases
+    ? '📚 Ver frases desta rodada'
+    : '📚 Ver palavras do tema';
+  document.getElementById('arena-rule-text').innerHTML = isPhrases
+    ? '<strong>Regra (Modo Frases):</strong> leia a frase <strong>em inglês</strong> em voz alta, <strong>traduza para o português</strong> e aperte <strong>PASSAR A BATATA</strong>. Se estourar na sua mão, perde 1 ❤️!'
+    : '<strong>Regra:</strong> diga uma palavra válida em inglês dentro do tema (sem repetir!) e aperte <strong>PASSAR A BATATA</strong>. Se estourar na sua mão, perde 1 ❤️!';
 }
 
 function setAudience(aud) {
@@ -1109,6 +1328,7 @@ function renderGuideDetail() {
 function playWithGuideTopic() {
   const chosen = getGuideTopic();
   if (!chosen) return;
+  setGameMode('words');
   setAudience(guideAudience);
   if (!matchActive) {
     if (players.length < 2) { alert('Adicione pelo menos 2 jogadores!'); return; }
@@ -1129,6 +1349,23 @@ function playWithGuideTopic() {
 
 // ── Pre-Round Review Panel ───────────────────────────────────────────────────
 function openCurrentTopicReview(mode) {
+  if (gameMode === 'phrases') {
+    reviewContext = 'post';
+    document.getElementById('round-pill').textContent = `Rodada ${roundNum}`;
+    document.getElementById('review-aud-pill').textContent = '💬 Modo Frases · Falar + Traduzir';
+    document.getElementById('review-topic-en').textContent = `💬 Frases da Rodada ${roundNum}`;
+    document.getElementById('review-topic-pt').textContent = `${roundPhrasesLog.length} frase${roundPhrasesLog.length === 1 ? '' : 's'} praticada${roundPhrasesLog.length === 1 ? '' : 's'} — toque para ouvir a pronúncia`;
+    const grid = document.getElementById('review-words-grid');
+    grid.innerHTML = renderVocabCardsHTML(roundPhrasesLog);
+    grid.classList.toggle('hide-pt', hidePtReview);
+    document.getElementById('btn-review-speak-all').textContent = `🔊 Ouvir todas (${roundPhrasesLog.length})`;
+    document.getElementById('review-step-pill').textContent = `📚 Revisão Pós-Rodada · Rodada ${roundNum}`;
+    document.getElementById('btn-review-swap').classList.add('hidden');
+    document.getElementById('review-tip-text').innerHTML = '<strong>Ótima prática!</strong> Toque em qualquer frase para ouvir novamente a pronúncia em inglês e depois volte para a próxima rodada.';
+    document.getElementById('btn-review-continue').textContent = '← Voltar para a Arena';
+    showOnlyPanel('review-panel');
+    return;
+  }
   if (!currentTopic) return;
   reviewContext = mode || 'pre';
   document.getElementById('round-pill').textContent = `Rodada ${roundNum}`;
@@ -1183,10 +1420,21 @@ function startMatch() {
   roundNum = 1;
   totalWordsMatch = 0;
   usedTopics.clear();
+  phraseDeck = shuffleArr(getPhrasePool());
+  currentPhrase = null;
+  roundPhrasesLog = [];
   currentHolderIdx = 0;
   matchActive = true;
 
   document.getElementById('winner-modal').classList.add('hidden');
+  syncModeArenaUI();
+
+  if (gameMode === 'phrases') {
+    prepareRoundUI();
+    showOnlyPanel('arena-panel');
+    return;
+  }
+
   drawNextTopic();
 
   if (preReviewEnabled) {
@@ -1244,6 +1492,7 @@ function renderArenaPlayers() {
   const holder = players[currentHolderIdx];
   document.getElementById('holder-pill').textContent = holder ? `${holder.avatar} ${holder.name}` : '';
 
+  const unit = gameMode === 'phrases' ? 'frase' : 'palavra';
   document.getElementById('arena-players-list').innerHTML = players.map((p, i) => {
     const isCurrent = i === currentHolderIdx && p.lives > 0;
     const dead = p.lives <= 0;
@@ -1257,7 +1506,7 @@ function renderArenaPlayers() {
           <span class="text-xl">${p.avatar}</span>
           <div class="min-w-0">
             <p class="font-extrabold text-sm text-white truncate">${esc(p.name)} ${isCurrent ? '💣' : ''}</p>
-            <p class="text-[11px] text-slate-400">${p.words} palavra${p.words === 1 ? '' : 's'}</p>
+            <p class="text-[11px] text-slate-400">${p.words} ${unit}${p.words === 1 ? '' : 's'}</p>
           </div>
         </div>
         <span class="text-xs font-black shrink-0 ${dead ? 'text-slate-500' : 'text-rose-300'}">${hearts}</span>
@@ -1273,8 +1522,17 @@ function clearBombTimers() {
 
 function prepareRoundUI() {
   clearBombTimers();
+  syncModeArenaUI();
   roundPasses = 0;
-  document.getElementById('passes-counter').textContent = '0 palavras faladas nesta rodada';
+  currentPhrase = null;
+  phrasePtVisible = false;
+  roundPhrasesLog = [];
+  if (gameMode === 'phrases') renderCurrentPhraseUI();
+  const boomPhraseEl = document.getElementById('boom-phrase-reveal');
+  if (boomPhraseEl) boomPhraseEl.classList.add('hidden');
+  document.getElementById('passes-counter').textContent = gameMode === 'phrases'
+    ? '0 frases traduzidas nesta rodada'
+    : '0 palavras faladas nesta rodada';
   const bombEmoji = document.getElementById('bomb-emoji');
   const glow = document.getElementById('bomb-glow');
   bombEmoji.textContent = '💣';
@@ -1300,6 +1558,11 @@ function igniteRound() {
   bombTotalMs = Math.round(sec * 1000);
   bombEndTime = Date.now() + bombTotalMs;
   bombActive = true;
+
+  if (gameMode === 'phrases') {
+    roundPhrasesLog = [];
+    drawNextPhrase();
+  }
 
   document.getElementById('action-idle').classList.add('hidden');
   document.getElementById('action-running').classList.remove('hidden');
@@ -1341,7 +1604,9 @@ function passPotato() {
   if (curr) curr.words++;
   roundPasses++;
   totalWordsMatch++;
-  document.getElementById('passes-counter').textContent = `${roundPasses} palavra${roundPasses === 1 ? '' : 's'} falada${roundPasses === 1 ? '' : 's'} nesta rodada`;
+  document.getElementById('passes-counter').textContent = gameMode === 'phrases'
+    ? `${roundPasses} frase${roundPasses === 1 ? '' : 's'} traduzida${roundPasses === 1 ? '' : 's'} nesta rodada`
+    : `${roundPasses} palavra${roundPasses === 1 ? '' : 's'} falada${roundPasses === 1 ? '' : 's'} nesta rodada`;
   playPassWhoosh();
 
   const n = players.length;
@@ -1352,6 +1617,7 @@ function passPotato() {
       break;
     }
   }
+  if (gameMode === 'phrases') drawNextPhrase();
   renderArenaPlayers();
 }
 
@@ -1380,6 +1646,26 @@ function explodeBomb() {
   document.getElementById('action-running').classList.add('hidden');
   document.getElementById('action-exploded').classList.remove('hidden');
 
+  const boomPhraseEl = document.getElementById('boom-phrase-reveal');
+  if (boomPhraseEl) {
+    if (gameMode === 'phrases' && currentPhrase) {
+      phrasePtVisible = true;
+      renderCurrentPhraseUI();
+      boomPhraseEl.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-black uppercase tracking-wider text-amber-300">📌 Última frase da rodada</span>
+          <button type="button" onclick="speakCurrentPhrase()" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/35 text-sky-200">🔊 Ouvir</button>
+        </div>
+        <p class="text-sm font-black text-white">“${esc(currentPhrase.en)}”</p>
+        <p class="text-xs font-bold text-emerald-300">🇧🇷 ${esc(currentPhrase.pt)}</p>
+      `;
+      boomPhraseEl.classList.remove('hidden');
+    } else {
+      boomPhraseEl.classList.add('hidden');
+    }
+  }
+
+  const unitLabel = gameMode === 'phrases' ? 'frases traduzidas' : 'palavras faladas';
   const alive = getAliveIndices();
   if (alive.length <= 1) {
     const champ = players[alive[0]] || victim;
@@ -1391,7 +1677,7 @@ function explodeBomb() {
   } else {
     document.getElementById('boom-title').textContent = `💥 KABOOM! Estourou com ${victim.avatar} ${victim.name}!`;
     document.getElementById('boom-sub').textContent = victim.lives > 0
-      ? `${victim.name} perdeu 1 vida e ainda tem ${victim.lives} ❤️. ${roundPasses} palavras faladas nesta rodada!`
+      ? `${victim.name} perdeu 1 vida e ainda tem ${victim.lives} ❤️. ${roundPasses} ${unitLabel} nesta rodada!`
       : `${victim.name} ficou sem vidas e foi eliminado(a)! Restam ${alive.length} jogadores!`;
     document.getElementById('btn-next-round').textContent = '🎯 Próxima Rodada →';
     document.getElementById('btn-next-round').onclick = prepareNextRound;
@@ -1405,6 +1691,11 @@ function prepareNextRound() {
     const nextAlive = alive.find(i => i > currentHolderIdx) ?? alive[0];
     currentHolderIdx = nextAlive;
   }
+  if (gameMode === 'phrases') {
+    prepareRoundUI();
+    showOnlyPanel('arena-panel');
+    return;
+  }
   drawNextTopic();
   if (preReviewEnabled) {
     openCurrentTopicReview('pre');
@@ -1415,8 +1706,9 @@ function prepareNextRound() {
 }
 
 function showWinner(champ) {
+  const unitDone = gameMode === 'phrases' ? 'frases em inglês faladas e traduzidas' : 'palavras em inglês faladas';
   document.getElementById('winner-name').textContent = `${champ.avatar} ${champ.name}`;
-  document.getElementById('winner-stats').textContent = `${roundNum} rodada(s) jogadas · ${totalWordsMatch} palavras em inglês faladas pelo grupo!`;
+  document.getElementById('winner-stats').textContent = `${roundNum} rodada(s) jogadas · ${totalWordsMatch} ${unitDone} pelo grupo!`;
   document.getElementById('winner-modal').classList.remove('hidden');
   if (window.CapyCelebrate && typeof window.CapyCelebrate.confetti === 'function') window.CapyCelebrate.confetti();
 }
@@ -1439,6 +1731,6 @@ document.addEventListener('keydown', e => {
 function capyVoltar() { window.location.href = '5_Game_Pavilion_Forest_Edition.html'; }
 renderSetupPlayers();
 </script>
-<script src="game-celebra.js?v=gc1"></script>
+<script src="game-celebra.js?v=gc2"></script>
 </body>
 </html>

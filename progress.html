@@ -8,15 +8,7 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Meu Progresso — Capy Yara English</title>
 <meta name="description" content="Seu progresso no Capy English: XP, nível, sequência de dias, medalhas e conquistas da sua jornada no inglês."/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=Be+Vietnam+Pro:wght@400;500;700&family=Lexend:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
-  tailwind.config={darkMode:"class",theme:{extend:{
-    colors:{"navy":"#001f3f","navy-light":"#002d5c","pink-brand":"#ec4899","green-brand":"#10b981"},
-    fontFamily:{"headline":["Plus Jakarta Sans"],"body":["Be Vietnam Pro"],"label":["Lexend"]},
-    borderRadius:{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"}
-  }}}
-</script>
 <style>
   .material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
   .xp-bar-fill { transition: width 1.2s cubic-bezier(.4,0,.2,1); }
@@ -43,6 +35,8 @@
 <link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg>
 <link rel="stylesheet" href="capy-ranks.css?v=ranks5">
 <link rel="stylesheet" href="assets/css/pages/lg-perfil.css?v=lgp1">
+<!-- tailwind-config: {"config":{"darkMode":"class","theme":{"extend":{"colors":{"navy":"#001f3f","navy-light":"#002d5c","pink-brand":"#ec4899","green-brand":"#10b981"},"fontFamily":{"headline":["Plus Jakarta Sans"],"body":["Be Vietnam Pro"],"label":["Lexend"]},"borderRadius":{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"}}}},"plugins":["container-queries","forms"]} -->
+<link rel="stylesheet" href="/assets/css/tw/site-ff19f33f.css?v=07615ee8f2" data-tw/>
 </head>
 <body class="lg-home lg-pagina font-body text-white min-h-screen">
 <div class="lg-fundo" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -200,7 +194,8 @@
   <!-- Reset progress -->
   <div class="border-t border-slate-100 pt-8 flex flex-col items-center gap-3">
     <p class="font-label text-slate-400 text-sm">Deseja recomeçar do zero?</p>
-    <button onclick="resetProgress()"
+    <!-- O reset passa pela verificação dos pais, que fica em Ajustes (19/dez). -->
+    <button onclick="location.href='settings.html#reset'"
             class="bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-500
                    font-label font-bold px-8 py-3 rounded-full border border-slate-200
                    hover:border-red-200 transition-all active:scale-95 text-sm">
@@ -213,12 +208,12 @@
 <div id="mobile-nav-placeholder"></div>
 
 <script src="capy-skins.js?v=skins2"></script>
-<script src="capy-ranks.js?v=ranks6"></script>
-<script src="auth-secure.js?v=cad1"></script>
-    <script src="store.js?v=st8"></script>
+<script src="capy-ranks.js?v=ranks8"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+    <script src="store.js?v=st9"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="badge-toast.js?v=bt3"></script>
-<script src="components.js?v=mic1"></script>
+<script src="badge-toast.js?v=bt4"></script>
+<script src="components.js?v=j1912"></script>
 <script>
   Components.mount('top-nav-placeholder', Components.renderTopNav(''));
   Components.mount('side-nav-placeholder', Components.renderSideNav(''));
@@ -555,15 +550,6 @@
               style="${done ? "font-variation-settings:'FILL' 1;" : ''}">${done ? 'check_circle' : 'radio_button_unchecked'}</span>
       </a>`;
     }).join('');
-  }
-
-  async function resetProgress() {
-    if (!confirm('Tem certeza que deseja zerar todo o seu progresso? Esta ação não pode ser desfeita.')) return;
-    // Store.resetProgress zera também no servidor; só apagar o localStorage
-    // deixava o merge trazer tudo de volta para quem tem conta.
-    const ok = await Store.resetProgress();
-    if (!ok) { alert('Não foi possível zerar agora. Confira a internet e tente de novo.'); return; }
-    location.reload();
   }
 
   // Auto-unlock 'legend' when all other 14 badges earned

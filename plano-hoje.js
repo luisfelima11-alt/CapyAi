@@ -65,6 +65,12 @@
         // /api/memory e /api/me são só de conta: o visitante ganhava dois 401
         // a cada visita à home (teste "como aluno no iPhone", 7/dez).
         let comConta = false;
+        // Espera a sessão conferida no servidor (19/dez): quem entra pelo link de
+        // acesso num aparelho novo chega com o cookie válido e o cache vazio, e era
+        // tratado como visitante (sem /api/me nem /api/memory). Igual ao learn.html.
+        if (window.Auth && typeof window.Auth.ready === 'function') {
+            try { await window.Auth.ready(); } catch (e) { /* segue com o cache */ }
+        }
         try {
             const sessao = JSON.parse(ler('capySession') || 'null');
             comConta = Boolean(sessao && sessao.id && sessao.role !== 'guest');
