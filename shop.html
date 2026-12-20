@@ -9,18 +9,6 @@
 <title>Guarda-Roupa &amp; Boutique da Yara — Capy English</title>
 <meta name="description" content="Personalize sua Capivara com 33 skins 3D exclusivas (incluindo edição especial de Natal) e troque suas Star Berries por acessórios especiais na Boutique da Yara!"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800;900&amp;family=Lexend:wght@500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script id="tailwind-config">
-  tailwind.config = {
-    darkMode: "class",
-    theme: {
-      extend: {
-        colors: { "navy": "#001f3f", "pink-brand": "#ec4899", "green-brand": "#10b981", "purple-brand": "#8b5cf6" },
-        fontFamily: { "headline": ["Plus Jakarta Sans", "sans-serif"], "body": ["Plus Jakarta Sans", "sans-serif"], "label": ["Lexend", "sans-serif"] }
-      }
-    }
-  };
-</script>
 <link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg/>
 <link rel="stylesheet" href="assets/css/game-arcade.css?v=ga3"/>
 <style>
@@ -117,6 +105,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
 <script src="analytics.js?v=ga1" defer></script>
+<!-- tailwind-config: {"config":{"darkMode":"class","theme":{"extend":{"colors":{"navy":"#001f3f","pink-brand":"#ec4899","green-brand":"#10b981","purple-brand":"#8b5cf6"},"fontFamily":{"headline":["Plus Jakarta Sans","sans-serif"],"body":["Plus Jakarta Sans","sans-serif"],"label":["Lexend","sans-serif"]}}}},"plugins":["container-queries","forms"]} -->
+<link rel="stylesheet" href="/assets/css/tw/site-efef9545.css?v=dc743d6954" data-tw/>
 </head>
 <body class="arcade-page theme-shop lg-home font-body text-slate-100 selection:bg-pink-500 selection:text-white">
 <div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -226,11 +216,11 @@
 </div>
 
 <script src="capy-skins.js?v=skins2"></script>
-<script src="auth-secure.js?v=cad1"></script>
-<script src="store.js?v=st8"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+<script src="store.js?v=st9"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="badge-toast.js?v=bt3"></script>
-<script src="components.js?v=mic1"></script>
+<script src="badge-toast.js?v=bt4"></script>
+<script src="components.js?v=j1912"></script>
 <script src="celebration.js?v=cel3"></script>
 <script>
   Components.mount('top-nav-placeholder', Components.renderTopNav('shop'));
@@ -362,7 +352,17 @@
       equipping = false;
       btn.disabled = false;
       status.className = 'text-xs font-bold text-rose-300 min-h-[1rem]';
-      status.textContent = (error && error.message) || 'Não foi possível salvar sua skin. Tente novamente.';
+      if ((error && error.code === 'sessao_expirou') || (window.Auth && Auth.sessaoExpirou)) {
+        // Sessão caída (18/dez/2026): diz o que fazer e leva ao login.
+        status.textContent = 'Sua sessão expirou. Entre de novo para salvar sua skin. ';
+        const entrar = document.createElement('a');
+        entrar.href = (window.CapyAvisoSessao && CapyAvisoSessao.linkEntrar()) || '4_Login_Capy_Yara_Welcomes_You.html';
+        entrar.textContent = 'Entrar';
+        entrar.className = 'underline text-pink-300';
+        status.appendChild(entrar);
+      } else {
+        status.textContent = (error && error.message) || 'Não foi possível salvar sua skin. Tente novamente.';
+      }
       updateStage();
       return;
     }

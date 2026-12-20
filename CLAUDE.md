@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Capy Yara Adventures is a gamified English-learning platform for Brazilian students, centered on a capybara mascot named Yara 🐾. Built with vanilla HTML/CSS/JS (Tailwind CDN) + a Node.js dev server with OpenAI integration. No build step — all files are static except the API layer.
+Capy Yara Adventures is a gamified English-learning platform for Brazilian students, centered on a capybara mascot named Yara 🐾. Built with vanilla HTML/CSS/JS (Tailwind, prebuilt per page group: see "Tailwind pronto") + a Node.js dev server with OpenAI integration. Pages are static; the only build step is the Tailwind CSS (`npm run build:css`).
 
 ## Sessão mestre: só ela revisa e publica (regra do Luis, 18/out/2026)
 
@@ -166,6 +166,10 @@ O aluno aprende ouvindo (botão 🔊) e vendo o francês escrito.
   `CapyAudio` (funciona no iPhone) e cai na voz do navegador só se a OpenAI falhar. Ela lê só a frase em
   francês: o que está entre parênteses (tradução, "(e)" de Enchanté(e)) fica na tela e a voz pula.
 - Teste: `tests/frances-sem-pronuncia.test.js`.
+- **Dialogue sem tradução à vista (pedido do Luis, 19/dez/2026):** a tradução de cada fala nasce escondida
+  (`.dlg-pt hidden`). "🇧🇷 ver tradução" embaixo da fala abre só ela; "🇧🇷 Mostrar tradução", ao lado do
+  "Ouvir diálogo completo", abre e fecha todas. Um `<p>` por fala, e ele é o francês. Teste:
+  `tests/frances-dialogo-traducao.test.js` e o fim de `tests/dialogo-audio.spec.js`.
 
 ## Lição de casa chega ao professor (18/out/2026)
 
@@ -442,7 +446,12 @@ Valid `activeTab` values: `'home'`, `'classes'`, `'lessons'`, `'games'`, `'chat'
 **Cache busting:** pages load shared files as `name.js?v=<tag>`. After changing a shared JS/CSS file
 (`components.js`, `store.js`, `auth-secure.js`…), give it a new tag on every page that loads it (a
 Node `fs` loop over the `.html` files, not sed); `npm run bump` rewrites every tag to the commit SHA
-if you prefer. Hardened pages use the prebuilt `assets/css/security-pages.css`: after adding
+if you prefer. **Since `sw.js` v5 (18/dez/2026) this is mandatory, not hygiene:** the service worker
+serves same-origin `.js`/`.css` **with `?v=`** cache-first (no network trip at all on page switches).
+A changed file with the same tag reaches the student only through the worker's daily background
+re-check (copy older than 1 day), i.e. a day late and on the visit after. HTML, `/api/`, files without
+`?v=` and non-200 answers never enter that cache (`tests/sw-cache.test.js`). Changing a file that keeps
+its name (image in `PRECACHE`, image re-encoded in place) needs a new `CACHE` in `sw.js`. Hardened pages use the prebuilt `assets/css/security-pages.css`: after adding
 Tailwind classes to them, rebuild it (`npm run build:security-assets`, or only its `tailwindcss` step).
 
 **⚠️ Sound on iPhone:** any audio that waits for the network must play through `CapyAudio.play(src, {onended, onerror, rate})` (components.js), never a `new Audio()` created after an `await`: iOS only plays an element first unlocked inside a tap. See BUGS-APRENDIDOS.md (2026-10-18).
@@ -1121,3 +1130,20 @@ Source of truth: the `if (req.method === … && url === …)` blocks in `api/ind
   brief, stats, gpstronic-results, email-test.
 - **Server-to-server:** `POST /api/kiwify-webhook` (HMAC signature in `?signature=` or header);
   crons `GET /api/send-reminders` and `GET /api/teacher-brief` (`Authorization: Bearer $CRON_SECRET`).
+
+## Tailwind pronto, sem o CDN no navegador (18/dez/2026)
+
+Até 18/dez cada página carregava `https://cdn.tailwindcss.com`, que baixa ~400 KB de JS e monta o CSS no
+celular a cada página aberta. Trocar de página pelo menu ficava lento. Agora o CSS sai pronto:
+
+- `npm run build:css` (`scripts/build-site-css.mjs`) agrupa as páginas pelo `tailwind.config` delas e gera
+  `assets/css/tw/<grupo>.css` (o grupo com mais páginas é `site.css`). Cada página ganha, no fim do `<head>`,
+  `<!-- tailwind-config: {...} -->` (a configuração dela) e `<link rel="stylesheet" href="/assets/css/tw/…css?v=…" data-tw/>`.
+  O link fica no fim do `<head>` porque era ali que o CDN punha o `<style>` dele: a cascata continua igual.
+- **Depois de mexer em classes do Tailwind** (HTML ou JS que monta marcação), ou de gerar uma aula nova com
+  `<script src="https://cdn.tailwindcss.com">`, rode `npm run build:css` (precisa do `npm ci`). Página nova com o CDN
+  é convertida sozinha. O CI roda `node scripts/build-site-css.mjs --check` e falha se algum CSS estiver velho.
+- **A sessão mestre, ao mesclar vários PRs:** rode `npm run build:css` depois da última mescla e faça commit do
+  resultado, porque cada PR conferiu o CSS só com o próprio código.
+- Classe montada em JS com `${}` (`bg-${cor}-50`) o Tailwind não enxerga no código: ponha no `SAFELIST` do script.
+- Mudar a configuração de uma página: edite o JSON do comentário `tailwind-config` e rode `npm run build:css`.

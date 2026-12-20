@@ -1355,7 +1355,7 @@ function deltaAtividade(antes, depois) {
 // e o aluno perdia aulas e XP. O que só cresce (XP e listas de conquista) fica
 // com o MAIOR e com a UNIÃO; o resto continua "o último vale" (frutinhas são
 // saldo, a sequência pode zerar). Zerar de verdade só com `reset: true`.
-const LISTAS_QUE_SO_CRESCEM = ['completedLessons', 'completedMinis', 'badges', 'bossesBeaten', 'chestsOpened', 'purchasedItems', 'diasPraticados'];
+const LISTAS_QUE_SO_CRESCEM = ['completedLessons', 'completedMinis', 'badges', 'bossesBeaten', 'chestsOpened', 'purchasedItems', 'diasPraticados', 'cursosConcluidos'];
 function progressoQueSoSobe(antes, depois) {
     if (!antes || typeof antes !== 'object') return depois;
     const saida = { ...depois };

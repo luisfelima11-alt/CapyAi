@@ -566,6 +566,13 @@ const Components = {
             document.querySelectorAll('.sticky.top-0').forEach(el => {
                 if (!nav.contains(el)) el.style.top = h + 'px';
             });
+            // Só no celular (onde o menu cobria os botões): rolar até um
+            // elemento desconta o menu, e nada tocável começa embaixo dele.
+            // No computador fica como antes (os testes de desktop do Playwright
+            // travavam com o scroll-padding).
+            const celular = window.innerWidth < 768;
+            document.documentElement.style.scrollPaddingTop = celular ? h + 'px' : '';
+            this.afastarDoMenu(celular ? h : 0);
         };
         aplicar();
         if (this._stickiesPosicionados) return;
@@ -573,6 +580,32 @@ const Components = {
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aplicar);
         window.addEventListener('load', aplicar);
         window.addEventListener('resize', aplicar);
+    },
+
+    // Nada tocável começa embaixo do menu fixo. O topo das aulas (py-12 = 48px)
+    // é mais baixo que o menu (~63px): "← Classes" e "Next →" ficavam meio
+    // cobertos e o toque caía no menu. Em vez de mexer em ~220 aulas, o primeiro
+    // bloco da página ganha o que falta de padding (o fundo dele desce junto).
+    afastarDoMenu(h) {
+        const main = document.querySelector('main');
+        const bloco = main && main.firstElementChild;
+        if (!bloco) return;
+        const pos = getComputedStyle(bloco).position;
+        if (pos === 'fixed' || pos === 'sticky') return;
+        if (bloco.dataset.capyPadOrig === undefined) bloco.dataset.capyPadOrig = bloco.style.paddingTop || '';
+        bloco.style.paddingTop = bloco.dataset.capyPadOrig;
+        if (!h) return;
+        let topo = Infinity;
+        bloco.querySelectorAll('a[href], button').forEach((el, i) => {
+            if (i > 12) return;
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            topo = Math.min(topo, r.top + window.scrollY);
+        });
+        const falta = Math.ceil(h + 8 - topo);
+        if (topo === Infinity || falta <= 0 || falta > 120) return;
+        const atual = parseFloat(getComputedStyle(bloco).paddingTop) || 0;
+        bloco.style.paddingTop = (atual + falta) + 'px';
     },
 
     // ── Icon system — outline SVGs replacing chapter/course emojis ───────────
@@ -2525,11 +2558,120 @@ document.addEventListener('DOMContentLoaded', () => {
     const p = (window.location && window.location.pathname || '').toLowerCase();
     if (/\/(?:admin[^/]*|4_login[^/]*|set-password|account|professor|turma|teacher_homework|lessons|placement_test|ai_chat|board)\.html$/i.test(p)) return;
     const load = () => {
+        if (/\/(?:6_home_forest_expedition|landing)\.html$/i.test(p) || p === '/') {
+            const intro = document.createElement('script');
+            intro.src = 'assets/js/seasonal/natal-home-intro.js?v=nh1';
+            intro.defer = true;
+            document.head.appendChild(intro);
+        }
         const s = document.createElement('script');
-        s.src = 'assets/js/seasonal/natal-popup.js?v=np1';
+        s.src = 'assets/js/seasonal/natal-popup.js?v=np2';
         s.defer = true;
         document.head.appendChild(s);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load, { once: true });
     else load();
+})();
+
+// ── Aviso "Sua sessão expirou" (18/dez/2026) ────────────────────────────────
+// O celular perdia o login (todo /api/auth/session dava 401), mas o avatar e a
+// sequência do topo saem do localStorage, então a página continuava com cara de
+// logada: as Configurações diziam "Você está como visitante", a jornada pedia
+// para "confirmar a sessão" e a skin não salvava, sem nada mandar entrar de novo.
+// O auth-secure.js dispara `capy:sessao-expirou` (e guarda Auth.sessaoExpirou na
+// aba); aqui aparece a faixa com "Entrar". Só DOM + textContent + addEventListener
+// e estilo pelo atributo style: vale também nas páginas com CSP rígida.
+(function capyAvisoSessaoExpirou() {
+    // Os testes rodam este arquivo com window/document falsos, sem eventos.
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    if (typeof window.addEventListener !== 'function' || typeof document.addEventListener !== 'function') return;
+    if (window.__capyAvisoSessao) return;
+    window.__capyAvisoSessao = true;
+    const LOGIN = '4_Login_Capy_Yara_Welcomes_You.html';
+    // Cópia da lista FECHADA do login (DESTINOS_DEPOIS_DO_LOGIN em
+    // assets/js/pages/4_login_capy_yara_welcomes_you-2.js); um teste confere as duas.
+    const DESTINOS_LOGIN = ['admin.html', 'extensao.html', 'classes_diplomacy.html'];
+    const ID = 'capy-sessao-expirou';
+
+    function paginaAtual() {
+        try { return decodeURIComponent((window.location.pathname || '').split('/').pop() || ''); } catch (e) { return ''; }
+    }
+    function semAviso() {
+        return /^(4_login_capy_yara_welcomes_you|set-password)[^/]*\.html$/i.test(paginaAtual());
+    }
+    function linkEntrar() {
+        const aqui = paginaAtual();
+        return DESTINOS_LOGIN.includes(aqui) ? LOGIN + '?next=' + encodeURIComponent(aqui) : LOGIN;
+    }
+    function posicionar(box) {
+        const nav = document.getElementById('top-nav-bar');
+        let topo = 0;
+        try { if (nav) topo = Math.max(0, Math.round(nav.getBoundingClientRect().bottom)); } catch (e) {}
+        box.style.top = topo ? (topo + 8) + 'px' : 'calc(12px + env(safe-area-inset-top, 0px))';
+    }
+    let fechado = false;
+    function mostrar() {
+        if (fechado || semAviso() || !document.body || document.getElementById(ID)) return;
+        const box = document.createElement('div');
+        box.id = ID;
+        box.setAttribute('role', 'alert');
+        box.setAttribute('translate', 'no');
+        box.style.cssText = 'position:fixed;left:12px;right:12px;z-index:49;box-sizing:border-box;max-width:560px;margin:0 auto;'
+            + 'display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:12px 12px 12px 18px;border-radius:1.5rem;'
+            + 'background:var(--lg-vidro-menu,#0b1736);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);'
+            + 'box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 40px -12px rgba(0,0,0,.55);color:#fff;'
+            + 'font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:14px;line-height:1.4';
+        const texto = document.createElement('p');
+        texto.style.cssText = 'margin:0;flex:1 1 180px;min-width:0;font-weight:700';
+        texto.textContent = 'Sua sessão expirou. Entre de novo para salvar seu progresso.';
+        const acoes = document.createElement('div');
+        acoes.style.cssText = 'display:flex;align-items:center;gap:6px;margin-left:auto';
+        const entrar = document.createElement('a');
+        entrar.href = linkEntrar();
+        entrar.textContent = 'Entrar';
+        entrar.style.cssText = 'display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:9999px;'
+            + 'background:#ec4899;color:#fff;font-weight:800;text-decoration:none;white-space:nowrap';
+        const fechar = document.createElement('button');
+        fechar.type = 'button';
+        fechar.setAttribute('aria-label', 'Fechar aviso');
+        fechar.textContent = '×';
+        fechar.style.cssText = 'width:44px;height:44px;border:0;border-radius:9999px;background:rgba(255,255,255,.12);'
+            + 'color:#fff;font:inherit;font-size:22px;line-height:1;cursor:pointer';
+        fechar.addEventListener('click', () => { fechado = true; box.remove(); });
+        acoes.append(entrar, fechar);
+        box.append(texto, acoes);
+        posicionar(box);
+        document.body.appendChild(box);
+        let pedido = 0;
+        const reposicionar = () => {
+            if (pedido) return;
+            pedido = (window.requestAnimationFrame || setTimeout)(() => { pedido = 0; if (box.isConnected) posicionar(box); });
+        };
+        window.addEventListener('resize', reposicionar);
+        window.addEventListener('scroll', reposicionar, { passive: true });
+        window.addEventListener('load', reposicionar);
+    }
+    function esconder() {
+        const box = document.getElementById(ID);
+        if (box) box.remove();
+    }
+    function conferir() {
+        try { if (window.Auth && window.Auth.sessaoExpirou) mostrar(); else esconder(); } catch (e) {}
+    }
+    window.addEventListener('capy:sessao-expirou', () => {
+        if (document.body) mostrar();
+        else document.addEventListener('DOMContentLoaded', mostrar, { once: true });
+    });
+    // Sessão de verdade que chega (login em outra aba, visitante escolhido) tira a faixa.
+    window.addEventListener('capy:session', () => { if (document.getElementById(ID)) conferir(); });
+    // Páginas seguintes: o cache já foi apagado, então vale a marca da aba,
+    // conferida depois que o servidor responde (sem piscar para quem voltou a entrar).
+    const aoCarregar = () => {
+        try {
+            if (window.Auth && typeof window.Auth.ready === 'function') window.Auth.ready().then(conferir, conferir);
+        } catch (e) {}
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aoCarregar, { once: true });
+    else aoCarregar();
+    window.CapyAvisoSessao = { mostrar, esconder, linkEntrar, DESTINOS_LOGIN };
 })();

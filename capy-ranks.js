@@ -167,9 +167,24 @@
   document.addEventListener('DOMContentLoaded', async () => {
     const session = await Auth.ready();
     owner = identity(session);
-    if (!owner || opening !== owner) {
+    if (!owner || (opening && opening !== owner)) {
       switched = true;
-      host.textContent = 'Confirme sua sessão e atualize a página para ver sua jornada.';
+      // Sem sessão (ela expirou, 18/dez/2026) o caminho é entrar de novo, não
+      // "confirmar a sessão". Outra conta aberta em outra aba continua pedindo
+      // para atualizar a página.
+      if (!owner) {
+        const texto = document.createElement('p');
+        texto.textContent = Auth.sessaoExpirou
+          ? 'Sua sessão expirou. Entre de novo para ver sua jornada.'
+          : 'Entre na sua conta para ver sua jornada.';
+        const entrar = document.createElement('a');
+        entrar.className = 'lg-botao lg-rosa';
+        entrar.href = (window.CapyAvisoSessao && CapyAvisoSessao.linkEntrar()) || '4_Login_Capy_Yara_Welcomes_You.html';
+        entrar.textContent = 'Entrar';
+        host.replaceChildren(texto, entrar);
+      } else {
+        host.textContent = 'A conta mudou. Atualize a página para ver sua jornada.';
+      }
       return;
     }
     render();

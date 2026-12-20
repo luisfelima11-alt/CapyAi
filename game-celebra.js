@@ -33,7 +33,7 @@
         forest_puzzle_game: { fn: 'finishGame' },
         hangman_game: { fn: 'showGameOver' },
         listening_sprint_game: { fn: 'finish' },
-        matching_pairs_game: { fn: 'showRoundEnd' },
+        matching_pairs_game: { fn: 'finishGame' },
         phrase_path_game: { fn: 'finish' },
         preposition_picnic_game: { fn: 'finish' },
         rapid_translate_game: { fn: 'finish' },

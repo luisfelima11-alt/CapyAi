@@ -19,25 +19,18 @@
 <meta property="og:image:height" content="630"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
-  <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"/>
   <script src="capy-skins.js?v=skins2"></script>
-<script src="auth-secure.js?v=cad1"></script>
-  <script src="store.js?v=st8"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+  <script src="store.js?v=st9"></script>
 <script src="streak-overlay.js?v=land1"></script>
-  <script src="badge-toast.js?v=bt3" defer></script>
-  <script src="levelup-overlay.js?v=yn1"></script>
-  <script src="components.js?v=mic1"></script>
+  <script src="badge-toast.js?v=bt4" defer></script>
+  <script src="levelup-overlay.js?v=yn2"></script>
+  <script src="components.js?v=j1912"></script>
   <script src="lessons_tr_data.js?v=tr2"></script>
   <script src="trail-language-catalog.js?v=esit2"></script>
   <link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg/>
-  <script>
-    tailwind.config = {
-      darkMode:'class',
-      theme: { extend: { colors:{ navy:'#001f3f','pink-brand':'#ec4899','green-brand':'#10b981' }, fontFamily:{ sans:['Plus Jakarta Sans','sans-serif'] } } }
-    };
-  </script>
   <style>
     body { font-family:'Plus Jakarta Sans',sans-serif; }
     @keyframes pulse-ring {
@@ -73,6 +66,8 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
 <script src="analytics.js?v=ga1" defer></script>
+<!-- tailwind-config: {"config":{"darkMode":"class","theme":{"extend":{"colors":{"navy":"#001f3f","pink-brand":"#ec4899","green-brand":"#10b981"},"fontFamily":{"sans":["Plus Jakarta Sans","sans-serif"]}}}},"plugins":[]} -->
+<link rel="stylesheet" href="/assets/css/tw/site-7f5cfbde.css?v=a6ec4e5ea2" data-tw/>
 </head>
 <body class="lg-home text-white min-h-screen">
 <div class="lg-fundo" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -167,7 +162,7 @@
 
     <div class="flex items-end justify-between mb-1">
       <div class="flex items-center gap-3">
-        <img src="yara-avatar.png?v=4" alt="Yara" class="w-12 h-12 rounded-full object-cover border-2 border-pink-400/70 shadow-lg shadow-pink-500/25"/>
+        <img src="yara-avatar.png?v=5" alt="Yara" class="w-12 h-12 rounded-full object-cover border-2 border-pink-400/70 shadow-lg shadow-pink-500/25"/>
         <h1 class="font-black text-2xl text-white">Your Learning Path</h1>
       </div>
       <span id="trail-progress-label" class="text-slate-300 text-xs font-extrabold">0 / 24 done</span>
@@ -2559,7 +2554,21 @@ function scrollToNextMini() {
   if (!target) return;
   setTimeout(() => {
     const el = document.getElementById(`mini-node-${target.lessonId}-${target.miniNum}`);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!el) return;
+    // Centralizar a primeira aula deixava a troca de idioma meio escondida
+    // atrás do menu do topo, e o toque caía no menu. Se isso for acontecer,
+    // para um pouco antes: a troca de idioma inteira fica visível.
+    const nav = document.getElementById('top-nav-bar');
+    const menu = nav ? nav.getBoundingClientRect().bottom : 0;
+    const r = el.getBoundingClientRect();
+    let y = r.top + window.scrollY - (window.innerHeight - r.height) / 2;
+    const troca = document.getElementById('trail-lang-toggle');
+    if (troca) {
+      const t = troca.getBoundingClientRect();
+      const tTopo = t.top + window.scrollY, tFim = tTopo + t.height;
+      if (y + menu > tTopo - 8 && y + menu < tFim + 8) y = tTopo - menu - 12;
+    }
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
   }, 400);
 }
 

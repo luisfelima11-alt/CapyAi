@@ -8,15 +8,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Descubra Seu Nível — Capy Yara English</title>
   <meta name="description" content="Teste de nível de inglês grátis e rápido: a Yara descobre o seu nível e monta uma trilha de estudo do seu jeito, do iniciante ao avançado."/>
-  <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"/>
   <link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg/>
-  <script>
-    tailwind.config = {
-      theme: { extend: { colors: { navy:'#001f3f','pink-brand':'#ec4899' }, fontFamily:{ sans:['Plus Jakarta Sans','sans-serif'] } } }
-    };
-  </script>
   <style>
     body { font-family:'Plus Jakarta Sans',sans-serif; }
     .exa { position:relative; overflow:hidden; border-radius:28px; padding:24px 20px 22px; color:#fff;
@@ -87,6 +81,8 @@
 <meta name="twitter:description" content="Teste de nível de inglês grátis e rápido: a Yara descobre o seu nível e monta uma trilha de estudo do seu jeito, do iniciante ao avançado."/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
+<!-- tailwind-config: {"config":{"theme":{"extend":{"colors":{"navy":"#001f3f","pink-brand":"#ec4899"},"fontFamily":{"sans":["Plus Jakarta Sans","sans-serif"]}}}},"plugins":[]} -->
+<link rel="stylesheet" href="/assets/css/tw/site-3eaef1af.css?v=4082bdec6e" data-tw/>
 </head>
 <body class="lg-home text-white min-h-screen flex items-center justify-center p-4">
 <div class="lg-fundo" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -98,7 +94,7 @@
     <div class="flex justify-center mb-3">
       <div class="relative inline-flex flex-col items-center">
         <img src="assets/img/elements/crown-3d.png?v=y1" alt="" aria-hidden="true" class="w-10 h-10 object-contain -mb-2.5 relative z-10 drop-shadow-lg" onerror="this.style.display='none'"/>
-        <img src="yara-avatar.png?v=4" alt="Yara" class="w-24 h-24 rounded-full object-cover border-4 border-pink-400/70 shadow-2xl"/>
+        <img src="yara-avatar.png?v=5" alt="Yara" class="w-24 h-24 rounded-full object-cover border-4 border-pink-400/70 shadow-2xl"/>
       </div>
     </div>
     <p class="text-[11px] font-black uppercase tracking-widest text-pink-300 mb-1.5">Teste de Nivelamento · Trilha</p>
@@ -198,7 +194,7 @@
 
 <!-- Para o nivel do teste chegar ao servidor (e a Yara saber o nivel certo). -->
 <script src="capy-skins.js?v=skins2"></script>
-<script src="auth-secure.js?v=cad1"></script>
+<script src="auth-secure.js?v=sexp1"></script>
 <script>
 // ── Questions (28 progressive questions: Starter → Elementary → Pre-Intermediate → Intermediate B1 → Upper-Intermediate B2)
 const QUESTIONS = [
