@@ -175,3 +175,119 @@ h3 { font-size: 1.15rem; font-weight: 800; color: var(--navy); margin-bottom: 10
   .professor img { max-width: 220px; }
   .acoes .btn { flex: 1 1 100%; }
 }
+
+/* ── Tema escuro (21/dez/2026, pedido do Luis) ───────────────────────────────
+   A página inteira no azul-marinho do site (o mesmo do admin): fundo #06111f,
+   superfícies #0a1a2e / #0d1e35 / #132a47, texto claro. O que mais queremos
+   vender brilha: o plano em destaque e a linha "o mais escolhido" pulsam. */
+:root {
+  --fundo: #06111f;
+  --sup-1: #0a1a2e;
+  --sup-2: #0d1e35;
+  --sup-3: #132a47;
+  --azul: #3b82f6;
+  --azul-claro: #93c5fd;
+  --texto-claro: #e6edf7;
+  --texto-suave: #a3b3c9;
+}
+body { background: var(--fundo); color: var(--texto-claro); }
+.topo { background: rgba(6, 17, 31, .82); box-shadow: 0 1px 0 rgba(147, 197, 253, .08); }
+.marca { color: #fff; }
+h2, h3 { color: #fff; }
+.lead { color: var(--texto-suave); opacity: 1; }
+.abertura .lead { color: #dbe6f5; }
+.abertura {
+  background:
+    radial-gradient(60% 70% at 85% 20%, rgba(59, 130, 246, .35), transparent 70%),
+    radial-gradient(50% 60% at 10% 90%, rgba(236, 72, 153, .22), transparent 70%),
+    linear-gradient(160deg, #001f3f 0%, #06111f 100%);
+}
+.abertura-arte img { box-shadow: 0 30px 80px rgba(0, 0, 0, .5), 0 0 0 1px rgba(147, 197, 253, .12); }
+.btn-claro { background: rgba(147, 197, 253, .12); color: #fff; }
+.selo-escuro { background: rgba(236, 72, 153, .16); color: #f9a8d4; }
+.fundo-claro { background: linear-gradient(180deg, var(--sup-1) 0%, var(--fundo) 100%); }
+.card, .fundo-claro .card { background: var(--sup-2); box-shadow: inset 0 0 0 1px rgba(147, 197, 253, .08); }
+.card p, .card ul { color: var(--texto-suave); }
+.nota { color: var(--texto-suave); }
+.rodape, .rodape a { color: #6b7d96; }
+.fechamento {
+  background:
+    radial-gradient(70% 90% at 50% 0%, rgba(59, 130, 246, .3), transparent 70%),
+    linear-gradient(180deg, #001f3f 0%, var(--fundo) 100%);
+}
+#prof-texto p { color: var(--texto-suave); }
+
+/* Telas dos planos */
+.tela-titulo { color: #fff; }
+.tela-lead { color: var(--texto-suave); }
+.voltar { color: var(--azul-claro); }
+.voltar:hover { color: #fff; }
+.inclui li { background: var(--sup-2); color: var(--texto-claro); box-shadow: inset 0 0 0 1px rgba(147, 197, 253, .08); }
+.plano { background: var(--sup-2); box-shadow: inset 0 0 0 1px rgba(147, 197, 253, .1), 0 20px 50px rgba(0, 0, 0, .3); }
+.precos li:nth-child(odd) { background: rgba(147, 197, 253, .05); }
+.precos .valor { color: #fff; }
+.precos .valor small { color: var(--texto-suave); }
+.regras { color: var(--texto-suave); }
+.regras strong { color: #fff; }
+.formato-card {
+  background: linear-gradient(160deg, var(--sup-3) 0%, var(--sup-2) 100%); color: var(--texto-claro);
+  box-shadow: inset 0 0 0 1px rgba(147, 197, 253, .14), 0 16px 40px rgba(0, 0, 0, .3);
+}
+.formato-card p { color: var(--texto-suave); }
+.formato-card .ir { color: #f9a8d4; }
+.formato-card:hover { box-shadow: inset 0 0 0 1px rgba(147, 197, 253, .35), 0 0 32px rgba(59, 130, 246, .3); }
+.plano-cor-0 {
+  background:
+    radial-gradient(80% 80% at 100% 0%, rgba(59, 130, 246, .55), transparent 65%),
+    linear-gradient(150deg, #0a2f57 0%, #001f3f 100%);
+  box-shadow: inset 0 0 0 1px rgba(147, 197, 253, .25);
+}
+.plano-cor-1 {
+  background:
+    radial-gradient(80% 80% at 100% 0%, rgba(249, 168, 212, .45), transparent 65%),
+    linear-gradient(150deg, #9d174d 0%, #4a0d2e 100%);
+  box-shadow: inset 0 0 0 1px rgba(249, 168, 212, .2);
+}
+.btn-contorno { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px rgba(147, 197, 253, .4); }
+.btn-contorno:hover { box-shadow: inset 0 0 0 2px var(--azul-claro); }
+
+/* O que mais queremos vender: brilho que pulsa. */
+.plano-card.em-destaque { position: relative; animation: brilho-azul 2.8s ease-in-out infinite; }
+.selo-destaque {
+  align-self: flex-start; padding: 5px 12px; border-radius: 9999px; font-size: .75rem; font-weight: 800;
+  background: linear-gradient(90deg, #ec4899, #f472b6, #ec4899); background-size: 200% 100%;
+  color: #fff; animation: brilho-faixa 3s linear infinite;
+}
+.precos li.destaque {
+  position: relative; color: #fff;
+  background: linear-gradient(110deg, #db2777 0%, #ec4899 45%, #f472b6 50%, #ec4899 55%, #db2777 100%);
+  background-size: 250% 100%;
+  animation: brilho-rosa 2.4s ease-in-out infinite, brilho-faixa 4s linear infinite;
+}
+.precos li.destaque .tag { background: #fff; color: #be185d; }
+.btn-rosa { animation: brilho-rosa 2.4s ease-in-out infinite; }
+@keyframes brilho-azul {
+  0%, 100% { box-shadow: inset 0 0 0 1px rgba(147, 197, 253, .3), 0 0 18px rgba(59, 130, 246, .25); }
+  50% { box-shadow: inset 0 0 0 1px rgba(147, 197, 253, .6), 0 0 42px rgba(59, 130, 246, .6); }
+}
+@keyframes brilho-rosa {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, .0), 0 8px 24px rgba(236, 72, 153, .3); transform: scale(1); }
+  50% { box-shadow: 0 0 0 6px rgba(236, 72, 153, .15), 0 10px 36px rgba(236, 72, 153, .55); transform: scale(1.015); }
+}
+@keyframes brilho-faixa { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* Os cartões entram um depois do outro. */
+.tela-plano .escolha > *, .tela-plano .planos > *, .tela-plano .inclui li { animation: sobe .45s ease both; }
+.tela-plano .escolha > :nth-child(2), .tela-plano .planos > :nth-child(2) { animation-delay: .1s; }
+.tela-plano .inclui li:nth-child(2) { animation-delay: .04s; }
+.tela-plano .inclui li:nth-child(3) { animation-delay: .08s; }
+.tela-plano .inclui li:nth-child(4) { animation-delay: .12s; }
+.tela-plano .inclui li:nth-child(5) { animation-delay: .16s; }
+.tela-plano .inclui li:nth-child(n+6) { animation-delay: .2s; }
+.tela-plano .escolha > .em-destaque { animation: sobe .45s ease both, brilho-azul 2.8s ease-in-out .45s infinite; }
+@keyframes sobe { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .plano-card.em-destaque, .selo-destaque, .precos li.destaque, .btn-rosa,
+  .tela-plano .escolha > *, .tela-plano .planos > *, .tela-plano .inclui li { animation: none !important; }
+}

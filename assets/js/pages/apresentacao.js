@@ -146,7 +146,10 @@
     alvo.appendChild(el('p', 'tela-lead', 'Dois caminhos. Escolha um e eu te mostro como funciona.'));
     const grade = el('div', 'escolha');
     dados.planos.forEach((p, i) => {
-      const b = botaoIr('plano-card plano-cor-' + (i % 2), p.slug);
+      // O primeiro plano da lista é o que mais queremos vender: ganha o selo
+      // e o brilho que pulsa (a ordem é a dos blocos em Plano → Preços).
+      const b = botaoIr('plano-card plano-cor-' + (i % 2) + (i === 0 ? ' em-destaque' : ''), p.slug);
+      if (i === 0) b.appendChild(el('span', 'selo-destaque', 'O mais procurado'));
       b.appendChild(el('h3', null, p.nome));
       if (p.texto) b.appendChild(el('p', null, p.texto));
       b.appendChild(el('span', 'ir', 'Ver o plano →'));
