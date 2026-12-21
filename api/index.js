@@ -836,6 +836,58 @@ const GRUPOS_FACEBOOK = [
 ];
 
 const PLANO_PAGINAS_PADRAO = {
+    'programa-ingles-2027': {
+        "titulo": "Inglês em Movimento | Turma 2027",
+        "blocos": [
+            {
+                "titulo": "Oferta em estudo",
+                "texto": "Piloto de seis meses. R$ 600 em pagamento único é o preço de trabalho, não uma oferta aberta. “Desafio 2027” é o nome sugerido para a campanha, separado do nome do programa.",
+                "itens": [
+                    "Inclui curso e cronograma personalizados, aula ao vivo em grupo toda semana, comunidade, tira-dúvidas individual com o professor e o plano mais completo da Capy com IA.",
+                    "O plano gratuito continua. O diferencial pago é saber o que estudar, praticar com a turma e ter orientação do professor. Não inclui aulas particulares nem suporte ilimitado."
+                ]
+            },
+            {
+                "titulo": "Experiência do aluno",
+                "itens": [
+                    "Diagnóstico de nível, objetivo e rotina. Montar o percurso com uma biblioteca comum de temas e exercícios, adaptando o conteúdo ao objetivo de cada aluno.",
+                    "Preparar um cronograma de quatro semanas e uma primeira meta de conversação. Rever a rotina e o próximo objetivo uma vez por mês.",
+                    "Definir agenda dos seis meses, feriados, faltas, reposição, gravações e o que acontece quando o acesso acabar."
+                ]
+            },
+            {
+                "titulo": "Turma, comunidade e suporte",
+                "itens": [
+                    "A definir: foco e faixa de nível, duração da aula, dia, horário, mínimo para abrir e máximo de vagas.",
+                    "Calcular horas de aula, preparação, diagnóstico, moderação e tira-dúvidas para uma turma pequena e uma turma cheia.",
+                    "Escolher local e regras da comunidade; combinar canal privado e prazo de resposta do professor. Não expor dúvidas privadas ou divulgar gravações sem definir permissões."
+                ]
+            },
+            {
+                "titulo": "Caixa e parceria com influenciadora",
+                "itens": [
+                    "Margem da turma = dinheiro recebido menos taxas, impostos, estornos, comissão, IA e custo de todas as horas de entrega por seis meses.",
+                    "Proposta em estudo: R$ 50 por matrícula válida (equipara 50% a uma referência de R$ 100, não ao pagamento de R$ 600). Alternativa: R$ 40 por matrícula + bônus único se atingir meta viável.",
+                    "Definir meta e valor após projetar a margem. Sem cachê antecipado. Validar atribuição por link/cupom, duplicidades, divulgação da parceria, prazo de reembolso e repasse."
+                ]
+            },
+            {
+                "titulo": "Matrícula e acesso",
+                "itens": [
+                    "Mapear indicação → página de oferta → pagamento → confirmação → comunidade, cronograma e acesso. Confirmar o fornecedor de checkout antes de integrar.",
+                    "Definir início, fim, cancelamento e reembolsos antes de vender. Testar ativação e encerramento de acesso em ambiente de teste.",
+                    "Nada neste rascunho abre inscrições, aciona cobranças, envia mensagens ou confirma a oferta."
+                ]
+            },
+            {
+                "titulo": "Antes de anunciar",
+                "itens": [
+                    "Fechar agenda, capacidade, custo e margem primeiro. Depois confirmar o suporte e as regras de pagamento e acesso. Por último aprovar comissão, meta e mensagem da campanha.",
+                    "Validar no celular e desktop. Acompanhar matrículas pagas, presença, conclusão do primeiro cronograma, volume de dúvidas e reembolsos."
+                ]
+            }
+        ]
+    },
     branding: { titulo: 'Branding', blocos: [
         { titulo: 'Posicionamento', texto: 'O único curso de inglês feito do zero para a sua vida.', itens: [
             'Curso 100% personalizado: profissão, objetivo, nível e gostos do aluno',
