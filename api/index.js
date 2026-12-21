@@ -836,6 +836,60 @@ const GRUPOS_FACEBOOK = [
 ];
 
 const PLANO_PAGINAS_PADRAO = {
+    influenciadores: {
+        "titulo": "Influenciadores | Parcerias da Capy",
+        "blocos": [
+            {
+                "titulo": "Piloto: o que testar",
+                "texto": "Começar com poucas criadoras alinhadas com a turma de inglês de seis meses. Mostrar a diferença entre praticar na Capy gratuita e ter curso personalizado, turma semanal e acompanhamento. Nenhum valor, contratação ou divulgação está aprovado.",
+                "itens": [
+                    "Teste A com convite simples e 1 sequência de Stories: comissão por matrícula paga e válida, sem cachê antecipado e sem exclusividade. Proposta de trabalho: R$ 50 por matrícula; R$ 300 seriam 50% do pacote inteiro de R$ 600.",
+                    "Teste B, se a criadora não aceitar só venda: bônus fixo e único ao alcançar uma meta combinada de leads qualificados, com teto, prazo e regra de aceite. Se também houver comissão, somar os dois custos antes de propor.",
+                    "Sem caixa reservado pro bônus, não prometer pagamento por lead: a meta pode ser atingida sem uma só matrícula. Testar primeiro um piloto pequeno, não uma meta de mil."
+                ]
+            },
+            {
+                "titulo": "Duas abordagens para testar",
+                "itens": [
+                    "Abertura: Oi, [nome]! Vi seu conteúdo sobre [tema]. A Capy está preparando uma turma de inglês com acompanhamento por seis meses. Posso te mostrar a proposta pra ver se faz sentido pro seu público?",
+                    "Se houver interesse: pensei num piloto curto, com um link só seu. Você apresenta a turma do seu jeito e ganha por cada matrícula confirmada que vier pela sua indicação.",
+                    "Contraproposta: se você preferir ser remunerada pela captação, podemos combinar um bônus ao bater uma meta de contatos válidos. Já deixamos claro o que conta, como conferir e quando pagar."
+                ]
+            },
+            {
+                "titulo": "Como atribuir cada indicação",
+                "itens": [
+                    "Gerar um código único por criadora e campanha (exemplo: ANA27), sem dados pessoais na URL. Link de exemplo: /desafio-2027?ref=ANA27. Complementar com UTMs para ler tráfego, não para decidir repasse.",
+                    "O formulário manda o código junto do cadastro. O servidor valida se o código está ativo e registra no CRM o ID do lead, criadora, campanha e data. Se o contato for por WhatsApp, usar mensagem com código e registrar na ficha.",
+                    "Regra inicial: primeiro cadastro válido da campanha leva o crédito; manter essa atribuição até a matrícula. UTM, alcance e clique não são lead. Se o código não chegar, só atribuir após conferência, não no chute."
+                ]
+            },
+            {
+                "titulo": "O que conta como lead",
+                "itens": [
+                    "Contato novo e único, maior de idade no piloto proposto, interessado na turma, com WhatsApp válido e autorização para ser chamado sobre ela. Conferir manualmente no piloto.",
+                    "Deduplicar por WhatsApp normalizado, com e-mail como apoio se coletado. Excluir cadastro próprio, repetido, já existente ou inválido; guardar motivo, sem expor dados de aluno à criadora.",
+                    "Conciliar com uma tabela por pessoa: cadastrado → qualificado ou excluído → matrícula paga → estorno. Compartilhar com a criadora só contagens e resultados de repasse."
+                ]
+            },
+            {
+                "titulo": "Margem e repasse",
+                "itens": [
+                    "Definir teto do bônus antes de começar. Estimar valor máximo por lead = margem disponível por matrícula para aquisição × conversão conservadora de lead qualificado em matrícula paga.",
+                    "Exemplo de conta, não tabela de preço: com margem disponível de R$ 120 e conversão de 5%, o máximo teórico é R$ 6 por lead antes de folga. Se pagar comissão, descontar da margem disponível.",
+                    "A meta deve caber no orçamento mesmo com zero vendas. Acordar janela, prazo de conferência e pagamento, revisão de duplicatas e regras de estorno antes da campanha."
+                ]
+            },
+            {
+                "titulo": "Como começar sem mudar o checkout",
+                "itens": [
+                    "No piloto, usar o CRM da Capy: origem Indicação, campo Indicada por com código e conferência manual de duplicatas. Se combinar venda on-line, manter a referência no pedido para conciliar com o pagamento.",
+                    "Hoje o formulário público existente registra origem Site, não atribui código automaticamente. Próximo passo técnico: transmitir e validar a referência no formulário, gravar no CRM e conferir a trilha lead → matrícula em testes.",
+                    "Antes de pagar, testar link de duas criadoras, cadastro duplicado, lead sem código, lead descartado, matrícula e estorno. Não coletar contatos além do necessário nem publicar relatório com dados pessoais."
+                ]
+            }
+        ]
+    },
     'programa-ingles-2027': {
         "titulo": "Inglês em Movimento | Turma 2027",
         "blocos": [
