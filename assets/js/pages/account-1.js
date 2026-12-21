@@ -85,6 +85,7 @@ function renderPlan() {
     '✓ Relatório de progresso semanal',
     '✓ Acesso prioritário a novas lições',
     '✓ Suporte VIP por WhatsApp',
+    '✓ Live em turma todo sábado às 17h',
   ] : isPro ? [
     '✓ 44 aulas de inglês + 7 de francês',
     '✓ Voz Nova TTS em todas as lições',
@@ -112,7 +113,7 @@ function renderPlan() {
       </a>
       <a href="https://pay.kiwify.com.br/lIBOlgZ" target="_blank"
          class="block text-center bg-gradient-to-r from-[#2EC4B6] to-teal-400 text-white font-black py-3 rounded-2xl hover:scale-[1.02] active:scale-95 transition-all shadow text-sm">
-        🚀 Ou Super · R$97/mês
+        🚀 Ou Super · R$127/mês
       </a>
       <a href="landing.html#pricing" class="text-center text-slate-500 font-bold text-sm py-2 hover:text-navy">Comparar planos →</a>
     `;
@@ -120,7 +121,7 @@ function renderPlan() {
     actions.innerHTML = `
       <a href="https://pay.kiwify.com.br/lIBOlgZ" target="_blank"
          class="block text-center bg-gradient-to-r from-[#2EC4B6] to-teal-400 text-white font-black py-3.5 rounded-2xl hover:scale-[1.02] active:scale-95 transition-all shadow-lg shadow-teal-500/20">
-        🚀 Upgrade para Super · R$97/mês
+        🚀 Upgrade para Super · R$127/mês
       </a>
       <button data-capy-onclick="openCancellation()" class="text-center text-slate-400 font-bold text-sm py-2 hover:text-slate-600">Gerenciar / Cancelar assinatura</button>
     `;
@@ -421,6 +422,55 @@ function montarAulas(aulas) {
     .then(r => (r.ok ? r.json() : null))
     .then(d => { if (d && Array.isArray(d.aulas)) montarAulas(d.aulas); })
     .catch(() => { /* sem as aulas na tela: o resto da conta segue */ });
+})();
+
+// ── Live da turma (21/dez/2026) ──────────────────────────────────────────────
+// Todo sábado às 17h, no Google Meet, para quem está no Super. O link vem do
+// servidor só para o Super (GET /api/live); os outros veem o cartão trancado,
+// com o caminho para o Super. Só classes que esta página já usa.
+function montarLive(d) {
+  const ancora = document.getElementById('sobre-mim-card');
+  if (!ancora || !ancora.parentNode || !d) return;
+  let card = document.getElementById('live-turma');
+  if (!card) {
+    card = document.createElement('div');
+    card.id = 'live-turma';
+    card.className = 'bg-white rounded-3xl border-2 border-slate-100 p-6 md:p-7 mb-5';
+    ancora.parentNode.insertBefore(card, ancora);
+  }
+  card.textContent = '';
+  const add = (pai, tag, classe, texto) => {
+    const n = document.createElement(tag);
+    if (classe) n.className = classe;
+    if (texto != null) n.textContent = texto;
+    pai.appendChild(n);
+    return n;
+  };
+  add(card, 'p', 'text-slate-500 text-xs font-black uppercase tracking-widest', 'Live da turma · todo sábado às 17h');
+  add(card, 'p', 'text-xs text-slate-400 leading-relaxed mb-2', 'Aula ao vivo com o professor Luis e a turma, com tempo para tirar dúvidas. No Google Meet, horário de Brasília.');
+  const linkOk = typeof d.link === 'string' && /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(d.link);
+  if (!d.bloqueado && linkOk) {
+    const a = add(card, 'a', 'block text-center bg-gradient-to-r from-[#2EC4B6] to-teal-400 text-white font-black py-3.5 rounded-2xl hover:scale-[1.02] active:scale-95 transition-all shadow-lg shadow-teal-500/20', '🎥 Entrar na live');
+    a.href = d.link;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+  } else if (!d.bloqueado) {
+    add(card, 'p', 'mt-4 text-sm text-slate-600 leading-relaxed', 'O link da live aparece aqui antes de sábado.');
+  } else {
+    add(card, 'p', 'mt-4 text-sm text-slate-600 leading-relaxed', '🔒 Disponível no plano Super.');
+    const a = add(card, 'a', 'block text-center bg-gradient-to-r from-[#2EC4B6] to-teal-400 text-white font-black py-3 rounded-2xl hover:scale-[1.02] active:scale-95 transition-all shadow text-sm', '🚀 Conhecer o Super');
+    a.href = 'landing.html#pricing';
+  }
+}
+
+(function carregarLive() {
+  let session = null;
+  try { session = JSON.parse(localStorage.getItem('capySession') || 'null'); } catch (e) {}
+  if (!session || !session.id || session.id === 'guest') return;
+  fetch('/api/live', { credentials: 'same-origin' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => { if (d) montarLive(d); })
+    .catch(() => { /* sem o cartão da live: o resto da conta segue */ });
 })();
 
 (function carregarLembrancas() {
