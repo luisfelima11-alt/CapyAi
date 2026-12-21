@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="assets/css/apresentacao.css?v=apr1"/>
+<link rel="stylesheet" href="assets/css/apresentacao.css?v=apr2"/>
 </head>
 <body>
 
@@ -33,7 +33,7 @@
       <p class="lead">Um curso feito a partir da sua profissão, do seu objetivo e do que você gosta. Aulas ao vivo comigo e a Yara para praticar todos os dias entre uma aula e outra.</p>
       <div class="acoes">
         <a class="btn btn-rosa" data-whatsapp href="https://wa.me/5567998667499">Quero começar</a>
-        <a class="btn btn-claro" href="#precos">Ver os planos</a>
+        <a class="btn btn-claro" href="#planos">Ver os planos</a>
       </div>
     </div>
     <div class="abertura-arte">
@@ -48,12 +48,10 @@
     <div class="cards" id="como-blocos"></div>
   </section>
 
-  <!-- 3. Preços (Plano do admin → Preços) -->
-  <section class="tela fundo-claro" id="precos" aria-labelledby="t-precos">
-    <p class="selo selo-escuro">Planos e valores</p>
-    <h2 id="t-precos">Escolha o ritmo que cabe na sua semana</h2>
-    <div class="planos" id="precos-blocos"></div>
-    <p class="nota">Valores mensais. A primeira aula é uma aula experimental, sem compromisso.</p>
+  <!-- 3. Planos e valores (Plano do admin → Preços). Telas clicáveis montadas
+       em apresentacao.js: #planos → #<plano> → #<plano>-individual / -grupo. -->
+  <section class="tela fundo-claro" id="precos" aria-live="polite">
+    <div id="planos-palco"></div>
   </section>
 
   <!-- 4. Condições (Plano do admin → Contratos) -->
@@ -87,6 +85,6 @@
   <a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Política de privacidade</a>
 </footer>
 
-<script src="assets/js/pages/apresentacao.js?v=apr1"></script>
+<script src="assets/js/pages/apresentacao.js?v=apr2"></script>
 </body>
 </html>

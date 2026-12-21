@@ -123,6 +123,46 @@ h3 { font-size: 1.15rem; font-weight: 800; color: var(--navy); margin-bottom: 10
 .fechamento h2 { color: #fff; margin-left: auto; margin-right: auto; }
 .fechamento .lead { margin: 0 auto 28px; }
 
+/* 3. Planos em telas (20/dez/2026): escolha do plano → plano → valores. */
+#precos { min-height: 100svh; scroll-margin-top: 56px; overflow-x: clip; }
+.tela-plano { animation: entra-tela .35s ease; }
+@keyframes entra-tela { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tela-plano { animation: none; } html { scroll-behavior: auto; } }
+.tela-titulo { font-size: clamp(1.9rem, 5vw, 3rem); font-weight: 900; color: var(--navy); margin-bottom: 12px; max-width: 24ch; outline: none; }
+.tela-lead { color: var(--suave); font-size: 1.08rem; max-width: 58ch; margin: 0 0 26px; }
+.voltar {
+  display: block; background: none; border: 0; padding: 10px 0; min-height: 44px; margin-bottom: 6px;
+  font: inherit; font-weight: 800; color: var(--suave); cursor: pointer;
+}
+.voltar:hover { color: var(--navy); }
+.escolha { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+.plano-card, .formato-card {
+  display: flex; flex-direction: column; gap: 10px; text-align: left; border: 0; cursor: pointer;
+  font: inherit; border-radius: 1.75rem; padding: 28px; transition: transform .15s ease, box-shadow .15s ease;
+}
+.plano-card { min-height: 250px; color: #fff; }
+.plano-card h3 { color: #fff; font-size: clamp(1.5rem, 4vw, 2.1rem); font-weight: 900; margin: 0; }
+.plano-card p { margin: 0; opacity: .92; }
+.plano-cor-0 { background: linear-gradient(140deg, var(--navy) 0%, #2e1065 100%); }
+.plano-cor-1 { background: linear-gradient(140deg, var(--rosa-escuro) 0%, var(--rosa) 100%); }
+.formato-card { background: var(--branco); color: var(--texto); min-height: 150px; box-shadow: 0 8px 30px rgba(0, 31, 63, .07); }
+.formato-card h3 { font-size: 1.45rem; font-weight: 900; margin: 0; }
+.formato-card p { margin: 0; color: var(--suave); }
+.plano-card .ir, .formato-card .ir { margin-top: auto; font-weight: 800; }
+.formato-card .ir { color: var(--rosa-escuro); }
+.plano-card:hover, .formato-card:hover { transform: translateY(-3px); }
+.plano-card:focus-visible, .formato-card:focus-visible, .voltar:focus-visible, .btn:focus-visible { outline: 3px solid var(--rosa); outline-offset: 3px; }
+.inclui { list-style: none; margin: 0 0 26px; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.inclui li { background: var(--branco); border-radius: 1.1rem; padding: 14px 16px; font-weight: 600; }
+.inclui li::before { content: '✓ '; color: var(--rosa); font-weight: 900; }
+.regras { margin: 0; padding-left: 1.1rem; color: var(--suave); }
+.regras li { margin: 9px 0; }
+.regras li::marker { color: var(--rosa); }
+.regras strong { color: var(--texto); }
+.btn-contorno { background: var(--branco); color: var(--navy); border: 0; font: inherit; font-weight: 800; cursor: pointer; }
+/* Durante as telas de um plano, só elas aparecem (parece outra página). */
+.modo-plano main > section:not(#precos) { display: none; }
+
 .rodape { text-align: center; padding: 22px 16px 32px; font-size: .8rem; color: var(--suave); }
 .rodape a { color: var(--suave); }
 

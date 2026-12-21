@@ -901,14 +901,24 @@ const PLANO_PAGINAS_PADRAO = {
         { titulo: 'Aula grátis (diagnóstico)', itens: ['Descobrir profissão, objetivo, nível e gostos', 'Dar uma aula montada nesses interesses', 'No fim, a apresentação com o plano e os preços'] },
         { titulo: 'O que o aluno recebe', itens: ['Curso personalizado (trilha e temas dele)', 'Aulas ao vivo + aulas temáticas', 'A Yara para praticar entre as aulas', 'Reposição grátis no fim de semana se faltar'] },
     ] },
+    // Preços (20/dez/2026): dois planos, cada um com Individual e Grupo. A
+    // página /apresentacao lê pelos títulos: "<Plano>" (descrição + o que
+    // inclui), "<Plano> · Individual" e "<Plano> · Grupo" (valores por mês),
+    // "Como é o individual" e "Como é a aula em grupo" (regras de cada formato).
     precos: { titulo: 'Preços', blocos: [
-        { titulo: 'Individual', itens: ['1 aula por semana: R$ 280', '2 aulas por semana: R$ 400 (o mais escolhido)', '3 aulas por semana: R$ 600', 'Aula avulsa de quem não é aluno: R$ 70', 'Aula experimental: grátis'] },
-        { titulo: 'Dupla e grupo (2 aulas por semana, por pessoa)', itens: ['Dupla: R$ 300', 'Trio: R$ 250', '4 pessoas: R$ 220', 'Dupla em 1 aula por semana: R$ 200'] },
+        { titulo: 'Do Zero à Fluência', texto: 'O curso completo, montado para você: trilha, material, folha de cada aula e a Yara para treinar entre as aulas.', itens: ['Trilha montada pelo seu objetivo e profissão', 'Material e folha da aula em PDF', 'Aulas ao vivo com o professor Luis', 'A Yara para treinar conversa entre as aulas', 'Avaliação de cada aula na sua conta', 'Aula experimental grátis'] },
+        { titulo: 'Do Zero à Fluência · Individual', itens: ['1 aula por semana: R$ 280', '2 aulas por semana: R$ 400 (o mais escolhido)', '3 aulas por semana: R$ 600', 'Aula experimental: grátis'] },
+        { titulo: 'Do Zero à Fluência · Grupo', itens: ['Dupla: R$ 300', 'Trio: R$ 250', '4 pessoas: R$ 220', 'Dupla em 1 aula por semana: R$ 200', 'Aula experimental: grátis'] },
+        { titulo: 'Fale Sem Medo', texto: 'Só conversação. Para quem já sabe o básico e quer destravar a fala, com temas livres e correção na hora.', itens: ['Conversa do começo ao fim da aula', 'Temas que você escolhe: trabalho, viagem, séries', 'Correção na hora, sem constrangimento', 'A Yara para treinar entre as aulas', 'Sem trilha e sem material: o foco é falar', 'Aula experimental grátis'] },
+        { titulo: 'Fale Sem Medo · Individual', itens: ['1 aula por semana: R$ 220', '2 aulas por semana: R$ 320 (o mais escolhido)', '3 aulas por semana: R$ 450', 'Aula experimental: grátis'] },
+        { titulo: 'Fale Sem Medo · Grupo', itens: ['Dupla: R$ 240', 'Trio: R$ 200', '4 pessoas: R$ 180', 'Dupla em 1 aula por semana: R$ 160', 'Aula experimental: grátis'] },
+        { titulo: 'Como é o individual', itens: ['A aula inteira é sua: você fala o tempo todo', 'Horário combinado com você', 'Faltou? 1 reposição grátis no fim de semana', 'Remarcar em outro horário: avise com 24 horas', 'Falta sem aviso ou a partir da 2ª no mês: aula avulsa de R$ 50'] },
+        { titulo: 'Como é a aula em grupo', itens: ['Turma pequena: de 2 a 4 pessoas, todas no mesmo nível', 'Horário fixo: combinado com a turma', 'Vocês conversam entre si: não só com o professor', 'Mais barato por pessoa: com menos tempo de fala para cada um do que no individual', 'A Yara continua só sua: para treinar entre as aulas', 'Faltou? A aula da turma acontece. 1 vez por mês você tem 30 minutos de reposição grátis no fim de semana', 'As outras faltas: aula avulsa de R$ 50'] },
         { titulo: 'Empresa', texto: 'Por hora da turma, com nota fiscal. Valor a definir.' },
     ] },
     contratos: { titulo: 'Contratos', blocos: [
         { titulo: 'Fidelidade', itens: ['1º mês sem fidelidade', 'Depois, ciclos de 6 meses', 'Cancelar no meio do ciclo: multa de 1 mensalidade (exceto força maior comprovada)'] },
-        { titulo: 'Faltas e reposição', itens: ['Falta: 1 reposição grátis no fim de semana', 'Remarcar em outro horário: avisar com 24 horas', 'Falta sem aviso ou a partir da 2ª no mês: aula avulsa de R$ 50'] },
+        { titulo: 'Faltas e reposição', itens: ['Individual: 1 reposição grátis no fim de semana', 'Grupo: 1 vez por mês, 30 minutos de reposição grátis no fim de semana', 'Remarcar em outro horário: avisar com 24 horas', 'Falta sem aviso ou além da reposição: aula avulsa de R$ 50'] },
         { titulo: 'Pagamento', itens: ['Todo dia 5, por Pix; cartão com a taxa da maquininha', 'Atraso de mais de 5 dias: multa de 2% + juros de 1% ao mês', 'Reajuste só na renovação, com 30 dias de aviso'] },
         { titulo: 'Outros', itens: ['Férias de 1 mês só depois dos 6 meses (ciclo estende 1 mês)', 'Aula cancelada pelo professor: reposição ou devolução proporcional', 'Uso de imagem: termo separado, opcional e revogável', 'O texto final passa por um advogado'] },
     ] },
