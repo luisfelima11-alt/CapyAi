@@ -274,8 +274,8 @@
     <div id="streak-done-badge" class="hidden bg-rose-500/10 border border-rose-500/30 rounded-2xl px-6 py-4 flex items-center gap-3 fade-up">
       <span class="material-symbols-outlined text-rose-400 text-3xl" style="font-variation-settings:'FILL' 1;">local_fire_department</span>
       <div>
-        <p class="font-headline font-bold text-white"><span id="streak-done-count">0</span>-day streak! 🔥</p>
-        <p class="font-label text-xs text-slate-400">Keep it up — you're on fire!</p>
+        <p class="font-headline font-bold text-white"><span id="streak-done-count">0</span> dias seguidos no Desafio! 🔥</p>
+        <p class="font-label text-xs text-slate-400">Volte amanhã para não quebrar a corrida.</p>
       </div>
     </div>
   </div>
@@ -312,13 +312,23 @@ let xpEarned    = 0;
 const doneDays  = JSON.parse(localStorage.getItem('capyDailyDone') || '[]');
 const alreadyDone = doneDays.includes(TODAY);
 
+// Dias SEGUIDOS de desafio terminando hoje (21/dez/2026). Antes o cartão dizia
+// "N-day streak" contando o TOTAL de dias jogados, e o 7º dia, seguido ou não,
+// dava a medalha Week Warrior, que é do 🔥 de 7 dias seguidos.
+function desafiosSeguidos(dias, hoje) {
+  const feitos = new Set(Array.isArray(dias) ? dias : []);
+  let n = 0;
+  for (let d = hoje; feitos.has(d); d = capyDiaBR(-1, d)) n++;
+  return n;
+}
+
 // ── Boot ───────────────────────────────────────────────────────────────────────
 initHeader();
 startCountdown();
 
 if (alreadyDone) {
   showState('done');
-  const streak = doneDays.length;
+  const streak = desafiosSeguidos(doneDays, TODAY);
   document.getElementById('streak-done-count').textContent = streak;
   if (streak >= 2) document.getElementById('streak-done-badge').classList.remove('hidden');
 } else {
@@ -509,8 +519,8 @@ function showFeedback(text, stars) {
     Store.addXP(xpEarned);
     Store.completeActivity('games');
     Store.completeActivity('daily_challenge');
-    // 7-day streak badge
-    if (doneDays.length >= 7) Store.unlockBadge('week_warrior');
+    // A medalha de 7 dias só com 7 desafios SEGUIDOS (o 🔥 de 7 dias também dá).
+    if (desafiosSeguidos(doneDays, TODAY) >= 7) Store.unlockBadge('week_warrior');
   }
 }
 

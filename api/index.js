@@ -354,6 +354,8 @@ const TRACK_EVENTS = new Set([
     'home_ligar', 'home_super', 'home_chat', 'home_curso', 'home_plano',
     // Explorar por objetivo (16/dez/2026): qual objetivo, sorteio e qual recurso o aluno abre.
     'explorar_objetivo', 'explorar_sorteio', 'explorar_abrir',
+    // Missão de recuperação do 🔥 (21/dez/2026): oferecida e concluída.
+    'streak_recuperacao_oferecida', 'streak_recuperacao_concluida',
 ]);
 
 async function getUserPlan(userId) {
@@ -1420,20 +1422,86 @@ function progressoQueSoSobe(antes, depois) {
         const faltam = antes[k].filter(v => !tem.has(JSON.stringify(v)));
         if (faltam.length) saida[k] = [...atual, ...faltam].slice(0, 5000);
     }
-    // A sequência (🔥) entra como PAR: streakDays vale junto com o dia em que
-    // foi contado (12/dez/2026). Um aparelho atrasado ou uma aba aberta há
-    // dias mandava streakDays 0 e uma data velha, e o servidor aceitava: o
-    // celular lia 0 enquanto o computador mostrava 3. Fica o par com o dia de
-    // prática mais recente; no mesmo dia, o maior número. Quem lê recalcula
-    // pela data (resolverStreak), então uma sequência quebrada não volta.
-    const dia = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
-    const diaAntes = dia(antes.lastPracticeDate), diaDepois = dia(saida.lastPracticeDate);
+    mesclarSequencia(antes, saida);
+    return saida;
+}
+
+// ── A sequência (🔥) entre aparelhos: as mesmas regras do _mesclarSequencia do
+// store.js (21/dez/2026). `antes` é o que está salvo, `saida` o que chegou (já
+// com as listas que só crescem). Muda `saida`.
+//  - streakDays + lastPracticeDate são um PAR (12/dez/2026): fica o do dia mais
+//    novo; no mesmo dia, o maior. Um dia seguido de outro já salvo (ou só com
+//    dias de 🧊/recuperados no meio) soma: o 1 veio de quem não sabia do dia antes.
+//    Quem lê recalcula pela data (resolverStreak), então sequência quebrada não volta;
+//  - 🧊: ids ganhos por UNIÃO, os 'leg-' da migração por INTERSEÇÃO (um aparelho
+//    atrasado não devolve freeze antigo já gasto), dias cobertos por UNIÃO, e o
+//    saldo (streakFreezes) é recontado: o número mandado pelo navegador não vale;
+//  - recorde pelo MAIOR; missão de recuperação: a mesma junta o progresso e fica
+//    concluída se um lado concluiu; ids diferentes, fica a da perda mais nova.
+const DIA_ISO = /^\d{4}-\d{2}-\d{2}$/;
+const diaOuVazio = v => (typeof v === 'string' && DIA_ISO.test(v) ? v : '');
+function diasEntreBR(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000); }
+function diaMais(n, base) { return new Date(Date.parse(base + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10); }
+
+function mesclarFreezeIds(a, b) {
+    if (!Array.isArray(b)) return Array.isArray(a) ? a : undefined;
+    if (!Array.isArray(a)) return b;
+    const leg = x => String(x).startsWith('leg-');
+    const la = a.filter(leg), lb = b.filter(leg);
+    const legs = (la.includes('leg-0') && lb.includes('leg-0')) ? la.filter(x => lb.includes(x)) : [...la, ...lb];
+    return [...new Set([...legs, ...a.filter(x => !leg(x)), ...b.filter(x => !leg(x))])]
+        .filter(v => typeof v === 'string').sort().slice(0, 1000);
+}
+
+function saldoDeFreezes(d) {
+    if (!d || !Array.isArray(d.freezeIds)) return Math.max(0, Number(d && d.streakFreezes) || 0);
+    const usados = new Set((Array.isArray(d.freezeUsos) ? d.freezeUsos : []).map(u => String(u).split('|')[1]));
+    return new Set(d.freezeIds.filter(id => typeof id === 'string' && id !== 'leg-0' && !usados.has(id))).size;
+}
+
+function perdidoValido(p) {
+    return !!(p && typeof p === 'object' && DIA_ISO.test(String(p.fim || '')) && DIA_ISO.test(String(p.ate || '')) && Number(p.valor) >= 1);
+}
+function mesclarPerdido(a, b) {
+    if (!perdidoValido(b)) return perdidoValido(a) ? a : null;
+    if (!perdidoValido(a) || a.fim < b.fim) return b;
+    if (a.fim > b.fim) return a;
+    const prog = [...new Set([...(Array.isArray(a.progresso) ? a.progresso : []), ...(Array.isArray(b.progresso) ? b.progresso : [])])]
+        .filter(v => typeof v === 'string').sort().slice(0, 20);
+    return { ...a, valor: Math.max(Number(a.valor) || 0, Number(b.valor) || 0), progresso: prog, concluida: !!(a.concluida || b.concluida) };
+}
+
+function mesclarSequencia(antes, saida) {
+    const uniao = (x, y, max) => [...new Set([...(Array.isArray(x) ? x : []), ...(Array.isArray(y) ? y : [])])]
+        .filter(v => typeof v === 'string').sort().slice(-max);
+    const ids = mesclarFreezeIds(antes.freezeIds, saida.freezeIds);
+    if (ids) saida.freezeIds = ids;
+    for (const [k, max] of [['freezeUsos', 1000], ['diasRecuperados', 400], ['recuperacoes', 200]]) {
+        if (Array.isArray(antes[k]) || Array.isArray(saida[k])) saida[k] = uniao(antes[k], saida[k], max);
+    }
+    const melhor = Math.max(Number(antes.melhorSequencia) || 0, Number(saida.melhorSequencia) || 0);
+    if (melhor > 0) saida.melhorSequencia = Math.min(100000, melhor);
+    const perdido = mesclarPerdido(antes.streakPerdido, saida.streakPerdido);
+    if (perdido || 'streakPerdido' in saida) saida.streakPerdido = perdido;
+    if (Array.isArray(saida.freezeIds)) saida.streakFreezes = saldoDeFreezes(saida);
+
+    const ponte = new Set([...(saida.freezeUsos || []).map(u => String(u).split('|')[0]), ...(saida.diasRecuperados || [])]);
+    const seguidos = (a, b) => {
+        const n = diasEntreBR(a, b);
+        if (!(n >= 1 && n <= 15)) return false;
+        for (let i = 1; i < n; i++) if (!ponte.has(diaMais(i, a))) return false;
+        return true;
+    };
+    const diaAntes = diaOuVazio(antes.lastPracticeDate), diaDepois = diaOuVazio(saida.lastPracticeDate);
     const nAntes = Math.max(0, Number(antes.streakDays) || 0), nDepois = Math.max(0, Number(saida.streakDays) || 0);
     if (diaAntes > diaDepois || (diaAntes === diaDepois && nAntes > nDepois)) {
         saida.streakDays = nAntes;
         saida.lastPracticeDate = diaAntes;
+        if (diaDepois && nDepois > 0 && seguidos(diaDepois, diaAntes)) saida.streakDays = Math.max(nAntes, nDepois + 1);
+    } else if (diaAntes && diaAntes < diaDepois && nAntes > 0 && seguidos(diaAntes, diaDepois)) {
+        saida.streakDays = Math.max(nDepois, nAntes + 1);
     }
-    if (dia(antes.streakCoveredThrough) > dia(saida.streakCoveredThrough)) saida.streakCoveredThrough = antes.streakCoveredThrough;
+    if (diaOuVazio(antes.streakCoveredThrough) > diaOuVazio(saida.streakCoveredThrough)) saida.streakCoveredThrough = antes.streakCoveredThrough;
     return saida;
 }
 
@@ -1732,7 +1800,7 @@ function resumoDoAluno(a, st, prof, today) {
 
 // A sequência que ainda dá para salvar HOJE, pelas regras do store.js
 // (resolverStreak): viva se a última prática (ou o dia coberto por freeze) foi
-// ontem; com um dia de falta, só se houver 🧊 para cobri-lo. O servidor não
+// ontem; com N dias de falta, só se houver N 🧊 para cobri-los. O servidor não
 // recalcula a sequência: o streakDays salvo é o do último dia em que o aluno
 // abriu o app. Devolve 0 quando ela já acabou.
 function sequenciaParaSalvarHoje(d, hoje) {
@@ -1744,7 +1812,7 @@ function sequenciaParaSalvarHoje(d, hoje) {
     if (!ancora) return 0;
     const gap = Math.round((Date.parse(hoje + 'T12:00:00Z') - Date.parse(ancora + 'T12:00:00Z')) / 86400000);
     if (gap <= 1) return dias;
-    if (gap === 2 && (Number(d.streakFreezes) || 0) > 0) return dias;
+    if (gap - 1 <= saldoDeFreezes(d)) return dias;
     return 0;
 }
 
@@ -9105,3 +9173,5 @@ module.exports._internos = {
 module.exports._professor = { deltaAtividade, resumoAluno, novoCodigoTurma };
 // For tests: the free voice-call trial (tests/realtime-voice.test.js).
 module.exports._vozTeste = { liberarTesteDeVoz, estadoTesteDeVoz, VOZ_TESTE_MIN };
+// For tests: the 🔥 merge between devices (tests/streak-recuperar.test.js).
+module.exports._sequencia = { progressoQueSoSobe, mesclarSequencia, saldoDeFreezes, sequenciaParaSalvarHoje };
