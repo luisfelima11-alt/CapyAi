@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Guia de voz · English for Diplomacy | Capy English</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg1">
+<link rel="stylesheet" href="diplomacy-guia.css?v=dg5">
+<script src="analytics.js?v=ga1" defer></script>
+<script src="auth-secure.js?v=cad1" defer></script>
+<script src="conversa-core.js?v=vt2" defer></script>
+<script src="diplomacy-guia.js?v=dg5" defer></script>
+</head>
+<body class="dg-page">
+<header class="dg-bar">
+  <div class="dg-top">
+    <div class="dg-title"><span>CAPY ENGLISH · PILOTO</span><h1>English for Diplomacy</h1></div>
+    <a id="dg-exit" href="classes_diplomacy.html">Sair do modo guiado</a>
+  </div>
+  <div class="dg-middle">
+    <div class="dg-controls">
+      <button type="button" id="dg-call" class="lg-botao lg-rosa" aria-describedby="dg-privacy" disabled>Ligar com a Yara</button>
+      <button type="button" id="dg-pause" class="lg-botao lg-claro" hidden>Pausar</button>
+      <button type="button" id="dg-stop" class="lg-botao lg-claro" hidden>Encerrar</button>
+    </div>
+    <p id="dg-status" role="status">Microfone desligado.</p>
+  </div>
+  <form id="dg-login" class="dg-login" method="post" action="diplomacy-guia.html" aria-labelledby="dg-login-title" hidden>
+    <strong id="dg-login-title">Entre na Capy para ligar</strong>
+    <div class="dg-login-fields">
+      <label>E-mail <input id="dg-email" name="email" type="email" autocomplete="username" autocapitalize="none" required></label>
+      <label>Senha <input id="dg-password" name="password" type="password" autocomplete="current-password" required></label>
+      <button id="dg-login-submit" type="submit" class="lg-botao lg-claro">Entrar na Capy</button>
+    </div>
+    <p id="dg-login-error" role="alert" hidden></p>
+  </form>
+  <nav aria-label="Páginas do curso" class="dg-nav">
+    <button type="button" data-view="curso">Curso</button>
+    <button type="button" data-view="aula1">Aula 1</button>
+    <button type="button" data-view="aula2">Aula 2</button>
+    <button type="button" data-view="revisao">Revisões</button>
+  </nav>
+  <p id="dg-privacy">A Yara recebe só a página, a seção e o enunciado do quiz quando houver. Sem compartilhar tela ou respostas do formulário. Usa os minutos de voz da sua conta.</p>
+  <p id="dg-location" aria-live="polite"></p>
+  <p id="dg-pedagogia" aria-live="polite"></p>
+  <div class="dg-controls"><button type="button" id="dg-repetir" class="lg-botao lg-rosa" hidden>Já ouvi, vou repetir</button></div>
+</header>
+<main class="dg-main">
+  <iframe id="dg-frame" title="Conteúdo original do curso English for Diplomacy"></iframe>
+  <p id="dg-problem" role="alert" hidden>Não foi possível abrir esta página no modo guiado. Abra o curso fora do piloto para continuar.</p>
+</main>
+</body>
+</html>
