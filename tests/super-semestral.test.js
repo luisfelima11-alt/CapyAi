@@ -76,7 +76,8 @@ test('landing: Super a R$127, cartão do Semestral R$597 e a live no Super', () 
   assert.match(h, /semestral__valor">R\$597</);
   assert.match(h, /Live em turma todo sábado às 17h/);
   assert.ok(!/R\$97\b/.test(h), 'nenhum R$97 sobrando');
-  assert.match(h, /landing\.css\?v=semestral1/);
+  assert.ok(!/yara\.png/.test(h), 'a foto yara.png saiu da landing (pedido do Luis, 21/dez)');
+  assert.match(h, /landing\.css\?v=vidro1/);
   // 6 × 127 = 762; 762 − 597 = 165; 12 × 127 = 1524; 1524 − 997 = 527
   assert.match(h, /Economia de R\$165/);
   assert.match(h, /Economia de R\$527/);
