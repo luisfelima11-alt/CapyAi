@@ -148,7 +148,9 @@ function isAnnualSubscription(payload) {
         payload.charge_frequency,
         payload.Product?.product_name, // last-resort: name "Anual" in some setups
     ].filter(Boolean).map(String).join(' ').toLowerCase();
-    return /anual|annual|yearly|ano(?!\w)|year/i.test(candidates);
+    // "ano" só como palavra inteira: sem o \b, o "ano" de "Plano Mensal" fazia o
+    // mensal liberar 400 dias (achado na simulação de 21/dez/2026).
+    return /anual|annual|yearly|\bano\b|year/i.test(candidates);
 }
 
 // Super Semestral (21/dez/2026): assinatura que cobra a cada 6 meses. Sem isto
@@ -3822,6 +3824,10 @@ module.exports = async (req, res) => {
             // Determine the new plan based on event type
             let newPlan = null;
             let expiresAt = null;
+            // Cancelar a assinatura só desliga a renovação: o aluno já pagou até o
+            // vencimento e fica com o plano até lá (o getUserPlan corta sozinho).
+            // Reembolso e chargeback, sim, tiram o acesso na hora.
+            const soCancelou = event.includes('cancel');
             if (event.includes('approved') || event.includes('paid') || event.includes('renewed')) {
                 newPlan = planFromKiwifyProduct({ productId, productName });
                 if (!newPlan) {
@@ -3832,7 +3838,7 @@ module.exports = async (req, res) => {
                 }
                 // Set expiry: +35 days monthly, +190 semestral, +400 annual (loose; refreshed on renewal)
                 expiresAt = new Date(Date.now() + diasDaAssinatura(payload) * 24 * 60 * 60 * 1000).toISOString();
-            } else if (event.includes('canceled') || event.includes('expired') || event.includes('refunded') || event.includes('chargeback')) {
+            } else if (soCancelou || event.includes('expired') || event.includes('refunded') || event.includes('chargeback')) {
                 newPlan = 'free';
                 expiresAt = null;
             } else {
@@ -3892,6 +3898,15 @@ module.exports = async (req, res) => {
                 console.error('[kiwify-webhook] failed to resolve userId');
                 res.status(500).end('user resolution failed');
                 return;
+            }
+
+            if (soCancelou) {
+                const atual = (await sb(`/user_profiles?id=eq.${encodeURIComponent(userId)}&select=plan,plan_expires_at`))?.[0];
+                const pagoAte = atual?.plan_expires_at ? new Date(atual.plan_expires_at) : null;
+                if ((atual?.plan === 'pro' || atual?.plan === 'super') && pagoAte && pagoAte > new Date()) {
+                    newPlan = atual.plan;
+                    expiresAt = atual.plan_expires_at;
+                }
             }
 
             // Upsert user_profiles row with plan
