@@ -243,3 +243,49 @@ body.capy-landing { margin: 0; background: var(--landing-cream); color: var(--la
   html { scroll-behavior: auto; }
   .capy-landing *, .capy-landing *::before, .capy-landing *::after { animation: none !important; transition: none !important; }
 }
+
+/* ── Super Semestral (21/dez/2026): cartão largo embaixo dos planos, com o brilho
+   pulsando devagar no que mais queremos vender. Reduced-motion já zera a animação. */
+.semestral {
+  margin-top: 24px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: center;
+  padding: 30px; border-radius: 28px; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #0e2a2a 0%, #0a1a2e 60%, #071a1a 100%);
+  border: 1px solid rgba(46, 196, 182, .55);
+  animation: semestral-brilho 4s ease-in-out infinite;
+}
+.semestral::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .08) 50%, transparent 70%);
+  transform: translateX(-100%); animation: semestral-reflexo 7s ease-in-out infinite;
+}
+@keyframes semestral-brilho {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(46, 196, 182, .25), 0 18px 50px -20px rgba(46, 196, 182, .35); }
+  50% { box-shadow: 0 0 0 1px rgba(46, 196, 182, .6), 0 18px 70px -10px rgba(46, 196, 182, .6); }
+}
+@keyframes semestral-reflexo { 0%, 55% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+.semestral__selo {
+  display: inline-block; background: #ec4899; color: #fff; font-weight: 900; font-size: 12px;
+  padding: 4px 12px; border-radius: 999px; letter-spacing: .04em; text-transform: uppercase;
+}
+.semestral__titulo { color: #2EC4B6; font-weight: 900; font-size: 26px; margin: 12px 0 8px; }
+.semestral__desc { color: #cbd5e1; font-size: 15px; line-height: 1.6; }
+.semestral__desc strong { color: #fff; }
+.semestral__lista { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.semestral__lista li { color: #e2e8f0; font-size: 14px; }
+.semestral__preco { text-align: center; position: relative; z-index: 1; }
+.semestral__valor { color: #fff; font-weight: 900; font-size: 52px; line-height: 1; }
+.semestral__periodo { color: #94a3b8; font-size: 14px; margin-top: 6px; }
+.semestral__economia { color: #2EC4B6; font-weight: 800; font-size: 13px; margin-top: 4px; }
+.semestral__botao {
+  display: block; margin-top: 16px; padding: 14px; border-radius: 16px; text-decoration: none;
+  background: #2EC4B6; color: #071a1a; font-weight: 900; font-size: 15px;
+  box-shadow: 0 10px 25px -8px rgba(46, 196, 182, .5); transition: transform .15s, background .15s;
+}
+.semestral__botao:hover { background: #26b0a3; transform: translateY(-1px); }
+.semestral__botao:active { transform: scale(.97); }
+.semestral__nota { color: #64748b; font-size: 12px; margin-top: 10px; }
+@media (max-width: 760px) {
+  .semestral { grid-template-columns: 1fr; padding: 24px 20px; gap: 18px; }
+  .semestral__titulo { font-size: 22px; }
+  .semestral__valor { font-size: 44px; }
+}

@@ -151,6 +151,46 @@ function isAnnualSubscription(payload) {
     return /anual|annual|yearly|ano(?!\w)|year/i.test(candidates);
 }
 
+// Super Semestral (21/dez/2026): assinatura que cobra a cada 6 meses. Sem isto
+// ela caía nos 35 dias do mensal e o aluno perdia o Super no 2º mês.
+function isSemestralSubscription(payload) {
+    const candidates = [
+        payload.Subscription?.plan?.name,
+        payload.Subscription?.plan?.frequency,
+        payload.Subscription?.charge_frequency,
+        payload.Subscription?.frequency,
+        payload.subscription_plan,
+        payload.plan_name,
+        payload.charge_frequency,
+        payload.Product?.product_name,
+    ].filter(Boolean).map(String).join(' ').toLowerCase();
+    return /semestr|semiannual|semi-annual|biannual|six[_ -]?months?|6[_ -]?(meses|months?)/i.test(candidates);
+}
+
+// Quantos dias o pagamento aprovado libera (com folga; renova a cada cobrança).
+function diasDaAssinatura(payload) {
+    if (isSemestralSubscription(payload)) return 190;
+    if (isAnnualSubscription(payload)) return 400;
+    return 35;
+}
+
+// ── Live da turma do Super (21/dez/2026) ─────────────────────────────────────
+// Todo sábado às 17h (Brasília), no Google Meet. O Luis cola o link fixo da
+// reunião no admin; ele fica numa linha sintética de user_state (RLS: só o
+// servidor lê) e só é entregue a quem está no Super (GET /api/live).
+const LIVE_ID = '__admin_live';
+const LIVE_DIA = 'sábado';
+const LIVE_HORA = '17h';
+// Só link de reunião do Google Meet (abc-defg-hij): nada de outro site.
+function linkDeLiveValido(link) {
+    return /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(String(link || ''));
+}
+async function lerLive() {
+    const rows = await sb(`/user_state?user_id=eq.${LIVE_ID}&select=data`);
+    const data = Array.isArray(rows) && rows[0] && rows[0].data ? rows[0].data : {};
+    return { link: linkDeLiveValido(data.link) ? data.link : '', atualizado: data.atualizado || null };
+}
+
 // Read raw body (needed for HMAC validation — readBody() parses JSON).
 function readRawBody(req, maxBytes = MAX_WEBHOOK_BODY) {
     return new Promise((resolve, reject) => {
@@ -3790,9 +3830,8 @@ module.exports = async (req, res) => {
                     });
                     res.status(400).end('unknown product'); return;
                 }
-                // Set expiry: +35 days monthly buffer, +400 days annual buffer (loose; refreshed on renewal)
-                const isAnnual = isAnnualSubscription(payload);
-                expiresAt = new Date(Date.now() + (isAnnual ? 400 : 35) * 24 * 60 * 60 * 1000).toISOString();
+                // Set expiry: +35 days monthly, +190 semestral, +400 annual (loose; refreshed on renewal)
+                expiresAt = new Date(Date.now() + diasDaAssinatura(payload) * 24 * 60 * 60 * 1000).toISOString();
             } else if (event.includes('canceled') || event.includes('expired') || event.includes('refunded') || event.includes('chargeback')) {
                 newPlan = 'free';
                 expiresAt = null;
@@ -5135,6 +5174,19 @@ module.exports = async (req, res) => {
         const identity = await requireAppUser(req, res);
         const linhas = await sb(`/aulas_ao_vivo?aluno_id=eq.${encodeURIComponent(identity.appUserId)}&select=*&order=data.desc,hora.desc&limit=100`);
         res.status(200).json({ aulas: Array.isArray(linhas) ? linhas.map(aulaPublica) : [] });
+        return;
+    }
+
+    // GET /api/live — a live da turma (todo sábado, 17h, no Google Meet). O
+    // link só sai para quem está no Super; os outros recebem o horário e
+    // bloqueado:true (o cartão da conta mostra "Disponível no Super").
+    if (req.method === 'GET' && url === '/api/live') {
+        const identity = await requireAppUser(req, res);
+        const plano = await getUserPlan(identity.appUserId);
+        const base = { dia: LIVE_DIA, hora: LIVE_HORA, plano };
+        if (plano !== 'super') { res.status(200).json({ ...base, bloqueado: true }); return; }
+        const live = await lerLive();
+        res.status(200).json({ ...base, bloqueado: false, link: live.link || null });
         return;
     }
 
@@ -7638,6 +7690,29 @@ Rules:
         }
         await gravarParticulares(alunos);
         res.status(200).json({ ok: true, particular: alunos[aluno] || null });
+        return;
+    }
+
+    // GET /api/admin/live → { link, atualizado }; POST {link} grava ('' apaga).
+    if (req.method === 'GET' && url === '/api/admin/live') {
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        res.status(200).json({ ...(await lerLive()), dia: LIVE_DIA, hora: LIVE_HORA });
+        return;
+    }
+    if (req.method === 'POST' && url === '/api/admin/live') {
+        assertCsrf(req);
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const body = (await readBody(req)) || {};
+        const link = String(body.link || '').trim();
+        if (link && !linkDeLiveValido(link)) { res.status(400).json({ error: 'link_invalido' }); return; }
+        const data = { link, atualizado: new Date().toISOString() };
+        await writeSecurityAudit(req, 'admin.live.update', 'configuration', 'live');
+        await sb('/user_state', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify({ user_id: LIVE_ID, data, updated_at: data.atualizado }),
+        });
+        res.status(200).json({ ok: true, ...data });
         return;
     }
 
