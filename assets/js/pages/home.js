@@ -27,16 +27,22 @@
     // Segunda a domingo da semana de hoje. "Feito" = dia em diasPraticados
     // (a lista de dias com prática, sincronizada com a conta desde 12/dez) ou
     // dentro da sequência atual (streakDays dias terminando em lastPracticeDate).
-    function semana(hoje, streak, ultimo, praticados) {
+    // Dia coberto por 🧊 mostra 🧊, e dia que a missão recuperou mostra
+    // "recuperado" (21/dez/2026): antes os dois apareciam com ✓, como estudo.
+    function semana(hoje, streak, ultimo, praticados, extras) {
         const feitos = new Set(Array.isArray(praticados) ? praticados : []);
+        const gelo = new Set((extras && extras.congelados) || []);
+        const recuperados = new Set((extras && extras.recuperados) || []);
         const dow = (new Date(hoje + 'T12:00:00Z').getUTCDay() + 6) % 7;
         const dias = [];
         for (let i = 0; i < 7; i++) {
             const dia = capyDiaBR(i - dow, hoje);
             const gap = ultimo ? capyDiasEntre(dia, ultimo) : null;
+            const ponte = !feitos.has(dia) && (gelo.has(dia) || recuperados.has(dia));
+            const feito = dia <= hoje && !ponte && (feitos.has(dia) || (streak > 0 && gap !== null && gap >= 0 && gap < streak));
             dias.push({
-                dia, n: Number(dia.slice(8)), letra: 'STQQSSD'[i],
-                feito: dia <= hoje && (feitos.has(dia) || (streak > 0 && gap !== null && gap >= 0 && gap < streak)),
+                dia, n: Number(dia.slice(8)), letra: 'STQQSSD'[i], feito,
+                estado: feito ? 'feito' : (dia <= hoje && ponte ? (recuperados.has(dia) ? 'recuperado' : 'gelo') : ''),
                 hoje: dia === hoje,
             });
         }
@@ -101,22 +107,82 @@
         $('home-streak').textContent = String(s.streakDays || 0);
         // Topo da home A (16/dez/2026): a inicial no avatar (o Perfil) e o recado da sequência.
         if ($('home-inicial') && nome) $('home-inicial').textContent = nome.charAt(0).toUpperCase();
+        const seq = window.Store && Store.resumoSequencia ? Store.resumoSequencia() : null;
         if ($('home-streak-msg')) $('home-streak-msg').textContent = s.lastPracticeDate === hojeBR()
-            ? 'Hoje já está garantido. Até amanhã!' : 'Pratique hoje para manter a chama acesa';
+            ? 'Hoje já está garantido. Até amanhã!'
+            : (seq && seq.recuperacao ? `Sua sequência de ${seq.recuperacao.valor} dias acabou, mas dá para recuperar`
+                : 'Pratique hoje para manter a chama acesa');
+        // A chama da home acompanha a do topo: apagada até estudar hoje.
+        const chama = document.querySelector('.home-chama');
+        if (chama) chama.style.filter = s.lastPracticeDate === hojeBR() ? 'none' : 'grayscale(1)';
         $('home-nivel').textContent = String(window.Store && Store.getLevel ? Store.getLevel() : 1);
 
         const ol = $('home-semana');
         ol.textContent = '';
-        for (const d of semana(hojeBR(), s.streakDays || 0, s.lastPracticeDate || '', s.diasPraticados)) {
+        const extras = seq ? { congelados: seq.congelados, recuperados: seq.recuperados } : null;
+        for (const d of semana(hojeBR(), s.streakDays || 0, s.lastPracticeDate || '', s.diasPraticados, extras)) {
             const li = document.createElement('li');
-            li.className = 'dia text-center text-[10px] font-extrabold text-slate-500' + (d.feito ? ' feito' : '') + (d.hoje ? ' hoje' : '');
+            li.className = 'dia text-center text-[10px] font-extrabold text-slate-500' + (d.estado ? ' ' + d.estado : '') + (d.hoje ? ' hoje' : '');
             li.textContent = d.letra;
             const b = document.createElement('b');
-            b.textContent = d.feito ? '✓' : String(d.n);
-            li.setAttribute('aria-label', `${d.dia}${d.feito ? ', estudou' : ''}${d.hoje ? ', hoje' : ''}`);
+            b.textContent = d.estado === 'feito' ? '✓' : d.estado === 'gelo' ? '🧊' : d.estado === 'recuperado' ? '↺' : String(d.n);
+            const rotulo = { feito: ', estudou', gelo: ', protegido por 🧊', recuperado: ', recuperado' }[d.estado] || '';
+            li.setAttribute('aria-label', `${d.dia}${rotulo}${d.hoje ? ', hoje' : ''}`);
+            if (d.estado === 'gelo' || d.estado === 'recuperado') li.title = d.estado === 'gelo' ? 'Protegido por 🧊' : 'Recuperado';
             li.appendChild(b);
             ol.appendChild(li);
         }
+        desenharRecuperar(seq);
+    }
+
+    // Missão de recuperação (21/dez/2026): logo abaixo do cartão da sequência.
+    function desenharRecuperar(seq) {
+        const rec = seq && seq.recuperacao;
+        let box = $('home-recuperar');
+        if (!rec) { if (box) box.style.display = 'none'; return; }
+        if (!box) {
+            const cartao = document.querySelector('[data-feed="sequencia"]');
+            if (!cartao) return;
+            box = document.createElement('section');
+            box.id = 'home-recuperar';
+            box.className = 'lg-cartao block p-5';
+            box.setAttribute('aria-label', 'Recuperar a sequência');
+            box.style.background = 'linear-gradient(135deg,#f97316,#db2777)';
+            box.style.color = '#fff';
+            const titulo = document.createElement('b');
+            titulo.id = 'hr-titulo';
+            titulo.className = 'block text-lg font-extrabold leading-snug';
+            const texto = document.createElement('p');
+            texto.id = 'hr-texto';
+            texto.className = 'text-sm mt-1';
+            const barra = document.createElement('span');
+            barra.className = 'block mt-3 rounded-full overflow-hidden';
+            barra.style.height = '8px';
+            barra.style.background = 'rgba(255,255,255,.3)';
+            const cheio = document.createElement('i');
+            cheio.id = 'hr-barra';
+            cheio.className = 'block h-full rounded-full';
+            cheio.style.background = '#fff';
+            barra.appendChild(cheio);
+            const conta = document.createElement('small');
+            conta.id = 'hr-conta';
+            conta.className = 'block text-xs font-extrabold mt-1';
+            const ir = document.createElement('a');
+            ir.id = 'hr-acao';
+            ir.href = 'learn.html';
+            ir.className = 'inline-block mt-3 rounded-full px-5 py-2.5 text-sm font-extrabold';
+            ir.style.background = '#fff';
+            ir.style.color = '#c2410c';
+            ir.textContent = 'Fazer a trilha agora';
+            box.append(titulo, texto, barra, conta, ir);
+            cartao.insertAdjacentElement('afterend', box);
+        }
+        box.style.display = '';
+        const quando = rec.diasRestantes <= 0 ? 'até hoje, 23h59' : rec.diasRestantes === 1 ? 'até amanhã, 23h59' : `até ${rec.ate.slice(8)}/${rec.ate.slice(5, 7)}, 23h59`;
+        $('hr-titulo').textContent = `Recupere seus ${rec.valor} dias 🔥`;
+        $('hr-texto').textContent = `Faça ${rec.meta} dias da trilha ${quando} e a sua sequência volta, sem buraco.`;
+        $('hr-barra').style.width = `${Math.round((rec.feitos / rec.meta) * 100)}%`;
+        $('hr-conta').textContent = `${rec.feitos} de ${rec.meta} dias da trilha`;
     }
 
     function desenharLigacao() {

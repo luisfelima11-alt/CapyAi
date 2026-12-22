@@ -23,11 +23,11 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"/>
   <script src="capy-skins.js?v=skins2"></script>
 <script src="auth-secure.js?v=sexp1"></script>
-  <script src="store.js?v=st9"></script>
+  <script src="store.js?v=stfogo1"></script>
 <script src="streak-overlay.js?v=land1"></script>
-  <script src="badge-toast.js?v=bt4" defer></script>
+  <script src="badge-toast.js?v=btfogo1" defer></script>
   <script src="levelup-overlay.js?v=yn2"></script>
-  <script src="components.js?v=j1912"></script>
+  <script src="components.js?v=jfogo1"></script>
   <script src="lessons_tr_data.js?v=tr2"></script>
   <script src="trail-language-catalog.js?v=esit2"></script>
   <link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg/>
@@ -67,7 +67,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
 <script src="analytics.js?v=ga1" defer></script>
 <!-- tailwind-config: {"config":{"darkMode":"class","theme":{"extend":{"colors":{"navy":"#001f3f","pink-brand":"#ec4899","green-brand":"#10b981"},"fontFamily":{"sans":["Plus Jakarta Sans","sans-serif"]}}}},"plugins":[]} -->
-<link rel="stylesheet" href="/assets/css/tw/site-7f5cfbde.css?v=a6ec4e5ea2" data-tw/>
+<link rel="stylesheet" href="/assets/css/tw/site-7f5cfbde.css?v=9a4381a07e" data-tw/>
 </head>
 <body class="lg-home text-white min-h-screen">
 <div class="lg-fundo" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -156,7 +156,7 @@
           </button>
         </div>
       </div>
-      <p id="freeze-protected-msg" class="hidden text-cyan-300 text-[11px] font-bold bg-cyan-500/10 rounded-xl px-3 py-2 mb-3">🧊 Sua streak foi protegida ontem!</p>
+      <p id="freeze-protected-msg" class="hidden text-cyan-300 text-[11px] font-bold bg-cyan-500/10 rounded-xl px-3 py-2 mb-3">🧊 O seu 🧊 protegeu a sequência nos dias que você faltou!</p>
       <div id="quests-list" class="flex flex-col gap-3"></div>
     </div>
 
@@ -2742,7 +2742,7 @@ function buyFreeze() {
   if (!window.Store) return;
   const freezes = Store.state.streakFreezes || 0;
   if (freezes >= 2) return;
-  if (!confirm('Comprar Streak Freeze por 80 🫐? Protege sua streak se você faltar um dia.')) return;
+  if (!confirm('Comprar Streak Freeze por 80 🫐? Cada 🧊 cobre um dia sem estudo, mesmo que você nem abra o site.')) return;
   const ok = Store.buyStreakFreeze();
   if (ok) {
     if (window.CapySound) CapySound.correct();
