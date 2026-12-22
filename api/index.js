@@ -1434,7 +1434,30 @@ function progressoQueSoSobe(antes, depois) {
         saida.lastPracticeDate = diaAntes;
     }
     if (dia(antes.streakCoveredThrough) > dia(saida.streakCoveredThrough)) saida.streakCoveredThrough = antes.streakCoveredThrough;
+    const passos = juntarPassosDaTrilha(antes.passoTrilha, saida.passoTrilha, saida.completedMinis);
+    if (passos) saida.passoTrilha = passos;
     return saida;
+}
+
+// O passo dentro de cada dia da Trilha (21/dez/2026): { "5_2": { p, em } }.
+// "O último vale" deixava o aparelho atrasado voltar o aluno ao passo 1; aqui
+// fica o mais recente (em) de cada dia, o dia já feito sai (o completedMinis
+// já diz que acabou) e sobram no máximo os 60 mais recentes.
+function juntarPassosDaTrilha(antes, depois, minis) {
+    const obj = v => v && typeof v === 'object' && !Array.isArray(v);
+    if (!obj(antes) && !obj(depois)) return null;
+    const feitos = new Set((Array.isArray(minis) ? minis : []).map(String));
+    const todos = {};
+    for (const fonte of [antes, depois]) {
+        if (!obj(fonte)) continue;
+        for (const [k, v] of Object.entries(fonte)) {
+            if (!/^(?:[a-z]{2}:)?\d{1,5}_[1-4]$/.test(k) || feitos.has(k) || !obj(v)) continue;
+            const p = Number(v.p), em = Math.max(0, Number(v.em) || 0);
+            if (!Number.isInteger(p) || p < 0 || p > 9) continue;
+            if (!todos[k] || em > todos[k].em) todos[k] = { p, em };
+        }
+    }
+    return Object.fromEntries(Object.entries(todos).sort((a, b) => b[1].em - a[1].em).slice(0, 60));
 }
 
 // Resumo de um aluno para o painel: só números e datas, nada do que ele escreveu
@@ -9101,6 +9124,8 @@ module.exports._internos = {
     caminhoInterno, textoLivreParaPrompt, listaParaPrompt, limparCorpoIa, senhaVazada, rateLimitedResponse,
     buscarJsonExterno, checkRateLimit, icsDaAgenda, falaDoWhisper,
 };
+// For tests: as regras de junção do POST /api/db (tests/trilha-memoria.*).
+module.exports._sincronia = { progressoQueSoSobe, sanitizeStoredJson };
 // For tests: the teacher panel's pure helpers (tests/professor.test.js).
 module.exports._professor = { deltaAtividade, resumoAluno, novoCodigoTurma };
 // For tests: the free voice-call trial (tests/realtime-voice.test.js).
