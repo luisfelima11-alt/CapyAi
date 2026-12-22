@@ -9105,3 +9105,5 @@ module.exports._internos = {
 module.exports._professor = { deltaAtividade, resumoAluno, novoCodigoTurma };
 // For tests: the free voice-call trial (tests/realtime-voice.test.js).
 module.exports._vozTeste = { liberarTesteDeVoz, estadoTesteDeVoz, VOZ_TESTE_MIN };
+// For tests: the "only grows" rule of POST /api/db (tests/cursos-memoria.spec.js fakes the server with it).
+module.exports._progresso = { progressoQueSoSobe, LISTAS_QUE_SO_CRESCEM };

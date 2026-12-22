@@ -267,9 +267,9 @@
 <div id="mobile-nav-placeholder"></div>
 <script src="capy-skins.js?v=skins2"></script>
 <script src="auth-secure.js?v=sexp1"></script>
-<script src="store.js?v=st9"></script>
+<script src="store.js?v=cm1"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="components.js?v=j1912"></script>
+<script src="components.js?v=cm1"></script>
 <script>
 // ── Components ────────────────────────────────────────────────────
 if (typeof Components !== 'undefined') {
@@ -291,8 +291,8 @@ function markSection(s) {
   if (_done44.size === SECTIONS44.length) {
     if (typeof Store !== 'undefined') {
       Store.addXP(30);
-      const st = Store.get();
-      if (!st.completedLessons.includes(44)) { st.completedLessons.push(44); Store._save(st); }
+      // Store.get()/Store._save() nunca existiram: a linha quebrava o resto da função (21/dez/2026).
+      if (typeof Store.cursoMarcarFeita === 'function') Store.cursoMarcarFeita('starter', 44);
     }
   }
 }
@@ -692,8 +692,8 @@ function submitHomework44() {
   _done44.add('homework');
   if (typeof Store !== 'undefined') {
     Store.addXP(75);
-    const st = Store.get();
-    if (!st.completedLessons.includes(44)) { st.completedLessons.push(44); Store._save(st); }
+    // Store.get()/Store._save() nunca existiram: a linha quebrava o resto da função (21/dez/2026).
+    if (typeof Store.cursoMarcarFeita === 'function') Store.cursoMarcarFeita('starter', 44);
   }
   showXP('+75 XP 🎉');
   updateDots44();

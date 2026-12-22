@@ -132,7 +132,7 @@
 <link rel="stylesheet" href="assets/css/pages/desafio-cursos.css?v=desafio1">
 <script src="assets/js/pages/desafio-cursos.js?v=desafio1" defer></script>
 <!-- tailwind-config: {"config":{"theme":{"extend":{"colors":{"navy":"#001f3f"},"fontFamily":{"sans":["Plus Jakarta Sans","sans-serif"]}}}},"plugins":[]} -->
-<link rel="stylesheet" href="/assets/css/tw/site.css?v=758053b833" data-tw/>
+<link rel="stylesheet" href="/assets/css/tw/site.css?v=bf179eda51" data-tw/>
 </head>
 <body class="min-h-screen" style="background:#f6f7fb">
 
@@ -327,9 +327,9 @@
 
 <script src="capy-skins.js?v=skins2"></script>
 <script src="auth-secure.js?v=sexp1"></script>
-<script src="store.js?v=st9"></script>
+<script src="store.js?v=cm1"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="components.js?v=j1912"></script>
+<script src="components.js?v=cm1"></script>
 <script>
 Components.mount('top-nav-placeholder', Components.renderTopNav('classes'));
 Components.mount('side-nav-placeholder', Components.renderSideNav('classes'));
@@ -487,11 +487,23 @@ const LESSONS = [
 // Etiqueta que o aluno vê: "Grammar" vira "Padrões" (regra do CLAUDE.md).
 const etiqueta = t => (t === 'Grammar' ? 'Padrões' : t);
 
+// As aulas do Starter feitas, pelo número da AULA na lista (n), que não é o do
+// arquivo (a 33 é a aula_43.html). A conta guarda pelo arquivo ("starter:43").
+// Até 21/dez/2026 esta conta lia os números de completedLessons, que são as
+// lições da TRILHA: a lição 5 da trilha aparecia como a aula 5 do Starter, e a
+// aula do Starter feita nunca aparecia.
+const arquivoDaAula = l => Number((String(l.href).match(/^aula_(\d+)\.html$/) || [])[1]) || 0;
 let feitas = [];
-try { feitas = ((Store.state || Store.get?.())?.completedLessons || []).filter(n => Number.isInteger(n)); } catch (e) {}
+let proxima, totalFeitas;
+function calcularStarter() {
+  let doArquivo = [];
+  try { doArquivo = Store.cursoAulasFeitas ? Store.cursoAulasFeitas('starter') : []; } catch (e) { doArquivo = []; }
+  feitas = LESSONS.filter(l => doArquivo.includes(arquivoDaAula(l))).map(l => l.n);
+  proxima = LESSONS.find(l => !feita(l.n)) || LESSONS[LESSONS.length - 1];
+  totalFeitas = LESSONS.filter(l => feita(l.n)).length;
+}
 const feita = n => feitas.includes(n);
-const proxima = LESSONS.find(l => !feita(l.n)) || LESSONS[LESSONS.length - 1];
-const totalFeitas = LESSONS.filter(l => feita(l.n)).length;
+calcularStarter();
 
 function abrirAula(l) {
   // "Continuar o curso" da home e o cartão daqui: a última aula aberta.
@@ -505,13 +517,14 @@ function abrirAula(l) {
 let ultimaStarter = null;
 try { ultimaStarter = JSON.parse(ler('capyUltimaAula') || 'null'); } catch (e) {}
 const ultimaValida = ultimaStarter && LESSONS.find(l => l.n === Number(ultimaStarter.n) && l.href === ultimaStarter.href);
-const alvoStarter = ultimaValida && !feita(ultimaValida.n) ? ultimaValida : proxima;
+const alvoDoStarter = () => (ultimaValida && !feita(ultimaValida.n) ? ultimaValida : proxima);
 
 // Progresso de um curso: { feitas, total, prox: {n, href, titulo?} | null }.
 // null quando o curso não guarda progresso que esta página consiga ler.
 function progresso(id) {
   const c = CURSO_POR_ID[id], v = VISUAL[id] || {};
   if (id === 'starter') {
+    const alvoStarter = alvoDoStarter();
     return { feitas: totalFeitas, total: LESSONS.length,
       prox: totalFeitas >= LESSONS.length ? null : { n: alvoStarter.n, href: alvoStarter.href, titulo: alvoStarter.title } };
   }
@@ -528,8 +541,9 @@ function progresso(id) {
     return {feitas:done,total:c.aulas,prox:pending ? {n:pending-v.start+1,href:CURSOS[id],titulo:c.nome} : null};
   }
   if (!c || !v.chave || !v.prefixo) return null;
+  // Da conta e do aparelho juntos (o prefixo do arquivo é o curso no Store).
   let lista = [];
-  try { lista = JSON.parse(ler(v.chave) || '[]'); } catch (e) {}
+  try { lista = Store.cursoAulasFeitas ? Store.cursoAulasFeitas(v.prefixo) : JSON.parse(ler(v.chave) || '[]'); } catch (e) {}
   const feitasC = new Set((Array.isArray(lista) ? lista : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= c.aulas));
   let n = 1;
   while (feitasC.has(n)) n++;
@@ -705,7 +719,7 @@ document.addEventListener('click', e => {
 });
 
 // ── Aulas do Starter, em blocos de 10 ─────────────────────────────────────
-(function () {
+function desenharBlocos() {
   const blocos = [];
   for (let i = 0; i < LESSONS.length; i += 10) blocos.push(LESSONS.slice(i, i + 10));
   const raiz = document.getElementById('blocos');
@@ -723,6 +737,12 @@ document.addEventListener('click', e => {
       }).join('')}</ul>
     </div>`;
   }).join('');
+  document.getElementById('starter-progress-text').textContent = `${totalFeitas} de ${LESSONS.length} aulas`;
+  document.getElementById('starter-progress-bar').style.width = Math.round((totalFeitas / LESSONS.length) * 100) + '%';
+}
+desenharBlocos();
+(function () {
+  const raiz = document.getElementById('blocos');
   raiz.addEventListener('click', e => {
     const aula = e.target.closest('a[data-aula]');
     if (aula) { e.preventDefault(); abrirAula(LESSONS.find(l => l.n === Number(aula.dataset.aula))); return; }
@@ -733,9 +753,13 @@ document.addEventListener('click', e => {
     lista.hidden = aberto;
     b.querySelector('i').textContent = aberto ? '▾' : '▴';
   });
-  document.getElementById('starter-progress-text').textContent = `${totalFeitas} de ${LESSONS.length} aulas`;
-  document.getElementById('starter-progress-bar').style.width = Math.round((totalFeitas / LESSONS.length) * 100) + '%';
 })();
+
+// Aula feita em outro aparelho chega com o merge do servidor (ou ao voltar da
+// aula pelo cache do Safari): conta de novo e redesenha.
+if (typeof Store !== 'undefined' && Store.cursoHubAoMudar) {
+  Store.cursoHubAoMudar(null, () => { calcularStarter(); desenharMeus(); desenharCatalogo(); desenharBlocos(); filtrar(); });
+}
 </script>
 </body>
 </html>

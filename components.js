@@ -927,6 +927,10 @@ const Components = {
             setTimeout(() => {
                 if (enviada || !btn.disabled) return;   // the lesson refused it: nothing to send
                 enviada = true;
+                // A entrega vale: a aula do curso está feita (o store.js marca
+                // em cursosConcluidos, que vai para a conta). É o único sinal
+                // comum a todos os moldes de aula (21/dez/2026).
+                try { document.dispatchEvent(new CustomEvent('capyLicaoEntregue', { detail: { lessonId: licaoId } })); } catch (e) { /* segue */ }
                 enviar(btn, { lessonId: licaoId, lessonTitle: titulo, answers: respostas(), xp });
             }, 0);
         }, true);
