@@ -134,6 +134,19 @@ test('login com Google/link (o capyYaraState não é trocado): as aulas da conta
   assert.equal(bruno.state.cursosDono, 'acc-bruno');
 });
 
+test('aba aberta da Ana, e o Bruno entra noutra aba: o próximo save não leva as aulas dela para ele', async () => {
+  const servidor = { 'acc-bruno': { xp: 10 } };
+  const loja = aparelho(ANA);
+  const aba = abrir({ loja, servidor, pagina: '/agro_aula_02.html' });
+  await esperar();
+  aba.cursoMarcarFeita('agro', 2);
+  await esperar();
+  loja.set('capySession', JSON.stringify(BRUNO));   // a outra aba fez login
+  aba.addXP(5);                                     // esta aba ainda tem o estado da Ana na memória
+  await esperar();
+  assert.ok(!(servidor['acc-bruno'].cursosConcluidos || []).includes('agro:2'));
+});
+
 test('visitante que entra na conta leva as aulas que fez', async () => {
   const servidor = { 'acc-ana': { xp: 100, cursosConcluidos: ['agro:1'] } };
   const loja = aparelho(VISITANTE);

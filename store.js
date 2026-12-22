@@ -597,6 +597,10 @@ const Store = {
         try {
             const session = this._contaDoCache();
             if (!session) return;
+            // Aba aberta desde antes de outra conta entrar (noutra aba): as
+            // aulas de curso da memória são da conta anterior e não sobem.
+            const donoCursos = this.state.cursosDono;
+            if (donoCursos && donoCursos !== 'visitante' && donoCursos !== String(session.id)) this._cursosDono();
             localStorage.setItem('capyYaraState_' + session.id, JSON.stringify(this.state));
             if (!this._remoteReady) {
                 // Ainda não leu o servidor: posta quando o merge terminar. Se o
