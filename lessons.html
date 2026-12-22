@@ -503,7 +503,7 @@ async function garantirLicao(id) {
   const custom = (window.Store && Store.state && Store.state.customLessons || []).find(l => l.id === id);
   if (custom) { LICOES_CARREGADAS.set(id, custom); return custom; }
   try {
-    const r = await fetch('data/lessons/' + id + '.json?v=quiz4');
+    const r = await fetch('data/lessons/' + id + '.json?v=t5180');
     if (!r.ok) return null;
     const licao = await r.json();
     LICOES_CARREGADAS.set(id, licao);
@@ -3427,6 +3427,10 @@ function checkTyping() {
     const tolerancia = o => o.length <= 5 ? 1 : o.length <= 12 ? 2 : 3;
     correct = (typed && opcoes.find(o => levenshtein(typed, o) <= tolerancia(o)))
       || opcoes.reduce((a, b) => levenshtein(typed, b) < levenshtein(typed, a) ? b : a);
+  } else if (_lessonLanguage() === 'en' && /^to\s/.test(correct)) {
+    // PT → EN: "To forgive" vale com e sem o "to" (forgive / to forgive).
+    correct = correct.replace(/^to\s+/, '');
+    compareTyped = compareTyped.replace(/^to\s+/, '');
   }
   // Mantém a tolerância de digitação já usada pelo exercício.
   const maxErr = correct.length <= 5 ? 1 : correct.length <= 12 ? 2 : 3;
