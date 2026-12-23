@@ -1842,6 +1842,33 @@ function resumoDoAluno(a, st, prof, today) {
     };
 }
 
+// ── Envio em série pelo Resend (23/dez/2026) ──────────────────────────────────
+// O Resend aceita 10 pedidos por segundo. O cron manda um e-mail atrás do outro
+// e, com resposta rápida, passava disso: 429, e aquele aluno ficava sem lembrete.
+// Agora há um intervalo entre os envios, e o 429 de ritmo espera o que o Resend
+// pedir e tenta de novo. Cota do dia ou do mês estourada também é 429, mas não
+// adianta repetir: devolve `cota: true` e quem chama para de enviar.
+const RITMO_RESEND = { intervaloMs: 150, tentativas: 3, esperaMaxMs: 5000 };
+const dormir = ms => new Promise(r => setTimeout(r, ms));
+async function enviarEmSerie(payload, fila) {
+    for (let tentativa = 1; ; tentativa++) {
+        const falta = (fila.proximo || 0) - performance.now();
+        if (falta > 0) await dormir(falta);
+        fila.proximo = performance.now() + RITMO_RESEND.intervaloMs;
+        const r = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        if (r.ok) return { ok: true, status: r.status, erro: '', cota: false };
+        const erro = (await r.text()).slice(0, 300);
+        const cota = r.status === 429 && /quota/i.test(erro);
+        if (r.status !== 429 || cota || tentativa >= RITMO_RESEND.tentativas) return { ok: false, status: r.status, erro, cota };
+        const pedido = Number(r.headers && r.headers.get && r.headers.get('retry-after')) * 1000;
+        await dormir(Math.min(RITMO_RESEND.esperaMaxMs, pedido > 0 ? pedido : RITMO_RESEND.intervaloMs * 7 * tentativa));
+    }
+}
+
 // A sequência que ainda dá para salvar HOJE, pelas regras do store.js
 // (resolverStreak): viva se a última prática (ou o dia coberto por freeze) foi
 // ontem; com N dias de falta, só se houver N 🧊 para cobri-los. O servidor não
@@ -8503,6 +8530,8 @@ Rules:
 
         let pushed = 0, emailed = 0, skipped = 0, errors = 0, nudgedNewcomers = 0;
         const EMAIL_CAP = 80; // margem no free tier do Resend (100/dia)
+        const filaResend = {}; // o ritmo dos envios (enviarEmSerie)
+        let semCota = false;   // a cota do Resend acabou: não insistir
         const mortas = [];    // inscrições que o serviço de push rejeitou (404/410)
 
         // A consulta do user_state não filtra nada, então vêm junto as linhas
@@ -8557,12 +8586,9 @@ Rules:
             }
 
             // 2) E-mail (fallback se não tem push), via Resend
-            if (!pushOk && acc && acc.email && emailed < EMAIL_CAP && process.env.RESEND_API_KEY) {
+            if (!pushOk && acc && acc.email && emailed < EMAIL_CAP && !semCota && process.env.RESEND_API_KEY) {
                 try {
-                    const er = await fetch('https://api.resend.com/emails', {
-                        method: 'POST',
-                        headers: { 'Authorization': `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
+                    const er = await enviarEmSerie({
                             from: process.env.EMAIL_FROM || 'Capy English <contato@capyenglish.com.br>',
                             to: acc.email,
                             subject: msg.title + (sequencia > 1 ? ` (streak de ${sequencia} dias!)` : ''),
@@ -8573,8 +8599,7 @@ Rules:
                                 <a href="https://www.capyenglish.com.br/learn.html" style="display:inline-block;background:#ec4899;color:#fff;font-weight:900;padding:14px 32px;border-radius:999px;text-decoration:none;margin-top:16px">Praticar agora →</a>
                                 <p style="color:rgba(255,255,255,.35);font-size:11px;margin-top:24px">Capy English · capyenglish.com.br</p>
                             </div>`
-                        })
-                    });
+                    }, filaResend);
                     if (er.ok) emailed++;
                     else {
                         errors++;
@@ -8582,7 +8607,8 @@ Rules:
                         // número no relatório. Foi assim que o 403 do Resend
                         // ("domínio não verificado") passou semanas invisível:
                         // o cron dizia `errors: N` e ninguém sabia de quê.
-                        console.error('[send-reminders] Resend', er.status, (await er.text()).slice(0, 180));
+                        semCota = er.cota;
+                        console.error('[send-reminders] Resend', er.status, er.erro.slice(0, 180), semCota ? '(cota: parei de enviar)' : '');
                     }
                 } catch (e) { errors++; console.error('[send-reminders] e-mail falhou:', e.message); }
             }
@@ -9221,5 +9247,7 @@ module.exports._professor = { deltaAtividade, resumoAluno, novoCodigoTurma };
 module.exports._vozTeste = { liberarTesteDeVoz, estadoTesteDeVoz, VOZ_TESTE_MIN };
 // For tests: the "only grows" rule of POST /api/db (tests/cursos-memoria.spec.js fakes the server with it).
 module.exports._progresso = { progressoQueSoSobe, LISTAS_QUE_SO_CRESCEM };
+// For tests: o ritmo dos lembretes por e-mail (tests/lembrete-streak.test.js).
+module.exports._lembretes = { RITMO_RESEND };
 // For tests: the 🔥 merge between devices (tests/streak-recuperar.test.js).
 module.exports._sequencia = { progressoQueSoSobe, mesclarSequencia, saldoDeFreezes, sequenciaParaSalvarHoje };
