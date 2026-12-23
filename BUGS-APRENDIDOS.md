@@ -36,7 +36,7 @@
 
 **Como pegar (5 s):** `node --test tests/trilha-memoria.test.js`. O caminho no navegador (dois aparelhos, sessão
 caída, visitante → cadastro, duas contas) está no `tests/trilha-memoria.spec.js`.
-`grep -rn "setItem('capyYaraState'" --include=*.js --include=*.html . | grep -v node_modules | grep -v store.js`
+`grep -rn "setItem('capyYaraState'" --include=*.js --include=*.html . | grep -vE "node_modules|store.js|tests/"`
 tem que sair vazio.
 
 **Por que aconteceu:**
