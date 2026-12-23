@@ -8,18 +8,7 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Pronunciation Practice — Capy Yara English</title>
 <meta name="description" content="Treine a pronúncia em inglês: ouça a palavra, fale no microfone e veja o quanto acertou, palavra por palavra, com a Yara."/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;700&family=Lexend:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-<script>
-tailwind.config = {
-  darkMode:"class",
-  theme:{ extend:{
-    colors:{"primary":"#001f3f","secondary":"#ec4899","tertiary":"#10b981","surface-container":"#002a54"},
-    fontFamily:{"headline":["Plus Jakarta Sans"],"body":["Be Vietnam Pro"],"label":["Lexend"]},
-    borderRadius:{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"},
-  }}
-}
-</script>
 <style>
   .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
 
@@ -78,6 +67,8 @@ tailwind.config = {
 <meta name="twitter:description" content="Treine a pronúncia em inglês: ouça a palavra, fale no microfone e veja o quanto acertou, palavra por palavra, com a Yara."/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
+<!-- tailwind-config: {"config":{"darkMode":"class","theme":{"extend":{"colors":{"primary":"#001f3f","secondary":"#ec4899","tertiary":"#10b981","surface-container":"#002a54"},"fontFamily":{"headline":["Plus Jakarta Sans"],"body":["Be Vietnam Pro"],"label":["Lexend"]},"borderRadius":{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"}}}},"plugins":["container-queries","forms"]} -->
+<link rel="stylesheet" href="/assets/css/tw/site-3db7bad0.css?v=270affc3bd" data-tw/>
 </head>
 <body class="bg-primary font-body text-white min-h-screen flex flex-col">
 
@@ -88,7 +79,7 @@ tailwind.config = {
     <span class="material-symbols-outlined text-xl">arrow_back</span>
   </button>
   <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-teal-400/50 flex-shrink-0 shadow-md">
-    <img src="yara-avatar.png?v=3" alt="Yara" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='yara.svg'"/>
+    <img src="yara-avatar.png?v=5" alt="Yara" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='yara.svg'"/>
   </div>
   <div>
     <p class="font-label text-xs text-pink-400 uppercase tracking-widest font-bold">Pronunciation Practice</p>
@@ -183,12 +174,12 @@ tailwind.config = {
 
 </main>
 
-<script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=cad1"></script>
-    <script src="store.js?v=st8"></script>
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+    <script src="store.js?v=j2312"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="levelup-overlay.js?v=land1"></script>
-<script src="badge-toast.js?v=c52d7db"></script>
+<script src="levelup-overlay.js?v=yn2"></script>
+<script src="badge-toast.js?v=btfogo1"></script>
 <script>
 // ── Word list ──────────────────────────────────────────────────────────────────
 const WORDS = [
@@ -401,6 +392,7 @@ function showFinished() {
     Store.addXP(xpEarned);
     Store.activateStreak();
     Store.completeActivity('pronun_practice');
+    if (typeof Store.unlockBadge === 'function') Store.unlockBadge('pronun_ace');
     if (pct >= 0.8) Store.unlockBadge('fast_tracker');
   }
 
@@ -461,6 +453,6 @@ function launchSparks() {
   }
 }
 </script>
-<script src="voz-capy.js?v=vc2"></script>
+<script src="voz-capy.js?v=vc3"></script>
 </body>
 </html>

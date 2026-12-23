@@ -4,6 +4,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+// api/index.js carrega o ./monid (TikTok Radar do admin); estes testes não usam.
+const MONID_FALSO = { isConfigured: () => false };
 const path = require('node:path');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
@@ -23,7 +25,7 @@ function harness(rows) {
   const load = (file, security) => {
     const module = { exports: {} };
     vm.runInContext(fs.readFileSync(path.join(ROOT, file), 'utf8'), vm.createContext({ ...common, module, exports: module.exports,
-      require(n) { if (n === 'crypto') return crypto; if (n === '../capy-skins') return require('../capy-skins'); if (n === './security' && security) return security; if (n === 'https') return {}; throw new Error('dep ' + n); } }), { filename: file });
+      require(n) { if (n === 'crypto') return crypto; if (n === '../capy-skins') return require('../capy-skins'); if (n === "./monid") return MONID_FALSO; if (n === './security' && security) return security; if (n === 'https') return {}; throw new Error('dep ' + n); } }), { filename: file });
     return module.exports;
   };
   const handler = load('api/index.js', load('api/security.js'));
@@ -72,4 +74,23 @@ test('a página existe, fica fora da busca, usa a rota curta e não escreve HTML
   assert.doesNotMatch(js, /innerHTML/);
   assert.match(js, /wa\.me\/' \+ WHATSAPP/);
   assert.doesNotMatch((html + js).replace(/<[^>]+>/g, ' '), /gram[aá]tica|grammar/i);
+});
+
+test('preços em dois planos (20/dez): o padrão da página é o mesmo do admin, com Individual e Grupo de cada plano', async () => {
+  const js = fs.readFileSync(path.join(ROOT, 'assets/js/pages/apresentacao.js'), 'utf8');
+  const ini = js.indexOf('const PADRAO = ') + 'const PADRAO = '.length;
+  const fim = js.indexOf('\n  // "Como funciona"');
+  const padraoJs = vm.runInNewContext('(' + js.slice(ini, fim).trim().replace(/;$/, '') + ')');
+  const { paginas } = JSON.parse((await harness([]).get('/api/apresentacao')).body);
+  const servidor = JSON.parse(JSON.stringify(paginas.precos.blocos));
+  assert.deepEqual(JSON.parse(JSON.stringify(padraoJs.precos.blocos)), servidor);
+  const titulos = servidor.map(b => b.titulo);
+  for (const t of ['Do Zero à Fluência', 'Do Zero à Fluência · Individual', 'Do Zero à Fluência · Grupo', 'Fale Sem Medo', 'Fale Sem Medo · Individual', 'Fale Sem Medo · Grupo', 'Como é o individual', 'Como é a aula em grupo']) {
+    assert.ok(titulos.includes(t), t);
+  }
+  const itens = t => servidor.find(b => b.titulo === t).itens.join(' | ');
+  assert.match(itens('Fale Sem Medo · Individual'), /R\$ 220.*R\$ 320 \(o mais escolhido\).*R\$ 450/);
+  assert.match(itens('Fale Sem Medo · Grupo'), /Dupla: R\$ 240.*Trio: R\$ 200.*4 pessoas: R\$ 180.*R\$ 160/);
+  assert.match(itens('Como é a aula em grupo'), /30 minutos de reposição grátis/);
+  assert.match(itens('Como é a aula em grupo'), /aula avulsa de R\$ 50/);
 });

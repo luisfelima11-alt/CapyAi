@@ -8,22 +8,7 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>AI Daily Challenge — Capy Yara English</title>
 <meta name="description" content="Desafio diário de inglês: uma tarefa nova por dia, corrigida pela Yara com dica e resposta de exemplo, para manter a sequência."/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;700&family=Lexend:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-<script>
-tailwind.config = {
-  darkMode: "class",
-  theme: { extend: {
-    colors: {
-      "navy": "#001f3f", "navy-light": "#002d5c",
-      "pink-brand": "#ec4899", "green-brand": "#10b981",
-      "surface-container": "#002a54"
-    },
-    fontFamily: { "headline": ["Plus Jakarta Sans"], "body": ["Be Vietnam Pro"], "label": ["Lexend"] },
-    borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }
-  }}
-}
-</script>
 <style>
   .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
 
@@ -106,8 +91,12 @@ tailwind.config = {
 <meta name="twitter:description" content="Desafio diário de inglês: uma tarefa nova por dia, corrigida pela Yara com dica e resposta de exemplo, para manter a sequência."/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga2"/>
+<!-- tailwind-config: {"config":{"darkMode":"class","theme":{"extend":{"colors":{"navy":"#001f3f","navy-light":"#002d5c","pink-brand":"#ec4899","green-brand":"#10b981","surface-container":"#002a54"},"fontFamily":{"headline":["Plus Jakarta Sans"],"body":["Be Vietnam Pro"],"label":["Lexend"]},"borderRadius":{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"}}}},"plugins":["container-queries","forms"]} -->
+<link rel="stylesheet" href="/assets/css/tw/site-87cc63fd.css?v=a5eeed9ab5" data-tw/>
 </head>
-<body class="bg-navy font-body text-white min-h-screen flex flex-col">
+<body class="arcade-page theme-pink bg-navy font-body text-white min-h-screen flex flex-col">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <!-- Header -->
 <header class="flex items-center gap-2 sm:gap-4 px-3 sm:px-6 py-4 border-b border-white/10 bg-navy/90 backdrop-blur sticky top-0 z-50 flex-shrink-0">
@@ -116,8 +105,9 @@ tailwind.config = {
     <span class="material-symbols-outlined text-xl">arrow_back</span>
   </button>
   <div class="hidden sm:block w-10 h-10 rounded-full overflow-hidden border-2 border-rose-400/50 flex-shrink-0 shadow-md">
-    <img src="yara-avatar.png?v=3" alt="Yara" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='yara.svg'"/>
+    <img src="yara-avatar.png?v=5" alt="Yara" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='yara.svg'"/>
   </div>
+  <div class="arcade-logo-sm"><img src="assets/img/games/daily-challenge.jpg?v=g1" alt="AI Daily Challenge"/></div>
   <div class="flex-1 min-w-0">
     <p class="font-label text-[9px] sm:text-xs text-rose-400 uppercase tracking-widest font-bold truncate">AI Daily Challenge</p>
     <h1 class="font-headline font-bold text-white text-sm sm:text-lg leading-none truncate">Today's Challenge ⚡</h1>
@@ -284,8 +274,8 @@ tailwind.config = {
     <div id="streak-done-badge" class="hidden bg-rose-500/10 border border-rose-500/30 rounded-2xl px-6 py-4 flex items-center gap-3 fade-up">
       <span class="material-symbols-outlined text-rose-400 text-3xl" style="font-variation-settings:'FILL' 1;">local_fire_department</span>
       <div>
-        <p class="font-headline font-bold text-white"><span id="streak-done-count">0</span>-day streak! 🔥</p>
-        <p class="font-label text-xs text-slate-400">Keep it up — you're on fire!</p>
+        <p class="font-headline font-bold text-white"><span id="streak-done-count">0</span> dias seguidos no Desafio! 🔥</p>
+        <p class="font-label text-xs text-slate-400">Volte amanhã para não quebrar a corrida.</p>
       </div>
     </div>
   </div>
@@ -305,12 +295,12 @@ tailwind.config = {
 
 </main>
 
-<script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=cad1"></script>
-    <script src="store.js?v=st8"></script>
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+    <script src="store.js?v=j2312"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="levelup-overlay.js?v=land1"></script>
-<script src="badge-toast.js?v=c52d7db"></script>
+<script src="levelup-overlay.js?v=yn2"></script>
+<script src="badge-toast.js?v=btfogo1"></script>
 <script>
 // ── State ──────────────────────────────────────────────────────────────────────
 const TODAY     = capyHojeBR();
@@ -322,13 +312,23 @@ let xpEarned    = 0;
 const doneDays  = JSON.parse(localStorage.getItem('capyDailyDone') || '[]');
 const alreadyDone = doneDays.includes(TODAY);
 
+// Dias SEGUIDOS de desafio terminando hoje (21/dez/2026). Antes o cartão dizia
+// "N-day streak" contando o TOTAL de dias jogados, e o 7º dia, seguido ou não,
+// dava a medalha Week Warrior, que é do 🔥 de 7 dias seguidos.
+function desafiosSeguidos(dias, hoje) {
+  const feitos = new Set(Array.isArray(dias) ? dias : []);
+  let n = 0;
+  for (let d = hoje; feitos.has(d); d = capyDiaBR(-1, d)) n++;
+  return n;
+}
+
 // ── Boot ───────────────────────────────────────────────────────────────────────
 initHeader();
 startCountdown();
 
 if (alreadyDone) {
   showState('done');
-  const streak = doneDays.length;
+  const streak = desafiosSeguidos(doneDays, TODAY);
   document.getElementById('streak-done-count').textContent = streak;
   if (streak >= 2) document.getElementById('streak-done-badge').classList.remove('hidden');
 } else {
@@ -519,8 +519,8 @@ function showFeedback(text, stars) {
     Store.addXP(xpEarned);
     Store.completeActivity('games');
     Store.completeActivity('daily_challenge');
-    // 7-day streak badge
-    if (doneDays.length >= 7) Store.unlockBadge('week_warrior');
+    // A medalha de 7 dias só com 7 desafios SEGUIDOS (o 🔥 de 7 dias também dá).
+    if (desafiosSeguidos(doneDays, TODAY) >= 7) Store.unlockBadge('week_warrior');
   }
 }
 
@@ -581,6 +581,6 @@ window.submitAnswer = async function() {
 };
 </script>
 <script src="celebration.js?v=cel3"></script>
-<script src="game-celebra.js?v=gc1"></script>
+<script src="game-celebra.js?v=gc2"></script>
 </body>
 </html>

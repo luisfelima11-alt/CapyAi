@@ -7,20 +7,7 @@
   <meta http-equiv="Expires" content="0"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>AI Quiz — Capy Yara English</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;700&family=Lexend:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
-tailwind.config = {
-  darkMode: "class",
-  theme: {
-    extend: {
-      colors: { "primary":"#001f3f", "secondary":"#ec4899", "tertiary":"#10b981", "surface-container":"#002a54" },
-      fontFamily: { "headline":["Plus Jakarta Sans"], "body":["Be Vietnam Pro"], "label":["Lexend"] },
-      borderRadius: { "DEFAULT":"1rem", "lg":"2rem", "xl":"3rem", "full":"9999px" },
-    }
-  }
-}
-</script>
 <style>
   .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
   @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
@@ -55,6 +42,8 @@ tailwind.config = {
 <meta name="twitter:description" content="Aprenda inglês (e francês) conversando com a Yara: trilha diária, cursos completos, jogos e correção por IA. Comece de graça."/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
+<!-- tailwind-config: {"config":{"darkMode":"class","theme":{"extend":{"colors":{"primary":"#001f3f","secondary":"#ec4899","tertiary":"#10b981","surface-container":"#002a54"},"fontFamily":{"headline":["Plus Jakarta Sans"],"body":["Be Vietnam Pro"],"label":["Lexend"]},"borderRadius":{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"}}}},"plugins":["container-queries","forms"]} -->
+<link rel="stylesheet" href="/assets/css/tw/site-3db7bad0.css?v=270affc3bd" data-tw/>
 </head>
 <body class="bg-primary font-body text-white min-h-screen flex flex-col">
 
@@ -66,7 +55,7 @@ tailwind.config = {
   </button>
   <!-- Yara avatar -->
   <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-pink-400/50 flex-shrink-0 shadow-md">
-    <img src="yara-avatar.png?v=3" alt="Yara" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='yara.svg'"/>
+    <img src="yara-avatar.png?v=5" alt="Yara" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='yara.svg'"/>
   </div>
   <div>
     <p class="font-label text-xs text-pink-400 uppercase tracking-widest font-bold">AI Quiz</p>
@@ -126,7 +115,7 @@ tailwind.config = {
     <div class="flex gap-1" id="result-stars"></div>
     <!-- Yara message -->
     <div class="bg-surface-container border border-white/10 rounded-xl px-6 py-4 text-left flex gap-3 items-start w-full">
-      <img src="yara-avatar.png?v=3"
+      <img src="yara-avatar.png?v=5"
            class="w-10 h-10 rounded-full object-cover flex-shrink-0 border border-emerald-400/40" alt="Yara" onerror="this.onerror=null;this.src='yara.svg'"/>
       <p class="font-body text-sm text-slate-300 leading-relaxed" id="yara-comment">Amazing work!</p>
     </div>
@@ -145,11 +134,11 @@ tailwind.config = {
 
 </main>
 
-<script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=cad1"></script>
-    <script src="store.js?v=st8"></script>
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+    <script src="store.js?v=j2312"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="badge-toast.js?v=c52d7db"></script>
+<script src="badge-toast.js?v=btfogo1"></script>
 <script>
 // ── Read URL params ──────────────────────────────────────────────────────────
 const params    = new URLSearchParams(location.search);

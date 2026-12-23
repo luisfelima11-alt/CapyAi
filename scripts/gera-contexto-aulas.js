@@ -109,6 +109,21 @@ function arraysDaPagina(html) {
     return saida;
 }
 
+function objetoHoliday(html) {
+    const saida = [];
+    const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+    for (const s of scripts) {
+        const m = s.match(/window\.HOLIDAY_LESSON\s*=\s*\{/);
+        if (!m) continue;
+        const ini = m.index + m[0].length - 1;
+        const fim = fimDoLiteral(s, ini);
+        if (fim < 0) continue;
+        try { saida.push(vm.runInNewContext('(' + s.slice(ini, fim + 1) + ')', Object.create(null), { timeout: 5000 })); }
+        catch (e) { if (e && e.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') throw new Error('HOLIDAY_LESSON demorou mais de 5s para avaliar'); }
+    }
+    return saida;
+}
+
 // ── Classificacao pela forma ─────────────────────────────────────────────────
 const ehObj = x => x && typeof x === 'object' && !Array.isArray(x);
 const tem = (o, ...k) => k.some(c => typeof o[c] === 'string' && o[c].trim());
@@ -233,6 +248,15 @@ function aulaDoHtml(arquivo, html) {
     for (const arr of arraysDaPagina(html)) {
         const r = classificar(arr, lang);
         if (r) baldes[r.balde].push(...r.valores);
+    }
+    // Mini-curso English for the Holidays: o conteudo fica num objeto so,
+    // window.HOLIDAY_LESSON = { dialogue, vocab, expressions, speak, ... }.
+    // O quiz e os padroes sao exercicio e ficam de fora.
+    for (const h of objetoHoliday(html)) {
+        if (Array.isArray(h.dialogue)) baldes.falas.push(...h.dialogue.filter(ehObj).map(x => ({ quem: String(x.speaker || ''), fala: x.en })));
+        if (Array.isArray(h.vocab)) baldes.palavras.push(...h.vocab.filter(ehObj).map(x => x.en));
+        if (Array.isArray(h.expressions)) baldes.frases.push(...h.expressions.filter(ehObj).map(x => x.expr));
+        if (Array.isArray(h.speak)) baldes.pratica.push(...h.speak.filter(ehObj).map(x => x.en));
     }
     let situacao = '';
     if (!baldes.falas.length) {

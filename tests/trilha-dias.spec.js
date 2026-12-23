@@ -37,8 +37,7 @@ async function responderQuizCerto(page) {
     if (fim) break;
     const idx = await page.evaluate(() => quizIdx);
     const certa = await page.evaluate(() => {
-      const qs = (GUIDED_MODE && aiQuizQuestions.length > 0) ? aiQuizQuestions
-        : (shuffledQuiz.length ? shuffledQuiz : currentLesson.quiz);
+      const qs = questoesDoQuiz();
       return qs[quizIdx].a || qs[quizIdx].ans;
     });
     await page.locator('#quiz-opts .choice-btn', { hasText: certa }).first().click();
@@ -376,7 +375,7 @@ test('Dia 3: depois do Builder, pular com o microfone recusado conclui só o dia
   await expect(page.locator('#guided-complete-overlay h2')).toHaveText(/Day 3 Complete/);
   const dados = await page.evaluate(() => ({
     fala: getLessonProgress(1).tools.speak, missoes: window.__falas,
-    pontos: window.__pontos, dia: Math.ceil((currentLesson.xp || 50) / 4)
+    pontos: window.__pontos, dia: Math.ceil((XP_DA_TRILHA[currentLesson.id] || currentLesson.xp || 50) / 4)
   }));
   expect(dados.fala).toBe(false);
   expect(dados.missoes).not.toContain('speak_ok');

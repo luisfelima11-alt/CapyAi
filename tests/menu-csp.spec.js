@@ -56,16 +56,19 @@ test.describe('celular', () => {
 
   test('Minha conta: o "Mais" abre e fecha, e leva à Yara', async ({ page }) => {
     await abrir(page, 'account.html');
-    await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Mais/ }).tap();
-    await expect(page.locator('#more-sheet-overlay')).toBeVisible();
-    await page.locator('#more-sheet').getByRole('button', { name: /Yara/ }).first().tap();
+    await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Explorar/ }).tap();
+    await page.waitForURL(/\/explorar\.html$/);
+    await page.locator('#ex-todos').getByRole('link', { name: /Yara AI/ }).tap();
     await page.waitForURL(/\/ai_chat\.html$/);
   });
 
+  // Desde 16/dez/2026 os Jogos ficam no Explorar, numa folha escondida abaixo da
+  // tela. O teste tocava neles e só passava porque o CDN do Tailwind vinha vazio
+  // aqui; com o CSS pronto a folha fica fora da tela, como no site.
   test('página comum (Cursos): o menu continua navegando', async ({ page }) => {
     await abrir(page, 'classes.html');
-    await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Jogos/ }).tap();
-    await page.waitForURL(/\/5_Game_Pavilion_Forest_Edition\.html$/);
+    await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Explorar/ }).tap();
+    await page.waitForURL(/\/explorar\.html$/);
   });
 });
 
@@ -105,8 +108,9 @@ test.describe('Mais (celular): Preparação, Story Time e Ranking', () => {
   for (const item of NOVOS) {
     test(`o Mais leva a ${item.nome.source}`, async ({ page }) => {
       await abrir(page, 'classes.html');
-      await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Mais/ }).tap();
-      await page.locator('#more-sheet').getByRole('button', { name: item.nome }).tap();
+      await page.locator('#mobile-nav-placeholder').getByRole('button', { name: /Explorar/ }).tap();
+      await page.waitForURL(/\/explorar\.html$/);
+      await page.locator('#ex-todos').getByRole('link', { name: item.nome }).tap();
       await page.waitForURL(item.pagina);
     });
   }

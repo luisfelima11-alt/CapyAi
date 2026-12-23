@@ -8,18 +8,7 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Alphabet Explorer — Capy Yara English</title>
 <meta name="description" content="O alfabeto em inglês de A a Z: ouça o som de cada letra, aprenda palavras que começam com ela, fale no microfone e faça o quiz."/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;700&family=Lexend:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-<script>
-tailwind.config = {
-  darkMode:"class",
-  theme:{ extend:{
-    colors:{"primary":"#001f3f","secondary":"#ec4899","tertiary":"#10b981","surface-container":"#002a54"},
-    fontFamily:{"headline":["Plus Jakarta Sans"],"body":["Be Vietnam Pro"],"label":["Lexend"]},
-    borderRadius:{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"},
-  }}
-}
-</script>
 <style>
   .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
 
@@ -109,8 +98,12 @@ tailwind.config = {
 <meta name="twitter:description" content="O alfabeto em inglês de A a Z: ouça o som de cada letra, aprenda palavras que começam com ela, fale no microfone e faça o quiz."/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga2"/>
+<!-- tailwind-config: {"config":{"darkMode":"class","theme":{"extend":{"colors":{"primary":"#001f3f","secondary":"#ec4899","tertiary":"#10b981","surface-container":"#002a54"},"fontFamily":{"headline":["Plus Jakarta Sans"],"body":["Be Vietnam Pro"],"label":["Lexend"]},"borderRadius":{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"}}}},"plugins":["container-queries","forms"]} -->
+<link rel="stylesheet" href="/assets/css/tw/site-3db7bad0.css?v=270affc3bd" data-tw/>
 </head>
-<body class="bg-primary font-body text-white min-h-screen flex flex-col">
+<body class="arcade-page theme-sky bg-primary font-body text-white min-h-screen flex flex-col">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <!-- Header -->
 <header class="flex items-center gap-4 px-6 py-4 border-b border-white/10 bg-primary/90 backdrop-blur flex-shrink-0 sticky top-0 z-50">
@@ -118,6 +111,7 @@ tailwind.config = {
           class="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-all">
     <span class="material-symbols-outlined text-xl">arrow_back</span>
   </button>
+  <div class="arcade-logo-sm"><img src="assets/img/games/alphabet.jpg?v=g1" alt="Alphabet Explorer"/></div>
   <div>
     <p class="font-label text-xs text-indigo-400 uppercase tracking-widest font-bold">Alphabet Explorer</p>
     <h1 class="font-headline font-bold text-white text-lg leading-none">Aprenda de A a Z! 🔤</h1>
@@ -324,12 +318,12 @@ tailwind.config = {
 
 </main>
 
-<script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=cad1"></script>
-    <script src="store.js?v=st8"></script>
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+    <script src="store.js?v=j2312"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="levelup-overlay.js?v=land1"></script>
-<script src="badge-toast.js?v=c52d7db"></script>
+<script src="levelup-overlay.js?v=yn2"></script>
+<script src="badge-toast.js?v=btfogo1"></script>
 <script>
 // ── Alphabet Data ─────────────────────────────────────────────────────────────
 const ALPHABET = [
@@ -831,6 +825,6 @@ function showComplete() {
   }));
 }
 </script>
-<script src="voz-capy.js?v=vc2"></script>
+<script src="voz-capy.js?v=vc3"></script>
 </body>
 </html>

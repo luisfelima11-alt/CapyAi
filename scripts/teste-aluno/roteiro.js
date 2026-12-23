@@ -55,7 +55,8 @@ let problemas = [];
     await page.goto(BASE + '/', { waitUntil: 'load' });
   });
   await etapa('abrir o login', async () => {
-    await page.goto(BASE + '/4_Login_Capy_Yara_Welcomes_You.html', { waitUntil: 'load' });
+    // O "Entrar como visitante" só aparece depois de uma falha na entrada.
+    await page.goto(BASE + '/4_Login_Capy_Yara_Welcomes_You.html?reason=oauth_falhou', { waitUntil: 'load' });
   });
   await etapa('entrar como visitante', async () => {
     await tocar(page.getByRole('button', { name: /Entrar como visitante/ }));
@@ -107,15 +108,15 @@ let problemas = [];
     await page.waitForURL(u => !/4_Login/.test(String(u)), { timeout: 10000 });
     await page.waitForLoadState('load'); await page.waitForTimeout(1200);
   });
-  for (const [rotulo, re] of [['Início', /6_Home_Forest_Expedition/], ['Trilha', /learn\.html/], ['Cursos', /classes\.html/], ['Jogos', /5_Game_Pavilion_Forest_Edition/]]) {
+  for (const [rotulo, re] of [['Início', /6_Home_Forest_Expedition/], ['Trilha', /learn\.html/], ['Cursos', /classes\.html/]]) {
     await etapa(`barra de baixo: ${rotulo}`, async () => {
       await tocar(naBarra(rotulo));
       await page.waitForURL(re, { timeout: 8000 });
       await page.waitForLoadState('load'); await page.waitForTimeout(1200);
     });
   }
-  await etapa('barra de baixo: Mais', async () => {
-    await tocar(naBarra('Mais'));
+  await etapa('barra de baixo: Explorar', async () => {
+    await tocar(naBarra('Explorar'));
     await page.waitForTimeout(500);
   });
   await etapa('trilha: abrir o Dia 1 da lição 1', async () => {

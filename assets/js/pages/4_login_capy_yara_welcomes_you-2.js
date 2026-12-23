@@ -91,8 +91,8 @@ async function carregarProvedores() {
     if (r.ok) {
       const data = await r.json();
       provedores = { google: data.google === true, apple: data.apple === true };
-    }
-  } catch (e) { /* sem resposta: segue só com e-mail */ }
+    } else oferecerVisitante();
+  } catch (e) { oferecerVisitante(); /* sem resposta: segue só com e-mail */ }
 
   const destino = destinoDepoisDoLogin();
   let algum = false;
@@ -119,6 +119,14 @@ const AVISOS_LOGIN = {
   muitas_tentativas: 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.',
   session: 'Sua sessão expirou. Entre de novo.',
 };
+/* "Entrar como visitante" fica escondido (pedido do Luis, 16/dez/2026): ele só
+   aparece quando a entrada falha (volta com erro do Google/Apple, login ou
+   cadastro recusado pelo servidor, ou a página não conseguiu falar com o servidor). */
+function oferecerVisitante() {
+  const caixa = document.getElementById('visitante');
+  if (caixa) caixa.classList.remove('hidden');
+}
+
 function mostrarAvisoDaUrl() {
   let motivo = '';
   try { motivo = new URLSearchParams(window.location.search).get('reason') || ''; } catch (e) { motivo = ''; }
@@ -127,6 +135,7 @@ function mostrarAvisoDaUrl() {
   const el = document.getElementById('aviso-login');
   el.textContent = texto;
   el.classList.remove('hidden');
+  if (motivo !== 'session') oferecerVisitante();
 }
 
 /* ── error helpers ──────────────────────────────── */
@@ -247,27 +256,22 @@ async function handleLogin() {
   const result = await Auth.login(email, password);
   if (!result.ok) {
     showError('login-' + result.field, result.error);
+    oferecerVisitante();
     return;
   }
   gravarUltimoLogin('email');
 
-  // Attempt to sync Store with the remote DB or fallback to local
-  const storeKey = 'capyYaraState_' + result.user.id;
+  // O progresso NÃO é copiado do servidor por cima do aparelho (21/dez/2026):
+  // isso apagava os dias feitos aqui que ainda não tinham subido (sessão que
+  // caiu, rede). Na próxima página o store.js troca o estado se a conta é
+  // outra (capyYaraStateDono) e junta o do aparelho com o do servidor.
   try {
-    const res = await fetch('/api/db?type=state');
-    if (res.ok) {
-      const dbState = await res.json();
-      if (dbState) localStorage.setItem(storeKey, JSON.stringify(dbState));
-    }
     const resSet = await fetch('/api/db?type=settings');
     if (resSet.ok) {
       const dbSet = await resSet.json();
       if (dbSet) localStorage.setItem('capySettings', JSON.stringify(dbSet));
     }
   } catch(e) {}
-  
-  const saved = localStorage.getItem(storeKey);
-  if (saved) localStorage.setItem('capyYaraState', saved);
 
   showSuccess(result.user.name, false);
 }
@@ -294,9 +298,11 @@ async function handleSignup() {
     if (result.status === 409 || result.code === 'email_em_uso') { mostrarEmailEmUso(email); return; }
     if (result.status === 429) {
       showError('signup-general', 'Muitas tentativas. Espere um minuto e tente de novo.');
+      oferecerVisitante();
       return;
     }
     showError('signup-' + result.field, result.error);
+    oferecerVisitante();
     return;
   }
 
@@ -308,16 +314,13 @@ async function handleSignup() {
   }
 
   gravarUltimoLogin('email');
-  // Also set playerName in the shared store
-  const storeData = JSON.parse(localStorage.getItem('capyYaraState_' + result.user.id) || '{}');
-  storeData.playerName = name;
-  localStorage.setItem('capyYaraState_' + result.user.id, JSON.stringify(storeData));
-  localStorage.setItem('capyYaraState', JSON.stringify(storeData));
-  
+  // Só o nome vai para a conta nova. O estado do aparelho não é trocado por
+  // {playerName} (21/dez/2026): isso apagava o que o visitante tinha feito. O
+  // store.js da próxima página adota esse estado na conta e o envia.
   try {
     await fetch('/api/db', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'state', payload: storeData })
+      body: JSON.stringify({ type: 'state', payload: { playerName: name } })
     });
   } catch(e) {}
 

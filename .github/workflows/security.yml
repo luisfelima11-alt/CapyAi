@@ -28,6 +28,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node scripts/audit.js
+      - run: node scripts/build-site-css.mjs --check
       - run: npm run test:security
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e:security

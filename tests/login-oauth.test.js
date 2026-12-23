@@ -7,6 +7,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+// api/index.js carrega o ./monid (TikTok Radar do admin); estes testes não usam.
+const MONID_FALSO = { isConfigured: () => false };
 const path = require('node:path');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
@@ -69,7 +71,7 @@ function harness(options = {}) {
     const module = { exports: {} };
     const context = vm.createContext({ ...common, module, exports: module.exports,
       require(name) {
-        if (name === '../capy-skins') return require('../capy-skins');
+        if (name === '../capy-skins') return require('../capy-skins'); if (name === "./monid") return MONID_FALSO;
         if (name === 'crypto') return crypto;
         if (name === './security' && security) return security;
         if (name === 'https') return { request() { unexpected.push('https.request'); throw new Error('Unexpected HTTPS'); } };
@@ -223,6 +225,10 @@ test('tela de login: sem abas, Google em primeiro, e-mail atrás de link, termos
   const html = fs.readFileSync(path.join(ROOT, '4_Login_Capy_Yara_Welcomes_You.html'), 'utf8');
   assert.doesNotMatch(html, /id="tab-(login|signup)"|pill-tabs|Bem-vindo de volta 👋|Entre para continuar/);
   assert.match(html, /yara-welcome\.jpg/);
+  // Login C "Cinema" (16/dez/2026): arte noturna em tela cheia, frases que trocam e folha de vidro.
+  assert.match(html, /class="lc-folha lc-vidro"/);
+  assert.equal((html.match(/class="lc-frase"/g) || []).length, 3);
+  assert.doesNotMatch(html, /yara-avatar\.png/);
   assert.ok(html.indexOf('id="btn-google"') < html.indexOf('id="btn-email"'), 'Google antes do e-mail');
   assert.match(html, /id="painel-email" class="hidden"/);
   assert.match(html, /href="termos\.html"/);

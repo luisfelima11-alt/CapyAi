@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html class="dark" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Show do Conhecimento (Jeopardy em Equipes) — Capy English</title>
+<meta name="description" content="Tabuleiro estilo Jeopardy em inglês para 2 a 4 equipes: 5 categorias × 5 valores (100 a 500 pts), 2 tabuleiros completos (50 perguntas), Dobro Secreto 2x e roubo de pontos!"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+  body {
+    background: radial-gradient(circle at top center, #122966 0%, #061433 55%, #020919 100%);
+    color: #f8fafc;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+  }
+  .jeo-cell {
+    background: linear-gradient(160deg, rgba(37, 99, 235, 0.38), rgba(79, 70, 229, 0.3));
+    border: 2px solid rgba(96, 165, 250, 0.4);
+    transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+  .jeo-cell:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.03);
+    border-color: #fbbf24;
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.35);
+  }
+  .jeo-cell:disabled {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.18);
+    cursor: default;
+  }
+  .opt-btn { transition: all 0.15s ease; }
+  .opt-btn:hover:not(:disabled) { background: rgba(99, 102, 241, 0.25); border-color: #818cf8; }
+  .opt-btn.correct { background: rgba(16, 185, 129, 0.28) !important; border-color: #34d399 !important; color: #d1fae5 !important; }
+  .opt-btn.wrong   { background: rgba(244, 63, 94, 0.25) !important; border-color: #f43f5e !important; color: #fecaca !important; }
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga1"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
+<script src="analytics.js?v=ga1" defer></script>
+<!-- tailwind-config: {"config":{},"plugins":["container-queries","forms"]} -->
+<link rel="stylesheet" href="/assets/css/tw/site-5c4a93a3.css?v=491b661b08" data-tw/>
+</head>
+<body class="arcade-page theme-trivia pb-16">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="sticky top-0 z-40 arcade-header">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <button type="button" onclick="capyVoltar()" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold text-white">← Jogos</button>
+      <div class="flex items-center gap-2.5">
+        <div class="arcade-logo-sm"><img src="assets/img/games/trivia-show.jpg?v=g1" alt="Show do Conhecimento"/></div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black text-white leading-none">Show do Conhecimento (Jeopardy)</h1>
+          <p class="text-[11px] text-amber-200 font-semibold">5 Categorias × 100 a 500 pts · Dobro Secreto 2× · 2 a 4 Equipes</p>
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <select id="board-select" onchange="switchBoard(this.value)" class="rounded-full bg-white/10 border border-white/20 text-xs font-extrabold text-white px-3.5 py-1.5 focus:ring-0">
+        <option value="b1" class="bg-slate-900">Tabuleiro 1: Vida Real &amp; Vocabulário</option>
+        <option value="b2" class="bg-slate-900">Tabuleiro 2: Viagem, Trabalho &amp; Agro</option>
+      </select>
+      <button id="btn-sound" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-extrabold text-white">🔊 Som ON</button>
+      <button type="button" onclick="openPodium()" class="px-3 py-1.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs">🏆 Pódio</button>
+      <button type="button" onclick="resetBoard()" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-rose-500/20 border border-white/15 text-xs font-bold text-slate-300">🔄 Reiniciar</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 pt-5 flex flex-col gap-5">
+
+  <!-- Vibrant Show Hero -->
+  <section class="arcade-hero">
+    <div class="arcade-logo-hero"><img src="assets/img/games/trivia-show.jpg?v=g1" alt="Show do Conhecimento"/></div>
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-1.5 mb-1">
+        <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/35">2 a 4 Equipes</span>
+        <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-blue-500/25 text-blue-200 border border-blue-400/35">2 Tabuleiros · 50 Perguntas</span>
+        <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-200 border border-pink-400/35">Dobro Secreto 2×</span>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-black text-white leading-tight">Escolha o Valor e <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-sky-300">Domine o Palco!</span></h2>
+      <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Se a equipe errar, o time rival pode roubar metade dos pontos respondendo em voz alta!</p>
+    </div>
+  </section>
+
+  <!-- Teams Bar -->
+  <section class="glass-card rounded-3xl p-4 flex flex-col gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-black uppercase tracking-wider text-amber-300">Equipes (clique no time para alternar a vez manualmente):</span>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="addTeam()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold text-amber-200">+ Equipe</button>
+        <span id="cells-left-badge" class="px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/35 text-blue-200 text-xs font-black">25 / 25 casas</span>
+      </div>
+    </div>
+    <div id="teams-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+  </section>
+
+  <!-- Jeopardy 5x5 Grid -->
+  <section class="glass-card rounded-3xl p-3 sm:p-5 overflow-x-auto">
+    <div class="min-w-[640px] grid grid-cols-5 gap-2.5">
+      <div id="jeo-headers" class="contents"></div>
+      <div id="jeo-cells" class="contents"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Question Modal -->
+<div id="q-modal" class="hidden fixed inset-0 z-[120] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="bg-[#071938] border-2 border-amber-400/50 rounded-[2rem] w-full max-w-xl p-6 sm:p-7 shadow-2xl flex flex-col gap-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span id="m-cat" class="px-3 py-1 rounded-full bg-blue-500/25 border border-blue-400/40 text-blue-200 text-xs font-black"></span>
+        <span id="m-pts" class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black"></span>
+        <span id="m-double" class="hidden px-3 py-1 rounded-full bg-gradient-to-r from-pink-500 to-amber-400 text-slate-950 text-xs font-black">✨ DOBRO 2×!</span>
+      </div>
+      <span id="m-team" class="text-xs font-extrabold text-pink-200"></span>
+    </div>
+
+    <div class="rounded-2xl bg-white/6 border border-white/12 p-4 flex items-start justify-between gap-3">
+      <p id="m-question" class="text-lg sm:text-xl font-black text-white leading-snug"></p>
+      <button type="button" onclick="speakModalQ()" class="shrink-0 w-10 h-10 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-sky-200">🔊</button>
+    </div>
+
+    <div id="m-options" class="flex flex-col gap-2.5"></div>
+    <div id="m-feedback" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-bold leading-relaxed"></div>
+
+    <!-- Steal bar if team missed -->
+    <div id="m-steal-bar" class="hidden rounded-2xl bg-amber-500/15 border border-amber-400/35 p-3.5 flex flex-col gap-2">
+      <p class="text-xs font-extrabold text-amber-200">⚡ Roubo de Pontos! Outra equipe acertou em voz alta? Clique para dar metade dos pontos:</p>
+      <div id="m-steal-btns" class="flex flex-wrap gap-2"></div>
+    </div>
+
+    <button id="m-close-btn" type="button" onclick="closeQuestionModal()" class="hidden w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-sm sm:text-base">
+      Voltar ao Tabuleiro →
+    </button>
+  </div>
+</div>
+
+<!-- Podium Modal -->
+<div id="podium-modal" class="hidden fixed inset-0 z-[130] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+  <div class="bg-[#071938] border-2 border-amber-400/50 rounded-[2rem] w-full max-w-md p-7 text-center shadow-2xl flex flex-col gap-4">
+    <div class="text-5xl">🏆</div>
+    <h2 id="podium-title" class="text-2xl font-black text-white">Pódio do Show!</h2>
+    <div id="podium-list" class="flex flex-col gap-2 text-left"></div>
+    <div class="flex justify-center gap-3 pt-2">
+      <button type="button" onclick="document.getElementById('podium-modal').classList.add('hidden')" class="px-5 py-2.5 rounded-full bg-white/10 font-extrabold text-sm">Voltar</button>
+      <button type="button" onclick="document.getElementById('podium-modal').classList.add('hidden'); resetBoard();" class="px-5 py-2.5 rounded-full bg-amber-400 text-slate-950 font-black text-sm">Novo Tabuleiro</button>
+    </div>
+  </div>
+</div>
+
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+<script src="store.js?v=j2312"></script>
+<script src="streak-overlay.js?v=land1"></script>
+<script src="components.js?v=j2312"></script>
+<script src="voz-capy.js?v=vc3"></script>
+<script src="celebration.js?v=cel3"></script>
+<script>
+const BOARDS = {
+  b1: {
+    cats: ['🌱 Cotidiano', '⚡ Verbos em Ação', '🎭 Falsos Cognatos', '💬 Expressões', '🔥 Desafio C1'],
+    rows: [
+      // 100 pts
+      [
+        { q:'O que significa "Receipt"?', s:'Receipt', opts:['Recibo / Nota fiscal','Receita de bolo','Recipiente','Recepção'], ans:'Recibo / Nota fiscal', exp:'"Receipt" = recibo; receita culinária é "recipe".' },
+        { q:'Qual é o passado de "Go"?', s:'I went yesterday.', opts:['Went','Goed','Gone','Going'], ans:'Went', exp:'Verbo irregular: go → went.' },
+        { q:'O que significa "Actually"?', s:'Actually', opts:['Na verdade','Atualmente','Ação','Atencioso'], ans:'Na verdade', exp:'Falso cognato clássico! Atualmente = "currently".' },
+        { q:'O que significa "I\'ll be right back"?', s:"I'll be right back.", opts:['Já volto.','Estou atrasado.','Vou embora.','Estou ocupado.'], ans:'Já volto.', exp:'Usada o tempo todo em conversas e reuniões.' },
+        { q:'O que significa "Wrap up"?', s:"Let's wrap up.", opts:['Encerrar / Finalizar','Embrulhar','Começar','Atrasar'], ans:'Encerrar / Finalizar', exp:'"Let\'s wrap up the meeting" = Vamos encerrar a reunião.' }
+      ],
+      // 200 pts
+      [
+        { q:'Complete: "Our class starts ___ 8 p.m."', s:'Our class starts at 8 p.m.', opts:['at','in','on','by'], ans:'at', exp:'Horários exatos usam "at".' },
+        { q:'Qual é o passado de "Buy"?', s:'She bought a ticket.', opts:['Bought','Buyed','Brought','Built'], ans:'Bought', exp:'Buy → bought (bring → brought).' },
+        { q:'O que significa "Pretend"?', s:'Pretend', opts:['Fingir','Pretender','Prender','Aprender'], ans:'Fingir', exp:'"Pretend" = fingir; pretender = "intend".' },
+        { q:'O que significa "Figure out"?', s:'We will figure it out.', opts:['Descobrir / Resolver','Desenhar','Desistir','Sair correndo'], ans:'Descobrir / Resolver', exp:'Uma das expressões mais úteis do inglês.' },
+        { q:'O que significa "Meet halfway"?', s:'We agreed to meet halfway.', opts:['Chegar a um meio-termo','Encontrar na esquina','Desistir no meio','Concordar com tudo'], ans:'Chegar a um meio-termo', exp:'Cada lado cede um pouco para fechar acordo.' }
+      ],
+      // 300 pts
+      [
+        { q:'O que significa "Spare key"?', s:'Spare key', opts:['Chave reserva','Chave quebrada','Chave eletrônica','Chave do carro'], ans:'Chave reserva', exp:'"Spare" = sobressalente / reserva.' },
+        { q:'Complete: "I ___ here since 2022."', s:'I have lived here since 2022.', opts:['have lived','live','lived','am living'], ans:'have lived', exp:'Começou no passado e continua até hoje: "have lived".' },
+        { q:'O que significa "Push" na porta de uma loja?', s:'Push', opts:['Empurre','Puxe','Entre','Fechado'], ans:'Empurre', exp:'"Push" = empurre; "Pull" = puxe!' },
+        { q:'O que significa "It slipped my mind"?', s:'It slipped my mind.', opts:['Esqueci completamente','Mudei de ideia','Concordo plenamente','Não ouvi direito'], ans:'Esqueci completamente', exp:'Forma natural de dizer que deu um branco.' },
+        { q:'O que significa "Cut corners"?', s:'Never cut corners on quality.', opts:['Fazer malfeito / Pular etapas','Cortar custos planejados','Virar à direita','Reduzir o texto'], ans:'Fazer malfeito / Pular etapas', exp:'Economizar tempo sacrificando a qualidade.' }
+      ],
+      // 400 pts
+      [
+        { q:'O que significa "Overwhelmed"?', s:'I feel overwhelmed.', opts:['Sobrecarregado(a)','Entediado(a)','Orgulhoso(a)','Aliviado(a)'], ans:'Sobrecarregado(a)', exp:'Sensação de ter coisas demais ao mesmo tempo.' },
+        { q:'Complete: "I look forward to ___ you."', s:'I look forward to seeing you.', opts:['seeing','see','saw','be see'], ans:'seeing', exp:'Depois de "look forward to", sempre usamos "-ing".' },
+        { q:'O que significa "Parents"?', s:'My parents live in Curitiba.', opts:['Pais (pai e mãe)','Parentes em geral','Padrinhos','Primos'], ans:'Pais (pai e mãe)', exp:'Parentes em geral = "relatives".' },
+        { q:'O que significa "Get the hang of it"?', s:'You will get the hang of it.', opts:['Pegar o jeito','Pendurar no cabide','Ficar preso','Desistir rápido'], ans:'Pegar o jeito', exp:'Aprender na prática como algo funciona.' },
+        { q:'O que significa "In hindsight"?', s:'In hindsight, that was smart.', opts:['Olhando em retrospectiva','Sem pensar antes','Por precaução','Em segredo'], ans:'Olhando em retrospectiva', exp:'Analisar um fato depois que ele já aconteceu.' }
+      ],
+      // 500 pts
+      [
+        { q:'Complete: "___ the rain, we went out."', s:'Despite the rain, we went out.', opts:['Despite','Although','However','Because'], ans:'Despite', exp:'"Despite" precede substantivo ("the rain").' },
+        { q:'Complete: "I wish I ___ studied earlier."', s:'I wish I had studied earlier.', opts:['had','have','would','was'], ans:'had', exp:'Arrependimento sobre o passado: "wish + had + particípio".' },
+        { q:'O que significa "Attend a conference"?', s:'Attend a conference', opts:['Participar / Assistir a uma conferência','Atender um cliente','Organizar um evento','Cancelar a viagem'], ans:'Participar / Assistir a uma conferência', exp:'"Attend" = comparecer/participar (atender = assist/serve).' },
+        { q:'O que significa "A blessing in disguise"?', s:'A blessing in disguise', opts:['Um mal que vem para o bem','Uma mentira bem contada','Um disfarce de festa','Uma sorte passageira'], ans:'Um mal que vem para o bem', exp:'Algo ruim no começo que traz um resultado ótimo depois.' },
+        { q:'Complete a inversão: "Not only ___ late, he forgot the files."', s:'Not only did he arrive late, he forgot the files.', opts:['did he arrive','he arrived','arrived he','he did arrive'], ans:'did he arrive', exp:'Após "Not only" no início da frase, inverte-se auxiliar + sujeito.' }
+      ]
+    ]
+  },
+  b2: {
+    cats: ['✈️ Aeroporto & Hotel', '💼 Trabalho & Calls', '🚜 Agro English', '🛰️ GPS Tronic', '🩺 Medical'],
+    rows: [
+      // 100 pts
+      [
+        { q:'O que é "Boarding pass"?', s:'Boarding pass', opts:['Cartão de embarque','Passaporte','Etiqueta de mala','Visto'], ans:'Cartão de embarque', exp:'Necessário no portão de embarque.' },
+        { q:'O que significa "You\'re on mute"?', s:"You're on mute!", opts:['Seu microfone está no mudo','Sua câmera desligou','A reunião terminou','Você caiu da chamada'], ans:'Seu microfone está no mudo', exp:'Frase #1 de reuniões online!' },
+        { q:'O que é "Soil moisture"?', s:'Soil moisture', opts:['Umidade do solo','Acidez da chuva','Profundidade da semente','Velocidade do trator'], ans:'Umidade do solo', exp:'"Soil" = solo; "moisture" = umidade.' },
+        { q:'O que é "Wiring harness"?', s:'Wiring harness', opts:['Chicote elétrico','Antena de teto','Monitor da cabine','Cabo USB'], ans:'Chicote elétrico', exp:'Conjunto de fios e conectores.' },
+        { q:'O que é "Blood pressure"?', s:'Blood pressure', opts:['Pressão arterial','Exame de sangue','Febre alta','Glicemia'], ans:'Pressão arterial', exp:'"Check your blood pressure" = medir a pressão.' }
+      ],
+      // 200 pts
+      [
+        { q:'Qual assento é "Aisle seat"?', s:'Aisle seat', opts:['Assento no corredor','Assento na janela','Saída de emergência','Primeira fileira'], ans:'Assento no corredor', exp:'"Aisle" = corredor.' },
+        { q:'O que significa "Deadline"?', s:'Deadline', opts:['Prazo final','Orçamento','Relatório','Reunião'], ans:'Prazo final', exp:'Data/hora limite de entrega.' },
+        { q:'O que é "Combine harvester"?', s:'Combine harvester', opts:['Colheitadeira','Plantadeira','Pulverizador','Carreta'], ans:'Colheitadeira', exp:'Máquina usada na colheita de grãos.' },
+        { q:'O que faz "Section control"?', s:'Section control', opts:['Corte automático de seção','Controle de marcha','Alarme de ré','Ajuste de banco'], ans:'Corte automático de seção', exp:'Desliga bicos/linhas para evitar sobreposição.' },
+        { q:'O que significa "Swelling"?', s:'Swelling', opts:['Inchaço','Tosse','Febre','Tontura'], ans:'Inchaço', exp:'"Swollen" = inchado(a).' }
+      ],
+      // 300 pts
+      [
+        { q:'O que significa "Breakfast is complimentary"?', s:'Breakfast is complimentary.', opts:['O café da manhã é cortesia (grátis)','O café é pago à parte','O café acabou','O café é servido no quarto'], ans:'O café da manhã é cortesia (grátis)', exp:'"Complimentary" = gratuito em hotéis e voos.' },
+        { q:'O que significa "Follow up"?', s:'I am writing to follow up.', opts:['Dar retorno / Acompanhar','Cancelar pedido','Pedir demissão','Encaminhar anexo'], ans:'Dar retorno / Acompanhar', exp:'Retomar um assunto para checar status.' },
+        { q:'O que é "Chemical drift"?', s:'Chemical drift', opts:['Deriva do produto pelo vento','Entupimento de bico','Falta de água','Plantio atrasado'], ans:'Deriva do produto pelo vento', exp:'Risco quando o vento está muito forte na pulverização.' },
+        { q:'O que é "Guidance line"?', s:'Guidance line', opts:['Linha de guia (A-B) do piloto','Cabo da bateria','Linha de combustível','Cerca elétrica'], ans:'Linha de guia (A-B) do piloto', exp:'Linha de referência no monitor GPS.' },
+        { q:'O que significa "Shortness of breath"?', s:'Shortness of breath', opts:['Falta de ar','Dor de ouvido','Alergia leve','Cansaço muscular'], ans:'Falta de ar', exp:'Sintoma respiratório importante.' }
+      ],
+      // 400 pts
+      [
+        { q:'O que significa "Layover"?', s:'We have a two-hour layover.', opts:['Tempo de conexão entre voos','Atraso de bagagem','Upgrade de cabine','Voo direto'], ans:'Tempo de conexão entre voos', exp:'Espera no aeroporto entre dois trechos.' },
+        { q:'O que significa "You\'re breaking up"?', s:"Sorry, you're breaking up.", opts:['Seu áudio está picotando','Você está falando alto','Você mudou de assunto','A tela congelou'], ans:'Seu áudio está picotando', exp:'Comum quando a internet oscila em calls.' },
+        { q:'O que significa "No-till farming"?', s:'No-till farming', opts:['Plantio direto','Colheita noturna','Irrigação por gotejo','Pasto rotacionado'], ans:'Plantio direto', exp:'Plantar sobre a palhada sem revolver o solo.' },
+        { q:'O que é "Headland"?', s:'Headland', opts:['Cabeceira do talhão (manobra)','Teto da cabine','Base RTK','Caixa de relés'], ans:'Cabeceira do talhão (manobra)', exp:'Onde o trator faz a volta no fim das linhas.' },
+        { q:'O que significa "Fasting" antes de um exame?', s:'Eight hours of fasting', opts:['Jejum','Repouso','Curativo','Internação'], ans:'Jejum', exp:'Ficar sem comer por X horas antes do exame.' }
+      ],
+      // 500 pts
+      [
+        { q:'O que significa "Within walking distance"?', s:'Within walking distance', opts:['Perto o bastante para ir a pé','A 1 hora de táxi','Fora do centro','Acesso restrito'], ans:'Perto o bastante para ir a pé', exp:'Ótima pergunta para fazer na recepção do hotel!' },
+        { q:'O que é um "Bottleneck" em um projeto?', s:'Biggest bottleneck', opts:['Gargalo que trava o fluxo','Recurso extra','Prazo folgado','Lucro recorde'], ans:'Gargalo que trava o fluxo', exp:'Ponto que limita a velocidade da operação.' },
+        { q:'O que significa "Soybean yield"?', s:'Soybean yield', opts:['Produtividade da soja','Preço da saca','Umidade do grão','Tipo de semente'], ans:'Produtividade da soja', exp:'"Yield" = rendimento agrícola.' },
+        { q:'Para que serve o "120-ohm terminating resistor"?', s:'Terminating resistor', opts:['Fechar a impedância da rede CAN','Carregar a bateria','Medir combustível','Aquecer o motor'], ans:'Fechar a impedância da rede CAN', exp:'Dois resistores de 120 Ω em paralelo mantêm a rede CAN em 60 Ω.' },
+        { q:'O que é medicamento "Over-the-counter" (OTC)?', s:'Over the counter', opts:['Vendido sem receita médica','Uso exclusivamente hospitalar','Receita controlada','Manipulado'], ans:'Vendido sem receita médica', exp:'Remédios livres vendidos direto no balcão da farmácia.' }
+      ]
+    ]
+  }
+};
+
+const VALUES = [100, 200, 300, 400, 500];
+const TEAM_META = [
+  { icon:'🔥', color:'border-pink-400 bg-pink-500/20' },
+  { icon:'⚡', color:'border-sky-400 bg-sky-500/20' },
+  { icon:'🌿', color:'border-emerald-400 bg-emerald-500/20' },
+  { icon:'🌟', color:'border-amber-400 bg-amber-500/20' }
+];
+
+let teams = [
+  { name: 'Equipe 1', score: 0 },
+  { name: 'Equipe 2', score: 0 }
+];
+let activeTeamIdx = 0;
+let boardKey = 'b1';
+let usedCells = new Set();
+let dailyDoubles = new Set();
+let soundOn = true;
+
+let modalCtx = null;
+let answered = false;
+let audioCtx = null;
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+function tone(freq, dur = 0.14, type = 'sine', vol = 0.15, delay = 0) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime + delay;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + dur + 0.02);
+  } catch (_) {}
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('btn-sound').textContent = soundOn ? '🔊 Som ON' : '🔇 Som OFF';
+}
+
+function pickDailyDoubles() {
+  dailyDoubles.clear();
+  const all = [];
+  for (let r = 1; r < 5; r++) for (let c = 0; c < 5; c++) all.push(`${r}-${c}`);
+  all.sort(() => Math.random() - 0.5);
+  dailyDoubles.add(all[0]);
+  dailyDoubles.add(all[1]);
+}
+
+function addTeam() {
+  if (teams.length >= 4) return;
+  teams.push({ name: `Equipe ${teams.length + 1}`, score: 0 });
+  renderTeams();
+}
+
+function renderTeams() {
+  document.getElementById('teams-bar').innerHTML = teams.map((t, i) => {
+    const m = TEAM_META[i % TEAM_META.length];
+    const active = i === activeTeamIdx;
+    return `
+      <div onclick="activeTeamIdx=${i};renderTeams();" class="cursor-pointer rounded-2xl p-3 border-2 transition ${active ? m.color + ' shadow-lg' : 'bg-white/5 border-white/10 hover:border-white/25'}">
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <input type="text" maxlength="16" value="${esc(t.name)}" onclick="event.stopPropagation()" oninput="teams[${i}].name=this.value||'Equipe ${i+1}'"
+                 class="w-full bg-transparent border-0 p-0 text-xs sm:text-sm font-black text-white focus:ring-0"/>
+          <span class="text-base shrink-0">${m.icon}</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-xl sm:text-2xl font-black text-amber-300 tabular-nums">${t.score}</span>
+          ${active ? '<span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-white/15 text-white">Na vez</span>' : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderBoard() {
+  const b = BOARDS[boardKey];
+  document.getElementById('jeo-headers').innerHTML = b.cats.map(cat => `
+    <div class="rounded-2xl bg-gradient-to-b from-indigo-600/45 to-blue-900/55 border border-blue-400/40 p-3 text-center font-black text-xs sm:text-sm text-white flex items-center justify-center min-h-[60px]">
+      ${esc(cat)}
+    </div>
+  `).join('');
+
+  let cellsHtml = '';
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      const key = `${r}-${c}`;
+      const done = usedCells.has(key);
+      cellsHtml += `
+        <button type="button" ${done ? 'disabled' : ''} onclick="openCell(${r},${c})"
+                class="jeo-cell rounded-2xl py-4 sm:py-5 text-center font-black text-xl sm:text-2xl text-amber-300 tabular-nums">
+          ${done ? '✓' : VALUES[r]}
+        </button>
+      `;
+    }
+  }
+  document.getElementById('jeo-cells').innerHTML = cellsHtml;
+  document.getElementById('cells-left-badge').textContent = `${25 - usedCells.size} / 25 casas`;
+}
+
+function openCell(r, c) {
+  const key = `${r}-${c}`;
+  if (usedCells.has(key)) return;
+  const b = BOARDS[boardKey];
+  const item = b.rows[r][c];
+  const isDouble = dailyDoubles.has(key);
+  const pts = VALUES[r] * (isDouble ? 2 : 1);
+
+  modalCtx = { r, c, key, item, pts, isDouble, cat: b.cats[c] };
+  answered = false;
+
+  if (isDouble) {
+    [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.2, 'sine', 0.16, i * 0.08));
+  } else {
+    tone(520, 0.12);
+  }
+
+  document.getElementById('m-cat').textContent = b.cats[c];
+  document.getElementById('m-pts').textContent = `${pts} PTS`;
+  document.getElementById('m-double').classList.toggle('hidden', !isDouble);
+  document.getElementById('m-team').textContent = `Vez: ${TEAM_META[activeTeamIdx].icon} ${teams[activeTeamIdx].name}`;
+  document.getElementById('m-question').textContent = item.q;
+  document.getElementById('m-feedback').classList.add('hidden');
+  document.getElementById('m-steal-bar').classList.add('hidden');
+  document.getElementById('m-close-btn').classList.add('hidden');
+
+  const shuffled = [...item.opts].sort(() => Math.random() - 0.5);
+  const letters = ['A','B','C','D'];
+  const optsEl = document.getElementById('m-options');
+  optsEl.innerHTML = '';
+  shuffled.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'opt-btn w-full text-left px-4 py-3 rounded-2xl bg-white/6 border border-white/15 font-extrabold text-sm text-white flex items-center gap-3';
+    btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-white/10 text-amber-300 font-black text-xs flex items-center justify-center shrink-0">${letters[i]}</span><span>${esc(opt)}</span>`;
+    btn.onclick = () => answerCell(btn, opt);
+    optsEl.appendChild(btn);
+  });
+
+  document.getElementById('q-modal').classList.remove('hidden');
+}
+
+function answerCell(btn, chosen) {
+  if (answered || !modalCtx) return;
+  answered = true;
+  usedCells.add(modalCtx.key);
+
+  const { item, pts } = modalCtx;
+  const ok = chosen === item.ans;
+
+  document.querySelectorAll('#m-options button').forEach(b => {
+    b.disabled = true;
+    if (b.querySelector('span:last-child')?.textContent === item.ans) b.classList.add('correct');
+  });
+
+  const fb = document.getElementById('m-feedback');
+  fb.classList.remove('hidden');
+
+  if (ok) {
+    teams[activeTeamIdx].score += pts;
+    tone(660, 0.14); tone(990, 0.24, 'sine', 0.16, 0.09);
+    fb.className = 'rounded-2xl p-3.5 text-xs sm:text-sm font-bold bg-emerald-500/20 border border-emerald-400/40 text-emerald-200';
+    fb.textContent = `✅ +${pts} pts para ${teams[activeTeamIdx].name}! ${item.exp}`;
+  } else {
+    btn.classList.add('wrong');
+    tone(240, 0.25, 'sawtooth', 0.13);
+    fb.className = 'rounded-2xl p-3.5 text-xs sm:text-sm font-bold bg-rose-500/20 border border-rose-400/40 text-rose-200';
+    fb.textContent = `❌ Era "${item.ans}". ${item.exp}`;
+
+    // Show Steal Bar for other teams
+    const stealPts = Math.round(pts / 2);
+    const stealBtns = document.getElementById('m-steal-btns');
+    stealBtns.innerHTML = teams.map((t, i) => i === activeTeamIdx ? '' : `
+      <button type="button" onclick="awardSteal(${i}, ${stealPts})" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs">
+        ${TEAM_META[i].icon} ${esc(t.name)} (+${stealPts})
+      </button>
+    `).join('');
+    document.getElementById('m-steal-bar').classList.remove('hidden');
+  }
+
+  if (window.Store) {
+    try {
+      Store.addXP(ok ? 10 : 3);
+      Store.completeActivity('games'); if (typeof Store.unlockBadge === 'function') { Store.unlockBadge('party_star'); Store.unlockBadge('trivia_champ'); }
+      if (typeof Store.activateStreak === 'function') Store.activateStreak();
+    } catch (_) {}
+  }
+
+  renderTeams();
+  renderBoard();
+  document.getElementById('m-close-btn').classList.remove('hidden');
+}
+
+function awardSteal(teamIdx, pts) {
+  teams[teamIdx].score += pts;
+  tone(880, 0.15);
+  document.getElementById('m-steal-bar').classList.add('hidden');
+  renderTeams();
+}
+
+function closeQuestionModal() {
+  document.getElementById('q-modal').classList.add('hidden');
+  activeTeamIdx = (activeTeamIdx + 1) % teams.length;
+  renderTeams();
+  if (usedCells.size >= 25) openPodium();
+}
+
+function speakModalQ() {
+  if (!modalCtx) return;
+  const text = modalCtx.item.s || modalCtx.item.q;
+  if (window.CapyVoz) { CapyVoz.falar(text); return; }
+  if (window.CapyTTS && typeof window.CapyTTS.speak === 'function') window.CapyTTS.speak(text, 'en');
+  else if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; window.speechSynthesis.speak(u); } catch (_) {}
+  }
+}
+
+function switchBoard(k) {
+  boardKey = k;
+  usedCells.clear();
+  pickDailyDoubles();
+  renderBoard();
+}
+
+function resetBoard() {
+  teams.forEach(t => t.score = 0);
+  usedCells.clear();
+  activeTeamIdx = 0;
+  pickDailyDoubles();
+  renderTeams();
+  renderBoard();
+}
+
+function openPodium() {
+  const sorted = [...teams].sort((a, b) => b.score - a.score);
+  const medals = ['🥇','🥈','🥉'];
+  document.getElementById('podium-title').textContent = sorted[0]?.score > 0 ? `Campeã: ${sorted[0].name}!` : 'Placar das Equipes';
+  document.getElementById('podium-list').innerHTML = sorted.map((t, i) => `
+    <div class="flex items-center justify-between p-3.5 rounded-2xl ${i === 0 ? 'bg-amber-500/20 border border-amber-400/45' : 'bg-white/6 border border-white/10'}">
+      <span class="font-black text-white">${medals[i] || `#${i+1}`} ${esc(t.name)}</span>
+      <span class="font-black text-amber-300">${t.score} pts</span>
+    </div>
+  `).join('');
+  document.getElementById('podium-modal').classList.remove('hidden');
+  if (window.CapyCelebrate && typeof window.CapyCelebrate.confetti === 'function') window.CapyCelebrate.confetti();
+}
+
+function capyVoltar() { window.location.href = '5_Game_Pavilion_Forest_Edition.html'; }
+pickDailyDoubles();
+renderTeams();
+renderBoard();
+</script>
+<script src="game-celebra.js?v=gc2"></script>
+</body>
+</html>

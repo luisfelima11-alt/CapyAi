@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Capy Yara Adventures is a gamified English-learning platform for Brazilian students, centered on a capybara mascot named Yara 🐾. Built with vanilla HTML/CSS/JS (Tailwind CDN) + a Node.js dev server with OpenAI integration. No build step — all files are static except the API layer.
+Capy Yara Adventures is a gamified English-learning platform for Brazilian students, centered on a capybara mascot named Yara 🐾. Built with vanilla HTML/CSS/JS (Tailwind, prebuilt per page group: see "Tailwind pronto") + a Node.js dev server with OpenAI integration. Pages are static; the only build step is the Tailwind CSS (`npm run build:css`).
 
 ## Sessão mestre: só ela revisa e publica (regra do Luis, 18/out/2026)
 
@@ -166,6 +166,10 @@ O aluno aprende ouvindo (botão 🔊) e vendo o francês escrito.
   `CapyAudio` (funciona no iPhone) e cai na voz do navegador só se a OpenAI falhar. Ela lê só a frase em
   francês: o que está entre parênteses (tradução, "(e)" de Enchanté(e)) fica na tela e a voz pula.
 - Teste: `tests/frances-sem-pronuncia.test.js`.
+- **Dialogue sem tradução à vista (pedido do Luis, 19/dez/2026):** a tradução de cada fala nasce escondida
+  (`.dlg-pt hidden`). "🇧🇷 ver tradução" embaixo da fala abre só ela; "🇧🇷 Mostrar tradução", ao lado do
+  "Ouvir diálogo completo", abre e fecha todas. Um `<p>` por fala, e ele é o francês. Teste:
+  `tests/frances-dialogo-traducao.test.js` e o fim de `tests/dialogo-audio.spec.js`.
 
 ## Lição de casa chega ao professor (18/out/2026)
 
@@ -282,6 +286,64 @@ e o idioma (`lang`, de `YARA_WIDGET.lang`).
 - **2ª fase (ideias, não feito):** IA que completa cada palavra, jogos "Meu caderno", Story Time com as
   palavras, painel do professor, medalhas.
 
+## Aulas de curso feitas: na conta, com dono (19 e 21/dez/2026)
+
+- A conta guarda `cursosConcluidos` ("agro:5", "starter:43" = `aula_43.html`) por união (cliente e
+  `LISTAS_QUE_SO_CRESCEM` do servidor) e `cursoUltimaAula`. As listas do aparelho (`capyAgroCompleted`...,
+  `CAPY_CURSOS` no `store.js`) se completam com a conta ao abrir qualquer página e depois do merge.
+- **A aula fica feita** quando a entrega do Homework vale (`capyLicaoEntregue`, do `components.js`: o botão
+  `submit…()` desabilitou), ou a lista do curso ganhou a aula, ou todas as seções foram contadas.
+  Aula nova não precisa de nada além do botão de entrega que já é regra.
+- **Hub novo de curso:** conte por `Store.cursoAulasFeitas('<curso>')`, nunca pela chave do `localStorage`, e
+  desenhe numa função registrada em `Store.cursoHubAoMudar('<curso>', desenhar)` (redesenha com o merge, outra
+  aba e o "voltar" do Safari). Curso novo: entrada em `CAPY_CURSOS` (o prefixo do arquivo).
+- **Dono:** `capyCursosDono` (aparelho) e `state.cursosDono`. Outra conta no aparelho: as listas da anterior vão
+  para `capyCursosDe_<id>` e voltam quando ela entrar; visitante que entra leva as dele.
+- Testes: `tests/cursos-progresso.test.js`, `tests/cursos-memoria.test.js` e `tests/cursos-memoria.spec.js`.
+
+---
+
+## 🔥 Sequência: 🧊 justo, foguinho vivo e recuperação (21/dez/2026)
+
+Leia antes a entrada de 21/dez no `BUGS-APRENDIDOS.md` e tire a foto (`node scripts/foto-streaks.mjs`, só a mestre:
+lê a produção). Dia é sempre o de Brasília (`capyHojeBR`).
+
+- **Pratica** = qualquer XP (`addXP` → `activateStreak`), um dia da trilha, uma mensagem respondida no `ai_chat.html`
+  ou uma ligação de 30 s+ (`conversa-core.js`). O `activateStreak` conta o dia uma vez só.
+- **🧊:** N freezes cobrem N dias de falta que já passaram (nunca hoje), abrindo o site ou não, e só se cobrirem o
+  buraco inteiro. Preço e teto não mudaram (80 🫐, 2 no bolso, compra na `learn.html`). Livro-caixa que sincroniza:
+  `freezeIds` (compra = id `f-…`; `leg-0`/`leg-N` da migração, por interseção) e `freezeUsos` ("dia|id"). O
+  `streakFreezes` é derivado (ids sem uso): nunca some ou subtraia dele na mão.
+- **Missão de recuperação** (constantes em `Store.SEQ`): perdeu uma sequência de **2+ dias**, por **48 h** (os dois
+  dias de Brasília depois do dia que faltou, `ate` = fim + 3) aparecem "Recupere seus N dias 🔥" na home
+  (`#home-recuperar`) e na folha do 🔥. **2 dias da trilha** (mini-lições novas, `completeMini`) no prazo → a
+  sequência vira `N + dias estudados desde a perda` (MAIOR, nunca soma: concluir em dois aparelhos dá o mesmo) e o
+  buraco vai para `diasRecuperados` ("↺ recuperado" na semana). **Uma por vez**, e no máximo uma recuperação
+  **a cada 30 dias** (contados da última concluída, `recuperacoes`). Eventos `streak_recuperacao_oferecida/concluida`
+  (estão no `TRACK_EVENTS`).
+- **Entre aparelhos** (`_mesclarSequencia` no store = `mesclarSequencia` no servidor, mesmas regras): `streakDays`
+  e `lastPracticeDate` em par (dia mais novo vence; empate, o maior; dia seguido de um já salvo soma), listas por
+  união, `melhorSequencia` pelo maior, `streakPerdido` igual junta o progresso e fica concluído se um lado concluiu.
+  `reset: true` zera tudo. Campo novo da sequência entra nos dois lados e em `tests/streak-recuperar.test.js`.
+- **Na tela:** a pílula `#nav-streak-pill` (components.js, `window.CapyFogo`) fica cinza até a 1ª prática do dia e
+  acende com a bolha "🔥 6 → 7" (evento `streakIncrementado`; sem movimento com `prefers-reduced-motion`). Tocar abre
+  a folha: dias, recorde (`melhorSequencia`, só cresce), 🧊 e a missão. Só `textContent` e estilo pelo DOM (vale nas
+  páginas de CSP rígida). Os dados vêm de `Store.resumoSequencia()`. Marcos (3/7/14/30) em português.
+- Testes: `tests/streak-br.test.js`, `tests/sequencia-xp.test.js`, `tests/streak-recuperar.test.js` (todos no
+  `test:security`; `TZ=Asia/Tokyo npm run test:streak`) e `tests/streak-vivo.spec.js`.
+
+## English for Diplomacy: 🔁 Past verbs, o treino de verbos no passado (aulas 5 a 8, 23/dez/2026)
+
+- As aulas 5 a 8 focam no passado. A seção `#tab-passado` (`treino-passado.js`) vem logo depois do Patterns e tem 4 etapas:
+  ouvir os verbos em grupos, escrever o passado, mudar a frase (negativa e pergunta) e relembrar 6 verbos de aulas anteriores.
+- **A conferência é exata** (a forma do verbo é o que se treina): só contração, maiúscula e pontuação não contam. O errado
+  volta no fim da fila, até 3 vezes, e a resposta certa aparece sempre.
+- **Dados:** bloco `passado` do `scripts/diplomacyNN-conteudo.json` (`grupos`, `transformar`). Os verbos que voltam saem
+  sozinhos das aulas anteriores (`verbosQueVoltam`, no `build-diplomacy-aula.mjs`), sem repetir. Aula sem `passado` não ganha a seção.
+- Depois do gerador, rode `gera-folha-aula.mjs` (ele põe o cartão do PDF na aula; a folha lista os pares de verbos).
+- **Classe nova do Tailwind num JS da raiz refaz o CSS das 340 páginas.** Prefira as que já existem no `assets/css/tw/`.
+- Testes: `tests/treino-passado.{test,spec}.js`.
+
 ## Extensão "Capy no YouTube" (Fase 1, 07/nov/2026)
 
 Pasta `extensao/` (Manifest V3, Chrome e Edge). Ela não vai para o site: está no `.vercelignore`.
@@ -322,6 +384,22 @@ O pacote da loja sai com `npm run extensao:zip` → `dist/capy-no-youtube-<vers�
   - `npm run test:extensao` (API, service worker, legendas);
   - `tests/extensao.spec.js`: a extensão de verdade num Chromium com uma página falsa do
     YouTube. Nenhum pedido sai para a internet.
+
+## Flashcards: temas em 5 línguas (23/dez/2026)
+
+- `flashcards-temas.js` guarda os 5 temas (comida, móveis, escola, esportes, clima) em inglês, francês, espanhol,
+  italiano e turco. `CONCEITOS` tem o emoji, o português e a frase em português, uma vez para todas as línguas;
+  `PALAVRAS[lingua][tema]` segue a **mesma ordem**. Tema ou língua nova: só dados aqui.
+- Os outros baralhos (`EM_INGLES`, em `flashcards.js`) são só em inglês. Todo cartão tem tradução e frase: "Traduzir"
+  não chama a IA. Só os baralhos com IA ainda chamam.
+- Pronúncia escrita só em inglês. Voz por `CapyVoz.falar(texto, { lang })`.
+- A nota e o favorito usam a chave do cartão (`card.k` = `<baralho>:<palavra>`, com `fr_food` fora do inglês), também na
+  revisão e na sessão rápida.
+- Foto própria: `assets/img/flash/<tema>-<id>.webp` (até 80 KB, a mesma para as 5 línguas) e o nome em `FOTOS`.
+- A língua: `?lang=`, depois `capyFlashLang`, depois a da trilha.
+- **Tela cheia** (botão ao lado do contador): só o cartão, numa camada por cima de tudo. O próprio `#card-container` vai
+  para a camada e volta ao fechar; não faça uma cópia dele. O iPhone não tem a API de tela cheia, então a camada cobre
+  sozinha. Setas, arrastar e Esc funcionam.
 
 ## Jogo novo? Registre no game-celebra.js
 
@@ -442,7 +520,12 @@ Valid `activeTab` values: `'home'`, `'classes'`, `'lessons'`, `'games'`, `'chat'
 **Cache busting:** pages load shared files as `name.js?v=<tag>`. After changing a shared JS/CSS file
 (`components.js`, `store.js`, `auth-secure.js`…), give it a new tag on every page that loads it (a
 Node `fs` loop over the `.html` files, not sed); `npm run bump` rewrites every tag to the commit SHA
-if you prefer. Hardened pages use the prebuilt `assets/css/security-pages.css`: after adding
+if you prefer. **Since `sw.js` v5 (18/dez/2026) this is mandatory, not hygiene:** the service worker
+serves same-origin `.js`/`.css` **with `?v=`** cache-first (no network trip at all on page switches).
+A changed file with the same tag reaches the student only through the worker's daily background
+re-check (copy older than 1 day), i.e. a day late and on the visit after. HTML, `/api/`, files without
+`?v=` and non-200 answers never enter that cache (`tests/sw-cache.test.js`). Changing a file that keeps
+its name (image in `PRECACHE`, image re-encoded in place) needs a new `CACHE` in `sw.js`. Hardened pages use the prebuilt `assets/css/security-pages.css`: after adding
 Tailwind classes to them, rebuild it (`npm run build:security-assets`, or only its `tailwindcss` step).
 
 **⚠️ Sound on iPhone:** any audio that waits for the network must play through `CapyAudio.play(src, {onended, onerror, rate})` (components.js), never a `new Audio()` created after an `await`: iOS only plays an element first unlocked inside a tap. See BUGS-APRENDIDOS.md (2026-10-18).
@@ -451,14 +534,28 @@ Tailwind classes to them, rebuild it (`npm run build:security-assets`, or only i
 
 ### State Management (`store.js`)
 
-Global state in `localStorage` key `capyYaraState_{userId}`:
-- `xp`, `badges[]`, `completedLessons[]`, `completedMinis[]`
+Global state in `localStorage` key `capyYaraState` (the device's owner is `capyYaraStateDono`; each account's copy
+is `capyYaraState_{userId}`):
+- `xp`, `badges[]`, `completedLessons[]`, `completedMinis[]`, `passoTrilha{}`
 - `planType`: `'free'` | `'pro'` | `'super'` — a UI hint synced from `/api/me`; the server enforces plans
 - `starBerries`, `streakDays`, `aiUsageToday`
 
 Key methods: `Store.addXP(n)`, `Store.completeLesson(id)`, `Store.completeMini(lessonId, miniNum)`, `Store.consumeAI()`.
 
 Fires DOM events: `stateChanged`, `levelUp`, `badgeUnlocked`, `streakMilestone`.
+
+**Memória da Trilha (21/dez/2026):**
+- O passo dentro do dia mora na conta: `passoTrilha {"<chave do completedMinis>": {p, em}}`.
+  - Use `Store.passoDaTrilha` / `guardarPassoTrilha` / `ultimoDiaDaTrilha`, nunca o `capyGuidedStep_…` cru: ele
+    é só um cache do aparelho, lido apenas para refazer um dia já feito.
+  - Fica o mais recente de cada dia, no `_mesclar` e no servidor (`juntarPassosDaTrilha`). O dia feito sai.
+  - O passo é gravado quando a atividade termina, não só no "Continue".
+  - O `lessons.html` espera o merge (`Store.aguardarServidor`) antes de escolher o passo.
+- Outra conta no mesmo aparelho troca o estado inteiro (`_donoGarantir`). O `save()` não posta nem copia estado de
+  outro dono.
+- Nenhuma página escreve `capyYaraState` à mão: a tela de login e o cadastro deixaram de fazer isso, porque
+  apagavam dias feitos.
+- Testes: `tests/trilha-memoria.test.js` (no `test:security`) e `tests/trilha-memoria.spec.js`.
 
 ### Auth and sessions (`auth-secure.js` + `/api/auth/*`)
 
@@ -537,7 +634,7 @@ The lyrics proxies (`ROTAS_SEM_IA`) have their own limit and never spend a guest
 
 ### Lesson Architecture
 
-Trail defined in `learn.html` (`TRAIL` array, 24 lessons, 4 chapters). Each lesson has 4 mini-lessons × 6 steps (Listen, Quiz, Game, Build, Speak, Chat). Progress key: `localStorage.capyGuidedStep_{lessonId}_m{miniNum}`.
+Trail defined in `learn.html` (`TRAIL` array, 24 lessons, 4 chapters). Each lesson has 4 mini-lessons × 6 steps (Listen, Quiz, Game, Build, Speak, Chat). Progress: days in `completedMinis`, the step inside a day in `Store.state.passoTrilha` (see "Memória da Trilha").
 
 ### Aula Pages (`aula_XX.html`)
 
@@ -1121,3 +1218,20 @@ Source of truth: the `if (req.method === … && url === …)` blocks in `api/ind
   brief, stats, gpstronic-results, email-test.
 - **Server-to-server:** `POST /api/kiwify-webhook` (HMAC signature in `?signature=` or header);
   crons `GET /api/send-reminders` and `GET /api/teacher-brief` (`Authorization: Bearer $CRON_SECRET`).
+
+## Tailwind pronto, sem o CDN no navegador (18/dez/2026)
+
+Até 18/dez cada página carregava `https://cdn.tailwindcss.com`, que baixa ~400 KB de JS e monta o CSS no
+celular a cada página aberta. Trocar de página pelo menu ficava lento. Agora o CSS sai pronto:
+
+- `npm run build:css` (`scripts/build-site-css.mjs`) agrupa as páginas pelo `tailwind.config` delas e gera
+  `assets/css/tw/<grupo>.css` (o grupo com mais páginas é `site.css`). Cada página ganha, no fim do `<head>`,
+  `<!-- tailwind-config: {...} -->` (a configuração dela) e `<link rel="stylesheet" href="/assets/css/tw/…css?v=…" data-tw/>`.
+  O link fica no fim do `<head>` porque era ali que o CDN punha o `<style>` dele: a cascata continua igual.
+- **Depois de mexer em classes do Tailwind** (HTML ou JS que monta marcação), ou de gerar uma aula nova com
+  `<script src="https://cdn.tailwindcss.com">`, rode `npm run build:css` (precisa do `npm ci`). Página nova com o CDN
+  é convertida sozinha. O CI roda `node scripts/build-site-css.mjs --check` e falha se algum CSS estiver velho.
+- **A sessão mestre, ao mesclar vários PRs:** rode `npm run build:css` depois da última mescla e faça commit do
+  resultado, porque cada PR conferiu o CSS só com o próprio código.
+- Classe montada em JS com `${}` (`bg-${cor}-50`) o Tailwind não enxerga no código: ponha no `SAFELIST` do script.
+- Mudar a configuração de uma página: edite o JSON do comentário `tailwind-config` e rode `npm run build:css`.

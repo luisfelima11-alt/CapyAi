@@ -135,8 +135,11 @@ function lerAula(arquivo) {
         || semTags((html.match(/<title>([^<]*)/) || [])[1] || '').split(/ — | em inglês/)[0];
     const vocab = lerArray(html, 'VOCAB_DATA').map(v => ({ en: v.en, pt: v.pt, ex: v.ex || '' }));
     const frases = lerArray(html, 'EXPR_DATA').map(e => ({ en: e.expr || e.en, pt: e.pt }));
+    // "🔁 Past verbs" (English for Diplomacy, aulas 5 a 8): os pares numa linha corrida.
+    const passado = (html.match(/window\.PASSADO_DATA=([\s\S]*?);<\/script>/) || [])[1];
+    const verbos = passado ? JSON.parse(passado).grupos.flatMap(g => g.verbos).map(v => ({ base: v.base, passado: v.passado })) : [];
     if (!vocab.length) return lerAulaDeConversa(html, { familia, numero, titulo });
-    return { familia, numero, titulo, vocab, frases, secao: secaoPadroes(html) };
+    return { familia, numero, titulo, vocab, verbos, frases, secao: secaoPadroes(html) };
 }
 
 // Aulas de conversa (Intermediate 05, 10, 15, 20): leitura + perguntas, sem VOCAB_DATA.
@@ -200,6 +203,7 @@ footer{font-size:7.5pt;color:#777;text-align:right;margin-top:2mm}
 <div class="nome">Nome: ____________________ &nbsp; Data: ___/___</div></header>
 <h2>Vocabulary</h2><ul class="vocab">${vocab}</ul>
 ${padroes ? `<h2>${a.rotuloPadroes || "Patterns · o padrão da aula"}</h2><ul class="padroes">${padroes}</ul>` : ''}
+${a.verbos && a.verbos.length ? `<h2>Past verbs</h2><p>${a.verbos.map(v => `<span style="white-space:nowrap">${esc(v.base)} → <b>${esc(v.passado)}</b></span>`).join(' &nbsp;·&nbsp; ')}</p>` : ''}
 ${frases ? `<h2>${a.rotuloFrases || "Key phrases"}</h2><ul class="frases">${frases}</ul>` : ''}
 <h2>Minhas frases · escreva 3 exemplos seus antes da aula</h2>
 ${dica ? `<p class="dica">Comece com: ${dica}</p>` : ''}

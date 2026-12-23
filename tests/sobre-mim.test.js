@@ -185,7 +185,8 @@ test('Sobre mim no navegador: editar sem ser expulso, cartao na conta e nivel do
       const { context, page, posts, erros } = await abrir('placement_test.html', PERFIL);
       try {
         await page.waitForFunction(() => typeof showResult === 'function' && window.Auth);
-        await page.evaluate(() => { score = 9; showResult(); });
+        // 28 perguntas desde 17/dez: 14 a 18 acertos = Pre-Intermediate, perfil 'intermediate'.
+        await page.evaluate(() => { score = 16; showResult(); });
         await page.waitForFunction(() => true);
         await page.waitForTimeout(400);
         assert.deepEqual(posts, [{ english_level: 'intermediate' }]);

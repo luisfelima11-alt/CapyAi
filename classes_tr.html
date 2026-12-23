@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Curso de Turco A1 + A2 — Capy Yara</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>tailwind.config={theme:{extend:{colors:{navy:'#001f3f',turkey:'#c81d32',tile:'#0f766e'},fontFamily:{display:['Bricolage Grotesque','sans-serif'],body:['Plus Jakarta Sans','sans-serif']}}}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
   <style>
     *{box-sizing:border-box}body{font-family:'Plus Jakarta Sans',sans-serif;background:#f4f7f8}.font-display{font-family:'Bricolage Grotesque',sans-serif}
     .hero-pattern{isolation:isolate;background:radial-gradient(circle at 76% 12%,#dc2944 0%,#9f1429 27%,#001f3f 72%);}
@@ -41,6 +39,8 @@
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
 <link rel="stylesheet" href="assets/css/pages/course-review.css?v=crv1">
+<!-- tailwind-config: {"config":{"theme":{"extend":{"colors":{"navy":"#001f3f","turkey":"#c81d32","tile":"#0f766e"},"fontFamily":{"display":["Bricolage Grotesque","sans-serif"],"body":["Plus Jakarta Sans","sans-serif"]}}}},"plugins":[]} -->
+<link rel="stylesheet" href="/assets/css/tw/site-34793cd8.css?v=83a306a182" data-tw/>
 </head>
 <body class="text-slate-800 min-h-screen">
   <div id="top-nav-placeholder"></div><div id="side-nav-placeholder"></div><div id="mobile-nav-placeholder"></div>
@@ -95,9 +95,9 @@
       </aside></div>
     </section>
   </main><div id="footer-placeholder"></div>
-  <script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=cad1"></script>
-  <script src="store.js?v=st8"></script><script src="components.js?v=seg7"></script><script src="lessons_tr_data.js?v=tr2"></script>
+  <script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+  <script src="store.js?v=j2312"></script><script src="components.js?v=j2312"></script><script src="lessons_tr_data.js?v=tr2"></script>
   <script>
     Components.mount('top-nav-placeholder',Components.renderTopNav('classes'));Components.mount('side-nav-placeholder',Components.renderSideNav('classes'));Components.mount('mobile-nav-placeholder',Components.renderMobileNav('classes'));Components.mount('footer-placeholder',Components.renderFooter());
     const CHAPTERS_TR=[
@@ -111,10 +111,12 @@
       {name:'Pessoas e trabalho',icon:'💼',range:[28,32],color:'fuchsia',desc:'Descrições, hábitos antigos, obrigações e comunicação profissional.'},
       {name:'Ideias e mundo',icon:'🎓',range:[32,36],color:'cyan',desc:'Debate, sustentabilidade, vida digital e um projeto final completo A2.'}
     ];
-    const completed=LESSONS_TR.filter(l=>Store.isLessonDone(l.id,'tr')).length;const pct=Math.round(completed/LESSONS_TR.length*100);document.getElementById('hero-progress-text').textContent=`${completed} de ${LESSONS_TR.length} aulas`;document.getElementById('hero-percent').textContent=`${pct}%`;document.getElementById('hero-progress-bar').style.width=`${pct}%`;document.getElementById('hero-progress').setAttribute('aria-valuemax',LESSONS_TR.length);document.getElementById('hero-progress').setAttribute('aria-valuenow',completed);
+    // Redesenha quando o merge com o servidor traz aula feita em outro aparelho (21/dez/2026).
+    function renderHero(){const completed=LESSONS_TR.filter(l=>Store.isLessonDone(l.id,'tr')).length;const pct=Math.round(completed/LESSONS_TR.length*100);document.getElementById('hero-progress-text').textContent=`${completed} de ${LESSONS_TR.length} aulas`;document.getElementById('hero-percent').textContent=`${pct}%`;document.getElementById('hero-progress-bar').style.width=`${pct}%`;document.getElementById('hero-progress').setAttribute('aria-valuemax',LESSONS_TR.length);document.getElementById('hero-progress').setAttribute('aria-valuenow',completed);
     const next=LESSONS_TR.find(l=>!Store.isLessonDone(l.id,'tr'))||LESSONS_TR[LESSONS_TR.length-1];const nextIndex=Math.max(0,LESSONS_TR.indexOf(next));const nextNumber=nextIndex+1;const isComplete=completed===LESSONS_TR.length;const continueBtn=document.getElementById('continue-course-btn');continueBtn.textContent=isComplete?'Revisar curso →':completed?`Continuar na Aula ${nextNumber} →`:'Começar pela Aula 1 →';continueBtn.href=`lessons.html?lesson=${next.id}`;
-    document.getElementById('next-card').innerHTML=`<p class="text-[10px] uppercase tracking-widest font-black text-red-100">${isComplete?'Revisão recomendada':'Próxima aula'}</p><div class="text-4xl mt-4">${next.emoji}</div><h3 class="font-display text-2xl font-extrabold mt-3">${next.title}</h3><p class="text-red-100 text-sm mt-2">${next.objective}</p><button onclick="location.href='lessons.html?lesson=${next.id}'" class="mt-5 w-full bg-white text-red-700 font-black py-3 rounded-full">${isComplete?'Revisar':'Continuar'} →</button>`;
-    let activeChapter=Math.min(CHAPTERS_TR.length-1,Math.floor(nextIndex/4));
+    document.getElementById('next-card').innerHTML=`<p class="text-[10px] uppercase tracking-widest font-black text-red-100">${isComplete?'Revisão recomendada':'Próxima aula'}</p><div class="text-4xl mt-4">${next.emoji}</div><h3 class="font-display text-2xl font-extrabold mt-3">${next.title}</h3><p class="text-red-100 text-sm mt-2">${next.objective}</p><button onclick="location.href='lessons.html?lesson=${next.id}'" class="mt-5 w-full bg-white text-red-700 font-black py-3 rounded-full">${isComplete?'Revisar':'Continuar'} →</button>`;return nextIndex;}
+    const nextIndex0=renderHero();
+    let activeChapter=Math.min(CHAPTERS_TR.length-1,Math.floor(nextIndex0/4));
     const tabs=document.getElementById('chapter-tabs');
     function renderChapterTabs(){tabs.innerHTML=CHAPTERS_TR.map((ch,i)=>`<button id="chapter-tab-${i}" class="chapter-tab shrink-0 bg-white text-slate-600 font-black text-xs px-4 py-3 rounded-full shadow-sm" type="button" role="tab" aria-controls="chapter-intro" aria-selected="${i===activeChapter}" tabindex="${i===activeChapter?0:-1}" data-index="${i}"><span>${ch.icon} ${ch.name}</span><span class="tab-count ml-2 bg-slate-100 text-slate-500 rounded-full px-2 py-1">${ch.range[1]-ch.range[0]}</span></button>`).join('')}
     function selectChapter(index,{focus=false,scroll=true}={}){activeChapter=(index+CHAPTERS_TR.length)%CHAPTERS_TR.length;renderChapterTabs();renderLessons();const active=document.getElementById(`chapter-tab-${activeChapter}`);active?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});if(focus)active?.focus();if(scroll)document.getElementById('chapter-intro').scrollIntoView({behavior:'smooth',block:'nearest'})}
@@ -123,5 +125,6 @@
     function renderLessons(){const ch=CHAPTERS_TR[activeChapter];const list=LESSONS_TR.slice(...ch.range);const doneIn=list.filter(l=>Store.isLessonDone(l.id,'tr')).length;const intro=document.getElementById('chapter-intro');intro.setAttribute('aria-labelledby',`chapter-tab-${activeChapter}`);intro.innerHTML=`<div class="flex items-start gap-4"><div class="chapter-icon w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center text-3xl" data-color="${ch.color}" aria-hidden="true">${ch.icon}</div><div class="min-w-0"><div class="flex flex-wrap gap-2 items-center"><h3 class="font-display text-xl sm:text-2xl font-extrabold text-navy">${activeChapter+1}. ${ch.name}</h3><span class="text-[11px] font-black bg-slate-100 text-slate-500 px-2 py-1 rounded-full">${doneIn}/${list.length} concluídas</span></div><p class="text-slate-500 text-sm mt-2 leading-relaxed">${ch.desc}</p></div></div>`;
       document.getElementById('tr-lessons').innerHTML=list.map((l,index)=>{const complete=Store.isLessonDone(l.id,'tr');const lessonNumber=ch.range[0]+index+1;return `<a href="lessons.html?lesson=${l.id}" class="lesson-card bg-white rounded-[1.75rem] p-5 shadow-sm block" aria-label="Aula ${lessonNumber}: ${l.title}"><div class="flex items-start justify-between gap-3"><span class="w-12 h-12 shrink-0 rounded-2xl bg-slate-50 flex items-center justify-center text-2xl" aria-hidden="true">${l.emoji}</span><span class="text-[11px] font-black ${complete?'bg-emerald-50 text-emerald-700':'bg-red-50 text-red-700'} px-3 py-1.5 rounded-full">${complete?'✓ Concluída':`Aula ${lessonNumber}`}</span></div><h3 class="font-display font-extrabold text-navy text-xl mt-4">${l.title}</h3><p class="text-slate-500 text-sm leading-relaxed mt-2 min-h-10">${l.objective}</p><div class="flex flex-wrap gap-2 mt-4"><span class="text-[11px] bg-slate-100 text-slate-500 font-bold px-2 py-1 rounded-full">${l.duration}</span><span class="text-[11px] bg-teal-50 text-teal-700 font-bold px-2 py-1 rounded-full">${l.focus}</span></div><span class="inline-block text-red-600 font-black text-sm mt-5">${complete?'Revisar aula':'Estudar aula'} →</span></a>`}).join('')}
     renderChapterTabs();renderLessons();
+    if(Store.cursoHubAoMudar)Store.cursoHubAoMudar(null,()=>{renderHero();renderChapterTabs();renderLessons();});
   </script>
 </body></html>

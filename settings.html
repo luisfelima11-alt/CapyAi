@@ -7,22 +7,7 @@
   <meta http-equiv="Expires" content="0"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Ajustes — Capy English</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;700&family=Lexend:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-<script>
-tailwind.config = {
-  darkMode:"class",
-  theme:{ extend:{
-    colors:{
-      "navy":"#001f3f","navy-light":"#002d5c",
-      "pink-brand":"#ec4899","green-brand":"#10b981",
-      "primary":"#001f3f","secondary":"#ec4899","tertiary":"#10b981","surface-container":"#002a54"
-    },
-    fontFamily:{"headline":["Plus Jakarta Sans"],"body":["Be Vietnam Pro"],"label":["Lexend"]},
-    borderRadius:{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"},
-  }}
-}
-</script>
 <style>
   .material-symbols-outlined { font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
   @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
@@ -57,10 +42,14 @@ tailwind.config = {
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <link rel="stylesheet" href="assets/css/capy-skins.css?v=skins1">
 <script src="analytics.js?v=ga1" defer></script>
-<link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg1" data-lg>
+<link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg>
 <link rel="stylesheet" href="capy-ranks.css?v=ranks5">
+<link rel="stylesheet" href="assets/css/pages/lg-perfil.css?v=lgp1">
+<!-- tailwind-config: {"config":{"darkMode":"class","theme":{"extend":{"colors":{"navy":"#001f3f","navy-light":"#002d5c","pink-brand":"#ec4899","green-brand":"#10b981","primary":"#001f3f","secondary":"#ec4899","tertiary":"#10b981","surface-container":"#002a54"},"fontFamily":{"headline":["Plus Jakarta Sans"],"body":["Be Vietnam Pro"],"label":["Lexend"]},"borderRadius":{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"}}}},"plugins":["container-queries","forms"]} -->
+<link rel="stylesheet" href="/assets/css/tw/site-a5573f10.css?v=9c24a08669" data-tw/>
 </head>
-<body class="bg-slate-50 dark:bg-[#001f3f] font-body text-slate-900 dark:text-white min-h-screen transition-colors duration-300">
+<body class="lg-home lg-pagina font-body text-white min-h-screen">
+<div class="lg-fundo" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <div id="top-nav-placeholder"></div>
 <div id="side-nav-placeholder"></div>
@@ -88,7 +77,7 @@ tailwind.config = {
     <!-- Profile header with Yara image -->
     <div class="flex items-center gap-4 mb-5">
       <div class="w-14 h-14 rounded-full overflow-hidden border-2 border-pink-400/50 flex-shrink-0 shadow-lg">
-        <img src="yara-avatar.png?v=3" alt="Yara" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='yara.svg'"/>
+        <img src="yara-avatar.png?v=5" alt="Yara" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='yara.svg'"/>
       </div>
       <div>
         <h2 class="font-headline font-bold text-slate-900 dark:text-white text-lg flex items-center gap-2">
@@ -104,13 +93,13 @@ tailwind.config = {
       <span class="font-label text-xs text-slate-500 dark:text-slate-400 uppercase tracking-widest block mb-2">Nome de explorador</span>
       <input id="name-input" type="text" maxlength="20"
              class="w-full bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-xl px-5 py-3 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-white/30 font-label font-bold focus:outline-none focus:ring-2 focus:ring-pink-500/50 transition-all"
-             placeholder="Enter your name…"/>
+             placeholder="Digite seu nome…"/>
     </label>
 
     <!-- Avatar picker -->
     <div id="capy-wardrobe" class="capy-wardrobe">
       <h2 class="font-headline text-xl font-black mb-2">Guarda-roupa da Capy</h2>
-      <p class="text-sm text-slate-500 dark:text-slate-300 mb-5">A mesma Capy. Quinze jeitos de ser você.</p>
+      <p class="text-sm text-slate-500 dark:text-slate-300 mb-5">A mesma Capy. Muitos jeitos de ser você.</p>
       <div class="capy-skin-stage">
         <div id="skin-preview" class="capy-skin-portrait"></div>
         <div><h3 id="skin-name"></h3><p>Escolha sua favorita e toque em Salvar.</p></div>
@@ -212,7 +201,7 @@ tailwind.config = {
   <section class="bg-white dark:bg-[#002a54] border border-slate-100 dark:border-white/10 rounded-2xl p-6 fade-up shadow-sm" style="animation-delay:.12s">
     <h2 class="font-headline font-bold text-slate-900 dark:text-white text-lg mb-5 flex items-center gap-2">
       <span class="material-symbols-outlined text-violet-500" style="font-variation-settings:'FILL' 1;">dark_mode</span>
-      Appearance
+      Aparência
     </h2>
     <div class="flex items-center justify-between">
       <div>
@@ -251,7 +240,7 @@ tailwind.config = {
   <section class="bg-white dark:bg-[#002a54] border border-slate-100 dark:border-white/10 rounded-2xl p-6 fade-up shadow-sm" style="animation-delay:.24s" id="account-section">
     <h2 class="font-headline font-bold text-slate-900 dark:text-white text-lg mb-5 flex items-center gap-2">
       <span class="material-symbols-outlined text-blue-500" style="font-variation-settings:'FILL' 1;">manage_accounts</span>
-      Account
+      Conta
     </h2>
     <div id="account-info" class="flex items-center gap-4 mb-5 p-4 bg-slate-50 dark:bg-white/5 rounded-xl border border-slate-100 dark:border-white/10">
       <div id="acc-avatar" class="text-4xl w-14 h-14 flex items-center justify-center bg-slate-100 dark:bg-white/10 rounded-full">🐾</div>
@@ -265,18 +254,18 @@ tailwind.config = {
       <button onclick="signOut()"
               class="w-full py-3 bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 text-red-500 font-label font-bold rounded-xl border border-red-200 dark:border-red-500/30 active:scale-95 transition-all flex items-center justify-center gap-2">
         <span class="material-symbols-outlined text-base">logout</span>
-        Sign Out
+        Sair
       </button>
     </div>
   </section>
 
   <!-- Progress card -->
-  <section class="bg-white dark:bg-[#002a54] border border-slate-100 dark:border-white/10 rounded-2xl p-6 fade-up shadow-sm" style="animation-delay:.32s">
+  <section id="reset" class="bg-white dark:bg-[#002a54] border border-slate-100 dark:border-white/10 rounded-2xl p-6 fade-up shadow-sm" style="animation-delay:.32s">
     <h2 class="font-headline font-bold text-slate-900 dark:text-white text-lg mb-5 flex items-center gap-2">
       <span class="material-symbols-outlined text-red-500" style="font-variation-settings:'FILL' 1;">warning</span>
-      Progress
+      Progresso
     </h2>
-    <p class="font-body text-slate-500 dark:text-slate-400 text-sm mb-5">Resetting will delete all XP, badges, and streak data. This cannot be undone.</p>
+    <p class="font-body text-slate-500 dark:text-slate-400 text-sm mb-5">Apagar zera todo o XP, as medalhas e a sequência. Não dá para desfazer.</p>
     <button onclick="resetProgress()"
             class="w-full py-3 bg-red-50 hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/20 text-red-500 font-label font-bold rounded-xl border border-red-200 dark:border-red-500/30 active:scale-95 transition-all">
       Apagar todo o progresso
@@ -324,13 +313,13 @@ tailwind.config = {
   </div>
 </div>
 
-<script src="capy-skins.js?v=skins1"></script>
-<script src="capy-ranks.js?v=ranks6"></script>
-<script src="auth-secure.js?v=cad1"></script>
-<script src="store.js?v=st8"></script>
+<script src="capy-skins.js?v=skins2"></script>
+<script src="capy-ranks.js?v=ranks8"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+<script src="store.js?v=j2312"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="badge-toast.js?v=c52d7db"></script>
-<script src="components.js?v=seg7"></script>
+<script src="badge-toast.js?v=btfogo1"></script>
+<script src="components.js?v=j2312"></script>
 <script>
   Components.mount('top-nav-placeholder', Components.renderTopNav(''));
   Components.mount('side-nav-placeholder', Components.renderSideNav(''));
@@ -563,13 +552,13 @@ function verifyParentSubmit() {
 // ── Reset ─────────────────────────────────────────────────────────────────────
 function resetProgress() {
   openParentGate(async () => {
-    if (!confirm('Are you sure? All XP, badges, and streaks will be lost! 😢')) return;
+    if (!confirm('Tem certeza? Todo o XP, as medalhas e a sequência serão apagados! 😢')) return;
     // O Store.init() de antes regravava o estado que estava na memória: o
     // "reset" não zerava nada. Store.resetProgress zera aqui e no servidor.
     const ok = await Store.resetProgress();
     if (!ok) { alert('Não foi possível zerar agora. Confira a internet e tente de novo.'); return; }
     localStorage.removeItem('capyWotd');
-    alert('Progress reset! Starting fresh 🌿');
+    alert('Progresso zerado! Recomeçando do zero 🌿');
     window.location.href = '6_Home_Forest_Expedition.html';
   });
 }
@@ -635,7 +624,10 @@ function resetProgress() {
       const ipad = navigator.maxTouchPoints > 1 && !/iPhone/.test(navigator.userAgent);
       dica = `Toque em Compartilhar (${ipad ? 'canto superior direito' : 'barra de baixo'}) → Adicionar à Tela de Início. Depois abra o Capy por lá.`;
     } else if (st === 'ligado' && !ctx.logado) {
-      dica = 'Você está como visitante. Entre na sua conta para os lembretes chegarem de verdade.';
+      // Sessão que caiu não é visitante (18/dez/2026): o aluno está na conta dele.
+      dica = (window.Auth && Auth.sessaoExpirou)
+        ? 'Sua sessão expirou. Entre de novo para os lembretes chegarem de verdade.'
+        : 'Você está como visitante. Entre na sua conta para os lembretes chegarem de verdade.';
     }
     ajuda.classList.toggle('hidden', !dica);
     ajudaTexto.textContent = dica;
@@ -662,6 +654,9 @@ function resetProgress() {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(); }
   });
   rechecar.addEventListener('click', pintar);
+  // A sessão só se confirma depois do /api/auth/session: repinta quando ela chega ou cai.
+  window.addEventListener('capy:sessao-expirou', pintar);
+  if (window.Auth && typeof Auth.ready === 'function') Auth.ready().then(pintar, pintar);
   pintar();
 })();
 </script>

@@ -24,7 +24,7 @@ globalThis.capyDiasEntre = globalThis.capyDiasEntre || function (a, b) {
         if (typeof document === 'undefined' || document.querySelector('link[data-lg]')) return;
         const l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = '/assets/css/liquid-glass.css?v=lg1';
+        l.href = '/assets/css/liquid-glass.css?v=lg2';
         l.setAttribute('data-lg', '');
         document.head.appendChild(l);
     } catch (e) {}
@@ -133,11 +133,14 @@ const Components = {
                      texto — "local_fire_department" tem ~160px e jogava a barra 21px
                      para fora da tela em 320px. -->
                 <div class="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
-                    <!-- Streak compact pill -->
-                    <div class="flex items-center gap-1.5 bg-orange-50 dark:bg-orange-500/10 border border-orange-100 dark:border-orange-500/20 px-2.5 sm:px-3 py-1.5 rounded-full">
-                        <span class="material-symbols-outlined text-orange-500 text-base" style="font-variation-settings:'FILL' 1;font-size:16px;display:inline-block;width:16px;overflow:hidden;white-space:nowrap;flex-shrink:0">local_fire_department</span>
-                        <span id="nav-streak" class="font-black text-xs text-orange-500">${streakDays}</span>
-                    </div>
+                    <!-- 🔥 vivo (21/dez/2026): apagado até a 1ª prática do dia; tocar abre
+                         a sequência (CapyFogo, no fim deste arquivo). -->
+                    <button type="button" id="nav-streak-pill" aria-haspopup="dialog" aria-label="Sua sequência: ${Number(streakDays) || 0} dias"
+                            class="flex items-center gap-1.5 bg-orange-50 dark:bg-orange-500/10 border border-orange-100 dark:border-orange-500/20 px-2.5 sm:px-3 py-1.5 rounded-full cursor-pointer"
+>
+                        <span id="nav-streak-icone" class="material-symbols-outlined text-orange-500 text-base" style="font-variation-settings:'FILL' 1;font-size:16px;display:inline-block;width:16px;overflow:hidden;white-space:nowrap;flex-shrink:0">local_fire_department</span>
+                        <span id="nav-streak" class="font-black text-xs text-orange-500">${Number(streakDays) || 0}</span>
+                    </button>
                     <!-- XP + Level pill -->
                     <div id="nav-xp-pill" class="hidden sm:flex items-center gap-1.5 bg-amber-50 dark:bg-yellow-500/10 border border-amber-100 dark:border-yellow-400/20 px-3 py-1.5 rounded-full cursor-pointer hover:bg-amber-100 transition-colors" data-capy-href="progress.html">
                         <span class="material-symbols-outlined text-amber-500 dark:text-yellow-400" style="font-variation-settings:'FILL' 1;font-size:14px;display:inline-block;width:14px;overflow:hidden;white-space:nowrap;flex-shrink:0">star</span>
@@ -242,6 +245,9 @@ const Components = {
                         <button data-capy-href="classes.html" title="Cursos" class="${activeTab === 'classes' ? 'bg-violet-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-violet-500/40' : 'text-slate-400 p-2'} hover:text-violet-500 active:scale-90 hover:rotate-6 transition-all duration-300">
                             <span class="material-symbols-outlined text-2xl">menu_book</span>
                         </button>
+                        <button data-capy-href="explorar.html" title="Explorar" class="${activeTab === 'explorar' ? 'bg-sky-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-sky-500/40' : 'text-slate-400 p-2'} hover:text-sky-500 active:scale-90 hover:rotate-6 transition-all duration-300">
+                            <span class="material-symbols-outlined text-2xl" ${activeTab === 'explorar' ? 'style="font-variation-settings:\'FILL\' 1;"' : ''}>explore</span>
+                        </button>
                         <button data-capy-href="5_Game_Pavilion_Forest_Edition.html" title="Games" class="${activeTab === 'games' ? 'bg-emerald-500 text-white rounded-full p-3 scale-110 shadow-lg shadow-emerald-500/40' : 'text-slate-400 p-2'} hover:text-emerald-500 active:scale-90 hover:rotate-6 transition-all duration-300">
                             <span class="material-symbols-outlined text-2xl">sports_esports</span>
                         </button>
@@ -342,28 +348,29 @@ const Components = {
         const ico = 'display:inline-block;width:1em;overflow:hidden;white-space:nowrap;flex-shrink:0;';
         const cheio = on => on ? "font-variation-settings:'FILL' 1;" : '';
         return `
-            <!-- Bottom Nav (5 tabs): Início · Trilha · Cursos · Jogos · Mais (home nova, 29/out/2026).
-                 A Yara tem o cartão de ligação na home, o widget em toda página e o Mais. -->
-            <nav class="lg-barra md:hidden fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-2 py-3 flex justify-around items-center z-50 border-t border-slate-100 dark:border-slate-800">
+            <!-- Bottom Nav (5 abas, redesign aprovado pelo Luis em 16/dez/2026):
+                 Início · Cursos · [Ligar para a Yara, no meio] · Trilha · Explorar.
+                 Jogos e o resto das ferramentas ficam na página Explorar (explorar.html, por objetivo). -->
+            <nav class="lg-barra lg-com-ligar md:hidden fixed bottom-0 left-0 right-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-2 py-3 flex justify-around items-center z-50 border-t border-slate-100 dark:border-slate-800">
                 <button data-capy-href="6_Home_Forest_Expedition.html" class="${activeTab === 'home' ? 'text-pink-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'home' ? 'bg-pink-50' : ''} ${activeTab === 'home' ? 'lg-ativo' : ''}">
                     <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'home')}">home</span>
                     <span class="text-[10px] font-black">Início</span>
-                </button>
-                <button data-capy-href="learn.html" class="${activeTab === 'lessons' ? 'text-amber-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'lessons' ? 'bg-amber-50' : ''} ${activeTab === 'lessons' ? 'lg-ativo' : ''}">
-                    <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'lessons')}">route</span>
-                    <span class="text-[10px] font-black">Trilha</span>
                 </button>
                 <button data-capy-href="classes.html" class="${activeTab === 'classes' ? 'text-violet-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'classes' ? 'bg-violet-50' : ''} ${activeTab === 'classes' ? 'lg-ativo' : ''}">
                     <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'classes')}">menu_book</span>
                     <span class="text-[10px] font-black">Cursos</span>
                 </button>
-                <button data-capy-href="5_Game_Pavilion_Forest_Edition.html" class="${activeTab === 'games' ? 'text-emerald-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'games' ? 'bg-emerald-50' : ''} ${activeTab === 'games' ? 'lg-ativo' : ''}">
-                    <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'games')}">sports_esports</span>
-                    <span class="text-[10px] font-black">Jogos</span>
+                <button data-capy-href="ai_chat.html#ligar" aria-label="Ligar para a Yara" class="lg-ligar flex flex-col items-center gap-0.5 px-1 py-0 rounded-2xl text-pink-500">
+                    <span class="lg-ligar-bola material-symbols-outlined text-2xl" style="${ico}${cheio(true)}">call</span>
+                    <span class="text-[10px] font-black">Yara</span>
                 </button>
-                <button data-capy-acao="mais-abrir" class="${['ai','youtube','music','studyplan','flashcards','quadro','leaderboard','notebook','reading','challenge','progress','settings'].includes(activeTab) ? 'text-slate-700' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl">
-                    <span class="material-symbols-outlined text-2xl" style="${ico}">grid_view</span>
-                    <span class="text-[10px] font-black">Mais</span>
+                <button data-capy-href="learn.html" class="${activeTab === 'lessons' ? 'text-amber-500' : 'text-slate-400'} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl ${activeTab === 'lessons' ? 'bg-amber-50' : ''} ${activeTab === 'lessons' ? 'lg-ativo' : ''}">
+                    <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'lessons')}">route</span>
+                    <span class="text-[10px] font-black">Trilha</span>
+                </button>
+                <button data-capy-href="explorar.html" class="${activeTab === 'explorar' ? 'text-sky-500 bg-sky-50 lg-ativo' : (['ai','youtube','music','studyplan','flashcards','quadro','leaderboard','notebook','reading','challenge','progress','settings','games'].includes(activeTab) ? 'text-slate-700' : 'text-slate-400')} flex flex-col items-center gap-0.5 px-3 py-1 rounded-2xl">
+                    <span class="material-symbols-outlined text-2xl" style="${ico}${cheio(activeTab === 'explorar')}">explore</span>
+                    <span class="text-[10px] font-black">Explorar</span>
                 </button>
             </nav>
 
@@ -379,6 +386,10 @@ const Components = {
 
                 <!-- Feature grid -->
                 <div class="grid grid-cols-4 gap-3 mb-5">
+                    <button data-capy-href="5_Game_Pavilion_Forest_Edition.html" class="flex flex-col items-center gap-2 bg-emerald-50 dark:bg-emerald-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'games' ? 'ring-2 ring-emerald-400' : ''}">
+                        <span class="material-symbols-outlined text-emerald-500 text-2xl" style="${ico}${cheio(true)}">sports_esports</span>
+                        <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Jogos</span>
+                    </button>
                     <button data-capy-href="ai_chat.html" class="flex flex-col items-center gap-2 bg-pink-50 dark:bg-pink-500/10 rounded-2xl py-3 px-1 active:scale-95 transition-all ${activeTab === 'ai' ? 'ring-2 ring-pink-400' : ''}">
                         <span class="material-symbols-outlined text-pink-500 text-2xl" style="${ico}${cheio(true)}">auto_awesome</span>
                         <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">Yara AI</span>
@@ -514,6 +525,7 @@ const Components = {
             xpEl.textContent  = `${xp} XP`;
             if (berriesEl) berriesEl.textContent = berries.toString();
             if (streakEl) streakEl.textContent = (Store.state.streakDays || 0).toString();
+            if (window.CapyFogo) window.CapyFogo.pintar();
         } catch (e) { /* Store not available */ }
     },
 
@@ -558,6 +570,13 @@ const Components = {
             document.querySelectorAll('.sticky.top-0').forEach(el => {
                 if (!nav.contains(el)) el.style.top = h + 'px';
             });
+            // Só no celular (onde o menu cobria os botões): rolar até um
+            // elemento desconta o menu, e nada tocável começa embaixo dele.
+            // No computador fica como antes (os testes de desktop do Playwright
+            // travavam com o scroll-padding).
+            const celular = window.innerWidth < 768;
+            document.documentElement.style.scrollPaddingTop = celular ? h + 'px' : '';
+            this.afastarDoMenu(celular ? h : 0);
         };
         aplicar();
         if (this._stickiesPosicionados) return;
@@ -565,6 +584,32 @@ const Components = {
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aplicar);
         window.addEventListener('load', aplicar);
         window.addEventListener('resize', aplicar);
+    },
+
+    // Nada tocável começa embaixo do menu fixo. O topo das aulas (py-12 = 48px)
+    // é mais baixo que o menu (~63px): "← Classes" e "Next →" ficavam meio
+    // cobertos e o toque caía no menu. Em vez de mexer em ~220 aulas, o primeiro
+    // bloco da página ganha o que falta de padding (o fundo dele desce junto).
+    afastarDoMenu(h) {
+        const main = document.querySelector('main');
+        const bloco = main && main.firstElementChild;
+        if (!bloco) return;
+        const pos = getComputedStyle(bloco).position;
+        if (pos === 'fixed' || pos === 'sticky') return;
+        if (bloco.dataset.capyPadOrig === undefined) bloco.dataset.capyPadOrig = bloco.style.paddingTop || '';
+        bloco.style.paddingTop = bloco.dataset.capyPadOrig;
+        if (!h) return;
+        let topo = Infinity;
+        bloco.querySelectorAll('a[href], button').forEach((el, i) => {
+            if (i > 12) return;
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            topo = Math.min(topo, r.top + window.scrollY);
+        });
+        const falta = Math.ceil(h + 8 - topo);
+        if (topo === Infinity || falta <= 0 || falta > 120) return;
+        const atual = parseFloat(getComputedStyle(bloco).paddingTop) || 0;
+        bloco.style.paddingTop = (atual + falta) + 'px';
     },
 
     // ── Icon system — outline SVGs replacing chapter/course emojis ───────────
@@ -886,6 +931,10 @@ const Components = {
             setTimeout(() => {
                 if (enviada || !btn.disabled) return;   // the lesson refused it: nothing to send
                 enviada = true;
+                // A entrega vale: a aula do curso está feita (o store.js marca
+                // em cursosConcluidos, que vai para a conta). É o único sinal
+                // comum a todos os moldes de aula (21/dez/2026).
+                try { document.dispatchEvent(new CustomEvent('capyLicaoEntregue', { detail: { lessonId: licaoId } })); } catch (e) { /* segue */ }
                 enviar(btn, { lessonId: licaoId, lessonTitle: titulo, answers: respostas(), xp });
             }, 0);
         }, true);
@@ -1448,18 +1497,27 @@ window.CapyMic = {
             onError && onError('not_supported');
             return false;
         }
+        // iPhone: a voz do "Ouvir exemplo" põe a sessão de áudio em 'playback'
+        // (para tocar com a chave de silencioso) e só devolve no fim do clipe.
+        // Em 'playback' o iOS não grava: o mic entregava silêncio e o Whisper
+        // inventava "Sous-titres réalisés par la communauté d'Amara.org".
+        // Antes de abrir o mic, para a voz e pede a sessão de gravação.
+        try { if (window.CapyAudio) CapyAudio.stop(); } catch (e) {}
+        this._sessao('play-and-record');
         let stream;
         try {
             stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         } catch (e) {
+            this._sessao('auto');
             onError && onError('permission_denied');
             return false;
         }
         this.cancel(); // gravação anterior esquecida aberta: solta o mic dela
+        this._sessao('play-and-record'); // o cancel acima devolve 'auto'
         const mimeType = ['audio/webm', 'audio/mp4', 'audio/ogg'].find(t => MediaRecorder.isTypeSupported(t)) || '';
         const rec = {
             stream, recorder: new MediaRecorder(stream, mimeType ? { mimeType } : undefined),
-            chunks: [], timer: 0, stopped: null, claimed: false,
+            chunks: [], timer: 0, stopped: null, claimed: false, t0: Date.now(),
         };
         rec.recorder.ondataavailable = e => { if (e.data && e.data.size) rec.chunks.push(e.data); };
         rec.recorder.start();
@@ -1476,13 +1534,25 @@ window.CapyMic = {
 
     isRecording() { return !!(this._rec && this._rec.recorder.state === 'recording'); },
 
+    // Sessão de áudio do iPhone (Audio Session API; outros navegadores não têm).
+    _sessao(tipo) {
+        try { if (navigator.audioSession) navigator.audioSession.type = tipo; } catch (e) {}
+    },
+
+    // Toque duplo sem querer: menos que isto não é fala, e nem vai ao servidor.
+    MIN_MS: 350,
+
     // Para o gravador (uma vez só) e resolve quando o último pedaço de áudio chegou:
     // sem timeslice, o MediaRecorder entrega todo o áudio no dataavailable do stop.
     _stop(rec) {
         clearTimeout(rec.timer);
         if (!rec.stopped) {
             rec.stopped = new Promise(resolve => {
-                rec.recorder.onstop = () => { rec.stream.getTracks().forEach(t => t.stop()); resolve(); };
+                rec.recorder.onstop = () => {
+                    rec.stream.getTracks().forEach(t => t.stop());
+                    if (!this._rec || this._rec === rec) this._sessao('auto');
+                    resolve();
+                };
             });
             if (rec.recorder.state !== 'inactive') rec.recorder.stop();
             else rec.recorder.onstop(); // parou sozinho (ex.: mic desconectado)
@@ -1501,10 +1571,14 @@ window.CapyMic = {
         this._rec = null;
         await this._stop(rec);
         if (!rec.chunks.length) return { text: '', empty: true };
+        if (Date.now() - rec.t0 < this.MIN_MS) return { text: '', empty: true };
         const mimeType = rec.recorder.mimeType || 'audio/webm';
         const blob = new Blob(rec.chunks, { type: mimeType });
         try {
-            const text = await this._sendToWhisper(blob, mimeType, lang, uso);
+            const { text, semVoz } = await this._sendToWhisper(blob, mimeType, lang, uso);
+            // Áudio mudo (o servidor cortou a frase inventada) ou sem texto:
+            // "não ouvi", nunca uma comparação contra a frase-alvo.
+            if (semVoz || !String(text || '').trim()) return { text: '', empty: true };
             return { text, empty: false };
         } catch (e) {
             return { text: '', empty: false, error: e.message || 'Erro na transcrição.' };
@@ -1538,7 +1612,7 @@ window.CapyMic = {
         // quem batia no limite diário via "rate_limited" na tela em vez de
         // "Limite diário do plano grátis atingido".
         if (!r.ok || data.error) throw new Error(data.message || data.error || 'Erro na transcrição.');
-        return data.text || '';
+        return { text: data.text || '', semVoz: data.semVoz === true };
     }
 };
 
@@ -1696,7 +1770,9 @@ window.CapyAudio = (function () {
     // Set only while a voice plays, since it pauses the student's own music;
     // release() hands the session back so the music resumes and CapySound's
     // beeps obey the silent switch again.
+    // Nunca durante uma gravação: em 'playback' o iPhone grava silêncio.
     function prepare() {
+        try { if (window.CapyMic && CapyMic.isRecording()) return; } catch (e) {}
         try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     }
 
@@ -1739,6 +1815,7 @@ window.CapyAudio = (function () {
         if (!el) return;
         el.onended = null;
         el.onerror = null;
+        el.onpause = null;
         try { el.pause(); } catch (e) {}
     }
 
@@ -1753,6 +1830,9 @@ window.CapyAudio = (function () {
         prepare();
         a.onended = finish(opts.onended);
         a.onerror = finish(opts.onerror);
+        // O iOS pausa a voz sozinho (ligação, outro app, o mic abrindo) sem
+        // disparar 'ended': sem isto a sessão ficava presa em 'playback'.
+        a.onpause = () => { if (mine === turn && !a.ended) release(); };
         a.defaultPlaybackRate = opts.rate || 1;
         a.src = src;
         a.playbackRate = opts.rate || 1;
@@ -2476,4 +2556,302 @@ document.addEventListener('DOMContentLoaded', () => {
         img.style.display = 'none';
         if (img.parentElement) img.parentElement.textContent = '🐾';
     }, true);
+})();
+
+// Pop-up sazonal de Natal: carrega de forma leve em páginas de alunos.
+(function capyNatalPopupLoader() {
+    if (typeof window === 'undefined' || typeof document === 'undefined' || !document.head) return;
+    if (window.__capyNatalPopupQueued) return;
+    window.__capyNatalPopupQueued = true;
+    const p = (window.location && window.location.pathname || '').toLowerCase();
+    if (/\/(?:admin[^/]*|4_login[^/]*|set-password|account|professor|turma|teacher_homework|lessons|placement_test|ai_chat|board)\.html$/i.test(p)) return;
+    const load = () => {
+        if (/\/(?:6_home_forest_expedition|landing)\.html$/i.test(p) || p === '/') {
+            const intro = document.createElement('script');
+            intro.src = 'assets/js/seasonal/natal-home-intro.js?v=nh2';
+            intro.defer = true;
+            document.head.appendChild(intro);
+        }
+        const s = document.createElement('script');
+        s.src = 'assets/js/seasonal/natal-popup.js?v=np2';
+        s.defer = true;
+        document.head.appendChild(s);
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load, { once: true });
+    else load();
+})();
+
+// ── Aviso "Sua sessão expirou" (18/dez/2026) ────────────────────────────────
+// O celular perdia o login (todo /api/auth/session dava 401), mas o avatar e a
+// sequência do topo saem do localStorage, então a página continuava com cara de
+// logada: as Configurações diziam "Você está como visitante", a jornada pedia
+// para "confirmar a sessão" e a skin não salvava, sem nada mandar entrar de novo.
+// O auth-secure.js dispara `capy:sessao-expirou` (e guarda Auth.sessaoExpirou na
+// aba); aqui aparece a faixa com "Entrar". Só DOM + textContent + addEventListener
+// e estilo pelo atributo style: vale também nas páginas com CSP rígida.
+(function capyAvisoSessaoExpirou() {
+    // Os testes rodam este arquivo com window/document falsos, sem eventos.
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    if (typeof window.addEventListener !== 'function' || typeof document.addEventListener !== 'function') return;
+    if (window.__capyAvisoSessao) return;
+    window.__capyAvisoSessao = true;
+    const LOGIN = '4_Login_Capy_Yara_Welcomes_You.html';
+    // Cópia da lista FECHADA do login (DESTINOS_DEPOIS_DO_LOGIN em
+    // assets/js/pages/4_login_capy_yara_welcomes_you-2.js); um teste confere as duas.
+    const DESTINOS_LOGIN = ['admin.html', 'extensao.html', 'classes_diplomacy.html'];
+    const ID = 'capy-sessao-expirou';
+
+    function paginaAtual() {
+        try { return decodeURIComponent((window.location.pathname || '').split('/').pop() || ''); } catch (e) { return ''; }
+    }
+    function semAviso() {
+        return /^(4_login_capy_yara_welcomes_you|set-password)[^/]*\.html$/i.test(paginaAtual());
+    }
+    function linkEntrar() {
+        const aqui = paginaAtual();
+        return DESTINOS_LOGIN.includes(aqui) ? LOGIN + '?next=' + encodeURIComponent(aqui) : LOGIN;
+    }
+    function posicionar(box) {
+        const nav = document.getElementById('top-nav-bar');
+        let topo = 0;
+        try { if (nav) topo = Math.max(0, Math.round(nav.getBoundingClientRect().bottom)); } catch (e) {}
+        box.style.top = topo ? (topo + 8) + 'px' : 'calc(12px + env(safe-area-inset-top, 0px))';
+    }
+    let fechado = false;
+    function mostrar() {
+        if (fechado || semAviso() || !document.body || document.getElementById(ID)) return;
+        const box = document.createElement('div');
+        box.id = ID;
+        box.setAttribute('role', 'alert');
+        box.setAttribute('translate', 'no');
+        box.style.cssText = 'position:fixed;left:12px;right:12px;z-index:49;box-sizing:border-box;max-width:560px;margin:0 auto;'
+            + 'display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:12px 12px 12px 18px;border-radius:1.5rem;'
+            + 'background:var(--lg-vidro-menu,#0b1736);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);'
+            + 'box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 40px -12px rgba(0,0,0,.55);color:#fff;'
+            + 'font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:14px;line-height:1.4';
+        const texto = document.createElement('p');
+        texto.style.cssText = 'margin:0;flex:1 1 180px;min-width:0;font-weight:700';
+        texto.textContent = 'Sua sessão expirou. Entre de novo para salvar seu progresso.';
+        const acoes = document.createElement('div');
+        acoes.style.cssText = 'display:flex;align-items:center;gap:6px;margin-left:auto';
+        const entrar = document.createElement('a');
+        entrar.href = linkEntrar();
+        entrar.textContent = 'Entrar';
+        entrar.style.cssText = 'display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:9999px;'
+            + 'background:#ec4899;color:#fff;font-weight:800;text-decoration:none;white-space:nowrap';
+        const fechar = document.createElement('button');
+        fechar.type = 'button';
+        fechar.setAttribute('aria-label', 'Fechar aviso');
+        fechar.textContent = '×';
+        fechar.style.cssText = 'width:44px;height:44px;border:0;border-radius:9999px;background:rgba(255,255,255,.12);'
+            + 'color:#fff;font:inherit;font-size:22px;line-height:1;cursor:pointer';
+        fechar.addEventListener('click', () => { fechado = true; box.remove(); });
+        acoes.append(entrar, fechar);
+        box.append(texto, acoes);
+        posicionar(box);
+        document.body.appendChild(box);
+        let pedido = 0;
+        const reposicionar = () => {
+            if (pedido) return;
+            pedido = (window.requestAnimationFrame || setTimeout)(() => { pedido = 0; if (box.isConnected) posicionar(box); });
+        };
+        window.addEventListener('resize', reposicionar);
+        window.addEventListener('scroll', reposicionar, { passive: true });
+        window.addEventListener('load', reposicionar);
+    }
+    function esconder() {
+        const box = document.getElementById(ID);
+        if (box) box.remove();
+    }
+    function conferir() {
+        try { if (window.Auth && window.Auth.sessaoExpirou) mostrar(); else esconder(); } catch (e) {}
+    }
+    window.addEventListener('capy:sessao-expirou', () => {
+        if (document.body) mostrar();
+        else document.addEventListener('DOMContentLoaded', mostrar, { once: true });
+    });
+    // Sessão de verdade que chega (login em outra aba, visitante escolhido) tira a faixa.
+    window.addEventListener('capy:session', () => { if (document.getElementById(ID)) conferir(); });
+    // Páginas seguintes: o cache já foi apagado, então vale a marca da aba,
+    // conferida depois que o servidor responde (sem piscar para quem voltou a entrar).
+    const aoCarregar = () => {
+        try {
+            if (window.Auth && typeof window.Auth.ready === 'function') window.Auth.ready().then(conferir, conferir);
+        } catch (e) {}
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aoCarregar, { once: true });
+    else aoCarregar();
+    window.CapyAvisoSessao = { mostrar, esconder, linkEntrar, DESTINOS_LOGIN };
+})();
+
+// ── 🔥 vivo (21/dez/2026) ─────────────────────────────────────────────────────
+// A pílula 🔥 do topo fica apagada até a primeira prática do dia e acende com
+// "🔥 6 → 7" (evento `streakIncrementado` do store.js). Tocar nela abre a folha
+// da sequência: dias, recorde, 🧊 e a missão de recuperação quando houver.
+// Tudo por textContent e style do DOM (CSSOM): funciona nas páginas de CSP
+// estrita, que não aceitam <style> nem script inline.
+(function () {
+    'use strict';
+    const FOLHA = 'capy-fogo-folha';
+    const reduzMovimento = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+    const resumo = () => {
+        try { if (window.Store && typeof Store.resumoSequencia === 'function') return Store.resumoSequencia(); } catch (e) {}
+        return null;
+    };
+    const dias = n => `${n} ${n === 1 ? 'dia' : 'dias'}`;
+    const escuro = () => document.documentElement.classList.contains('dark');
+
+    function pintar() {
+        const pill = document.getElementById('nav-streak-pill');
+        if (!pill) return;
+        const r = resumo();
+        if (!r) return;
+        if (!pill.dataset.fogo) {
+            pill.dataset.fogo = '1';
+            pill.addEventListener('click', () => abrir(pill));
+        }
+        const acesa = !!r.praticouHoje;
+        pill.style.transition = reduzMovimento() ? 'none' : 'opacity .3s, filter .3s';
+        pill.dataset.aceso = acesa ? '1' : '0';
+        pill.style.opacity = acesa ? '1' : '0.55';
+        pill.style.filter = acesa ? 'none' : 'grayscale(1)';
+        pill.setAttribute('aria-label', `Sua sequência: ${dias(r.dias)}. ${acesa ? 'Hoje já está garantido.' : 'Hoje você ainda não estudou.'}`);
+    }
+
+    function festa(de, para) {
+        pintar();
+        const pill = document.getElementById('nav-streak-pill');
+        if (!pill || !document.body) return;
+        const antiga = document.getElementById('nav-fogo-bolha');
+        if (antiga) antiga.remove();
+        const bolha = document.createElement('div');
+        bolha.id = 'nav-fogo-bolha';
+        bolha.setAttribute('role', 'status');
+        bolha.textContent = `🔥 ${de} → ${para}`;
+        Object.assign(bolha.style, {
+            position: 'fixed', zIndex: '99984', top: '0px', left: '0px', background: '#f97316', color: '#fff',
+            fontWeight: '900', fontSize: '14px', lineHeight: '1', padding: '8px 14px', borderRadius: '9999px',
+            boxShadow: '0 8px 22px rgba(249,115,22,.4)', pointerEvents: 'none', whiteSpace: 'nowrap',
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
+        });
+        document.body.appendChild(bolha);
+        const p = pill.getBoundingClientRect(), b = bolha.getBoundingClientRect();
+        const largura = document.documentElement.clientWidth || window.innerWidth;
+        bolha.style.top = `${Math.round(p.bottom + 8)}px`;
+        bolha.style.left = `${Math.round(Math.max(8, Math.min(largura - b.width - 8, p.left + p.width / 2 - b.width / 2)))}px`;
+        if (!reduzMovimento() && typeof pill.animate === 'function') {
+            pill.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 650, easing: 'ease-out' });
+            bolha.animate([{ opacity: 0, transform: 'translateY(-8px) scale(.9)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }], { duration: 300, easing: 'ease-out', fill: 'both' });
+        }
+        setTimeout(() => bolha.remove(), 2400);
+    }
+
+    function el(tag, estilo, texto) {
+        const e = document.createElement(tag);
+        if (estilo) Object.assign(e.style, estilo);
+        if (texto != null) e.textContent = texto;
+        return e;
+    }
+
+    function prazo(rec) {
+        if (rec.diasRestantes <= 0) return 'até hoje, 23h59';
+        if (rec.diasRestantes === 1) return 'até amanhã, 23h59';
+        const [, m, d] = String(rec.ate).split('-');
+        return `até ${d}/${m}, 23h59`;
+    }
+
+    function cartaoRecuperar(rec, cores) {
+        const box = el('div', { marginTop: '16px', padding: '14px', borderRadius: '1.25rem', background: cores.destaque, color: cores.texto });
+        box.id = 'capy-fogo-recuperar';
+        box.appendChild(el('b', { display: 'block', fontSize: '16px', fontWeight: '900' }, `Recupere seus ${dias(rec.valor)} 🔥`));
+        box.appendChild(el('p', { margin: '6px 0 0', fontSize: '13px', lineHeight: '1.4' },
+            `Faça ${rec.meta} dias da trilha ${prazo(rec)} e a sua sequência volta.`));
+        const barra = el('div', { marginTop: '10px', height: '8px', borderRadius: '9999px', background: 'rgba(249,115,22,.2)', overflow: 'hidden' });
+        barra.appendChild(el('div', { height: '100%', width: `${Math.round((rec.feitos / rec.meta) * 100)}%`, background: '#f97316', borderRadius: '9999px' }));
+        box.appendChild(barra);
+        box.appendChild(el('p', { margin: '6px 0 0', fontSize: '12px', fontWeight: '800' }, `${rec.feitos} de ${rec.meta} dias da trilha`));
+        const ir = el('a', { display: 'inline-block', marginTop: '10px', background: '#f97316', color: '#fff', fontWeight: '900',
+            fontSize: '14px', padding: '10px 18px', borderRadius: '9999px', textDecoration: 'none' }, 'Fazer a trilha agora');
+        ir.href = 'learn.html';
+        box.appendChild(ir);
+        return box;
+    }
+
+    let voltarPara = null;
+    function fechar() {
+        const f = document.getElementById(FOLHA);
+        if (f) f.remove();
+        document.removeEventListener('keydown', teclas, true);
+        if (voltarPara && voltarPara.focus) { try { voltarPara.focus(); } catch (e) {} }
+        voltarPara = null;
+    }
+    function teclas(e) { if (e.key === 'Escape') { e.preventDefault(); fechar(); } }
+
+    function abrir(origem) {
+        const r = resumo();
+        if (!r || !document.body) return;
+        fechar();
+        voltarPara = origem || document.activeElement;
+        const cores = escuro()
+            ? { fundo: '#0f172a', texto: '#f8fafc', sub: '#cbd5e1', caixa: '#1e293b', destaque: '#431407' }
+            : { fundo: '#ffffff', texto: '#001f3f', sub: '#475569', caixa: '#f1f5f9', destaque: '#fff7ed' };
+        const fundo = el('div', { position: 'fixed', inset: '0', zIndex: '99986', background: 'rgba(0,31,63,.5)', display: 'flex',
+            alignItems: 'flex-end', justifyContent: 'center', padding: '16px', boxSizing: 'border-box' });
+        fundo.id = FOLHA;
+        fundo.addEventListener('click', e => { if (e.target === fundo) fechar(); });
+        const folha = el('div', { width: '100%', maxWidth: '380px', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', boxSizing: 'border-box',
+            background: cores.fundo, color: cores.texto, borderRadius: '1.5rem', padding: '20px', position: 'relative',
+            boxShadow: '0 20px 50px rgba(0,0,0,.3)', fontFamily: "'Plus Jakarta Sans', sans-serif" });
+        folha.setAttribute('role', 'dialog');
+        folha.setAttribute('aria-modal', 'true');
+        folha.setAttribute('aria-labelledby', 'capy-fogo-titulo');
+
+        const x = el('button', { position: 'absolute', top: '12px', right: '12px', width: '36px', height: '36px', borderRadius: '9999px',
+            border: '0', background: cores.caixa, color: cores.texto, fontSize: '16px', fontWeight: '900', cursor: 'pointer' }, '✕');
+        x.type = 'button';
+        x.setAttribute('aria-label', 'Fechar');
+        x.addEventListener('click', fechar);
+
+        const titulo = el('h2', { margin: '0 44px 0 0', fontSize: '22px', fontWeight: '900', lineHeight: '1.2',
+            filter: r.praticouHoje ? 'none' : 'grayscale(1)' }, `🔥 ${dias(r.dias)} seguidos`);
+        titulo.id = 'capy-fogo-titulo';
+        const sub = el('p', { margin: '6px 0 0', fontSize: '14px', color: cores.sub },
+            r.praticouHoje ? 'Hoje já está garantido. Até amanhã!' : 'Estude hoje para acender o 🔥.');
+
+        const grade = el('div', { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '16px' });
+        const quadro = (rotulo, valor, id) => {
+            const q = el('div', { background: cores.caixa, borderRadius: '1rem', padding: '12px', minWidth: '0' });
+            q.appendChild(el('small', { display: 'block', fontSize: '12px', fontWeight: '800', color: cores.sub }, rotulo));
+            const v = el('b', { display: 'block', fontSize: '18px', fontWeight: '900', marginTop: '2px' }, valor);
+            v.id = id;
+            q.appendChild(v);
+            return q;
+        };
+        grade.appendChild(quadro('🏆 Recorde', dias(r.melhor), 'capy-fogo-recorde'));
+        grade.appendChild(quadro('🧊 Proteções', `${r.freezes} de ${r.freezeMax}`, 'capy-fogo-gelo'));
+
+        const gelo = el('p', { margin: '12px 0 0', fontSize: '13px', lineHeight: '1.4', color: cores.sub },
+            'Cada 🧊 cobre um dia sem estudo, mesmo que você nem abra o site. ');
+        if (r.freezes < r.freezeMax) {
+            const comprar = el('a', { color: '#0891b2', fontWeight: '800' }, 'Comprar 🧊 na Trilha (80 🫐)');
+            comprar.href = 'learn.html';
+            gelo.appendChild(comprar);
+        }
+
+        folha.append(x, titulo, sub);
+        if (r.recuperacao) folha.appendChild(cartaoRecuperar(r.recuperacao, cores));
+        folha.append(grade, gelo);
+        fundo.appendChild(folha);
+        document.body.appendChild(fundo);
+        document.addEventListener('keydown', teclas, true);
+        x.focus();
+    }
+
+    document.addEventListener('streakIncrementado', e => {
+        const d = e.detail || {};
+        if (Number.isFinite(d.de) && Number.isFinite(d.para) && d.para !== d.de) festa(d.de, d.para);
+        else pintar();
+    });
+    document.addEventListener('stateChanged', pintar);
+    window.CapyFogo = { pintar, abrir, fechar, festa };
 })();

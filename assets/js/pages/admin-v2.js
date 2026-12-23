@@ -902,6 +902,30 @@ function cartaoNotas(alunoId, notasIniciais) {
     salvar, lista);
 }
 
+// Live da turma do Super (21/dez/2026): todo sábado às 17h. O link fixo do
+// Google Meet fica aqui; o site só entrega a quem está no Super (GET /api/live).
+function cartaoLive(live) {
+  const campo = el('input', { id: 'live-link', type: 'url', inputmode: 'url', maxlength: '60', placeholder: 'https://meet.google.com/abc-defg-hij', value: (live && live.link) || '' });
+  const estado = el('p', { class: 'vazio', text: live && live.link ? `Os alunos Super já veem o botão da live. Atualizado ${dataCurta(live.atualizado)}.` : 'Ainda sem link: os alunos Super veem o horário, mas sem o botão de entrar.' });
+  const salvar = el('button', { type: 'button', class: 'botao botao--escuro', style: 'align-self:flex-start', text: 'Salvar link', onclick: async () => {
+    const link = campo.value.trim();
+    if (link && !/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(link)) { toast('Cole o link do Meet no formato https://meet.google.com/abc-defg-hij', 'erro'); campo.focus(); return; }
+    salvar.disabled = true;
+    try {
+      const r = await postar('/api/admin/live', { link });
+      esquecer('live');
+      estado.textContent = r.link ? 'Salvo. Os alunos Super já veem o botão da live.' : 'Link apagado: os alunos Super veem só o horário.';
+      toast('Link da live salvo.');
+    } catch (e) { if (e.message !== 'unauthorized') toast(e.message === 'link_invalido' ? 'Esse link não é de uma reunião do Google Meet.' : 'Não consegui salvar.', 'erro'); }
+    finally { salvar.disabled = false; }
+  } });
+  return el('div', { class: 'cartao' },
+    el('h2', { text: 'Live da turma · sábado às 17h' }),
+    el('p', { class: 'vazio', text: 'Para todo aluno Super. Use uma reunião fixa do Google Meet (a mesma toda semana).' }),
+    el('div', { class: 'campo' }, el('label', { for: 'live-link', text: 'Link do Google Meet' }), campo),
+    salvar, estado);
+}
+
 // ══ CONTEÚDO ══════════════════════════════════════════════════════════════
 async function telaConteudo() {
   const S = 'secao-conteudo';
@@ -1093,8 +1117,8 @@ const DESTINOS = [['/learn.html', 'Trilha diária'], ['/ai_chat.html', 'Chat com
 async function telaAvisos() {
   const S = 'secao-avisos';
   if (!$(S).childElementCount) carregando(S);
-  let alunos, saude;
-  try { [alunos, saude] = await Promise.all([carregar('alunos', '/api/admin/students'), carregar('saude', '/api/admin/saude')]); }
+  let alunos, saude, live;
+  try { [alunos, saude, live] = await Promise.all([carregar('alunos', '/api/admin/students'), carregar('saude', '/api/admin/saude'), carregar('live', '/api/admin/live')]); }
   catch (e) { return mostrarErro(S, e, telaAvisos); }
   if (!aindaEm('avisos')) return;
 
@@ -1137,6 +1161,7 @@ async function telaAvisos() {
         el('div', { class: 'notificacao' }, el('span', { class: 'notificacao__icone', 'aria-hidden': 'true', text: 'C' }),
           el('span', { class: 'notificacao__texto' }, el('span', { style: 'font-size:12px;color:var(--texto-3)', text: 'Capy English · agora' }), previaTitulo, previaCorpo))),
       enviar),
+    cartaoLive(live),
     bloco('Automáticos', null, el('ul', { class: 'lista' }, crons.map(c => el('li', null, el('div', { class: 'linha linha--compacta' },
       el('span', { class: 'linha__texto' }, el('span', { class: 'linha__titulo', style: 'white-space:normal', text: c.rotulo }),
         el('span', { class: 'linha__sub', text: `todo dia às ${c.horario} · última vez: ${quandoFoi(c.ultima)}` })),
@@ -1165,6 +1190,12 @@ const AULAS = typeof window.CapyAdminAulas === 'function'
   ? window.CapyAdminAulas({ el, icone, api, postar, toast, montar, carregando, mostrarErro, aindaEm, carregar, esquecer, hojeISO, dataCurta, primeiroNome })
   : null;
 if (AULAS) { Object.assign(TITULOS, AULAS.titulos); Object.assign(TELAS, AULAS.telas); }
+
+// ── TikTok Radar via Monid API (admin-tiktok.js, também carregado ANTES) ────
+const TIKTOK = typeof window.CapyAdminTikTok === 'function'
+  ? window.CapyAdminTikTok({ el, icone, api, postar, toast, montar, carregando, aindaEm, bloco, esquecer, copiar, numero, dolares })
+  : null;
+if (TIKTOK) { Object.assign(TITULOS, TIKTOK.titulos); Object.assign(TELAS, TIKTOK.telas); }
 
 // ── Boot ───────────────────────────────────────────────────────────────────
 Auth.ready().then(user => {

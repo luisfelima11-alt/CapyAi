@@ -2,6 +2,7 @@ const https = require('https');
 const crypto = require('crypto');
 const Security = require('./security');
 const CapySkins = require('../capy-skins');
+const Monid = require('./monid');
 
 // Material das aulas para a ligacao guiada (scripts/gera-contexto-aulas.js).
 // So carrega quando alguem liga de dentro de uma aula: ~320 KB que as outras
@@ -53,10 +54,53 @@ const {
 const MAX_JSON_BODY = 256 * 1024;
 const MAX_AUDIO_BODY = 8 * 1024 * 1024;
 const TRANSCRIBE_LANGS = ['en', 'fr', 'tr', 'es', 'it', 'pt']; // idiomas aceitos pelo Whisper
+
+// Com áudio mudo ou só ruído, o Whisper não devolve vazio: inventa uma frase de
+// legenda de vídeo que decorou no treino ("Sous-titres réalisés par la
+// communauté d'Amara.org"). A trilha comparava isso com a frase-alvo e o aluno
+// levava "Quase! Faltou: au, petit, ..." mesmo falando certo (17/dez/2026).
+// Créditos de legenda nunca são fala de aluno: saem sempre.
+const FALA_INVENTADA = [
+    /amara\.org/, /sous-?titr/, /altyaz/, /sottotitol/, /subtitulos? (realizados|por)/,
+    /legendas? (pela|por)/, /subtitles? (by|from)/, /untertitel/,
+];
+// Despedida de vídeo pode ser frase de aula: só sai quando o segmento
+// também tem cara de silêncio.
+const FIM_DE_VIDEO = [
+    /merci d'avoir regarde/, /thanks? (you )?(so much )?for watching/, /obrigad[oa] por (assistir|ver)/,
+    /gracias por (ver|mirar)/, /grazie per (la visione|aver guardato)/, /izledi[gk]iniz icin/,
+];
+const semAcento = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2019`]/g, "'").toLowerCase();
+
+// Recebe a resposta verbose_json do Whisper e devolve { text, semVoz }.
+// semVoz: true quando não sobrou fala (o cliente mostra "Não ouvi sua voz").
+function falaDoWhisper(parsed) {
+    const inventada = (texto, prob) => {
+        const t = semAcento(texto);
+        if (FALA_INVENTADA.some(r => r.test(t))) return true;
+        return prob >= 0.2 && FIM_DE_VIDEO.some(r => r.test(t));
+    };
+    const segs = Array.isArray(parsed && parsed.segments) ? parsed.segments : null;
+    let text;
+    if (segs && segs.length) {
+        text = segs.filter(s => {
+            const prob = Number(s.no_speech_prob) || 0;
+            const logprob = Number.isFinite(Number(s.avg_logprob)) ? Number(s.avg_logprob) : 0;
+            // Mesma regra de silêncio do próprio Whisper.
+            if (prob > 0.6 && logprob < -1) return false;
+            return !inventada(s.text, prob);
+        }).map(s => String(s.text || '').trim()).filter(Boolean).join(' ');
+    } else {
+        text = String((parsed && parsed.text) || '');
+        if (inventada(text, 1)) text = '';
+    }
+    text = text.replace(/\s+/g, ' ').trim();
+    return { text, semVoz: !text };
+}
 const MAX_WEBHOOK_BODY = 1024 * 1024;
 const AI_ROUTE_KEYS = new Map([
     ['/api/chat', 'chat'], ['/api/quiz', 'quiz'], ['/api/translate', 'translate'],
-    ['/api/newsline', 'newsline'], ['/api/historyline', 'historyline'], ['/api/story', 'story'], ['/api/word-of-day', 'quiz'],
+    ['/api/newsline', 'newsline'], ['/api/historyline', 'historyline'], ['/api/story', 'story'], ['/api/story-image', 'story-image'], ['/api/word-of-day', 'quiz'],
     ['/api/daily-challenge', 'quiz'], ['/api/flashcard-deck', 'quiz'],
     ['/api/dialogue-scene', 'quiz'],
     ['/api/lesson-quiz', 'quiz'], ['/api/lesson-chat', 'chat'], ['/api/youtube', 'youtube'],
@@ -66,7 +110,7 @@ const AI_ROUTE_KEYS = new Map([
     ['/api/realtime-token', 'realtime'], ['/api/quadro-ai', 'chat'],
     // Páginas que mandavam o próprio prompt em `systemOverride` (refeito do #6, 5/dez/2026).
     ['/api/boss-chat/avaliar', 'chat'], ['/api/daily-challenge/corrigir', 'chat'],
-    ['/api/reading-story', 'story'],
+    ['/api/reading-story', 'story'], ['/api/reading-custom', 'story'],
 ]);
 
 // Rotas que guardam a resposta do dia e só contam o crédito quando a IA roda de
@@ -104,7 +148,49 @@ function isAnnualSubscription(payload) {
         payload.charge_frequency,
         payload.Product?.product_name, // last-resort: name "Anual" in some setups
     ].filter(Boolean).map(String).join(' ').toLowerCase();
-    return /anual|annual|yearly|ano(?!\w)|year/i.test(candidates);
+    // "ano" só como palavra inteira: sem o \b, o "ano" de "Plano Mensal" fazia o
+    // mensal liberar 400 dias (achado na simulação de 21/dez/2026).
+    return /anual|annual|yearly|\bano\b|year/i.test(candidates);
+}
+
+// Super Semestral (21/dez/2026): assinatura que cobra a cada 6 meses. Sem isto
+// ela caía nos 35 dias do mensal e o aluno perdia o Super no 2º mês.
+function isSemestralSubscription(payload) {
+    const candidates = [
+        payload.Subscription?.plan?.name,
+        payload.Subscription?.plan?.frequency,
+        payload.Subscription?.charge_frequency,
+        payload.Subscription?.frequency,
+        payload.subscription_plan,
+        payload.plan_name,
+        payload.charge_frequency,
+        payload.Product?.product_name,
+    ].filter(Boolean).map(String).join(' ').toLowerCase();
+    return /semestr|semiannual|semi-annual|biannual|six[_ -]?months?|6[_ -]?(meses|months?)/i.test(candidates);
+}
+
+// Quantos dias o pagamento aprovado libera (com folga; renova a cada cobrança).
+function diasDaAssinatura(payload) {
+    if (isSemestralSubscription(payload)) return 190;
+    if (isAnnualSubscription(payload)) return 400;
+    return 35;
+}
+
+// ── Live da turma do Super (21/dez/2026) ─────────────────────────────────────
+// Todo sábado às 17h (Brasília), no Google Meet. O Luis cola o link fixo da
+// reunião no admin; ele fica numa linha sintética de user_state (RLS: só o
+// servidor lê) e só é entregue a quem está no Super (GET /api/live).
+const LIVE_ID = '__admin_live';
+const LIVE_DIA = 'sábado';
+const LIVE_HORA = '17h';
+// Só link de reunião do Google Meet (abc-defg-hij): nada de outro site.
+function linkDeLiveValido(link) {
+    return /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(String(link || ''));
+}
+async function lerLive() {
+    const rows = await sb(`/user_state?user_id=eq.${LIVE_ID}&select=data`);
+    const data = Array.isArray(rows) && rows[0] && rows[0].data ? rows[0].data : {};
+    return { link: linkDeLiveValido(data.link) ? data.link : '', atualizado: data.atualizado || null };
 }
 
 // Read raw body (needed for HMAC validation — readBody() parses JSON).
@@ -236,6 +322,7 @@ const RATE_LIMITS = {
     quiz:         { free:   5, pro:  50, super: 150 },
     translate:    { free:  10, pro: 200, super: 500 },
     story:        { free:   3, pro:  30, super: 100 },
+    'story-image':{ free:   6, pro:  40, super: 120 },
     transcribe:   { free:   3, pro:  50, super: 150 },
     // Voz da página de Preparação (repetir 3 frases + responder a pergunta da
     // aula, com novas tentativas): só o preparacao.html pede este balde
@@ -265,7 +352,31 @@ const TRACK_EVENTS = new Set([
     'push_card_visto', 'push_sim', 'push_negou', 'push_adiou', 'push_nunca', 'push_ignorou', 'ios_dica_vista',
     // Home nova: o que o aluno toca nela (contagem por dia, sem dado do aluno).
     'home_ligar', 'home_super', 'home_chat', 'home_curso', 'home_plano',
+    // Explorar por objetivo (16/dez/2026): qual objetivo, sorteio e qual recurso o aluno abre.
+    'explorar_objetivo', 'explorar_sorteio', 'explorar_abrir',
+    // Eventos que as páginas já mandavam e o servidor recusava com 400 (achado em
+    // 19/dez/2026 nos logs: 3 feed_card_view seguidos ao abrir a home). Evento novo
+    // no navegador entra aqui no mesmo commit; tests/track.test.js confere.
+    'feed_card_view', 'feed_card_action',                 // home em feed (09/dez)
+    'notebook_word_saved', 'notebook_review_done',        // Smart Notebook (01/dez)
+    'preparacao_iniciada', 'preparacao_concluida',        // preparacao.html (09/nov)
+    'apresentacao_whatsapp',                              // /apresentacao (08/dez)
+    // Missão de recuperação do 🔥 (21/dez/2026): oferecida e concluída.
+    'streak_recuperacao_oferecida', 'streak_recuperacao_concluida',
 ]);
+
+// Recorte opcional de cada evento (byLesson): o id da lição ou, nos eventos que
+// não têm lição, o cartão do feed ou a aula da preparação. Um só campo, e só
+// um id curto (nunca texto do aluno).
+function recorteDoEvento(meta) {
+    if (!meta || typeof meta !== 'object') return '';
+    for (const k of ['lessonId', 'card', 'aula']) {
+        if (meta[k] == null) continue;
+        const v = String(meta[k]);
+        return /^[A-Za-z0-9_.-]{1,40}$/.test(v) ? v : '';
+    }
+    return '';
+}
 
 async function getUserPlan(userId) {
     if (!userId) return 'free';
@@ -854,14 +965,24 @@ const PLANO_PAGINAS_PADRAO = {
         { titulo: 'Aula grátis (diagnóstico)', itens: ['Descobrir profissão, objetivo, nível e gostos', 'Dar uma aula montada nesses interesses', 'No fim, a apresentação com o plano e os preços'] },
         { titulo: 'O que o aluno recebe', itens: ['Curso personalizado (trilha e temas dele)', 'Aulas ao vivo + aulas temáticas', 'A Yara para praticar entre as aulas', 'Reposição grátis no fim de semana se faltar'] },
     ] },
+    // Preços (20/dez/2026): dois planos, cada um com Individual e Grupo. A
+    // página /apresentacao lê pelos títulos: "<Plano>" (descrição + o que
+    // inclui), "<Plano> · Individual" e "<Plano> · Grupo" (valores por mês),
+    // "Como é o individual" e "Como é a aula em grupo" (regras de cada formato).
     precos: { titulo: 'Preços', blocos: [
-        { titulo: 'Individual', itens: ['1 aula por semana: R$ 280', '2 aulas por semana: R$ 400 (o mais escolhido)', '3 aulas por semana: R$ 600', 'Aula avulsa de quem não é aluno: R$ 70', 'Aula experimental: grátis'] },
-        { titulo: 'Dupla e grupo (2 aulas por semana, por pessoa)', itens: ['Dupla: R$ 300', 'Trio: R$ 250', '4 pessoas: R$ 220', 'Dupla em 1 aula por semana: R$ 200'] },
+        { titulo: 'Do Zero à Fluência', texto: 'O curso completo, montado para você: trilha, material, folha de cada aula e a Yara para treinar entre as aulas.', itens: ['Trilha montada pelo seu objetivo e profissão', 'Material e folha da aula em PDF', 'Aulas ao vivo com o professor Luis', 'A Yara para treinar conversa entre as aulas', 'Avaliação de cada aula na sua conta', 'Aula experimental grátis'] },
+        { titulo: 'Do Zero à Fluência · Individual', itens: ['1 aula por semana: R$ 280', '2 aulas por semana: R$ 400 (o mais escolhido)', '3 aulas por semana: R$ 600', 'Aula experimental: grátis'] },
+        { titulo: 'Do Zero à Fluência · Grupo', itens: ['Dupla: R$ 300', 'Trio: R$ 250', '4 pessoas: R$ 220', 'Dupla em 1 aula por semana: R$ 200', 'Aula experimental: grátis'] },
+        { titulo: 'Fale Sem Medo', texto: 'Só conversação. Para quem já sabe o básico e quer destravar a fala, com temas livres e correção na hora.', itens: ['Conversa do começo ao fim da aula', 'Temas que você escolhe: trabalho, viagem, séries', 'Correção na hora, sem constrangimento', 'A Yara para treinar entre as aulas', 'Sem trilha e sem material: o foco é falar', 'Aula experimental grátis'] },
+        { titulo: 'Fale Sem Medo · Individual', itens: ['1 aula por semana: R$ 220', '2 aulas por semana: R$ 320 (o mais escolhido)', '3 aulas por semana: R$ 450', 'Aula experimental: grátis'] },
+        { titulo: 'Fale Sem Medo · Grupo', itens: ['Dupla: R$ 240', 'Trio: R$ 200', '4 pessoas: R$ 180', 'Dupla em 1 aula por semana: R$ 160', 'Aula experimental: grátis'] },
+        { titulo: 'Como é o individual', itens: ['A aula inteira é sua: você fala o tempo todo', 'Horário combinado com você', 'Faltou? 1 reposição grátis no fim de semana', 'Remarcar em outro horário: avise com 24 horas', 'Falta sem aviso ou a partir da 2ª no mês: aula avulsa de R$ 50'] },
+        { titulo: 'Como é a aula em grupo', itens: ['Turma pequena: de 2 a 4 pessoas, todas no mesmo nível', 'Horário fixo: combinado com a turma', 'Vocês conversam entre si: não só com o professor', 'Mais barato por pessoa: com menos tempo de fala para cada um do que no individual', 'A Yara continua só sua: para treinar entre as aulas', 'Faltou? A aula da turma acontece. 1 vez por mês você tem 30 minutos de reposição grátis no fim de semana', 'As outras faltas: aula avulsa de R$ 50'] },
         { titulo: 'Empresa', texto: 'Por hora da turma, com nota fiscal. Valor a definir.' },
     ] },
     contratos: { titulo: 'Contratos', blocos: [
         { titulo: 'Fidelidade', itens: ['1º mês sem fidelidade', 'Depois, ciclos de 6 meses', 'Cancelar no meio do ciclo: multa de 1 mensalidade (exceto força maior comprovada)'] },
-        { titulo: 'Faltas e reposição', itens: ['Falta: 1 reposição grátis no fim de semana', 'Remarcar em outro horário: avisar com 24 horas', 'Falta sem aviso ou a partir da 2ª no mês: aula avulsa de R$ 50'] },
+        { titulo: 'Faltas e reposição', itens: ['Individual: 1 reposição grátis no fim de semana', 'Grupo: 1 vez por mês, 30 minutos de reposição grátis no fim de semana', 'Remarcar em outro horário: avisar com 24 horas', 'Falta sem aviso ou além da reposição: aula avulsa de R$ 50'] },
         { titulo: 'Pagamento', itens: ['Todo dia 5, por Pix; cartão com a taxa da maquininha', 'Atraso de mais de 5 dias: multa de 2% + juros de 1% ao mês', 'Reajuste só na renovação, com 30 dias de aviso'] },
         { titulo: 'Outros', itens: ['Férias de 1 mês só depois dos 6 meses (ciclo estende 1 mês)', 'Aula cancelada pelo professor: reposição ou devolução proporcional', 'Uso de imagem: termo separado, opcional e revogável', 'O texto final passa por um advogado'] },
     ] },
@@ -1282,7 +1403,7 @@ function deltaAtividade(antes, depois) {
 // e o aluno perdia aulas e XP. O que só cresce (XP e listas de conquista) fica
 // com o MAIOR e com a UNIÃO; o resto continua "o último vale" (frutinhas são
 // saldo, a sequência pode zerar). Zerar de verdade só com `reset: true`.
-const LISTAS_QUE_SO_CRESCEM = ['completedLessons', 'completedMinis', 'badges', 'bossesBeaten', 'chestsOpened', 'purchasedItems', 'diasPraticados'];
+const LISTAS_QUE_SO_CRESCEM = ['completedLessons', 'completedMinis', 'badges', 'bossesBeaten', 'chestsOpened', 'purchasedItems', 'diasPraticados', 'cursosConcluidos'];
 function progressoQueSoSobe(antes, depois) {
     if (!antes || typeof antes !== 'object') return depois;
     const saida = { ...depois };
@@ -1295,21 +1416,110 @@ function progressoQueSoSobe(antes, depois) {
         const faltam = antes[k].filter(v => !tem.has(JSON.stringify(v)));
         if (faltam.length) saida[k] = [...atual, ...faltam].slice(0, 5000);
     }
-    // A sequência (🔥) entra como PAR: streakDays vale junto com o dia em que
-    // foi contado (12/dez/2026). Um aparelho atrasado ou uma aba aberta há
-    // dias mandava streakDays 0 e uma data velha, e o servidor aceitava: o
-    // celular lia 0 enquanto o computador mostrava 3. Fica o par com o dia de
-    // prática mais recente; no mesmo dia, o maior número. Quem lê recalcula
-    // pela data (resolverStreak), então uma sequência quebrada não volta.
-    const dia = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
-    const diaAntes = dia(antes.lastPracticeDate), diaDepois = dia(saida.lastPracticeDate);
+    mesclarSequencia(antes, saida);
+    const passos = juntarPassosDaTrilha(antes.passoTrilha, saida.passoTrilha, saida.completedMinis);
+    if (passos) saida.passoTrilha = passos;
+    return saida;
+}
+
+// ── A sequência (🔥) entre aparelhos: as mesmas regras do _mesclarSequencia do
+// store.js (21/dez/2026). `antes` é o que está salvo, `saida` o que chegou (já
+// com as listas que só crescem). Muda `saida`.
+//  - streakDays + lastPracticeDate são um PAR (12/dez/2026): fica o do dia mais
+//    novo; no mesmo dia, o maior. Um dia seguido de outro já salvo (ou só com
+//    dias de 🧊/recuperados no meio) soma: o 1 veio de quem não sabia do dia antes.
+//    Quem lê recalcula pela data (resolverStreak), então sequência quebrada não volta;
+//  - 🧊: ids ganhos por UNIÃO, os 'leg-' da migração por INTERSEÇÃO (um aparelho
+//    atrasado não devolve freeze antigo já gasto), dias cobertos por UNIÃO, e o
+//    saldo (streakFreezes) é recontado: o número mandado pelo navegador não vale;
+//  - recorde pelo MAIOR; missão de recuperação: a mesma junta o progresso e fica
+//    concluída se um lado concluiu; ids diferentes, fica a da perda mais nova.
+const DIA_ISO = /^\d{4}-\d{2}-\d{2}$/;
+const diaOuVazio = v => (typeof v === 'string' && DIA_ISO.test(v) ? v : '');
+function diasEntreBR(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000); }
+function diaMais(n, base) { return new Date(Date.parse(base + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10); }
+
+function mesclarFreezeIds(a, b) {
+    if (!Array.isArray(b)) return Array.isArray(a) ? a : undefined;
+    if (!Array.isArray(a)) return b;
+    const leg = x => String(x).startsWith('leg-');
+    const la = a.filter(leg), lb = b.filter(leg);
+    const legs = (la.includes('leg-0') && lb.includes('leg-0')) ? la.filter(x => lb.includes(x)) : [...la, ...lb];
+    return [...new Set([...legs, ...a.filter(x => !leg(x)), ...b.filter(x => !leg(x))])]
+        .filter(v => typeof v === 'string').sort().slice(0, 1000);
+}
+
+function saldoDeFreezes(d) {
+    if (!d || !Array.isArray(d.freezeIds)) return Math.max(0, Number(d && d.streakFreezes) || 0);
+    const usados = new Set((Array.isArray(d.freezeUsos) ? d.freezeUsos : []).map(u => String(u).split('|')[1]));
+    return new Set(d.freezeIds.filter(id => typeof id === 'string' && id !== 'leg-0' && !usados.has(id))).size;
+}
+
+function perdidoValido(p) {
+    return !!(p && typeof p === 'object' && DIA_ISO.test(String(p.fim || '')) && DIA_ISO.test(String(p.ate || '')) && Number(p.valor) >= 1);
+}
+function mesclarPerdido(a, b) {
+    if (!perdidoValido(b)) return perdidoValido(a) ? a : null;
+    if (!perdidoValido(a) || a.fim < b.fim) return b;
+    if (a.fim > b.fim) return a;
+    const prog = [...new Set([...(Array.isArray(a.progresso) ? a.progresso : []), ...(Array.isArray(b.progresso) ? b.progresso : [])])]
+        .filter(v => typeof v === 'string').sort().slice(0, 20);
+    return { ...a, valor: Math.max(Number(a.valor) || 0, Number(b.valor) || 0), progresso: prog, concluida: !!(a.concluida || b.concluida) };
+}
+
+function mesclarSequencia(antes, saida) {
+    const uniao = (x, y, max) => [...new Set([...(Array.isArray(x) ? x : []), ...(Array.isArray(y) ? y : [])])]
+        .filter(v => typeof v === 'string').sort().slice(-max);
+    const ids = mesclarFreezeIds(antes.freezeIds, saida.freezeIds);
+    if (ids) saida.freezeIds = ids;
+    for (const [k, max] of [['freezeUsos', 1000], ['diasRecuperados', 400], ['recuperacoes', 200]]) {
+        if (Array.isArray(antes[k]) || Array.isArray(saida[k])) saida[k] = uniao(antes[k], saida[k], max);
+    }
+    const melhor = Math.max(Number(antes.melhorSequencia) || 0, Number(saida.melhorSequencia) || 0);
+    if (melhor > 0) saida.melhorSequencia = Math.min(100000, melhor);
+    const perdido = mesclarPerdido(antes.streakPerdido, saida.streakPerdido);
+    if (perdido || 'streakPerdido' in saida) saida.streakPerdido = perdido;
+    if (Array.isArray(saida.freezeIds)) saida.streakFreezes = saldoDeFreezes(saida);
+
+    const ponte = new Set([...(saida.freezeUsos || []).map(u => String(u).split('|')[0]), ...(saida.diasRecuperados || [])]);
+    const seguidos = (a, b) => {
+        const n = diasEntreBR(a, b);
+        if (!(n >= 1 && n <= 15)) return false;
+        for (let i = 1; i < n; i++) if (!ponte.has(diaMais(i, a))) return false;
+        return true;
+    };
+    const diaAntes = diaOuVazio(antes.lastPracticeDate), diaDepois = diaOuVazio(saida.lastPracticeDate);
     const nAntes = Math.max(0, Number(antes.streakDays) || 0), nDepois = Math.max(0, Number(saida.streakDays) || 0);
     if (diaAntes > diaDepois || (diaAntes === diaDepois && nAntes > nDepois)) {
         saida.streakDays = nAntes;
         saida.lastPracticeDate = diaAntes;
+        if (diaDepois && nDepois > 0 && seguidos(diaDepois, diaAntes)) saida.streakDays = Math.max(nAntes, nDepois + 1);
+    } else if (diaAntes && diaAntes < diaDepois && nAntes > 0 && seguidos(diaAntes, diaDepois)) {
+        saida.streakDays = Math.max(nDepois, nAntes + 1);
     }
-    if (dia(antes.streakCoveredThrough) > dia(saida.streakCoveredThrough)) saida.streakCoveredThrough = antes.streakCoveredThrough;
+    if (diaOuVazio(antes.streakCoveredThrough) > diaOuVazio(saida.streakCoveredThrough)) saida.streakCoveredThrough = antes.streakCoveredThrough;
     return saida;
+}
+
+// O passo dentro de cada dia da Trilha (21/dez/2026): { "5_2": { p, em } }.
+// "O último vale" deixava o aparelho atrasado voltar o aluno ao passo 1; aqui
+// fica o mais recente (em) de cada dia, o dia já feito sai (o completedMinis
+// já diz que acabou) e sobram no máximo os 60 mais recentes.
+function juntarPassosDaTrilha(antes, depois, minis) {
+    const obj = v => v && typeof v === 'object' && !Array.isArray(v);
+    if (!obj(antes) && !obj(depois)) return null;
+    const feitos = new Set((Array.isArray(minis) ? minis : []).map(String));
+    const todos = {};
+    for (const fonte of [antes, depois]) {
+        if (!obj(fonte)) continue;
+        for (const [k, v] of Object.entries(fonte)) {
+            if (!/^(?:[a-z]{2}:)?\d{1,5}_[1-4]$/.test(k) || feitos.has(k) || !obj(v)) continue;
+            const p = Number(v.p), em = Math.max(0, Number(v.em) || 0);
+            if (!Number.isInteger(p) || p < 0 || p > 9) continue;
+            if (!todos[k] || em > todos[k].em) todos[k] = { p, em };
+        }
+    }
+    return Object.fromEntries(Object.entries(todos).sort((a, b) => b[1].em - a[1].em).slice(0, 60));
 }
 
 // Resumo de um aluno para o painel: só números e datas, nada do que ele escreveu
@@ -1597,6 +1807,7 @@ function resumoDoAluno(a, st, prof, today) {
         level: p.english_level || null,
         xp,
         streakDays,
+        melhorSequencia: Math.max(Number(d.melhorSequencia) || 0, streakDays),
         lastPractice: praticou || null,
         daysSincePractice,
         hasPush: Boolean(d.pushSub && d.pushSub.endpoint),
@@ -1605,9 +1816,36 @@ function resumoDoAluno(a, st, prof, today) {
     };
 }
 
+// ── Envio em série pelo Resend (23/dez/2026) ──────────────────────────────────
+// O Resend aceita 10 pedidos por segundo. O cron manda um e-mail atrás do outro
+// e, com resposta rápida, passava disso: 429, e aquele aluno ficava sem lembrete.
+// Agora há um intervalo entre os envios, e o 429 de ritmo espera o que o Resend
+// pedir e tenta de novo. Cota do dia ou do mês estourada também é 429, mas não
+// adianta repetir: devolve `cota: true` e quem chama para de enviar.
+const RITMO_RESEND = { intervaloMs: 150, tentativas: 3, esperaMaxMs: 5000 };
+const dormir = ms => new Promise(r => setTimeout(r, ms));
+async function enviarEmSerie(payload, fila) {
+    for (let tentativa = 1; ; tentativa++) {
+        const falta = (fila.proximo || 0) - performance.now();
+        if (falta > 0) await dormir(falta);
+        fila.proximo = performance.now() + RITMO_RESEND.intervaloMs;
+        const r = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        });
+        if (r.ok) return { ok: true, status: r.status, erro: '', cota: false };
+        const erro = (await r.text()).slice(0, 300);
+        const cota = r.status === 429 && /quota/i.test(erro);
+        if (r.status !== 429 || cota || tentativa >= RITMO_RESEND.tentativas) return { ok: false, status: r.status, erro, cota };
+        const pedido = Number(r.headers && r.headers.get && r.headers.get('retry-after')) * 1000;
+        await dormir(Math.min(RITMO_RESEND.esperaMaxMs, pedido > 0 ? pedido : RITMO_RESEND.intervaloMs * 7 * tentativa));
+    }
+}
+
 // A sequência que ainda dá para salvar HOJE, pelas regras do store.js
 // (resolverStreak): viva se a última prática (ou o dia coberto por freeze) foi
-// ontem; com um dia de falta, só se houver 🧊 para cobri-lo. O servidor não
+// ontem; com N dias de falta, só se houver N 🧊 para cobri-los. O servidor não
 // recalcula a sequência: o streakDays salvo é o do último dia em que o aluno
 // abriu o app. Devolve 0 quando ela já acabou.
 function sequenciaParaSalvarHoje(d, hoje) {
@@ -1619,7 +1857,7 @@ function sequenciaParaSalvarHoje(d, hoje) {
     if (!ancora) return 0;
     const gap = Math.round((Date.parse(hoje + 'T12:00:00Z') - Date.parse(ancora + 'T12:00:00Z')) / 86400000);
     if (gap <= 1) return dias;
-    if (gap === 2 && (Number(d.streakFreezes) || 0) > 0) return dias;
+    if (gap - 1 <= saldoDeFreezes(d)) return dias;
     return 0;
 }
 
@@ -3123,6 +3361,7 @@ const AULA_FAMILIAS = {
     agro_aula: { persona: 'agro', cena: 'In STEP 3 you play the other person in the field situation: the technician, the supplier or the client.' },
     diplomacy_aula: { persona: 'business', cena: 'In STEP 3 you play a colleague at an international event, a diplomat or someone from an international organization: professional but friendly.' },
     interview_aula: { persona: 'conversa', cena: 'In STEP 3 you are the recruiter: ask the questions, do not correct during the scene, and give short feedback when it ends.' },
+    holidays_aula: { persona: 'conversa', cena: 'In STEP 3 you play the host, the shop assistant or a friend at the holiday party.' },
     trilha_en: { persona: 'conversa' },
     trilha_fr: { persona: 'francais', nivel: 'iniciante', nivelFixo: true },
     trilha_tr: { persona: 'turkish', nivel: 'iniciante', nivelFixo: true },
@@ -3698,6 +3937,10 @@ module.exports = async (req, res) => {
             // Determine the new plan based on event type
             let newPlan = null;
             let expiresAt = null;
+            // Cancelar a assinatura só desliga a renovação: o aluno já pagou até o
+            // vencimento e fica com o plano até lá (o getUserPlan corta sozinho).
+            // Reembolso e chargeback, sim, tiram o acesso na hora.
+            const soCancelou = event.includes('cancel');
             if (event.includes('approved') || event.includes('paid') || event.includes('renewed')) {
                 newPlan = planFromKiwifyProduct({ productId, productName });
                 if (!newPlan) {
@@ -3706,10 +3949,9 @@ module.exports = async (req, res) => {
                     });
                     res.status(400).end('unknown product'); return;
                 }
-                // Set expiry: +35 days monthly buffer, +400 days annual buffer (loose; refreshed on renewal)
-                const isAnnual = isAnnualSubscription(payload);
-                expiresAt = new Date(Date.now() + (isAnnual ? 400 : 35) * 24 * 60 * 60 * 1000).toISOString();
-            } else if (event.includes('canceled') || event.includes('expired') || event.includes('refunded') || event.includes('chargeback')) {
+                // Set expiry: +35 days monthly, +190 semestral, +400 annual (loose; refreshed on renewal)
+                expiresAt = new Date(Date.now() + diasDaAssinatura(payload) * 24 * 60 * 60 * 1000).toISOString();
+            } else if (soCancelou || event.includes('expired') || event.includes('refunded') || event.includes('chargeback')) {
                 newPlan = 'free';
                 expiresAt = null;
             } else {
@@ -3769,6 +4011,15 @@ module.exports = async (req, res) => {
                 console.error('[kiwify-webhook] failed to resolve userId');
                 res.status(500).end('user resolution failed');
                 return;
+            }
+
+            if (soCancelou) {
+                const atual = (await sb(`/user_profiles?id=eq.${encodeURIComponent(userId)}&select=plan,plan_expires_at`))?.[0];
+                const pagoAte = atual?.plan_expires_at ? new Date(atual.plan_expires_at) : null;
+                if ((atual?.plan === 'pro' || atual?.plan === 'super') && pagoAte && pagoAte > new Date()) {
+                    newPlan = atual.plan;
+                    expiresAt = atual.plan_expires_at;
+                }
             }
 
             // Upsert user_profiles row with plan
@@ -5054,6 +5305,19 @@ module.exports = async (req, res) => {
         return;
     }
 
+    // GET /api/live — a live da turma (todo sábado, 17h, no Google Meet). O
+    // link só sai para quem está no Super; os outros recebem o horário e
+    // bloqueado:true (o cartão da conta mostra "Disponível no Super").
+    if (req.method === 'GET' && url === '/api/live') {
+        const identity = await requireAppUser(req, res);
+        const plano = await getUserPlan(identity.appUserId);
+        const base = { dia: LIVE_DIA, hora: LIVE_HORA, plano };
+        if (plano !== 'super') { res.status(200).json({ ...base, bloqueado: true }); return; }
+        const live = await lerLive();
+        res.status(200).json({ ...base, bloqueado: false, link: live.link || null });
+        return;
+    }
+
     // POST /api/lembrancas/apagar {id} | {tudo:true} — o aluno apaga o que quiser.
     if (req.method === 'POST' && url === '/api/lembrancas/apagar') {
         assertCsrf(req);
@@ -5148,10 +5412,9 @@ module.exports = async (req, res) => {
         const _rl = await checkRateLimit(req, 'track', null);
         if (!_rl.ok) { rateLimitedResponse(res, _rl); return; }
         const body = await readBody(req);
-        const event = String(body.event || '');
+        const event = body && typeof body.event === 'string' ? body.event : '';
         if (!TRACK_EVENTS.has(event)) { res.status(400).json({ error: 'invalid_event' }); return; }
-        const lessonIdRaw = body.meta && body.meta.lessonId != null ? String(body.meta.lessonId) : '';
-        const lessonId = /^[A-Za-z0-9_.-]{1,40}$/.test(lessonIdRaw) ? lessonIdRaw : '';
+        const lessonId = recorteDoEvento(body.meta);
         const day = new Date().toISOString().slice(0, 10);
         const analyticsId = `__analytics_${day}`;
         try {
@@ -5402,11 +5665,193 @@ Respond ONLY with valid JSON, no markdown:
 
     if (req.method === 'POST' && url === '/api/story') {
         const corpoSt = await readBody(req);
-        const nomeAluno = textoLivreParaPrompt(corpoSt.name, 40) || 'Explorer';
-        const listaSt = listaParaPrompt(corpoSt.words, 12, 30);
-        const wordList  = (listaSt.length ? listaSt : ['apple','tree','bird']).join(', ');
-        const prompt = `Write a short, light English story for a Brazilian learner (16+) named ${nomeAluno}, with Yara the capybara in it.\nUse every one of these words: ${wordList}.\nAt most 5 sentences of simple English (A1-A2), 1-2 emojis per sentence, and an upbeat ending.\nRespond ONLY with valid JSON with these fields: "title" (short), "sentences" (array with the story sentences), "moral" (one short sentence).`;
-        callOpenAI([{ role: 'user', content: prompt }], 400, 0.85, res, req, { json: true }); return;
+        const nomeAluno = textoLivreParaPrompt(corpoSt.name, 40) || 'Alex';
+        const listaSt = listaParaPrompt(corpoSt.words, 12, 35);
+        const STORY_LANGS = {
+            en: { name: 'English',  native: 'English',  defaults: ['deadline', 'coffee', 'boarding pass'] },
+            fr: { name: 'French',   native: 'Français', defaults: ['café', 'billet', 'réunion'] },
+            tr: { name: 'Turkish',  native: 'Türkçe',   defaults: ['kahve', 'bilet', 'toplantı'] },
+            es: { name: 'Spanish',  native: 'Español',  defaults: ['café', 'vuelo', 'reunión'] },
+            it: { name: 'Italian',  native: 'Italiano', defaults: ['caffè', 'biglietto', 'riunione'] },
+            de: { name: 'German',   native: 'Deutsch',  defaults: ['Kaffee', 'Termin', 'Bahnhof'] },
+        };
+        const langKey = STORY_LANGS[String(corpoSt.lang || '').toLowerCase()] ? String(corpoSt.lang).toLowerCase() : 'en';
+        const langMeta = STORY_LANGS[langKey];
+        const wordList = (listaSt.length ? listaSt : langMeta.defaults).join(', ');
+        const level = /^(A1|A2|B1|B2|C1)$/i.test(String(corpoSt.level || '')) ? String(corpoSt.level).toUpperCase() : 'B1';
+        const style = textoLivreParaPrompt(corpoSt.style, 80) || 'realistic everyday adult scene';
+
+        const sysPrompt = [
+            `You are a native ${langMeta.name} (${langMeta.native}) story writer for adult language learners (18+).`,
+            `CRITICAL LANGUAGE RULE: The JSON fields "title", "usedWords", and EVERY "sentences[i].text" MUST be written 100% in ${langMeta.name} (${langMeta.native}).`,
+            `NEVER write "title" or "sentences[i].text" in Portuguese! Only "sentences[i].pt" (the translation) and "moral" are in Brazilian Portuguese.`,
+            `If any input word from the user is in Portuguese or another language, naturally translate it into ${langMeta.name}, use that ${langMeta.name} word inside the story, and list the final ${langMeta.name} words in "usedWords".`,
+            `Never write for children and avoid technical linguistic jargon. Respond ONLY with a valid JSON object.`
+        ].join(' ');
+
+        const userPrompt = [
+            `Write an engaging, realistic short story in ${langMeta.name} at CEFR ${level} level for a Brazilian learner (16+) named ${nomeAluno}.`,
+            `Setting / style: ${style}.`,
+            `Target words to include naturally (translate into ${langMeta.name} if any word is not already in ${langMeta.name}): ${wordList}.`,
+            `Write exactly 6 natural, clear sentences in ${langMeta.name}.`,
+            `Return ONLY valid JSON matching this exact shape:`,
+            `{"title":"Short engaging title strictly in ${langMeta.name}","emoji":"one relevant emoji","usedWords":["word1 in ${langMeta.name}","word2 in ${langMeta.name}"],"sentences":[{"text":"Sentence 1 strictly in ${langMeta.name}","pt":"Tradução natural da frase 1 em português do Brasil"}],"moral":"Uma dica prática de uso do idioma em português do Brasil"}`
+        ].join('\n');
+
+        callOpenAI([
+            { role: 'system', content: sysPrompt },
+            { role: 'user', content: userPrompt }
+        ], 900, 0.8, res, req, { json: true }); return;
+    }
+
+    // ── POST /api/reading-custom { topic, level?, lang? } → reading + vocab + 4-question quiz
+    if (req.method === 'POST' && url === '/api/reading-custom') {
+        const corpoRd = (await readBody(req)) || {};
+        const topic = textoLivreParaPrompt(corpoRd.topic, 120) || 'A practical day working on an international project';
+        const level = /^(A1|A2|B1|B2|C1)$/i.test(String(corpoRd.level || '')) ? String(corpoRd.level).toUpperCase() : 'B1';
+        const LANG_NAMES = { en: 'English', fr: 'French', tr: 'Turkish', es: 'Spanish', it: 'Italian', de: 'German' };
+        const langKey = LANG_NAMES[String(corpoRd.lang || '').toLowerCase()] ? String(corpoRd.lang).toLowerCase() : 'en';
+        const targetLanguage = LANG_NAMES[langKey];
+
+        const sysPrompt = `You are a native ${targetLanguage} author and adult language teacher. CRITICAL RULE: "title", every "sentences[i].en", every "vocab[i].word", and every comprehension question and option MUST be written 100% in ${targetLanguage}, NEVER in Portuguese! Only "subtitle", "sentences[i].pt", "vocab[i].pt", "vocab[i].note", "takeaway", and "questions[i].explanation" are in Brazilian Portuguese. Never write for children and avoid technical linguistic jargon. Respond ONLY with a valid JSON object.`;
+        const userPrompt = [
+            `Write a realistic, engaging short reading text strictly in ${targetLanguage} at CEFR ${level} level for adult learners (18+).`,
+            `Topic (may be described in Portuguese — translate the concept and write the reading 100% in ${targetLanguage}): "${topic}".`,
+            `Include exactly 5 natural sentences in ${targetLanguage} (each with its Brazilian Portuguese translation), 5 useful vocabulary items from the text (single words appearing literally in the text), 1 practical takeaway in Portuguese, and 4 comprehension questions (in ${targetLanguage}, 4 options each, explanation in Portuguese).`,
+            `Return ONLY valid JSON:`,
+            `{"title":"Title strictly in ${targetLanguage}","subtitle":"Resumo curto em PT-BR","emoji":"📘","sentences":[{"en":"Sentence strictly in ${targetLanguage}","pt":"Tradução natural em PT-BR"}],"vocab":[{"word":"word in ${targetLanguage}","pt":"tradução PT-BR","note":"dica de uso em PT-BR"}],"takeaway":"Dica prática em PT-BR","questions":[{"q":"Question in ${targetLanguage}","options":["...","...","...","..."],"correct":"exact correct option","explanation":"Explicação em PT-BR"}]}`
+        ].join('\n');
+
+        callOpenAI([
+            { role: 'system', content: sysPrompt },
+            { role: 'user', content: userPrompt }
+        ], 1100, 0.75, res, req, { json: true }); return;
+    }
+
+    // ── POST /api/story-image { title, summary?, words?, style? } → { imageUrl }
+    if (req.method === 'POST' && url === '/api/story-image') {
+        if (!API_KEY && !OPENROUTER_API_KEY) { res.status(503).json({ error: 'image_api_not_set' }); return; }
+        const corpoImg = (await readBody(req)) || {};
+        const title = textoLivreParaPrompt(corpoImg.title, 120) || 'A realistic adult everyday moment';
+        const summary = textoLivreParaPrompt(corpoImg.summary, 280) || '';
+        const words = listaParaPrompt(corpoImg.words, 6, 30);
+        const style = textoLivreParaPrompt(corpoImg.style, 80) || 'realistic everyday adult scene';
+
+        const imgPrompt = [
+            `Cinematic modern editorial illustration depicting the scene: "${title}".`,
+            summary ? `Scene context: ${summary}.` : '',
+            words.length ? `Visual details inspired by: ${words.join(', ')}.` : '',
+            `Mood / setting: ${style}.`,
+            `Style: warm contemporary digital editorial illustration, rich depth and lighting, realistic adult characters and environment, magazine-cover composition, horizontal widescreen framing.`,
+            `STRICT RULE: NO text, NO words, NO letters, NO speech bubbles, NO logos, NO watermarks anywhere in the image.`
+        ].filter(Boolean).join(' ');
+
+        function requestOpenRouterImage() {
+            if (!OPENROUTER_API_KEY) { res.status(502).json({ error: 'image_unavailable' }); return; }
+            const orModel = (process.env.OPENROUTER_IMAGE_MODEL || 'google/gemini-2.5-flash-image').trim();
+            const body = JSON.stringify({
+                model: orModel,
+                modalities: ['image', 'text'],
+                messages: [{ role: 'user', content: imgPrompt }]
+            });
+            const orReq = https.request({
+                hostname: 'openrouter.ai',
+                path: '/api/v1/chat/completions',
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+                    'Content-Type': 'application/json',
+                    'HTTP-Referer': process.env.APP_ORIGIN || 'https://capyenglish.com.br',
+                    'X-Title': 'Capy Yara English',
+                    'Content-Length': Buffer.byteLength(body),
+                },
+            }, orRes => {
+                let raw = '';
+                orRes.on('data', c => raw += c);
+                orRes.on('end', () => {
+                    if (orRes.statusCode !== 200) {
+                        console.error('[story-image:or]', orModel, orRes.statusCode, String(raw).slice(0, 260));
+                        res.status(502).json({ error: 'image_unavailable' });
+                        return;
+                    }
+                    try {
+                        const parsed = JSON.parse(raw);
+                        const msg = parsed?.choices?.[0]?.message;
+                        const imgUrl = msg?.images?.[0]?.image_url?.url
+                            || (Array.isArray(msg?.content) ? msg.content.find(p => p?.image_url?.url)?.image_url?.url : '');
+                        if (imgUrl) { res.status(200).json({ imageUrl: imgUrl, model: orModel }); return; }
+                        res.status(502).json({ error: 'image_empty' });
+                    } catch (e) {
+                        res.status(502).json({ error: 'image_parse_failed' });
+                    }
+                });
+            });
+            orReq.on('error', e => { console.error('[story-image:or]', e.message); res.status(502).json({ error: 'image_unavailable' }); });
+            orReq.write(body);
+            orReq.end();
+        }
+
+        function requestOpenAiImage(payload, mimeType, onFail) {
+            if (!API_KEY) { if (onFail) onFail(); else res.status(502).json({ error: 'image_unavailable' }); return; }
+            const body = JSON.stringify(payload);
+            const imgReq = https.request({
+                hostname: 'api.openai.com',
+                path: '/v1/images/generations',
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${API_KEY}`,
+                    'Content-Type': 'application/json',
+                    'Content-Length': Buffer.byteLength(body),
+                },
+            }, imgRes => {
+                let raw = '';
+                imgRes.on('data', c => raw += c);
+                imgRes.on('end', () => {
+                    if (imgRes.statusCode !== 200) {
+                        console.error('[story-image]', payload.model, imgRes.statusCode, String(raw).slice(0, 260));
+                        if (onFail) { onFail(); return; }
+                        res.status(502).json({ error: 'image_unavailable' });
+                        return;
+                    }
+                    try {
+                        const parsed = JSON.parse(raw);
+                        const item = parsed?.data?.[0];
+                        if (item?.b64_json) {
+                            res.status(200).json({ imageUrl: `data:${mimeType};base64,${item.b64_json}`, model: payload.model });
+                            return;
+                        }
+                        if (item?.url) {
+                            res.status(200).json({ imageUrl: item.url, model: payload.model });
+                            return;
+                        }
+                        if (onFail) { onFail(); return; }
+                        res.status(502).json({ error: 'image_empty' });
+                    } catch (e) {
+                        if (onFail) { onFail(); return; }
+                        res.status(502).json({ error: 'image_parse_failed' });
+                    }
+                });
+            });
+            imgReq.on('error', e => {
+                console.error('[story-image] req error', e.message);
+                if (onFail) { onFail(); return; }
+                res.status(502).json({ error: 'image_unavailable' });
+            });
+            imgReq.write(body);
+            imgReq.end();
+        }
+
+        const primaryImgModel = (process.env.OPENAI_IMAGE_MODEL || 'gpt-image-2').trim();
+        requestOpenAiImage(
+            { model: primaryImgModel, prompt: imgPrompt, size: '1536x1024', quality: 'low', output_format: 'jpeg', output_compression: 82 },
+            'image/jpeg',
+            () => requestOpenAiImage(
+                { model: 'gpt-image-2.5-flare', prompt: imgPrompt, size: '1536x1024', quality: 'low', output_format: 'jpeg', output_compression: 82 },
+                'image/jpeg',
+                requestOpenRouterImage
+            )
+        );
+        return;
     }
 
     if (req.method === 'GET' && url === '/api/word-of-day') {
@@ -5584,6 +6029,11 @@ Respond ONLY with valid JSON, no markdown:
             `The students are Brazilian ADULTS learning ${targetLanguage}. Never write for children.`,
             `Vocabulary to test: ${(vocab || []).join(', ')}.`,
             grammar ? `Pattern / structure of this lesson: ${grammar}. At least 2 of the 5 questions must test it.` : '',
+            // Perguntas sem contexto ("What do they want?") deixavam o aluno
+            // adivinhando, e mais de uma opção servia (17/dez/2026).
+            'Each question must be answerable from its own text alone: a full sentence with ___ where the missing word goes, or a question that quotes the sentence it asks about. Never ask about people, wishes or situations the question does not describe (bad: "What do they want?").',
+            'Exactly ONE option is correct. The other options must be clearly wrong in that sentence (wrong verb form, wrong word or wrong meaning), never another answer that would also work.',
+            'When the question tests a verb form, write the base verb in parentheses at the end, like "She ___ to work every day. (go)".',
             'Every option must be a real, plausible answer. NEVER use "A", "B", "C" or "D" as option text.',
             'The value of "a" must be the exact text of one of the options.',
             'Return ONLY a valid JSON array of 5 objects:',
@@ -6466,6 +6916,9 @@ Rules:
         const boundary = '----CapyBoundary' + crypto.randomBytes(12).toString('hex');
         const parts = [
             Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="model"\r\n\r\nwhisper-1\r\n`),
+            // verbose_json traz o no_speech_prob de cada trecho: é como se sabe
+            // que o áudio veio mudo (ver falaDoWhisper).
+            Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="response_format"\r\n\r\nverbose_json\r\n`),
         ];
         // `lang` vem do cliente e vai cru para dentro do corpo multipart: só passa
         // idioma da lista. Fora dela, o campo não vai e o Whisper detecta sozinho.
@@ -6492,7 +6945,10 @@ Rules:
                     const parsed = JSON.parse(data);
                     bumpTokens(req?.url?.split('?')[0], parsed?.usage);
                     if (parsed.error) { console.error('[transcribe] upstream', String(parsed.error.message || '').slice(0, 300)); res.status(502).json({ error: 'Erro na transcrição.' }); return; }
-                    res.status(200).json({ text: (parsed.text || '').trim() });
+                    const fala = falaDoWhisper(parsed);
+                    // Diagnóstico sem o conteúdo da fala: tamanho, formato e se veio mudo.
+                    console.log('[transcribe] ' + JSON.stringify({ bytes: audioBuf.length, mime: String(ct).slice(0, 40), lang: language, segundos: Math.round((Number(parsed.duration) || 0) * 10) / 10, semVoz: fala.semVoz }));
+                    res.status(200).json(fala.semVoz ? { text: '', semVoz: true } : { text: fala.text });
                 } catch (e) { res.status(500).json({ error: 'Erro ao processar a transcrição.' }); }
             });
         });
@@ -7364,6 +7820,29 @@ Rules:
         return;
     }
 
+    // GET /api/admin/live → { link, atualizado }; POST {link} grava ('' apaga).
+    if (req.method === 'GET' && url === '/api/admin/live') {
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        res.status(200).json({ ...(await lerLive()), dia: LIVE_DIA, hora: LIVE_HORA });
+        return;
+    }
+    if (req.method === 'POST' && url === '/api/admin/live') {
+        assertCsrf(req);
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const body = (await readBody(req)) || {};
+        const link = String(body.link || '').trim();
+        if (link && !linkDeLiveValido(link)) { res.status(400).json({ error: 'link_invalido' }); return; }
+        const data = { link, atualizado: new Date().toISOString() };
+        await writeSecurityAudit(req, 'admin.live.update', 'configuration', 'live');
+        await sb('/user_state', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify({ user_id: LIVE_ID, data, updated_at: data.atualizado }),
+        });
+        res.status(200).json({ ok: true, ...data });
+        return;
+    }
+
     // POST /api/admin/notas {aluno, texto} → anota; /api/admin/notas/apagar {aluno, id} → apaga.
     if (req.method === 'POST' && (url === '/api/admin/notas' || url === '/api/admin/notas/apagar')) {
         assertCsrf(req);
@@ -7511,6 +7990,189 @@ Rules:
         return;
     }
     // ── fim do admin novo ─────────────────────────────────────────────────────
+
+    // ── TikTok Radar (Monid API — 17/dez/2026) ────────────────────────────────
+    // Busca vídeos virais do nicho, extrai comentários com intenção de compra
+    // ("quero aprender inglês"), descobre influenciadores e salva no CRM.
+    if (req.method === 'GET' && url === '/api/admin/tiktok/status') {
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        try {
+            const st = await Monid.getStatus();
+            res.status(200).json(st);
+        } catch (e) {
+            res.status(200).json({ configured: Monid.isConfigured(), valid: false, error: e.message || 'monid_error' });
+        }
+        return;
+    }
+
+    if (req.method === 'POST' && url.startsWith('/api/admin/tiktok/')) {
+        assertCsrf(req);
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const body = (await readBody(req)) || {};
+        const acao = url.slice('/api/admin/tiktok/'.length);
+
+        if (acao === 'save-lead') {
+            const handle = String(body.handle || '').replace(/^@+/, '').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 60);
+            const displayName = planoTexto(body.displayName || body.nome || '', 80);
+            const nome = displayName && handle && displayName.toLowerCase() !== handle.toLowerCase()
+                ? `${displayName} (@${handle})`.slice(0, 100)
+                : (handle ? `@${handle}` : displayName);
+            if (!nome) { res.status(400).json({ error: 'nome_vazio' }); return; }
+            const categoria = body.categoria === 'influenciador' ? 'Influenciador' : 'Lead TikTok';
+            const profileUrl = handle ? `https://www.tiktok.com/@${handle}` : '';
+            const videoUrl = planoTexto(body.videoUrl || '', 300);
+            const comentario = planoTexto(body.comentario || body.bio || '', 450);
+            const dm = planoTexto(body.dm || '', 600);
+            const notasPartes = [
+                profileUrl ? `Perfil TikTok: ${profileUrl}` : '',
+                videoUrl ? `Vídeo: ${videoUrl}` : '',
+                body.followers ? `Seguidores: ${Number(body.followers).toLocaleString('pt-BR')} (${planoTexto(body.tier || '', 40)})` : '',
+                comentario ? `${categoria === 'Influenciador' ? 'Bio' : 'Comentário'}: "${comentario}"` : '',
+                dm ? `DM sugerida: ${dm}` : '',
+            ].filter(Boolean);
+            const campos = crmContatoLimpo({
+                tipo: 'aluno',
+                nome,
+                origem: 'manual',
+                indicado_por: 'TikTok Radar',
+                objetivo: planoTexto(body.objetivo || comentario || `${categoria} encontrado no TikTok`, 300),
+                interesses: planoTexto(body.interesses || (categoria === 'Influenciador' ? 'TikTok · Influenciador' : `TikTok · Lead ${body.intentLevel || 'quente'}`), 300),
+                notas: notasPartes.join('\n'),
+                valor: categoria === 'Influenciador' ? 0 : 400,
+            });
+            try {
+                const novoArr = await sb('/crm_contatos', {
+                    method: 'POST',
+                    headers: { 'Prefer': 'return=representation' },
+                    body: JSON.stringify({ ...campos, etapa: 'novo' }),
+                });
+                const novo = Array.isArray(novoArr) ? novoArr[0] || null : null;
+                if (novo) {
+                    await sb('/crm_atividades', {
+                        method: 'POST',
+                        headers: { 'Prefer': 'return=minimal' },
+                        body: JSON.stringify({
+                            contato_id: novo.id,
+                            tipo: 'sistema',
+                            texto: `Capturado pelo TikTok Radar (Monid)${handle ? ` · @${handle}` : ''}.`,
+                            direcao: 'saida',
+                        }),
+                    });
+                }
+                res.status(200).json({ ok: true, contato: novo });
+            } catch (e) {
+                res.status(503).json({ error: 'crm_unavailable', message: 'Não consegui gravar no CRM (verifique se a migração 202612030001_crm_vendas.sql já foi rodada no Supabase).' });
+            }
+            return;
+        }
+
+        if (!Monid.isConfigured()) {
+            res.status(503).json({
+                error: 'monid_not_configured',
+                message: 'Adicione MONID_API_KEY nas variáveis de ambiente da Vercel (chave gerada em https://app.monid.ai/access/api-keys) e faça redeploy.',
+            });
+            return;
+        }
+
+        try {
+            if (acao === 'videos') {
+                const query = planoTexto(body.query || '', 120);
+                if (!query) { res.status(400).json({ error: 'query_vazia' }); return; }
+                const limit = Math.min(25, Math.max(5, Number(body.limit) || 15));
+                const postedWithin = ['today', 'this-week', 'this-month', 'all'].includes(body.postedWithin) ? body.postedWithin : 'this-month';
+                const sortBy = ['most-liked', 'relevance', 'recent'].includes(body.sortBy) ? body.sortBy : 'most-liked';
+                const run = await Monid.runIntentWithFallback('videos', { query, limit, postedWithin, sortBy });
+                if (!run || !run.ok) {
+                    res.status(502).json({ error: 'monid_run_failed', reason: (run && run.reason) || 'Provedor não retornou resultados.', provider: run && run.provider, endpoint: run && run.endpoint });
+                    return;
+                }
+                const videos = Monid.normalizeVideos(run.output);
+                res.status(200).json({
+                    ok: true, query, videos,
+                    meta: { provider: run.provider, endpoint: run.endpoint, costUsd: run.costUsd, total: videos.length },
+                });
+                return;
+            }
+
+            if (acao === 'comments') {
+                const videoUrl = planoTexto(body.videoUrl || '', 350);
+                const videoId = Monid.extractTikTokVideoId(body.videoId || videoUrl);
+                if (!videoUrl && !videoId) { res.status(400).json({ error: 'video_invalido' }); return; }
+                const limit = Math.min(50, Math.max(10, Number(body.limit) || 25));
+                const run = await Monid.runIntentWithFallback('comments', { videoUrl, videoId, limit });
+                if (!run || !run.ok) {
+                    res.status(502).json({ error: 'monid_run_failed', reason: (run && run.reason) || 'Não consegui ler os comentários deste vídeo.', provider: run && run.provider, endpoint: run && run.endpoint });
+                    return;
+                }
+                const comments = Monid.normalizeComments(run.output, videoUrl);
+                const resumo = {
+                    total: comments.length,
+                    quentes: comments.filter(c => c.intentLevel === 'quente').length,
+                    mornos: comments.filter(c => c.intentLevel === 'morno').length,
+                };
+                res.status(200).json({
+                    ok: true, videoUrl, videoId, comments, resumo,
+                    meta: { provider: run.provider, endpoint: run.endpoint, costUsd: run.costUsd },
+                });
+                return;
+            }
+
+            if (acao === 'influencers') {
+                const rawQuery = planoTexto(body.query || '', 120);
+                if (!rawQuery) { res.status(400).json({ error: 'query_vazia' }); return; }
+                const minFollowers = Math.max(0, Number(body.minFollowers) || 0);
+                const maxFollowers = Math.max(0, Number(body.maxFollowers) || 0);
+                const limit = Math.min(25, Math.max(5, Number(body.limit) || 15));
+
+                // Se começou com @, consulta o perfil direto; caso contrário busca criadores pelo nicho (e enriquece via vídeos virais).
+                if (rawQuery.startsWith('@')) {
+                    const run = await Monid.runIntentWithFallback('profile', { username: rawQuery.slice(1) });
+                    if (!run || !run.ok) {
+                        res.status(502).json({ error: 'monid_run_failed', reason: (run && run.reason) || 'Perfil não encontrado.', provider: run && run.provider, endpoint: run && run.endpoint });
+                        return;
+                    }
+                    const influencers = Monid.normalizeInfluencers(run.output, { minFollowers, maxFollowers });
+                    res.status(200).json({
+                        ok: true, query: rawQuery, influencers,
+                        meta: { provider: run.provider, endpoint: run.endpoint, costUsd: run.costUsd, total: influencers.length },
+                    });
+                    return;
+                }
+
+                let run = null;
+                let fromVideos = [];
+                let rawUsers = null;
+                try {
+                    const userRun = await Monid.runIntentWithFallback('users', { query: rawQuery, limit });
+                    if (userRun && userRun.ok) { run = userRun; rawUsers = userRun.output; }
+                } catch (_) { /* cai na descoberta por vídeos do nicho */ }
+                if (!rawUsers || !Monid.normalizeInfluencers(rawUsers).length) {
+                    const vidRun = await Monid.runIntentWithFallback('videos', { query: rawQuery, limit, sortBy: 'most-liked', postedWithin: 'this-month' });
+                    if (vidRun && vidRun.ok) {
+                        run = vidRun;
+                        fromVideos = Monid.normalizeVideos(vidRun.output);
+                    }
+                }
+                if (!run || !run.ok) {
+                    res.status(502).json({ error: 'monid_run_failed', reason: (run && run.reason) || 'Não consegui buscar influenciadores agora.' });
+                    return;
+                }
+                const influencers = Monid.normalizeInfluencers(rawUsers, { fromVideos, minFollowers, maxFollowers });
+                res.status(200).json({
+                    ok: true, query: rawQuery, influencers,
+                    meta: { provider: run.provider, endpoint: run.endpoint, costUsd: run.costUsd, total: influencers.length },
+                });
+                return;
+            }
+
+            res.status(404).json({ error: 'acao_desconhecida' });
+        } catch (e) {
+            const st = (e && e.status >= 400 && e.status < 600) ? e.status : 502;
+            res.status(st).json({ error: e.message || 'monid_error' });
+        }
+        return;
+    }
+    // ── fim do TikTok Radar ───────────────────────────────────────────────────
 
     if (req.method === 'GET' && url === '/api/admin/campaign') {
         if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
@@ -7852,6 +8514,8 @@ Rules:
 
         let pushed = 0, emailed = 0, skipped = 0, errors = 0, nudgedNewcomers = 0;
         const EMAIL_CAP = 80; // margem no free tier do Resend (100/dia)
+        const filaResend = {}; // o ritmo dos envios (enviarEmSerie)
+        let semCota = false;   // a cota do Resend acabou: não insistir
         const mortas = [];    // inscrições que o serviço de push rejeitou (404/410)
 
         // A consulta do user_state não filtra nada, então vêm junto as linhas
@@ -7906,12 +8570,9 @@ Rules:
             }
 
             // 2) E-mail (fallback se não tem push), via Resend
-            if (!pushOk && acc && acc.email && emailed < EMAIL_CAP && process.env.RESEND_API_KEY) {
+            if (!pushOk && acc && acc.email && emailed < EMAIL_CAP && !semCota && process.env.RESEND_API_KEY) {
                 try {
-                    const er = await fetch('https://api.resend.com/emails', {
-                        method: 'POST',
-                        headers: { 'Authorization': `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
+                    const er = await enviarEmSerie({
                             from: process.env.EMAIL_FROM || 'Capy English <contato@capyenglish.com.br>',
                             to: acc.email,
                             subject: msg.title + (sequencia > 1 ? ` (streak de ${sequencia} dias!)` : ''),
@@ -7922,8 +8583,7 @@ Rules:
                                 <a href="https://www.capyenglish.com.br/learn.html" style="display:inline-block;background:#ec4899;color:#fff;font-weight:900;padding:14px 32px;border-radius:999px;text-decoration:none;margin-top:16px">Praticar agora →</a>
                                 <p style="color:rgba(255,255,255,.35);font-size:11px;margin-top:24px">Capy English · capyenglish.com.br</p>
                             </div>`
-                        })
-                    });
+                    }, filaResend);
                     if (er.ok) emailed++;
                     else {
                         errors++;
@@ -7931,7 +8591,8 @@ Rules:
                         // número no relatório. Foi assim que o 403 do Resend
                         // ("domínio não verificado") passou semanas invisível:
                         // o cron dizia `errors: N` e ninguém sabia de quê.
-                        console.error('[send-reminders] Resend', er.status, (await er.text()).slice(0, 180));
+                        semCota = er.cota;
+                        console.error('[send-reminders] Resend', er.status, er.erro.slice(0, 180), semCota ? '(cota: parei de enviar)' : '');
                     }
                 } catch (e) { errors++; console.error('[send-reminders] e-mail falhou:', e.message); }
             }
@@ -8243,10 +8904,11 @@ Rules:
         const isTr = lang === 'tr';
         const isEs = lang === 'es';
         const isIt = lang === 'it';
+        const isDe = lang === 'de';
 
         function doOpenAiTts() {
             if (!API_KEY) { res.status(502).json({ error: 'tts_unavailable' }); return; }
-            const ttsModel = (isFr || isTr || isEs || isIt) ? 'gpt-4o-mini-tts' : 'tts-1';
+            const ttsModel = (isFr || isTr || isEs || isIt || isDe) ? 'gpt-4o-mini-tts' : 'tts-1';
             const bodyObj = { model: ttsModel, input: text, voice, response_format: 'mp3' };
             if (isFr) {
                 bodyObj.instructions = 'You are a native French speaker. Pronounce every word with a perfect, authentic French accent — no English influence. Speak clearly and naturally like a French teacher.';
@@ -8256,6 +8918,9 @@ Rules:
             }
             if (isEs || isIt) {
                 bodyObj.instructions = 'Speak in native '+idiomaDe(lang)+'. Read only the supplied text, clearly and naturally for a Brazilian beginner. Do not translate it or use an English accent.';
+            }
+            if (isDe) {
+                bodyObj.instructions = 'You are a native German speaker. Pronounce every German word clearly and naturally with standard German pronunciation, without an English accent.';
             }
             const body = JSON.stringify(bodyObj);
             const ttsReq = https.request({
@@ -8279,6 +8944,7 @@ Rules:
                     return;
                 }
                 res.setHeader('Content-Type', 'audio/mpeg');
+                res.setHeader('X-TTS-Provider', 'openai');
                 res.setHeader('Cache-Control', 'public, max-age=86400');
                 ttsRes.pipe(res);
             });
@@ -8323,6 +8989,7 @@ Rules:
                 }
                 caiu = true;
                 res.setHeader('Content-Type', 'audio/mpeg');
+                res.setHeader('X-TTS-Provider', 'elevenlabs');
                 res.setHeader('Cache-Control', 'public, max-age=86400');
                 // Same text + voice = same audio: Vercel's CDN keeps it for a year,
                 // so each lesson line costs ElevenLabs credits once, not on every play.
@@ -8551,11 +9218,20 @@ Rules:
 
 // Pure helpers, exposed for tests only (tests/security.test.js and others).
 module.exports._internos = {
+    TRACK_EVENTS, recorteDoEvento,
     corpoElevenLabs, vozElevenLabs,
     caminhoInterno, textoLivreParaPrompt, listaParaPrompt, limparCorpoIa, senhaVazada, rateLimitedResponse,
-    buscarJsonExterno, checkRateLimit, icsDaAgenda,
+    buscarJsonExterno, checkRateLimit, icsDaAgenda, falaDoWhisper,
 };
+// For tests: as regras de junção do POST /api/db (tests/trilha-memoria.*).
+module.exports._sincronia = { progressoQueSoSobe, sanitizeStoredJson };
 // For tests: the teacher panel's pure helpers (tests/professor.test.js).
 module.exports._professor = { deltaAtividade, resumoAluno, novoCodigoTurma };
 // For tests: the free voice-call trial (tests/realtime-voice.test.js).
 module.exports._vozTeste = { liberarTesteDeVoz, estadoTesteDeVoz, VOZ_TESTE_MIN };
+// For tests: the "only grows" rule of POST /api/db (tests/cursos-memoria.spec.js fakes the server with it).
+module.exports._progresso = { progressoQueSoSobe, LISTAS_QUE_SO_CRESCEM };
+// For tests: o ritmo dos lembretes por e-mail (tests/lembrete-streak.test.js).
+module.exports._lembretes = { RITMO_RESEND };
+// For tests: the 🔥 merge between devices (tests/streak-recuperar.test.js).
+module.exports._sequencia = { progressoQueSoSobe, mesclarSequencia, saldoDeFreezes, sequenciaParaSalvarHoje };

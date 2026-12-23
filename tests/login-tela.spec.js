@@ -57,7 +57,7 @@ test('Google: o clique vai para /api/auth/oauth/google e o selo aparece depois d
   // Volta do Google com sessão: o auth-secure.js confirma o selo.
   await page.unrouteAll({ behavior: 'ignoreErrors' });
   await page.route('**/api/auth/session', r => r.fulfill({ json: { ok: true, user: { id: 'u1', name: 'Ana', role: 'student' }, csrfToken: 'c' } }));
-  await page.route('**/learn.html', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><script src="/auth-secure.js?v=cad1"></script>' }));
+  await page.route('**/learn.html', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><script src="/auth-secure.js?v=sexp1"></script>' }));
   await page.goto('/learn.html');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('capyUltimoLogin'))).toBe('google');
 
@@ -144,4 +144,24 @@ test('celular 390 px: sem rolagem lateral e Google visível sem rolar', async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   const caixa = await page.locator('#btn-google').boundingBox();
   expect(caixa.y + caixa.height).toBeLessThanOrEqual(844);
+});
+
+test('visitante: escondido na entrada e oferecido só quando o login falha', async ({ page }) => {
+  await dublarApi(page);
+  await page.route('**/api/auth/login', r => r.fulfill({ status: 401, json: { error: 'invalid_credentials' } }));
+  await page.goto(LOGIN);
+  await expect(page.locator('#btn-google')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Entrar como visitante/ })).toBeHidden();
+  await page.getByRole('button', { name: /Continuar com e-mail/ }).click();
+  await page.fill('#login-email', 'bia@example.test');
+  await page.fill('#login-password', 'senha-errada-123');
+  await page.locator('#form-login').getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.locator('#visitante')).toContainText('Não conseguiu entrar?');
+  await expect(page.getByRole('button', { name: /Entrar como visitante/ })).toBeVisible();
+});
+
+test('visitante: aparece quando a volta do Google dá erro', async ({ page }) => {
+  await dublarApi(page);
+  await page.goto(LOGIN + '?reason=oauth_falhou');
+  await expect(page.getByRole('button', { name: /Entrar como visitante/ })).toBeVisible();
 });

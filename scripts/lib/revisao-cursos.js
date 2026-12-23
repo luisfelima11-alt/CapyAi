@@ -11,6 +11,7 @@ const courses = {
   es: ['Espanhol', 'es_aula', 'classes_es.html', 'es'],
   fr: ['Francês', 'fr_aula', 'classes_fr.html', 'fr'],
   gpstronic: ['GPS Tronic', 'gpstronic_aula', 'classes_gpstronic.html', 'en'],
+  holidays: ['English for the Holidays', 'holidays_aula', 'classes_holidays.html', 'en'],
   intermediate: ['Inglês Intermediário', 'intermediate_aula', 'classes_intermediate.html', 'en'],
   interview: ['Entrevista em Inglês', 'interview_aula', 'classes_interview.html', 'en'],
   it: ['Italiano', 'it_aula', 'classes_it.html', 'it'],
@@ -32,9 +33,41 @@ const custom = {
     prompt: 'Conte uma viagem ou um evento de trabalho: aonde você foi, o que fez e uma coisa que não deu tempo de fazer. Use o passado.',
     model: 'Last week, I went to Brussels. I attended a conference. I didn’t have much free time.',
   },
+  diplomacy_aula_04: {
+    prompt: 'Dite um e-mail curto de trabalho: a saudação, por que você escreve, um pedido educado e o fecho.',
+    model: 'Dear Ms. Ionescu, I’m writing to suggest two dates. Could you confirm by Friday? Best regards, Clara',
+  },
+  diplomacy_aula_05: {
+    prompt: 'Conte o seu dia de ontem no trabalho: o que fez, o que alguém disse e uma coisa que não deu tempo de fazer. Use verbos irregulares.',
+    model: 'Yesterday, I had a busy day. I sent the report and bought coffee. My boss said it was good. I didn’t have time for lunch.',
+  },
+  diplomacy_aula_06: {
+    prompt: 'Conte a sua trajetória: onde cresceu, o que escolheu, onde começou e como chegou ao trabalho de hoje. Use First, Then e After that.',
+    model: 'I grew up in a small town. First, I chose Law. Then I began at a small office. After that, I became a manager.',
+  },
+  diplomacy_aula_07: {
+    prompt: 'Conte um dia em que algo deu errado: o que você estava fazendo e o que aconteceu no meio. Use when ou while.',
+    model: 'Last Monday, I woke up late. I was driving when it began to rain. I lost my way, but it wasn’t so bad in the end.',
+  },
+  diplomacy_aula_08: {
+    prompt: 'Conte uma notícia desta semana: o que aconteceu, quem estava lá, o que disseram e de onde veio a informação.',
+    model: 'Last week, twenty countries met in Lisbon. There were many journalists. According to the newspaper, they signed a plan and prices fell.',
+  },
   fr_aula_01: {
     prompt: 'Em francês, cumprimente a pessoa, apresente-se e pergunte o nome dela. Depois, diga de onde você é.',
     model: 'Bonjour ! Je m’appelle Camille. Comment vous appelez-vous ? Je viens du Brésil.',
+  },
+  holidays_aula_01: {
+    prompt: 'Você está num jantar de Thanksgiving. Agradeça o convite, peça um prato à mesa e diga duas coisas pelas quais você é grato este ano.',
+    model: 'Thank you for having me! Could you pass the gravy, please? This year, I’m grateful for my family and my health.',
+  },
+  holidays_aula_02: {
+    prompt: 'Você está comprando um presente de Natal. Diga para quem é, peça para embrulhar e conte o que vai fazer na véspera de Natal.',
+    model: 'I’m looking for a gift for our Secret Santa. Could you gift-wrap it, please? Tonight we’re decorating the tree.',
+  },
+  holidays_aula_03: {
+    prompt: 'É quase meia-noite no Ano Novo. Conte duas resoluções com “I’m going to…” e faça um brinde.',
+    model: 'This year, I’m going to speak English every day and read one book a month. Cheers! Happy New Year!',
   },
   intermediate_aula_01: {
     prompt: 'Conte, em três frases, sobre algo que você fez no fim de semana passado. Diga onde foi, com quem e o que aconteceu.',

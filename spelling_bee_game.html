@@ -4,7 +4,6 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Spelling Bee — Capy Yara English</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <style>
   body {
@@ -79,6 +78,11 @@
     user-select: none;
     transition: all 0.12s ease;
   }
+  /* Teclado no celular: a fileira de 10 teclas (Q…P) passava da tela (iPhone 13: +23px no Hangman,
+     +3px no Spelling Bee) e a página inteira rolava para o lado. A fileira cabe na largura e as
+     teclas encolhem por igual. */
+  #keyboard > div { max-width: 100%; }
+  @media (max-width: 480px) { #keyboard .key-btn { flex: 0 1 34px; min-width: 0; padding: 0 4px; } }
   .key-btn:hover {
     background: rgba(245, 158, 11, 0.25);
     border-color: #f59e0b;
@@ -109,8 +113,12 @@
 <meta property="og:description" content="Aprenda inglês (e francês) conversando com a Yara: trilha diária, cursos completos, jogos e correção por IA. Comece de graça."/>
 <meta property="og:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga2"/>
+<!-- tailwind-config: {"config":{},"plugins":["container-queries","forms"]} -->
+<link rel="stylesheet" href="/assets/css/tw/site-5c4a93a3.css?v=491b661b08" data-tw/>
 </head>
-<body class="bg-[#001f3f] text-white min-h-screen flex flex-col">
+<body class="arcade-page theme-amber bg-[#001f3f] text-white min-h-screen flex flex-col">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <div id="top-nav-placeholder"></div>
 <div id="side-nav-placeholder"></div>
@@ -142,8 +150,9 @@
 
   <!-- Header -->
   <header class="text-center mb-6">
+    <div class="arcade-solo-logo"><img src="assets/img/games/spelling-bee.jpg?v=g1" alt="Spelling Bee"/></div>
     <p class="text-amber-300 text-xs font-black uppercase tracking-[.22em]">Torneio de Soletração • 144 Palavras em 8 Trilhas</p>
-    <h1 class="text-3xl sm:text-5xl font-black mt-1 bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 bg-clip-text text-transparent">Spelling Bee 🐝</h1>
+    <h1 class="text-3xl sm:text-5xl font-black mt-1 bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-300 bg-clip-text text-transparent">Spelling Bee</h1>
     <p class="text-slate-300 text-sm sm:text-base mt-1.5 max-w-2xl mx-auto">Ouça a palavra e o exemplo em contexto real, depois soletre letra por letra no teclado.</p>
   </header>
 
@@ -286,11 +295,11 @@
 
 <div id="mobile-nav-placeholder"></div>
 
-<script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=cad1"></script>
-<script src="store.js?v=st8"></script>
-<script src="components.js?v=seg7"></script>
-<script src="voz-capy.js?v=vc2"></script>
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+<script src="store.js?v=j2312"></script>
+<script src="components.js?v=j2312"></script>
+<script src="voz-capy.js?v=vc3"></script>
 <script>
 Components.mount('top-nav-placeholder', Components.renderTopNav('games'));
 Components.mount('side-nav-placeholder', Components.renderSideNav('games'));
@@ -854,6 +863,6 @@ buildKeyboard();
 startSession();
 </script>
 <script src="celebration.js?v=cel3"></script>
-<script src="game-celebra.js?v=gc1"></script>
+<script src="game-celebra.js?v=gc2"></script>
 </body>
 </html>

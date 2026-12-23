@@ -1,111 +1,417 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html class="dark" lang="pt-BR">
 <head>
 <meta charset="UTF-8"/>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta http-equiv="Pragma" content="no-cache"/>
+<meta http-equiv="Expires" content="0"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Mini-Prova | Capy English</title>
-<script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-<script>tailwind.config={theme:{extend:{colors:{navy:'#001f3f'},fontFamily:{sans:['Plus Jakarta Sans','sans-serif']}}}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet"/>
+<link rel="stylesheet" href="assets/css/liquid-glass.css?v=lg2" data-lg/>
 <style>
-*{font-family:'Plus Jakarta Sans',sans-serif}
-@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.fade-in{animation:fadeIn .35s ease both}
-.opt-btn{transition:all .18s ease}
-.opt-btn:hover:not(:disabled){transform:translateY(-2px);border-color:#f97316;background:#fff7ed}
-.opt-btn.correct{border-color:#10b981!important;background:#ecfdf5!important;color:#065f46!important}
-.opt-btn.wrong{border-color:#ef4444!important;background:#fef2f2!important;color:#991b1b!important}
-.blank-slot{display:inline-block;min-width:90px;border-bottom:3px dashed #f97316;color:#ea580c;font-weight:900;padding:0 6px;text-align:center}
-.blank-slot.filled-ok{border-bottom:3px solid #10b981;color:#059669;background:#ecfdf5;border-radius:6px}
-.blank-slot.filled-err{border-bottom:3px solid #ef4444;color:#dc2626;background:#fef2f2;border-radius:6px}
+  html, body { font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: clip; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #f472b6; outline-offset: 2px; }
+
+  /* Navy-Glass .exa card (matching lessons.html Exercícios A/C) */
+  .exa {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    color: #fff;
+    background: radial-gradient(120% 80% at 50% 0%, #0b2a55 0%, #03122b 65%, #010818 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 20px 44px -18px rgba(0, 0, 0, .78);
+  }
+  .exa-topo {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 12px; font-weight: 800; color: #a9bdd6;
+  }
+  .exa-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 9999px;
+    background: rgba(255, 255, 255, .10); color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+  }
+  .exa-well {
+    border-radius: 22px;
+    background: rgba(0, 0, 0, .28);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, .42), inset 0 -1px 0 rgba(255, 255, 255, .10);
+  }
+
+  /* Glass Sticky Timer Bar */
+  .mp-sticky-glass {
+    background: linear-gradient(135deg, rgba(11, 24, 58, .92), rgba(4, 10, 30, .88));
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 -1px 0 rgba(255, 255, 255, .07), 0 14px 36px -14px rgba(0, 0, 0, .65);
+  }
+  .mp-timer {
+    background: rgba(255, 255, 255, .12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24);
+    color: #fff;
+    transition: background .25s ease, box-shadow .25s ease;
+  }
+  .mp-timer.timer-urgent {
+    background: linear-gradient(135deg, #ef4444, #f97316);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 0 22px rgba(239, 68, 68, .6);
+    color: #fff;
+  }
+
+  /* Block Switcher Pills */
+  .mp-switch-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 44px; padding: 8px 14px; border-radius: 9999px;
+    font-size: 12px; font-weight: 800; text-decoration: none;
+    color: #e2e8f0; background: rgba(255, 255, 255, .09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+    transition: transform .16s ease, background .18s ease, box-shadow .18s ease, color .18s ease;
+  }
+  .mp-switch-pill:hover {
+    background: rgba(236, 72, 153, .22);
+    box-shadow: inset 0 0 0 1.5px rgba(244, 114, 182, .7);
+    color: #fff;
+  }
+  .mp-switch-pill:active { transform: scale(.96); }
+  .mp-switch-pill.active {
+    background: linear-gradient(135deg, #f472b6, #ec4899 55%, #db2777);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 8px 22px -6px rgba(236, 72, 153, .65);
+  }
+
+  /* Question Navigation Pills (44px touch targets) */
+  .mp-nav-pill {
+    min-width: 44px; height: 44px; border-radius: 14px; border: 0;
+    font-size: 13px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    color: #cbd5e1; background: rgba(255, 255, 255, .09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+    transition: transform .15s ease, background .18s ease, box-shadow .18s ease, color .18s ease;
+  }
+  .mp-nav-pill:hover { background: rgba(255, 255, 255, .17); color: #fff; }
+  .mp-nav-pill:active { transform: scale(.94); }
+  .mp-nav-pill.done-ok {
+    background: rgba(16, 185, 129, .26); color: #6ee7b7;
+    box-shadow: inset 0 0 0 1.5px rgba(52, 211, 153, .5);
+  }
+  .mp-nav-pill.done-err {
+    background: rgba(255, 138, 61, .24); color: #fed7aa;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 138, 61, .52);
+  }
+  .mp-nav-pill.current {
+    background: linear-gradient(135deg, rgba(236, 72, 153, .55), rgba(168, 85, 247, .45));
+    color: #fff; font-weight: 900;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 0 0 2.5px #f472b6, 0 6px 18px -4px rgba(236, 72, 153, .6);
+  }
+
+  /* Inline Blank Slot */
+  .blank-slot {
+    display: inline-block; min-width: 84px; padding: 1px 10px; margin: 0 2px;
+    border-radius: 10px; border-bottom: 3px dashed #f472b6;
+    background: rgba(236, 72, 153, .18); color: #fbcfe8;
+    font-weight: 900; text-align: center;
+    box-shadow: 0 0 16px rgba(236, 72, 153, .22);
+    transition: all .2s ease;
+  }
+  .blank-slot.filled-ok {
+    border-bottom: 3px solid #34d399;
+    background: rgba(16, 185, 129, .24); color: #a7f3d0;
+    box-shadow: 0 0 18px rgba(16, 185, 129, .34);
+  }
+  .blank-slot.filled-err {
+    border-bottom: 3px solid #ff8a3d;
+    background: rgba(255, 138, 61, .24); color: #fed7aa;
+    box-shadow: 0 0 18px rgba(255, 138, 61, .32);
+  }
+
+  /* Vertical 58px+ .exa-op Choice Buttons */
+  .exa-opcoes { display: flex; flex-direction: column; gap: 10px; }
+  .exa .opt-btn.exa-op {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; min-height: 58px; text-align: left;
+    padding: 12px 16px; border-radius: 20px; border: 0;
+    font-size: 16px; line-height: 1.35; font-weight: 700;
+    color: #fff; cursor: pointer;
+    background: rgba(255, 255, 255, .10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .20);
+    transition: transform .15s ease, background .18s ease, box-shadow .18s ease, opacity .18s ease;
+  }
+  .exa .opt-btn.exa-op:hover:not(:disabled) {
+    background: rgba(236, 72, 153, .22);
+    box-shadow: inset 0 0 0 2px #f472b6;
+  }
+  .exa .opt-btn.exa-op:active:not(:disabled) { transform: scale(.985); }
+  .exa .opt-btn.exa-op .exa-badge {
+    flex-shrink: 0; width: 32px; height: 32px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: rgba(255, 255, 255, .14); color: #fff;
+    font-weight: 900; font-size: 14px;
+  }
+  .exa .opt-btn.exa-op.correct {
+    background: #d6f5e7 !important; color: #003d27 !important;
+    box-shadow: inset 0 0 0 3px #10b981 !important;
+  }
+  .exa .opt-btn.exa-op.correct .exa-badge { background: #10b981; color: #fff; }
+  .exa .opt-btn.exa-op.wrong {
+    background: #ffe4d1 !important; color: #5a2400 !important;
+    box-shadow: inset 0 0 0 3px #ff8a3d !important;
+  }
+  .exa .opt-btn.exa-op.wrong .exa-badge { background: #ff8a3d; color: #fff; }
+  .exa .opt-btn.exa-op.dimmed { opacity: .45; }
+  .exa .opt-btn.exa-op:disabled { cursor: default; }
+
+  /* Feedback Banner */
+  .exa-fb {
+    margin-top: 16px; border-radius: 20px; padding: 14px 16px;
+    font-size: 15px; font-weight: 800; line-height: 1.4;
+  }
+  .exa-fb.certo { background: #c9f2df; color: #003d27; }
+  .exa-fb.quase { background: #ffe4d1; color: #5a2400; }
+
+  /* Listening Play Orb & Audio Glass Pill */
+  .exc-play {
+    width: 78px; height: 78px; border-radius: 50%; border: 0; cursor: pointer;
+    color: #fff; display: grid; place-items: center; flex-shrink: 0;
+    background: linear-gradient(135deg, #ec4899, #db2777 55%, #be185d);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 12px 30px -8px rgba(236, 72, 153, .72);
+    transition: transform .15s ease, filter .18s ease;
+  }
+  .exc-play:hover { filter: brightness(1.08); }
+  .exc-play:active { transform: scale(.94); }
+  .exa-audio-pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; padding: 8px 16px; border-radius: 9999px; border: 0;
+    background: rgba(255, 255, 255, .11); color: #fff;
+    font-weight: 800; font-size: 13px; cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22);
+    transition: transform .15s ease, background .18s ease, box-shadow .18s ease;
+  }
+  .exa-audio-pill:hover { background: rgba(236, 72, 153, .28); box-shadow: inset 0 0 0 1.5px #f472b6; }
+  .exa-audio-pill:active { transform: scale(.96); }
+
+  /* Speaking Turquoise-Cyan Mic Orb */
+  .exa-mic {
+    width: 84px; height: 84px; border-radius: 50%; border: 0; cursor: pointer;
+    color: #fff; display: grid; place-items: center; flex-shrink: 0;
+    background: linear-gradient(135deg, #14b8a6, #0ea5e9);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 12px 30px -8px rgba(20, 184, 166, .72);
+    transition: transform .15s ease, background .2s ease, opacity .2s ease;
+  }
+  .exa-mic:hover:not(:disabled) { filter: brightness(1.08); }
+  .exa-mic:active:not(:disabled) { transform: scale(.94); }
+  .exa-mic:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+  .exa-mic.gravando {
+    background: linear-gradient(135deg, #ef4444, #ec4899);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 12px 30px -6px rgba(239, 68, 68, .75);
+  }
+
+  /* Tactile Action Buttons */
+  .exa-btn-pri {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 12px 22px; border-radius: 18px; border: 0;
+    background: linear-gradient(135deg, #f472b6, #ec4899 55%, #db2777); color: #fff;
+    font-weight: 900; font-size: 15px; cursor: pointer; text-decoration: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 10px 26px -8px rgba(236, 72, 153, .68);
+    transition: transform .15s ease, filter .18s ease;
+  }
+  .exa-btn-pri:hover { filter: brightness(1.07); }
+  .exa-btn-pri:active { transform: scale(.97); }
+  .exa-btn-ok {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 12px 22px; border-radius: 18px; border: 0;
+    background: linear-gradient(135deg, #34d399, #10b981 60%, #059669); color: #022c22;
+    font-weight: 900; font-size: 15px; cursor: pointer; text-decoration: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 10px 26px -8px rgba(16, 185, 129, .6);
+    transition: transform .15s ease, filter .18s ease;
+  }
+  .exa-btn-ok:hover { filter: brightness(1.06); }
+  .exa-btn-ok:active { transform: scale(.97); }
+  .exa-btn-sec {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 48px; padding: 11px 18px; border-radius: 18px; border: 0;
+    background: rgba(255, 255, 255, .10); color: #e2e8f0;
+    font-weight: 800; font-size: 14px; cursor: pointer; text-decoration: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+    transition: transform .15s ease, background .18s ease, color .18s ease;
+  }
+  .exa-btn-sec:hover:not(:disabled) { background: rgba(255, 255, 255, .18); color: #fff; }
+  .exa-btn-sec:active:not(:disabled) { transform: scale(.97); }
+  .exa-btn-sec:disabled { opacity: .35; cursor: not-allowed; }
+  .exa-btn-danger {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 48px; padding: 11px 18px; border-radius: 18px; border: 0;
+    background: rgba(249, 115, 22, .22); color: #fed7aa;
+    font-weight: 800; font-size: 14px; cursor: pointer;
+    box-shadow: inset 0 0 0 1.5px rgba(251, 146, 60, .55);
+    transition: transform .15s ease, background .18s ease, color .18s ease;
+  }
+  .exa-btn-danger:hover { background: rgba(239, 68, 68, .35); color: #fff; }
+  .exa-btn-danger:active { transform: scale(.97); }
+
+  /* Confetti Particles */
+  .ex-confete {
+    position: absolute; top: -16px; width: 8px; height: 12px;
+    border-radius: 2px; pointer-events: none; z-index: 10;
+  }
+
+  /* Reduced Transparency Fallback */
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .mp-sticky-glass { background: #0b1736 !important; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .mp-sticky-glass { background: #0b1736 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  }
+
+  /* Motion Preferences */
+  @media (prefers-reduced-motion: no-preference) {
+    .fade-in { animation: mpFadeIn .35s ease both; }
+    @keyframes mpFadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+    .exc-play.pulsa { animation: excPulso 1.7s ease-out infinite; }
+    @keyframes excPulso {
+      0% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 0 0 rgba(236, 72, 153, .62), 0 12px 30px -8px rgba(236, 72, 153, .72); }
+      100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 0 18px rgba(236, 72, 153, 0), 0 12px 30px -8px rgba(236, 72, 153, .72); }
+    }
+    .exa-mic.gravando { animation: exaMicPulso 1.15s ease-out infinite; }
+    @keyframes exaMicPulso {
+      0% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 0 0 rgba(239, 68, 68, .68), 0 12px 30px -6px rgba(239, 68, 68, .75); }
+      100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 0 22px rgba(239, 68, 68, 0), 0 12px 30px -6px rgba(239, 68, 68, .75); }
+    }
+    .mp-timer.timer-urgent { animation: mpTimerPulse 1.2s ease-in-out infinite; }
+    @keyframes mpTimerPulse {
+      0%, 100% { transform: scale(1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), 0 0 14px rgba(239, 68, 68, .55); }
+      50% { transform: scale(1.04); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 0 26px rgba(249, 115, 22, .82); }
+    }
+    .exa.treme { animation: exaTreme .4s ease; }
+    @keyframes exaTreme { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+    .exa .opt-btn.exa-op.correct { animation: exaPop .35s cubic-bezier(.2, .9, .3, 1.4); }
+    @keyframes exaPop { 0% { transform: scale(.96); } 60% { transform: scale(1.02); } 100% { transform: scale(1); } }
+    .exa-fb { animation: exaSobe .3s ease both; }
+    @keyframes exaSobe { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .ex-confete { animation: exCai 1.75s ease-in forwards; }
+    @keyframes exCai { to { transform: translate(var(--dx, 20px), 520px) rotate(540deg); opacity: .15; } }
+  }
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
 <script src="analytics.js?v=ga1" defer></script>
+<!-- tailwind-config: {"config":{"darkMode":"class","theme":{"extend":{"colors":{"navy":"#001f3f","pink-brand":"#ec4899","green-brand":"#10b981"},"fontFamily":{"sans":["Plus Jakarta Sans","sans-serif"],"headline":["Plus Jakarta Sans","sans-serif"]}}}},"plugins":[]} -->
+<link rel="stylesheet" href="/assets/css/tw/site-4c58c29e.css?v=e6f66a92eb" data-tw/>
 </head>
-<body class="bg-gradient-to-br from-slate-50 via-white to-amber-50/40 min-h-screen">
+<body class="lg-home min-h-screen text-white selection:bg-pink-brand/30">
+
+<div class="lg-fundo" aria-hidden="true">
+  <i style="background:#ec4899;left:-80px;top:-60px;width:280px;height:280px"></i>
+  <i style="background:#10b981;right:-90px;top:420px;width:260px;height:260px"></i>
+  <i style="background:#7c3aed;left:-100px;top:900px;width:300px;height:300px"></i>
+</div>
 
 <div id="top-nav-placeholder"></div>
 <div id="side-nav-placeholder"></div>
 
-<main class="md:pl-24 pb-32 md:pb-12">
+<main class="md:pl-32 pt-24 pb-36 md:pb-16">
 
-  <!-- HERO HEADER -->
-  <div id="hero-header" class="relative overflow-hidden bg-gradient-to-br from-navy via-amber-900 to-orange-800 text-white">
-    <div class="relative max-w-5xl mx-auto px-6 py-10">
-      <a id="back-course-link" href="classes_intermediate.html" class="inline-flex items-center gap-1 text-white/70 hover:text-white text-sm font-bold transition-colors mb-4">← Voltar ao Curso</a>
-      <div class="flex flex-wrap items-center gap-2 mb-3">
-        <span class="inline-flex items-center gap-1.5 bg-amber-400/20 border border-amber-300/40 text-amber-200 rounded-full px-3.5 py-1 text-xs font-black uppercase tracking-wider">
-          ⚡ Mini-Prova · Checkpoint do bloco
-        </span>
-        <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/20 rounded-full px-3.5 py-1 text-xs font-bold">
-          ⏱️ 15 Minutos · 15 Questões
-        </span>
+  <!-- HERO GLASS CARD -->
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 mb-5">
+    <section id="hero-header" class="lg-cartao p-5 sm:p-7">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <a id="back-course-link" href="classes_intermediate.html" class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full text-sm font-extrabold text-slate-200 hover:text-white bg-white/10 hover:bg-white/15 transition-colors">
+          <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
+          Voltar ao Curso
+        </a>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-black uppercase tracking-wider text-pink-200" style="background:rgba(236,72,153,.20);box-shadow:inset 0 0 0 1px rgba(244,114,182,.35)">
+            ⚡ Mini-Prova · Checkpoint do bloco
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold text-slate-200" style="background:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)">
+            ⏱️ 15 Minutos · 15 Questões
+          </span>
+        </div>
       </div>
-      <h1 id="mini-exam-title" class="text-3xl md:text-4xl font-black leading-tight mb-2">
-        ⚡ Mini-Prova — Lições 1 a 10
-      </h1>
-      <p id="mini-exam-subtitle" class="text-white/80 text-sm md:text-base max-w-2xl">
-        Avalie o que você aprendeu nas lições deste bloco: completar frases com expressões e preposições, situações práticas, listening e speaking!
-      </p>
 
-      <!-- Switcher between Mini-Provas -->
-      <div class="flex flex-wrap gap-2 mt-5" id="mini-exam-switcher"></div>
-    </div>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
+        <div class="relative flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1" style="background:linear-gradient(135deg,#f472b6,#a855f7,#10b981);box-shadow:0 12px 28px -8px rgba(236,72,153,.55)">
+          <img src="yara-avatar.png?v=5" alt="Professora Yara" class="w-full h-full rounded-full object-cover bg-slate-900"/>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h1 id="mini-exam-title" class="text-2xl sm:text-3xl font-black leading-tight text-white mb-1.5">
+            ⚡ Mini-Prova — Lições 1 a 10
+          </h1>
+          <p id="mini-exam-subtitle" class="text-slate-200/90 text-sm sm:text-base leading-relaxed">
+            Avalie o que você aprendeu nas lições deste bloco: completar frases com expressões e preposições, situações práticas, listening e speaking!
+          </p>
+        </div>
+      </div>
+
+      <!-- Tactile Switcher between Mini-Provas -->
+      <nav aria-label="Escolher Mini-Prova" class="flex flex-wrap gap-2 mt-5 pt-4" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.10)" id="mini-exam-switcher"></nav>
+    </section>
   </div>
 
-  <!-- STICKY TIMER BAR -->
-  <div id="exam-sticky-bar" class="hidden sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-amber-100 shadow-sm">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
-      <div class="flex items-center gap-2.5">
-        <span id="section-pill" class="text-xs font-black px-3 py-1 rounded-full bg-amber-100 text-amber-800">💬 Expressões</span>
-        <span id="q-counter-top" class="text-xs font-black text-slate-500">Questão 1 / 15</span>
+  <!-- STICKY GLASS TIMER BAR -->
+  <div id="exam-sticky-bar" class="hidden sticky top-0 z-40 mp-sticky-glass mb-5">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2.5 flex-wrap">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="section-pill" class="text-xs font-black px-3 py-1.5 rounded-full text-pink-100 truncate max-w-[190px] sm:max-w-none" style="background:rgba(236,72,153,.24);box-shadow:inset 0 0 0 1px rgba(244,114,182,.4)">💬 Expressões</span>
+        <span id="q-counter-top" class="text-xs sm:text-sm font-extrabold text-slate-200 whitespace-nowrap">Questão 1 / 15</span>
       </div>
-      <div class="flex items-center gap-3">
-        <div id="timer-box" class="flex items-center gap-1.5 bg-navy text-white px-3.5 py-1.5 rounded-full text-sm font-black shadow-sm">
-          <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1">timer</span>
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <div id="timer-box" class="mp-timer flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-black" role="timer" aria-live="off">
+          <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1" aria-hidden="true">timer</span>
           <span id="timer-display">15:00</span>
         </div>
-        <div class="hidden sm:flex items-center gap-1 bg-amber-50 border border-amber-200 text-amber-700 px-3 py-1 rounded-full text-xs font-black">
-          ⭐ <span id="live-score">0</span> acertos
+        <div class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-black text-amber-200" style="background:rgba(251,191,36,.16);box-shadow:inset 0 0 0 1px rgba(251,191,36,.35)">
+          ⭐ <span id="live-score">0</span><span class="hidden sm:inline"> acertos</span>
         </div>
-        <button onclick="confirmFinishEarly()" class="text-xs font-black text-slate-400 hover:text-orange-600 underline px-2 py-1">
+        <button type="button" onclick="confirmFinishEarly()" class="min-h-[44px] px-3 rounded-full text-xs font-extrabold text-slate-300 hover:text-white hover:bg-white/10 transition-colors">
           Finalizar
         </button>
       </div>
     </div>
-    <div class="h-1.5 bg-slate-100 w-full overflow-hidden">
-      <div id="exam-progress-bar" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-300" style="width:0%"></div>
+    <div class="h-1.5 bg-white/10 w-full overflow-hidden">
+      <div id="exam-progress-bar" class="h-full transition-all duration-300" style="width:0%;background:linear-gradient(90deg,#f472b6,#ec4899,#fb923c)"></div>
     </div>
   </div>
 
-  <div class="max-w-4xl mx-auto px-4 md:px-6 py-8">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6">
 
     <!-- SCREEN 1: INTRO -->
     <div id="screen-intro" class="fade-in">
-      <div class="bg-white border-2 border-amber-200 rounded-3xl p-6 md:p-8 shadow-sm mb-6">
-        <div class="flex flex-col md:flex-row items-center gap-6 mb-6">
-          <img src="yara.png?v=3" alt="Yara" class="w-24 h-24 rounded-full object-cover border-4 border-amber-300 shadow-md flex-shrink-0"/>
-          <div>
-            <h2 id="intro-heading" class="text-2xl font-black text-navy mb-1">Pronto(a) para a Mini-Prova?</h2>
-            <p id="intro-text" class="text-slate-600 text-sm leading-relaxed">
-              São <strong>15 questões rápidas (15 minutos)</strong> focadas exatamente nas lições deste bloco: frases para completar com a alternativa correta, compreensão de áudio (Listening) e pronúncia no microfone (Speaking).
-            </p>
+      <div class="exa p-6 sm:p-8 mb-6">
+        <div class="mb-6">
+          <p class="text-[11px] font-black uppercase tracking-widest text-pink-300 mb-1.5">Antes de começar</p>
+          <h2 id="intro-heading" class="text-2xl sm:text-3xl font-black text-white mb-2">Pronto(a) para a Mini-Prova?</h2>
+          <p id="intro-text" class="text-slate-200 text-sm sm:text-base leading-relaxed">
+            São <strong class="text-white">15 questões rápidas (15 minutos)</strong> focadas exatamente nas lições deste bloco: frases para completar com a alternativa correta, compreensão de áudio (Listening) e pronúncia no microfone (Speaking).
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div class="exa-well p-3.5 text-center">
+            <div class="text-[11px] font-extrabold text-slate-300 uppercase tracking-wider">Duração</div>
+            <div class="text-lg font-black text-white mt-1">⏱️ 15 min</div>
+          </div>
+          <div class="exa-well p-3.5 text-center">
+            <div class="text-[11px] font-extrabold text-slate-300 uppercase tracking-wider">Questões</div>
+            <div class="text-lg font-black text-white mt-1">📋 15 itens</div>
+          </div>
+          <div class="exa-well p-3.5 text-center">
+            <div class="text-[11px] font-extrabold text-slate-300 uppercase tracking-wider">Meta</div>
+            <div class="text-lg font-black text-emerald-300 mt-1">🎯 70% (11/15)</div>
+          </div>
+          <div class="exa-well p-3.5 text-center">
+            <div class="text-[11px] font-extrabold text-amber-200/90 uppercase tracking-wider">Recompensa</div>
+            <div class="text-lg font-black text-amber-300 mt-1 inline-flex items-center justify-center gap-1">
+              <img src="assets/img/elements/xp-bolt-3d.png?v=y1" alt="" aria-hidden="true" class="w-5 h-5 object-contain" onerror="this.style.display='none'"/>
+              <span>+120 XP</span>
+            </div>
           </div>
         </div>
 
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-6 flex flex-wrap items-center justify-around gap-4 text-center">
-          <div><div class="text-xs font-bold text-slate-400 uppercase">Duração</div><div class="text-lg font-black text-navy">⏱️ 15 min</div></div>
-          <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
-          <div><div class="text-xs font-bold text-slate-400 uppercase">Questões</div><div class="text-lg font-black text-navy">📋 15 questões</div></div>
-          <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
-          <div><div class="text-xs font-bold text-slate-400 uppercase">Meta</div><div class="text-lg font-black text-orange-600">🎯 70% (11/15)</div></div>
-          <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
-          <div><div class="text-xs font-bold text-slate-400 uppercase">Recompensa</div><div class="text-lg font-black text-amber-600">⭐ +120 XP</div></div>
-        </div>
+        <div id="last-attempt-chip" class="hidden mb-5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-slate-200 flex items-center justify-between gap-2 flex-wrap" style="background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)"></div>
 
-        <button onclick="startExam()" class="w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-black text-lg py-4 rounded-2xl shadow-lg hover:scale-[1.01] active:scale-95 transition-all">
+        <button type="button" onclick="startExam()" class="exa-btn-pri w-full !min-h-[56px] !rounded-2xl text-base sm:text-lg">
           ⚡ Começar Mini-Prova Agora (15:00)
         </button>
       </div>
@@ -113,31 +419,58 @@
 
     <!-- SCREEN 2: ACTIVE QUESTION -->
     <div id="screen-exam" class="hidden">
-      <div class="bg-white border border-slate-200 rounded-2xl p-3 mb-5 overflow-x-auto">
-        <div class="flex items-center gap-1.5 min-w-max" id="q-nav-pills"></div>
+      <div class="lg-cartao !rounded-2xl p-2.5 sm:p-3 mb-4 overflow-x-auto">
+        <div class="flex items-center gap-2 min-w-max" id="q-nav-pills"></div>
       </div>
-      <div id="question-card" class="bg-white border-2 border-amber-200 rounded-3xl p-6 md:p-8 shadow-sm fade-in"></div>
+      <div id="question-card" class="exa p-5 sm:p-7 fade-in"></div>
     </div>
 
     <!-- SCREEN 3: RESULTS -->
     <div id="screen-result" class="hidden fade-in">
-      <div class="bg-white border-2 border-amber-200 rounded-3xl p-6 md:p-10 shadow-sm text-center mb-6">
-        <div id="res-emoji" class="text-6xl mb-3">🏆</div>
-        <h2 id="res-title" class="text-3xl font-black text-navy mb-2"></h2>
-        <p id="res-desc" class="text-slate-600 text-sm max-w-xl mx-auto mb-6"></p>
-        <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto mb-6">
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4"><div class="text-xs font-bold text-slate-400 uppercase">Nota</div><div id="res-score-pct" class="text-2xl font-black text-navy mt-1">0%</div></div>
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4"><div class="text-xs font-bold text-slate-400 uppercase">Acertos</div><div id="res-score-raw" class="text-2xl font-black text-orange-600 mt-1">0 / 15</div></div>
-          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4"><div class="text-xs font-bold text-amber-600 uppercase">XP</div><div id="res-xp-earned" class="text-2xl font-black text-amber-600 mt-1">+120 XP</div></div>
+      <div id="result-summary-card" class="exa p-6 sm:p-9 text-center mb-6">
+        <div class="flex flex-col items-center mb-4">
+          <img id="res-crown" src="assets/img/elements/crown-3d.png?v=y1" alt="" aria-hidden="true" class="w-12 h-12 object-contain -mb-2 relative z-10 drop-shadow-xl" onerror="this.style.display='none'"/>
+          <div class="relative w-24 h-24 rounded-full p-1 mb-3" style="background:linear-gradient(135deg,#f472b6,#fbbf24,#34d399);box-shadow:0 14px 32px -8px rgba(236,72,153,.55)">
+            <img src="yara-avatar.png?v=5" alt="Yara comemorando" class="w-full h-full rounded-full object-cover bg-slate-900"/>
+            <span id="res-emoji" class="absolute -bottom-1 -right-1 w-9 h-9 rounded-full grid place-items-center text-xl bg-slate-900/90 shadow-lg">🏆</span>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center justify-center gap-3">
-          <button onclick="restartExam()" class="bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black px-7 py-3.5 rounded-2xl hover:scale-105 transition-all">🔄 Refazer Mini-Prova</button>
-          <a id="res-back-btn" href="classes_intermediate.html" class="bg-slate-100 hover:bg-slate-200 text-navy font-black px-7 py-3.5 rounded-2xl transition-all">📚 Voltar ao Curso</a>
+
+        <h2 id="res-title" class="text-2xl sm:text-3xl font-black text-white mb-2 leading-tight"></h2>
+        <p id="res-desc" class="text-slate-200 text-sm sm:text-base max-w-xl mx-auto mb-6 leading-relaxed"></p>
+
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 max-w-lg mx-auto mb-7">
+          <div class="exa-well p-3.5 sm:p-4">
+            <div class="text-[11px] font-extrabold text-slate-300 uppercase tracking-wider">Nota</div>
+            <div id="res-score-pct" class="text-xl sm:text-2xl font-black text-white mt-1">0%</div>
+          </div>
+          <div class="exa-well p-3.5 sm:p-4">
+            <div class="text-[11px] font-extrabold text-slate-300 uppercase tracking-wider">Acertos</div>
+            <div id="res-score-raw" class="text-xl sm:text-2xl font-black text-emerald-300 mt-1">0 / 15</div>
+          </div>
+          <div class="p-3.5 sm:p-4 rounded-[22px]" style="background:rgba(251,191,36,.15);box-shadow:inset 0 0 0 1.5px rgba(251,191,36,.38)">
+            <div class="text-[11px] font-extrabold text-amber-200 uppercase tracking-wider">XP</div>
+            <div class="mt-1 inline-flex items-center justify-center gap-1">
+              <img src="assets/img/elements/xp-bolt-3d.png?v=y1" alt="" aria-hidden="true" class="w-5 h-5 object-contain" onerror="this.style.display='none'"/>
+              <span id="res-xp-earned" class="text-lg sm:text-2xl font-black text-amber-200">+120 XP</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+          <button type="button" onclick="restartExam()" class="exa-btn-pri sm:px-8 !min-h-[52px]">
+            🔄 Refazer Mini-Prova
+          </button>
+          <a id="res-back-btn" href="classes_intermediate.html" class="exa-btn-sec sm:px-8 !min-h-[52px]">
+            📚 Voltar ao Curso
+          </a>
         </div>
       </div>
 
-      <div class="bg-white border-2 border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm">
-        <h3 class="text-xl font-black text-navy mb-4">🔍 Gabarito Comentado das 15 Questões</h3>
+      <div class="lg-cartao p-5 sm:p-7">
+        <h3 class="text-lg sm:text-xl font-black text-white mb-4 flex items-center gap-2">
+          <span>🔍 Gabarito Comentado das 15 Questões</span>
+        </h3>
         <div id="res-review-list" class="space-y-3"></div>
       </div>
     </div>
@@ -145,15 +478,36 @@
   </div>
 </main>
 
+<!-- CONFIRM FINISH EARLY GLASS MODAL -->
+<div id="finish-early-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="finish-modal-title" style="background:rgba(1,8,24,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)" onclick="if(event.target===this)closeFinishModal()">
+  <div class="exa w-full max-w-md p-6 sm:p-7 text-center fade-in">
+    <div class="w-14 h-14 rounded-2xl mx-auto mb-3 grid place-items-center text-2xl" style="background:rgba(251,146,60,.20);box-shadow:inset 0 0 0 1.5px rgba(251,146,60,.45)">
+      ⚠️
+    </div>
+    <h2 id="finish-modal-title" class="text-xl sm:text-2xl font-black text-white mb-2">Finalizar a Mini-Prova agora?</h2>
+    <p id="finish-modal-body" class="text-sm text-slate-200 leading-relaxed mb-6"></p>
+    <div class="flex flex-col sm:flex-row gap-3">
+      <button id="finish-modal-cancel" type="button" onclick="closeFinishModal()" class="exa-btn-pri flex-1">
+        Continuar Mini-Prova
+      </button>
+      <button type="button" onclick="proceedFinishEarly()" class="exa-btn-danger flex-1">
+        Finalizar e ver nota
+      </button>
+    </div>
+  </div>
+</div>
+
 <div id="mobile-nav-placeholder"></div>
 <div id="footer-placeholder"></div>
 
-<script src="capy-skins.js?v=skins1"></script>
-<script src="auth-secure.js?v=cad1"></script>
-<script src="store.js?v=st8"></script>
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+<script src="store.js?v=j2312"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="components.js?v=seg7"></script>
-<script src="voz-capy.js?v=vc2"></script>
+<script src="levelup-overlay.js?v=yn2"></script>
+<script src="badge-toast.js?v=btfogo1"></script>
+<script src="components.js?v=j2312"></script>
+<script src="voz-capy.js?v=vc3"></script>
 <script src="tts-en.js?v=som2"></script>
 <script>
 Components.mount('top-nav-placeholder', Components.renderTopNav('classes'));
@@ -349,10 +703,11 @@ document.getElementById('res-back-btn').href = ACTIVE_EXAM.backHref;
 
 const switcherEl = document.getElementById('mini-exam-switcher');
 Object.entries(MINI_EXAMS).forEach(([k, ex]) => {
-  const active = k === examKey;
+  const active = k === examKey || (!MINI_EXAMS[examKey] && k === 'intermediate_1');
   const a = document.createElement('a');
   a.href = `mini_prova.html?curso=${ex.course}&bloco=${ex.bloco}`;
-  a.className = `text-xs font-black px-3.5 py-1.5 rounded-full border transition-all ${active ? 'bg-white text-navy border-white shadow' : 'bg-white/10 text-white/80 border-white/20 hover:bg-white/20'}`;
+  a.className = `mp-switch-pill${active ? ' active' : ''}`;
+  if (active) a.setAttribute('aria-current', 'page');
   const labelMap = {
     intermediate_1: '🎯 Intermediate · Lições 1–10',
     intermediate_2: '🎯 Intermediate · Lições 11–20',
@@ -366,12 +721,50 @@ Object.entries(MINI_EXAMS).forEach(([k, ex]) => {
   switcherEl.appendChild(a);
 });
 
+// Show previous attempt chip on intro if saved
+(function renderLastAttempt() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const prev = JSON.parse(raw);
+    const chip = document.getElementById('last-attempt-chip');
+    if (!chip || typeof prev.pct !== 'number') return;
+    chip.innerHTML = `
+      <span>📌 Última tentativa salva: <strong class="text-white">${prev.pct}% (${prev.score}/${prev.total})</strong></span>
+      <span class="px-2.5 py-0.5 rounded-full text-xs font-black ${prev.passed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-200'}">
+        ${prev.passed ? '✅ Aprovado(a)' : '💪 Em progresso'}
+      </span>`;
+    chip.classList.remove('hidden');
+  } catch (e) {}
+})();
+
 let currentIdx = 0;
 let remainingSec = EXAM_DURATION_SEC;
 let timerInterval = null;
 let examStartTime = 0;
 let userResponses = {};
 let activeMicIndex = null;
+
+function prefersReducedMotion() {
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+
+function spawnExamConfetti(container, count) {
+  if (!container || prefersReducedMotion()) return;
+  const cores = ['#ff8a3d', '#ffd25e', '#38bdf8', '#ffffff', '#ec4899', '#34d399'];
+  const total = count || 36;
+  for (let i = 0; i < total; i++) {
+    const c = document.createElement('i');
+    c.className = 'ex-confete';
+    c.setAttribute('aria-hidden', 'true');
+    c.style.left = ((i * 37) % 100) + '%';
+    c.style.background = cores[i % cores.length];
+    c.style.animationDelay = ((i * 7) % 12) / 25 + 's';
+    c.style.setProperty('--dx', ((i % 2 ? 1 : -1) * (12 + (i * 13) % 44)) + 'px');
+    container.appendChild(c);
+    setTimeout(() => c.remove(), 2500);
+  }
+}
 
 function formatTime(sec) {
   const s = Math.max(0, Math.floor(sec));
@@ -405,6 +798,13 @@ function prepareShuffledOptions() {
   });
 }
 
+function updateTimerUI() {
+  const display = document.getElementById('timer-display');
+  const box = document.getElementById('timer-box');
+  if (display) display.textContent = formatTime(remainingSec);
+  if (box) box.classList.toggle('timer-urgent', remainingSec <= 120);
+}
+
 function startExam() {
   currentIdx = 0;
   remainingSec = EXAM_DURATION_SEC;
@@ -415,10 +815,12 @@ function startExam() {
     CapyMic.cancel();
     activeMicIndex = null;
   }
+  closeFinishModal();
   document.getElementById('screen-intro').classList.add('hidden');
   document.getElementById('screen-result').classList.add('hidden');
   document.getElementById('screen-exam').classList.remove('hidden');
   document.getElementById('exam-sticky-bar').classList.remove('hidden');
+  if (window.Components && Components.posicionarStickies) Components.posicionarStickies();
   startTimer();
   renderNavPills();
   renderCurrentQuestion();
@@ -426,12 +828,13 @@ function startExam() {
 
 function startTimer() {
   clearInterval(timerInterval);
-  document.getElementById('timer-display').textContent = formatTime(remainingSec);
+  updateTimerUI();
   timerInterval = setInterval(() => {
     remainingSec--;
-    document.getElementById('timer-display').textContent = formatTime(remainingSec);
+    updateTimerUI();
     if (remainingSec <= 0) {
       clearInterval(timerInterval);
+      closeFinishModal();
       finishExam();
     }
   }, 1000);
@@ -449,12 +852,12 @@ function renderNavPills() {
   nav.innerHTML = EXAM_QUESTIONS.map((q, idx) => {
     const r = userResponses[idx];
     const isCurrent = idx === currentIdx;
-    let cls = 'bg-slate-100 text-slate-500 border-slate-200';
+    let cls = 'mp-nav-pill';
     if (r && r.completed) {
-      cls = r.finalOk ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-rose-100 text-rose-800 border-rose-300';
+      cls += r.finalOk ? ' done-ok' : ' done-err';
     }
-    if (isCurrent) cls += ' ring-2 ring-orange-500 font-black scale-105';
-    return `<button type="button" onclick="goToQuestion(${idx})" class="w-8 h-8 rounded-xl border text-xs font-bold flex items-center justify-center transition-all flex-shrink-0 ${cls}">${idx + 1}</button>`;
+    if (isCurrent) cls += ' current';
+    return `<button type="button" onclick="goToQuestion(${idx})" aria-label="Ir para questão ${idx + 1}" ${isCurrent ? 'aria-current="step"' : ''} class="${cls}">${idx + 1}</button>`;
   }).join('');
   document.getElementById('live-score').textContent = getScoreCount();
   document.getElementById('exam-progress-bar').style.width = `${Math.round((getCompletedCount() / EXAM_QUESTIONS.length) * 100)}%`;
@@ -469,9 +872,35 @@ function goToQuestion(idx) {
 
 function renderSentenceWithBlank(sentence, state) {
   const safe = escapeHtml(sentence);
-  if (!state || !state.chosen) return safe.replace('___', `<span class="blank-slot">___</span>`);
+  const blanksCount = (safe.match(/___/g) || []).length;
+  if (!state || !state.chosen) {
+    return safe.replace(/___/g, '<span class="blank-slot">___</span>');
+  }
   const slotCls = state.choiceOk ? 'blank-slot filled-ok' : 'blank-slot filled-err';
+  if (blanksCount > 1 && state.chosen.includes(' / ')) {
+    const parts = state.chosen.split(' / ');
+    if (parts.length === blanksCount) {
+      let i = 0;
+      return safe.replace(/___/g, () => `<span class="${slotCls}">${escapeHtml(parts[i++])}</span>`);
+    }
+  }
   return safe.replace('___', `<span class="${slotCls}">${escapeHtml(state.chosen)}</span>`);
+}
+
+function renderReviewSentence(sentence, answer, ok) {
+  const safe = escapeHtml(sentence);
+  const blanksCount = (safe.match(/___/g) || []).length;
+  const chipStyle = ok
+    ? 'color:#6ee7b7;background:rgba(16,185,129,.22);padding:1px 8px;border-radius:8px'
+    : 'color:#fde68a;background:rgba(251,191,36,.20);padding:1px 8px;border-radius:8px';
+  if (blanksCount > 1 && answer.includes(' / ')) {
+    const parts = answer.split(' / ');
+    if (parts.length === blanksCount) {
+      let i = 0;
+      return safe.replace(/___/g, () => `<span style="${chipStyle}">${escapeHtml(parts[i++])}</span>`);
+    }
+  }
+  return safe.replace('___', `<span style="${chipStyle}">${escapeHtml(answer)}</span>`);
 }
 
 function renderCurrentQuestion() {
@@ -483,21 +912,28 @@ function renderCurrentQuestion() {
 
   let listeningHtml = '';
   if (q.section === 'listening') {
+    const pulseCls = !(st && st.chosen) ? ' pulsa' : '';
     listeningHtml = `
-      <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-5 mb-5">
-        <div class="flex items-center justify-between flex-wrap gap-3">
-          <div class="flex items-center gap-3">
-            <button type="button" onclick="playExamAudio(${currentIdx}, 0.92)" class="w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow transition-all">
-              <span class="material-symbols-outlined text-2xl" style="font-variation-settings:'FILL' 1">volume_up</span>
+      <div class="exa-well p-4 sm:p-5 mb-5">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4 w-full sm:w-auto">
+            <button type="button" onclick="playExamAudio(${currentIdx}, 0.92)" aria-label="Ouvir frase em inglês" class="exc-play${pulseCls}">
+              <span class="material-symbols-outlined text-4xl" style="font-variation-settings:'FILL' 1" aria-hidden="true">volume_up</span>
             </button>
-            <div>
-              <p class="font-black text-navy text-sm">Ouça a frase em inglês</p>
-              <p class="text-xs text-slate-500">Escute quantas vezes precisar antes de responder.</p>
+            <div class="min-w-0">
+              <p class="text-[11px] font-black uppercase tracking-widest text-pink-300 mb-0.5">🎧 Áudio da questão</p>
+              <p class="font-extrabold text-white text-sm sm:text-base">Ouça a frase em inglês</p>
+              <p class="text-xs text-slate-300 mt-0.5">Escute quantas vezes precisar antes de responder.</p>
             </div>
           </div>
-          <button type="button" onclick="playExamAudio(${currentIdx}, 0.68)" class="bg-white border-2 border-indigo-200 text-indigo-700 text-xs font-black px-3 py-2 rounded-xl">🐢 Ouvir devagar</button>
+          <button type="button" onclick="playExamAudio(${currentIdx}, 0.68)" class="exa-audio-pill w-full sm:w-auto flex-shrink-0">
+            🐢 Ouvir devagar (0.68x)
+          </button>
         </div>
-        ${st && st.completed ? `<div class="mt-3 pt-3 border-t border-indigo-200/70 text-xs text-indigo-950"><strong>📄 O que foi dito:</strong> "${escapeHtml(q.audioText)}"</div>` : ''}
+        ${st && st.completed ? `
+          <div class="mt-4 pt-3.5 text-xs sm:text-sm text-slate-100 leading-relaxed" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.12)">
+            <span class="font-black text-pink-300">📄 O que foi dito:</span> "${escapeHtml(q.audioText)}"
+          </div>` : ''}
       </div>`;
   }
 
@@ -505,17 +941,17 @@ function renderCurrentQuestion() {
   const optionsHtml = q._shuffledOpts.map((opt, oi) => {
     const isChosen = st && st.chosen === opt;
     const isCorrectOpt = opt === q.ans;
-    let btnCls = 'border-slate-200 bg-white text-navy';
-    let badgeCls = 'bg-slate-100 text-slate-600';
+    let stateCls = '';
+    let badgeText = letters[oi];
     if (st && st.chosen) {
-      if (isCorrectOpt) { btnCls = 'opt-btn correct'; badgeCls = 'bg-emerald-600 text-white'; }
-      else if (isChosen && !st.choiceOk) { btnCls = 'opt-btn wrong'; badgeCls = 'bg-red-600 text-white'; }
-      else { btnCls = 'border-slate-200 bg-slate-50 text-slate-400 opacity-70'; }
+      if (isCorrectOpt) { stateCls = ' correct'; badgeText = '✓'; }
+      else if (isChosen && !st.choiceOk) { stateCls = ' wrong'; badgeText = '✕'; }
+      else { stateCls = ' dimmed'; }
     }
     return `
       <button type="button" ${(st && st.chosen) ? 'disabled' : ''} onclick="selectExamOption(${currentIdx}, ${oi})"
-              class="opt-btn w-full text-left border-2 rounded-2xl p-4 flex items-center gap-3.5 font-bold text-sm md:text-base ${btnCls}">
-        <span class="w-8 h-8 rounded-xl font-black text-xs flex items-center justify-center flex-shrink-0 ${badgeCls}">${letters[oi]}</span>
+              class="opt-btn exa-op${stateCls}">
+        <span class="exa-badge" aria-hidden="true">${badgeText}</span>
         <span class="flex-1">${escapeHtml(opt)}</span>
       </button>`;
   }).join('');
@@ -524,23 +960,27 @@ function renderCurrentQuestion() {
   if (q.section === 'speaking') {
     const chosenDone = !!(st && st.chosen);
     const spokenDone = !!(st && st.spokenCompleted);
+    const micLabel = !chosenDone
+      ? 'Escolha uma alternativa acima para liberar o microfone'
+      : (spokenDone ? 'Toque para gravar novamente' : 'Toque para gravar sua voz');
     speakingHtml = `
-      <div class="mt-6 bg-emerald-50/90 border-2 border-emerald-200 rounded-2xl p-5">
-        <div class="flex items-start justify-between gap-3 flex-wrap mb-3">
-          <div>
-            <p class="font-black text-emerald-900 text-sm">🎤 Etapa de Voz — Leia a frase completa:</p>
-            <p class="text-xs text-emerald-800 mt-0.5">${chosenDone ? `Frase: <strong>"${escapeHtml(q.fullTarget)}"</strong>` : 'Escolha primeiro uma alternativa acima para liberar o microfone.'}</p>
+      <div class="mt-5 rounded-[22px] p-5" style="background:rgba(20,184,166,.12);box-shadow:inset 0 0 0 1.5px rgba(45,212,191,.30)">
+        <div class="flex items-start justify-between gap-3 flex-wrap mb-4">
+          <div class="min-w-0 flex-1">
+            <p class="text-[11px] font-black uppercase tracking-widest text-teal-300 mb-0.5">🎤 Etapa de Voz</p>
+            <p class="font-black text-white text-sm sm:text-base">Leia a frase completa em inglês:</p>
+            <p class="text-xs sm:text-sm text-slate-200 mt-1 leading-relaxed">${chosenDone ? `Frase: <strong class="text-teal-200">"${escapeHtml(q.fullTarget)}"</strong>` : 'Escolha primeiro uma alternativa acima para liberar o microfone.'}</p>
           </div>
-          ${chosenDone ? `<button type="button" onclick="playTargetSentence(${currentIdx})" class="bg-white border border-emerald-300 text-emerald-700 text-xs font-black px-3 py-1.5 rounded-xl">🔊 Ouvir pronúncia</button>` : ''}
+          ${chosenDone ? `<button type="button" onclick="playTargetSentence(${currentIdx})" class="exa-audio-pill flex-shrink-0">🔊 Ouvir pronúncia</button>` : ''}
         </div>
-        <div class="flex items-center gap-3 flex-wrap">
-          <button type="button" id="exam-mic-btn-${currentIdx}" ${!chosenDone ? 'disabled' : ''} onclick="toggleExamMic(${currentIdx})"
-                  class="inline-flex items-center gap-2 ${!chosenDone ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} font-black text-sm px-5 py-3 rounded-2xl transition-all">
-            <span>🎤 ${spokenDone ? 'Gravar novamente' : 'Gravar minha voz'}</span>
+        <div class="flex flex-col items-center gap-3 py-1">
+          <button type="button" id="exam-mic-btn-${currentIdx}" ${!chosenDone ? 'disabled' : ''} aria-pressed="false" aria-label="${micLabel}" onclick="toggleExamMic(${currentIdx})" class="exa-mic">
+            <span class="material-symbols-outlined text-4xl" style="font-variation-settings:'FILL' 1" aria-hidden="true">mic</span>
           </button>
-          ${chosenDone && !spokenDone ? `<button type="button" onclick="skipMicStep(${currentIdx})" class="text-xs font-bold text-slate-500 hover:text-navy underline">Estou sem microfone agora</button>` : ''}
+          <p id="exam-mic-label-${currentIdx}" class="text-xs sm:text-sm font-extrabold text-teal-100 text-center">${micLabel}</p>
+          ${chosenDone && !spokenDone ? `<button type="button" onclick="skipMicStep(${currentIdx})" class="min-h-[44px] px-4 rounded-full text-xs font-extrabold text-slate-300 hover:text-white underline underline-offset-4 transition-colors">Estou sem microfone agora</button>` : ''}
         </div>
-        <div id="exam-mic-feedback-${currentIdx}" class="${st && st.spokenFeedback ? '' : 'hidden'} mt-3 p-3 rounded-xl text-xs font-bold ${st && st.spokenOk ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+        <div id="exam-mic-feedback-${currentIdx}" class="${st && st.spokenFeedback ? '' : 'hidden'} mt-3 p-3.5 rounded-2xl text-xs sm:text-sm font-extrabold ${st && st.spokenOk ? 'bg-[#c9f2df] text-[#003d27]' : 'bg-[#ffe4d1] text-[#5a2400]'}">
           ${st && st.spokenFeedback ? st.spokenFeedback : ''}
         </div>
       </div>`;
@@ -549,32 +989,33 @@ function renderCurrentQuestion() {
   let feedbackHtml = '';
   if (st && st.chosen) {
     feedbackHtml = `
-      <div class="mt-5 rounded-2xl p-4 border-2 ${st.choiceOk ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-rose-50/70 border-rose-200 text-rose-900'}">
-        <p class="font-black text-sm mb-1">${st.choiceOk ? '✅ Resposta certa!' : `❌ A expressão correta é: "${escapeHtml(q.ans)}"`}</p>
-        <p class="text-xs leading-relaxed">💡 ${escapeHtml(q.rule)}</p>
+      <div class="exa-fb ${st.choiceOk ? 'certo' : 'quase'}">
+        <p class="font-black text-sm sm:text-base mb-1">${st.choiceOk ? '✅ Mandou bem! Resposta certa!' : `❌ Quase! A expressão correta é: "${escapeHtml(q.ans)}"`}</p>
+        <p class="text-xs sm:text-sm font-semibold opacity-95 leading-relaxed">💡 ${escapeHtml(q.rule)}</p>
       </div>`;
   }
 
   const isLast = currentIdx === EXAM_QUESTIONS.length - 1;
   card.innerHTML = `
-    <div class="flex items-center justify-between gap-2 mb-3">
-      <span class="text-xs font-black uppercase tracking-wider text-amber-600">${q.sectionLabel}</span>
-      <span class="text-xs font-bold text-slate-400">Questão ${currentIdx + 1} de ${EXAM_QUESTIONS.length}</span>
+    <div class="exa-topo mb-4">
+      <span class="exa-chip">${q.sectionLabel}</span>
+      <span>Questão ${currentIdx + 1} de ${EXAM_QUESTIONS.length}</span>
     </div>
-    <p class="text-xs md:text-sm font-bold text-slate-500 mb-3">${escapeHtml(q.promptPt)}</p>
+    <p class="text-sm font-bold text-slate-300 mb-3">${escapeHtml(q.promptPt)}</p>
     ${listeningHtml}
-    <div class="bg-slate-50 border-2 border-slate-200/80 rounded-2xl p-5 mb-6">
-      <p class="text-lg md:text-xl font-black text-navy leading-relaxed">${renderSentenceWithBlank(q.sentence, st)}</p>
+    <div class="exa-well p-4 sm:p-5 mb-5">
+      <p class="text-lg sm:text-xl font-extrabold text-white leading-relaxed">${renderSentenceWithBlank(q.sentence, st)}</p>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${optionsHtml}</div>
+    <div class="exa-opcoes">${optionsHtml}</div>
     ${speakingHtml}
     ${feedbackHtml}
-    <div class="mt-8 pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
-      <button type="button" onclick="goToQuestion(${Math.max(0, currentIdx - 1)})" ${currentIdx === 0 ? 'disabled' : ''}
-              class="px-5 py-3 rounded-2xl font-black text-sm border-2 ${currentIdx === 0 ? 'border-slate-100 text-slate-300 cursor-not-allowed' : 'border-slate-200 text-navy hover:bg-slate-50'}">← Anterior</button>
+    <div class="mt-7 pt-5 flex items-center justify-between gap-3" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.10)">
+      <button type="button" onclick="goToQuestion(${Math.max(0, currentIdx - 1)})" ${currentIdx === 0 ? 'disabled' : ''} class="exa-btn-sec">
+        ← Anterior
+      </button>
       ${!isLast
-        ? `<button type="button" onclick="goToQuestion(${currentIdx + 1})" class="bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black text-sm px-7 py-3.5 rounded-2xl shadow-md">Próxima →</button>`
-        : `<button type="button" onclick="finishExam()" class="bg-gradient-to-r from-emerald-500 to-green-600 text-white font-black text-sm px-7 py-3.5 rounded-2xl shadow-md">🏆 Ver Resultado</button>`}
+        ? `<button type="button" onclick="goToQuestion(${currentIdx + 1})" class="exa-btn-pri px-7">Próxima →</button>`
+        : `<button type="button" onclick="finishExam()" class="exa-btn-ok px-7">🏆 Ver Resultado</button>`}
     </div>`;
 }
 
@@ -594,6 +1035,14 @@ function selectExamOption(qIndex, optIndex) {
   };
   renderNavPills();
   renderCurrentQuestion();
+  if (!choiceOk && !prefersReducedMotion()) {
+    const card = document.getElementById('question-card');
+    if (card) {
+      card.classList.remove('treme');
+      void card.offsetWidth;
+      card.classList.add('treme');
+    }
+  }
 }
 
 function playExamAudio(qIndex, rate) {
@@ -618,20 +1067,26 @@ function playTargetSentence(qIndex) {
 
 async function toggleExamMic(qIndex) {
   const btn = document.getElementById(`exam-mic-btn-${qIndex}`);
+  const lbl = document.getElementById(`exam-mic-label-${qIndex}`);
   const q = EXAM_QUESTIONS[qIndex];
   if (!btn || !q || !window.CapyMic) { skipMicStep(qIndex); return; }
   if (activeMicIndex === qIndex) {
+    btn.classList.remove('gravando');
+    btn.setAttribute('aria-pressed', 'false');
     btn.disabled = true;
-    btn.innerHTML = '<span>⏳ Avaliando...</span>';
+    btn.innerHTML = '<span class="material-symbols-outlined text-4xl" aria-hidden="true">hourglass_top</span>';
+    if (lbl) lbl.textContent = '⏳ Avaliando sua pronúncia...';
     const { text, empty, error } = await CapyMic.stopAndTranscribe({ lang: 'en' });
     activeMicIndex = null;
     btn.disabled = false;
     if (error || empty || !text.trim()) {
-      btn.innerHTML = '<span>🎤 Tentar novamente</span>';
+      btn.innerHTML = '<span class="material-symbols-outlined text-4xl" style="font-variation-settings:\'FILL\' 1" aria-hidden="true">mic</span>';
+      if (lbl) lbl.textContent = '🎤 Não ouvimos bem — toque para tentar novamente';
       return;
     }
     const res = window.CapyFala ? CapyFala.acerto(q.fullTarget, text, 'en') : { pct: 85 };
     const passedSpeak = res.pct >= 65;
+    if (window.CapySound) { if (passedSpeak) CapySound.correct(); else CapySound.wrong(); }
     const st = userResponses[qIndex] || {};
     st.spokenCompleted = true;
     st.spokenOk = passedSpeak;
@@ -651,7 +1106,10 @@ async function toggleExamMic(qIndex) {
   });
   if (started) {
     activeMicIndex = qIndex;
-    btn.innerHTML = '<span>⏹ Parar e avaliar</span>';
+    btn.classList.add('gravando');
+    btn.setAttribute('aria-pressed', 'true');
+    btn.innerHTML = '<span class="material-symbols-outlined text-4xl" style="font-variation-settings:\'FILL\' 1" aria-hidden="true">stop</span>';
+    if (lbl) lbl.textContent = '🔴 Gravando… toque para parar e avaliar';
   }
 }
 
@@ -666,11 +1124,44 @@ function skipMicStep(qIndex) {
 }
 
 function confirmFinishEarly() {
+  const modal = document.getElementById('finish-early-modal');
+  const body = document.getElementById('finish-modal-body');
+  if (!modal || !body) { finishExam(); return; }
+  const total = EXAM_QUESTIONS.length;
+  const done = getCompletedCount();
+  const missing = total - done;
+  body.innerHTML = missing > 0
+    ? `Você respondeu <strong class="text-white">${done} de ${total}</strong> questões. Ainda faltam <strong class="text-amber-300">${missing} ${missing === 1 ? 'questão' : 'questões'}</strong> em aberto — deseja finalizar mesmo assim?`
+    : `Você já completou todas as <strong class="text-emerald-300">${total} questões</strong>! Deseja encerrar agora e ver seu resultado?`;
+  modal.classList.remove('hidden');
+  const cancelBtn = document.getElementById('finish-modal-cancel');
+  if (cancelBtn) setTimeout(() => cancelBtn.focus(), 30);
+}
+
+function closeFinishModal() {
+  const modal = document.getElementById('finish-early-modal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function proceedFinishEarly() {
+  closeFinishModal();
   finishExam();
 }
 
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const modal = document.getElementById('finish-early-modal');
+    if (modal && !modal.classList.contains('hidden')) closeFinishModal();
+  }
+});
+
 function finishExam() {
   clearInterval(timerInterval);
+  if (activeMicIndex !== null && window.CapyMic) {
+    CapyMic.cancel();
+    activeMicIndex = null;
+  }
+  if (window.CapyVoz && CapyVoz.parar) CapyVoz.parar();
   document.getElementById('exam-sticky-bar').classList.add('hidden');
   document.getElementById('screen-exam').classList.add('hidden');
   document.getElementById('screen-result').classList.remove('hidden');
@@ -686,6 +1177,8 @@ function finishExam() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ score, total, pct, passed, date: new Date().toISOString() }));
   } catch (e) {}
 
+  const crown = document.getElementById('res-crown');
+  if (crown) crown.style.display = passed ? '' : 'none';
   document.getElementById('res-emoji').textContent = passed ? '🏆' : '💪';
   document.getElementById('res-title').textContent = passed ? 'Excelente! Checkpoint do bloco concluído!' : 'Bom treino! Revise o gabarito abaixo';
   document.getElementById('res-desc').textContent = passed
@@ -698,17 +1191,30 @@ function finishExam() {
   document.getElementById('res-review-list').innerHTML = EXAM_QUESTIONS.map((q, i) => {
     const r = userResponses[i];
     const ok = !!(r && r.finalOk);
+    const chosenNote = (!ok && r && r.chosen && !r.choiceOk)
+      ? `<p class="text-xs text-orange-200/90 mt-1">Sua escolha: <span class="line-through opacity-85">${escapeHtml(r.chosen)}</span> · Correta: <strong class="text-emerald-300">${escapeHtml(q.ans)}</strong></p>`
+      : (!ok && (!r || !r.chosen)
+        ? `<p class="text-xs text-orange-200/85 mt-1">Não respondida · Correta: <strong class="text-emerald-300">${escapeHtml(q.ans)}</strong></p>`
+        : '');
+    const cardStyle = ok
+      ? 'background:rgba(16,185,129,.12);box-shadow:inset 0 0 0 1.5px rgba(52,211,153,.35)'
+      : 'background:rgba(255,138,61,.12);box-shadow:inset 0 0 0 1.5px rgba(255,138,61,.38)';
     return `
-      <div class="rounded-2xl border-2 p-4 ${ok ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'}">
-        <div class="flex items-center justify-between mb-1">
-          <span class="text-xs font-black text-navy">Questão ${i + 1} · ${q.sectionLabel}</span>
-          <span class="text-xs font-black ${ok ? 'text-emerald-700' : 'text-rose-700'}">${ok ? '✅ Acertou' : '❌ Revisar'}</span>
+      <div class="rounded-2xl p-4 sm:p-5" style="${cardStyle}">
+        <div class="flex items-center justify-between gap-2 flex-wrap mb-1.5">
+          <span class="text-xs font-extrabold text-slate-200">Questão ${i + 1} · ${q.sectionLabel}</span>
+          <span class="text-xs font-black px-2.5 py-0.5 rounded-full ${ok ? 'bg-emerald-500/25 text-emerald-200' : 'bg-orange-500/25 text-orange-200'}">${ok ? '✅ Acertou' : '❌ Revisar'}</span>
         </div>
-        <p class="text-sm font-black text-navy mb-1">${escapeHtml(q.sentence.replace('___', `[ ${q.ans} ]`))}</p>
-        <p class="text-xs text-slate-600">💡 ${escapeHtml(q.rule)}</p>
+        <p class="text-sm sm:text-base font-extrabold text-white leading-relaxed mb-1">${renderReviewSentence(q.sentence, q.ans, ok)}</p>
+        ${chosenNote}
+        <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">💡 ${escapeHtml(q.rule)}</p>
       </div>`;
   }).join('');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (passed) {
+    spawnExamConfetti(document.getElementById('result-summary-card'), 40);
+  }
+  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 }
 
 function restartExam() {
