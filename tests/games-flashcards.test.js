@@ -85,7 +85,9 @@ test('flashcards include expanded decks and personal review controls', () => {
   const page = read('2_Flashcard_Journey_Expedition_Edition.html');
   for (const id of ['travel', 'school', 'conversation']) assert.match(data, new RegExp(`\\b${id}: \\{`));
   assert.match(data, /function rateCard\(status\)/);
-  assert.match(data, /function reviewLearningCards\(\)/);
+  // Desde 11/dez o botão passa a si mesmo (this): a revisão cresce dele até a carta.
+  assert.match(data, /function reviewLearningCards\(source\)/);
+  assert.match(page, /onclick="reviewLearningCards\(this\)"/);
   assert.match(data, /function toggleFavoriteCard\(\)/);
   assert.match(data, /function startQuickSession\(\)/);
   assert.match(page, /Ainda aprendendo/);
