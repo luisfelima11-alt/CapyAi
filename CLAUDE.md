@@ -373,6 +373,19 @@ O pacote da loja sai com `npm run extensao:zip` → `dist/capy-no-youtube-<vers�
   - `tests/extensao.spec.js`: a extensão de verdade num Chromium com uma página falsa do
     YouTube. Nenhum pedido sai para a internet.
 
+## Flashcards: temas em 5 línguas (23/dez/2026)
+
+- `flashcards-temas.js` guarda os 5 temas (comida, móveis, escola, esportes, clima) em inglês, francês, espanhol,
+  italiano e turco. `CONCEITOS` tem o emoji, o português e a frase em português, uma vez para todas as línguas;
+  `PALAVRAS[lingua][tema]` segue a **mesma ordem**. Tema ou língua nova: só dados aqui.
+- Os outros baralhos (`EM_INGLES`, em `flashcards.js`) são só em inglês. Todo cartão tem tradução e frase: "Traduzir"
+  não chama a IA. Só os baralhos com IA ainda chamam.
+- Pronúncia escrita só em inglês. Voz por `CapyVoz.falar(texto, { lang })`.
+- A nota e o favorito usam a chave do cartão (`card.k` = `<baralho>:<palavra>`, com `fr_food` fora do inglês), também na
+  revisão e na sessão rápida.
+- Foto própria: `assets/img/flash/<tema>-<id>.webp` (até 80 KB, a mesma para as 5 línguas) e o nome em `FOTOS`.
+- A língua: `?lang=`, depois `capyFlashLang`, depois a da trilha.
+
 ## Jogo novo? Registre no game-celebra.js
 
 O fim de partida dos jogos dispara a comemoração da Yara por meio do `game-celebra.js`,
