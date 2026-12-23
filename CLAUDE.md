@@ -385,6 +385,9 @@ O pacote da loja sai com `npm run extensao:zip` → `dist/capy-no-youtube-<vers�
   revisão e na sessão rápida.
 - Foto própria: `assets/img/flash/<tema>-<id>.webp` (até 80 KB, a mesma para as 5 línguas) e o nome em `FOTOS`.
 - A língua: `?lang=`, depois `capyFlashLang`, depois a da trilha.
+- **Tela cheia** (botão ao lado do contador): só o cartão, numa camada por cima de tudo. O próprio `#card-container` vai
+  para a camada e volta ao fechar; não faça uma cópia dele. O iPhone não tem a API de tela cheia, então a camada cobre
+  sozinha. Setas, arrastar e Esc funcionam.
 
 ## Jogo novo? Registre no game-celebra.js
 
