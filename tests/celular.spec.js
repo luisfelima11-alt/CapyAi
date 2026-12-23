@@ -45,7 +45,7 @@ test('lessons.html: o "Verificar" do Build não fica embaixo da Yara', async ({ 
   await page.waitForSelector('#yw-fab');
   await page.waitForFunction(() => typeof currentLesson !== 'undefined' && currentLesson && currentLesson.vocab);
   await page.evaluate(() => switchTool('build', true));
-  const verificar = '#panel-build button[onclick^="buildCheck"]';
+  const verificar = '#panel-build button[data-verificar]';
   await page.waitForSelector(verificar);
   expect(await cobertoPelosFlutuantes(page, verificar)).toBe(0);
 });
