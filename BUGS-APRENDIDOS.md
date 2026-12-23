@@ -1,5 +1,35 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-22 — Trilha: aspas, barra invertida ou "<" no conteúdo travavam botões de quase todos os exercícios
+
+**Sintoma:** com uma aspa reta no texto da lição, botões paravam de responder, com `pageerror: Invalid or
+unexpected token` no console: o "✓ Verificar" do Build (as frases da lição 109 têm aspas retas), os 🔊 do Vocab,
+das Expressions, dos Patterns, do Speak e do Scramble, o 🎤 do Speak, as letras do Scramble, as opções da Revisão
+e o atalho de palavra do chat do Dia 4. Na Revisão, uma palavra com `<b>` (vinda de outro aparelho ou da extensão)
+virava HTML.
+
+**Causa raiz:** os `render*()` de `lessons.html` montavam o texto dentro do atributo:
+`onclick="buildCheck('${sent.replace(/'/g,"\\'")}',${i})"`, `speakWord('${safeEn}',…)`, `answerReview(this,'${o}',…)`,
+`scramblePressLetter(${i},'${l}')`, `toggleMic('${safePhrase}')`. Escapar só o apóstrofo não basta: a aspa dupla
+fecha o `onclick="…"`, a barra invertida quebra a string do JS. A Revisão ainda punha `${item.en}` e as opções
+no `innerHTML` sem escape.
+
+**Correção:** nenhum handler inline recebe texto. Os botões levam só `data-i`/`data-ouvir`/`data-verificar`/
+`data-concluir`, e um `addEventListener` logo depois do `innerHTML` chama a função com o valor da variável (mesmo
+padrão do Speed/Typing de 21/dez, idêntico ao da `claude/trilha-81-108-conteudo`). Onde o valor já estava num
+`data-*` escapado, o handler lê dele (`exprSelectLeft(this,this.dataset.val)`, `scramblePressLetter(i,this.dataset.letter)`).
+Revisão e chips do chat passaram a mostrar o texto com `exEsc`. O "🐢 Devagar" do Vocab e do Speak virou
+`falarDevagar(texto, lang)`.
+
+**Como pegar isso de novo (5 s):** `node --test tests/onclick-sem-texto.test.js` (está no `test:security`): reprova
+qualquer `on…="…"` de `lessons.html`/`quadro.html` com `${…}` entre aspas ou que não seja um número (índice). O teste
+de navegador: `tests/aspas-trilha.spec.js` (os 4 dias, Vocab/Expressions/Patterns e a Revisão com `"`, `'`, `\` e `<b>`).
+
+**Por que aconteceu:** o primeiro botão foi feito com `'${texto}'` e os outros copiaram. Texto em `onclick` precisa
+de escape para HTML e para JS ao mesmo tempo; o jeito simples é não pôr texto ali (regra do CLAUDE.md).
+
+---
+
 ## 2026-12-21 — Reading Room, Story Time, jogos novos e Holidays voltaram para a voz do navegador
 
 **Sintoma:** o `tests/voz-capy.test.js` vermelho desde 16/dez, e ninguém viu. Na prática: a Reading Room e
