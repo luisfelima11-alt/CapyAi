@@ -1073,14 +1073,26 @@ function planoLimparBlocos(blocos) {
 }
 
 // ── Aulas ao vivo (07/dez/2026): o professor lança a aula dada ───────────────
-// Tabela aulas_ao_vivo (migração 202612070001), só pelo servidor. Ao lançar, a
-// lição da Trilha Diária fica feita no progresso do aluno (mesmas chaves do
-// Store.completeFullTrailLesson em store.js): o merge do aparelho traz sozinho.
+// O registro do professor é independente da Trilha Diária.
+function catalogoAulasParticulares(contexto = aulasContexto()) {
+    const agrupadas = new Map();
+    for (const [id, a] of Object.entries(contexto || {})) {
+        if (!a || !AULA_LANGS.includes(a.lang)) continue;
+        const partes = /^([a-z]+_aula|aula)_(\d{1,3})$/.exec(id);
+        if (!partes || partes[1] !== a.familia || Number(partes[2]) < 1 || !a.titulo) continue;
+        if (!agrupadas.has(a.familia)) agrupadas.set(a.familia, []);
+        agrupadas.get(a.familia).push({ id, numero: Number(partes[2]), titulo: planoTexto(a.titulo, 120), lang: a.lang });
+    }
+    return CURSOS_DO_ADMIN.filter(c => agrupadas.has(c.familia)).map(c => ({
+        id: c.familia, nome: c.nome, aulas: agrupadas.get(c.familia).sort((a, b) => a.numero - b.numero),
+    }));
+}
+
 const AULA_LANGS = ['en', 'fr', 'tr', 'es', 'it'];
 const AULA_NOTAS = ['speaking', 'listening', 'vocabulario', 'pronuncia', 'estrutura'];
 const AULA_ALUNO = /^[A-Za-z0-9_-]{1,80}$/;
 
-function aulaLimpa(body) {
+function aulaLimpa(body, anterior = null, catalogo = null) {
     const b = body && typeof body === 'object' ? body : {};
     const aluno = String(b.aluno || '');
     if (!AULA_ALUNO.test(aluno)) return { erro: 'aluno_invalido' };
@@ -1089,10 +1101,16 @@ function aulaLimpa(body) {
     const hora = String(b.hora || '');
     const hm = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(hora);
     if (!hm) return { erro: 'hora_invalida' };
-    const lang = AULA_LANGS.includes(b.lang) ? b.lang : (b.lang == null || b.lang === '' ? 'en' : null);
-    if (!lang) return { erro: 'idioma_invalido' };
-    const licao = Number(b.licao);
-    if (!Number.isInteger(licao) || licao < 1 || licao > 9999) return { erro: 'licao_invalida' };
+    let referencia;
+    if (b.manterReferencia === true && anterior) {
+        referencia = { lang: anterior.licao_lang, licao: anterior.licao_id, titulo: anterior.licao_titulo,
+            curso: anterior.curso_id, cursoAula: anterior.curso_aula_id };
+    } else {
+        const curso = (catalogo || catalogoAulasParticulares()).find(c => c.id === b.curso);
+        const aula = curso && curso.aulas.find(l => l.id === b.cursoAula);
+        if (!aula) return { erro: 'aula_curso_invalida' };
+        referencia = { lang: aula.lang, licao: aula.numero, titulo: aula.titulo, curso: curso.id, cursoAula: aula.id };
+    }
     const notas = {};
     for (const k of AULA_NOTAS) {
         const v = b.notas && b.notas[k];
@@ -1102,66 +1120,22 @@ function aulaLimpa(body) {
         notas[k] = n;
     }
     return {
-        aluno, data, hora: `${hm[1]}:${hm[2]}`, lang, licao,
-        titulo: planoTexto(b.titulo, 120),
+        aluno, data, hora: `${hm[1]}:${hm[2]}`, ...referencia,
         notas,
         dificuldades: planoTexto(b.dificuldades, 1000),
         melhorar: planoTexto(b.melhorar, 1000),
     };
 }
 
-// As chaves de "lição feita", iguais às do Store (store.js _lessonKey/_miniKey):
-// inglês usa o número (e o apelido 'j20'), os outros idiomas 'fr:203'.
-function chavesDaLicao(lang, id) {
-    const en = lang === 'en';
-    return {
-        licoes: en ? [id, 'j' + id] : [`${lang}:${id}`],
-        minis: [1, 2, 3, 4].map(d => (en ? `${id}_${d}` : `${lang}:${id}_${d}`)),
-    };
-}
-
-// Soma as chaves às listas sem repetir e sem tirar nada do que o aluno já tinha.
-function somarLicaoFeita(data, lang, id) {
-    const d = data && typeof data === 'object' ? { ...data } : {};
-    const { licoes, minis } = chavesDaLicao(lang, id);
-    const junta = (lista, novas) => {
-        const atual = Array.isArray(lista) ? lista.slice() : [];
-        for (const k of novas) if (!atual.includes(k)) atual.push(k);
-        return atual;
-    };
-    d.completedLessons = junta(d.completedLessons, licoes);
-    d.completedMinis = junta(d.completedMinis, minis);
-    return d;
-}
-
 // O que o aluno e a ficha mostram de cada aula (a linha do banco → objeto da tela).
 function aulaPublica(r) {
     return {
         id: r.id, data: r.data, hora: String(r.hora || '').slice(0, 5), lang: r.licao_lang || 'en',
-        licao: r.licao_id, titulo: r.licao_titulo || '', notas: r.notas && typeof r.notas === 'object' ? r.notas : {},
+        licao: r.licao_id, titulo: r.licao_titulo || '',
+        curso: r.curso_id || null, cursoAula: r.curso_aula_id || null,
+        cursoNome: (CURSOS_DO_ADMIN.find(c => c.familia === r.curso_id) || {}).nome || null, notas: r.notas && typeof r.notas === 'object' ? r.notas : {},
         dificuldades: r.dificuldades || '', melhorar: r.melhorar || '',
     };
-}
-
-// Grava a lição como feita na linha user_state do aluno. Compara o updated_at
-// antes de gravar: se o aluno salvou no meio, lê de novo e soma outra vez.
-async function marcarLicaoFeita(alunoId, lang, id) {
-    const enc = encodeURIComponent(alunoId);
-    for (let tentativa = 0; tentativa < 4; tentativa++) {
-        const linhas = await sb(`/user_state?user_id=eq.${enc}&select=data,updated_at`);
-        if (!Array.isArray(linhas)) throw new Error('progresso_indisponivel');
-        const agora = new Date().toISOString();
-        const velha = linhas[0];
-        const data = somarLicaoFeita(velha && velha.data, lang, id);
-        const r = velha
-            ? await sb(`/user_state?user_id=eq.${enc}&updated_at=${velha.updated_at ? 'eq.' + encodeURIComponent(velha.updated_at) : 'is.null'}`, {
-                method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ data, updated_at: agora }) })
-            : await sb('/user_state?on_conflict=user_id', {
-                method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=representation' }, body: JSON.stringify({ user_id: alunoId, data, updated_at: agora }) });
-        if (!Array.isArray(r)) throw new Error('progresso_indisponivel');
-        if (r.length) return true;
-    }
-    throw new Error('progresso_concorrente');
 }
 
 // ── Vendas do admin (03/dez/2026): leads, funil e agenda ─────────────────────
@@ -7918,10 +7892,15 @@ Rules:
         return;
     }
 
-    // POST /api/admin/aulas {aluno, data, hora, lang, licao, titulo, notas, dificuldades, melhorar}
-    // → grava a aula e marca a lição como feita no progresso do aluno.
-    // POST /api/admin/aulas/editar {id, ...} → corrige (não muda a lição já marcada).
-    // POST /api/admin/aulas/apagar {id} → apaga a aula; a lição continua feita.
+    if (req.method === 'GET' && url === '/api/admin/aulas/catalogo') {
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const cursos = catalogoAulasParticulares();
+        if (!cursos.length) { res.status(503).json({ error: 'catalogo_indisponivel' }); return; }
+        res.status(200).json({ cursos });
+        return;
+    }
+
+    // Lançar ou corrigir o registro do professor sem alterar o progresso da Trilha.
     if (req.method === 'POST' && (url === '/api/admin/aulas' || url === '/api/admin/aulas/editar' || url === '/api/admin/aulas/apagar')) {
         assertCsrf(req);
         if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
@@ -7934,12 +7913,19 @@ Rules:
             res.status(200).json({ ok: true });
             return;
         }
-        const a = aulaLimpa(body);
+        let anterior = null;
+        if (url === '/api/admin/aulas/editar' && body.manterReferencia === true) {
+            const atuais = await sb(`/aulas_ao_vivo?id=eq.${id}&select=licao_lang,licao_id,licao_titulo,curso_id,curso_aula_id&limit=1`);
+            anterior = Array.isArray(atuais) ? atuais[0] : null;
+            if (!anterior) { res.status(404).json({ error: 'nao_encontrada' }); return; }
+        }
+        const a = aulaLimpa(body, anterior);
         if (a.erro) { res.status(400).json({ error: a.erro }); return; }
         const conta = await sb(`/accounts?id=eq.${encodeURIComponent(a.aluno)}&select=id`);
         if (!Array.isArray(conta) || !conta.length) { res.status(404).json({ error: 'aluno_nao_encontrado' }); return; }
         const linha = {
             aluno_id: a.aluno, data: a.data, hora: a.hora, licao_lang: a.lang, licao_id: a.licao,
+            curso_id: a.curso || null, curso_aula_id: a.cursoAula || null,
             licao_titulo: a.titulo || null, notas: a.notas, dificuldades: a.dificuldades || null, melhorar: a.melhorar || null,
         };
         if (url === '/api/admin/aulas/editar') {
@@ -7951,10 +7937,8 @@ Rules:
         const r = await sb('/aulas_ao_vivo', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(linha) });
         const criada = Array.isArray(r) ? r[0] : null;
         if (!criada) { res.status(503).json({ error: 'indisponivel' }); return; }
-        const avisos = [];
-        try { await marcarLicaoFeita(a.aluno, a.lang, a.licao); } catch (e) { console.error('[aula] progresso:', e.message); avisos.push('progresso'); }
         await writeSecurityAudit(req, 'admin.aula.lancar', 'aulas_ao_vivo', criada.id).catch(() => {});
-        res.status(200).json({ ok: true, aula: aulaPublica(criada), avisos });
+        res.status(200).json({ ok: true, aula: aulaPublica(criada) });
         return;
     }
 

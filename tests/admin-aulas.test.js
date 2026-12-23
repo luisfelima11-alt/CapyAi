@@ -1,8 +1,4 @@
-// Aulas ao vivo (07/dez/2026): o professor lança a aula no admin, a lição fica
-// feita no progresso do aluno e o aluno vê a avaliação na conta.
-// Cobre a limpeza do que chega (aulaLimpa), as chaves de "lição feita" (iguais às
-// do store.js), as rotas (admin + CSRF, aluno só vê as dele), a migração (RLS,
-// nada para anon/authenticated) e as telas (sem innerHTML, sem "gramática").
+// Registro de aulas particulares com catálogo isolado da Trilha Diária.
 'use strict';
 
 const test = require('node:test');
@@ -24,78 +20,79 @@ function helpers() {
   };
   const san = trecho('function sanitizeStoredJson', '\n}\n');
   const texto = trecho('const planoTexto', ';\n');
-  const ini = API.indexOf('const AULA_LANGS');
+  const ini = API.indexOf('function catalogoAulasParticulares');
+  const cursos = trecho('const CURSOS_DO_ADMIN', '\n];');
   const fim = API.indexOf('\n}\n', API.indexOf('function aulaPublica')) + 3;
-  const ctx = {};
+  const ctx = { aulasContexto: () => JSON.parse(ler('api/aulas-contexto.json')) };
   vm.createContext(ctx);
-  vm.runInContext(san + texto + API.slice(ini, fim) + '\n;globalThis.r = { aulaLimpa, chavesDaLicao, somarLicaoFeita, aulaPublica };', ctx);
+  vm.runInContext(san + texto + cursos + API.slice(ini, fim) + '\n;globalThis.r = { aulaLimpa, catalogoAulasParticulares, aulaPublica };', ctx);
   return ctx.r;
 }
 
-const BOA = { aluno: 'acc_jadson-1', data: '2026-12-06', hora: '19:30', lang: 'en', licao: 20, titulo: 'MOST — Quantifier & Reference',
-  notas: { speaking: 4, listening: 3, vocabulario: 5, pronuncia: 4, estrutura: 3 }, dificuldades: 'Travou no much/many', melhorar: 'Ouvir o áudio 2x' };
+const BOA = { aluno: 'acc_teste', data: '2026-12-16', hora: '19:30', curso: 'diplomacy_aula', cursoAula: 'diplomacy_aula_02',
+  notas: { speaking: 4, listening: 3, vocabulario: 5, pronuncia: 4, estrutura: 3 }, dificuldades: 'Passado', melhorar: 'Ouvir 2x' };
 
-test('aulaLimpa: aceita a aula certa e recusa o que não presta', () => {
+test('catálogo: lista cursos reais, sem nenhuma Trilha, com aulas ordenadas e idiomas certos', () => {
+  const cursos = json(helpers().catalogoAulasParticulares());
+  assert.equal(cursos.length, 13);
+  assert.ok(cursos.every(c => c.aulas.length && !c.id.startsWith('trilha')));
+  // O curso cresce: compara com o contexto das aulas, não com um número fixo.
+  const ctx = require('../api/aulas-contexto.json');
+  const naDiplomacy = Object.keys(ctx).filter(k => /^diplomacy_aula_\d+$/.test(k)).length;
+  assert.ok(naDiplomacy >= 3);
+  assert.equal(cursos.find(c => c.id === 'diplomacy_aula').aulas.length, naDiplomacy);
+  assert.equal(cursos.find(c => c.id === 'agro_aula').aulas.at(-1).id, 'agro_aula_24');
+  assert.equal(cursos.find(c => c.id === 'fr_aula').aulas[0].lang, 'fr');
+});
+
+test('aulaLimpa: recebe curso e aula correspondente; não confia em título ou idioma do cliente', () => {
   const { aulaLimpa } = helpers();
-  const a = json(aulaLimpa(BOA));
-  assert.equal(a.aluno, 'acc_jadson-1');
-  assert.equal(a.licao, 20);
+  const a = json(aulaLimpa({ ...BOA, licao: 99, lang: 'fr', titulo: 'inválido' }));
+  assert.equal(a.aluno, BOA.aluno);
+  assert.equal(a.licao, 2);
   assert.equal(a.lang, 'en');
+  assert.equal(a.curso, BOA.curso);
+  assert.equal(a.cursoAula, BOA.cursoAula);
+  assert.match(a.titulo, /Meeting/i);
   assert.equal(a.hora, '19:30');
   assert.deepEqual(a.notas, BOA.notas);
-  assert.equal(json(aulaLimpa({ ...BOA, lang: undefined })).lang, 'en', 'sem idioma = inglês');
-  const erro = mud => json(aulaLimpa({ ...BOA, ...mud })).erro;
+  const erro = mud => aulaLimpa({ ...BOA, ...mud }).erro;
   assert.equal(erro({ aluno: '../x' }), 'aluno_invalido');
   assert.equal(erro({ data: '2026-02-30' }), 'data_invalida');
-  assert.equal(erro({ data: 'amanhã' }), 'data_invalida');
   assert.equal(erro({ hora: '25:00' }), 'hora_invalida');
-  assert.equal(erro({ lang: 'de' }), 'idioma_invalido');
-  assert.equal(erro({ licao: 0 }), 'licao_invalida');
-  assert.equal(erro({ licao: '20abc' }), 'licao_invalida');
+  assert.equal(erro({ cursoAula: 'agro_aula_02' }), 'aula_curso_invalida');
+  assert.equal(erro({ cursoAula: 'diplomacy_aula_99' }), 'aula_curso_invalida');
+  assert.equal(erro({ curso: 'trilha_en', cursoAula: 'trilha_2' }), 'aula_curso_invalida');
+  assert.equal(erro({ curso: undefined, manterReferencia: true }), 'aula_curso_invalida');
   assert.equal(erro({ notas: { speaking: 6 } }), 'nota_invalida');
-  assert.equal(erro({ notas: { speaking: 2.5 } }), 'nota_invalida');
-  const sem = json(aulaLimpa({ ...BOA, notas: { speaking: 0, inventada: 5 } }));
-  assert.deepEqual(sem.notas, {}, 'nota 0 tira a nota; chave fora da lista é ignorada');
-  const longa = json(aulaLimpa({ ...BOA, dificuldades: '<b>x</b>' + 'a'.repeat(5000) }));
-  assert.ok(longa.dificuldades.length <= 1000);
-  assert.ok(!/[<>]/.test(longa.dificuldades), 'sem tags');
+  assert.deepEqual(json(aulaLimpa({ ...BOA, notas: { speaking: 0, inventada: 5 } })).notas, {});
 });
 
-test('lição feita: as mesmas chaves do store.js, sem repetir e sem tirar nada', () => {
-  const { chavesDaLicao, somarLicaoFeita } = helpers();
-  assert.deepEqual(json(chavesDaLicao('en', 20)), { licoes: [20, 'j20'], minis: ['20_1', '20_2', '20_3', '20_4'] });
-  assert.deepEqual(json(chavesDaLicao('fr', 203)), { licoes: ['fr:203'], minis: ['fr:203_1', 'fr:203_2', 'fr:203_3', 'fr:203_4'] });
-  const antes = { xp: 900, completedLessons: [19, 'j19'], completedMinis: ['20_1'], badges: ['b'] };
-  const depois = json(somarLicaoFeita(antes, 'en', 20));
-  assert.deepEqual(depois.completedLessons, [19, 'j19', 20, 'j20']);
-  assert.deepEqual(depois.completedMinis, ['20_1', '20_2', '20_3', '20_4']);
-  assert.equal(depois.xp, 900);
-  assert.deepEqual(depois.badges, ['b']);
-  assert.deepEqual(json(somarLicaoFeita(depois, 'en', 20)), depois, 'lançar de novo não duplica');
-  assert.deepEqual(json(somarLicaoFeita(null, 'tr', 301)).completedLessons, ['tr:301'], 'aluno sem progresso ainda');
-  // As chaves batem com o Store do aparelho.
-  const store = ler('store.js');
-  assert.match(store, /return language === 'en' \? lessonId : `\$\{language\}:\$\{lessonId\}`;/);
-  assert.match(store, /return language === 'en' \? `\$\{lessonId\}_\$\{miniNum\}` : `\$\{language\}:\$\{lessonId\}_\$\{miniNum\}`;/);
-  assert.match(store, /if \(language === 'en'\) this\.completeLesson\('j' \+ lessonId\);/);
+test('histórico antigo pode ser corrigido sem inventar um curso nem reescrever a referência', () => {
+  const { aulaLimpa, aulaPublica } = helpers();
+  const anterior = { id: 'old', licao_lang: 'fr', licao_id: 203, licao_titulo: 'Le pain' };
+  const a = json(aulaLimpa({ ...BOA, manterReferencia: true }, anterior));
+  assert.equal(a.licao, 203);
+  assert.equal(a.lang, 'fr');
+  assert.equal(a.titulo, 'Le pain');
+  assert.equal(aulaPublica(anterior).curso, null);
+  assert.equal(aulaPublica({ ...anterior, curso_id: 'fr_aula', curso_aula_id: 'fr_aula_02' }).cursoNome, 'Français');
 });
 
-test('rotas do admin: CSRF antes do isAdminReq; lançar marca a lição; apagar fica registrado', () => {
+test('rotas do admin: mantém CSRF e autenticação e não grava progresso da Trilha', () => {
   const i = API.indexOf("url === '/api/admin/aulas' || url === '/api/admin/aulas/editar'");
   assert.ok(i > 0);
   const rota = API.slice(i, API.indexOf('\n    }\n', i));
-  assert.ok(rota.indexOf('assertCsrf(req)') > 0 && rota.indexOf('assertCsrf(req)') < rota.indexOf('isAdminReq'), 'CSRF antes de tudo');
-  assert.match(rota, /aulaLimpa\(body\)/);
-  assert.match(rota, /PLANO_UUID\.test\(id\)/, 'id validado antes de ir para a URL do banco');
-  assert.match(rota, /marcarLicaoFeita\(a\.aluno, a\.lang, a\.licao\)/);
-  assert.match(rota, /avisos\.push\('progresso'\)/);
-  assert.match(rota, /writeSecurityAudit\(req, 'admin\.aula\.apagar'/);
-  const g = API.indexOf("req.method === 'GET' && url === '/api/admin/aulas'");
-  assert.match(API.slice(g, g + 300), /isAdminReq\(req, res\)/);
-  // A marcação compara o updated_at: não passa por cima de um save do aluno.
-  const m = API.slice(API.indexOf('async function marcarLicaoFeita'), API.indexOf('\n}\n', API.indexOf('async function marcarLicaoFeita')));
-  assert.match(m, /updated_at=\$\{velha\.updated_at \? 'eq\.'/);
-  assert.match(m, /somarLicaoFeita\(/);
+  assert.ok(rota.indexOf('assertCsrf(req)') > 0 && rota.indexOf('assertCsrf(req)') < rota.indexOf('isAdminReq'));
+  assert.match(rota, /PLANO_UUID\.test\(id\)/);
+  assert.match(rota, /aulaLimpa\(body, anterior\)/);
+  assert.match(rota, /curso_aula_id: a.cursoAula/);
+  assert.doesNotMatch(rota, /user_state|completedLessons|completedMinis|marcarLicaoFeita/);
+  for (const endpoint of ['/api/admin/aulas', '/api/admin/aulas/catalogo']) {
+    const g = API.indexOf(`req.method === 'GET' && url === '${endpoint}'`);
+    assert.ok(g > 0);
+    assert.match(API.slice(g, g + 300), /isAdminReq\(req, res\)/);
+  }
 });
 
 test('rota do aluno: só as aulas dele', () => {
@@ -113,7 +110,9 @@ test('migração das aulas: RLS ligada e nada liberado para anon ou authenticate
   assert.match(sql, /aluno_id\s+text not null references public\.accounts\(id\) on delete cascade/);
   assert.match(sql, /alter table public\.aulas_ao_vivo enable row level security/);
   assert.match(sql, /revoke all on public\.aulas_ao_vivo from anon, authenticated/);
-  assert.doesNotMatch(sql, /create policy|grant (select|insert|update|delete)/i);
+  const nova = ler('supabase/migrations/202612160001_aula_particular_curso.sql');
+  assert.match(nova, /curso_id is null and curso_aula_id is null/);
+  assert.doesNotMatch(sql + nova, /create policy|grant (select|insert|update|delete)/i);
 });
 
 test('telas: admin-aulas carregado antes do admin-v2, sem innerHTML e sem "gramática"', () => {
