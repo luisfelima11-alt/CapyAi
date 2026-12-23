@@ -37,6 +37,22 @@ const custom = {
     prompt: 'Dite um e-mail curto de trabalho: a saudação, por que você escreve, um pedido educado e o fecho.',
     model: 'Dear Ms. Ionescu, I’m writing to suggest two dates. Could you confirm by Friday? Best regards, Clara',
   },
+  diplomacy_aula_05: {
+    prompt: 'Conte o seu dia de ontem no trabalho: o que fez, o que alguém disse e uma coisa que não deu tempo de fazer. Use verbos irregulares.',
+    model: 'Yesterday, I had a busy day. I sent the report and bought coffee. My boss said it was good. I didn’t have time for lunch.',
+  },
+  diplomacy_aula_06: {
+    prompt: 'Conte a sua trajetória: onde cresceu, o que escolheu, onde começou e como chegou ao trabalho de hoje. Use First, Then e After that.',
+    model: 'I grew up in a small town. First, I chose Law. Then I began at a small office. After that, I became a manager.',
+  },
+  diplomacy_aula_07: {
+    prompt: 'Conte um dia em que algo deu errado: o que você estava fazendo e o que aconteceu no meio. Use when ou while.',
+    model: 'Last Monday, I woke up late. I was driving when it began to rain. I lost my way, but it wasn’t so bad in the end.',
+  },
+  diplomacy_aula_08: {
+    prompt: 'Conte uma notícia desta semana: o que aconteceu, quem estava lá, o que disseram e de onde veio a informação.',
+    model: 'Last week, twenty countries met in Lisbon. There were many journalists. According to the newspaper, they signed a plan and prices fell.',
+  },
   fr_aula_01: {
     prompt: 'Em francês, cumprimente a pessoa, apresente-se e pergunte o nome dela. Depois, diga de onde você é.',
     model: 'Bonjour ! Je m’appelle Camille. Comment vous appelez-vous ? Je viens du Brésil.',

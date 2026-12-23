@@ -1,0 +1,956 @@
+{
+  "aula": 5,
+  "sufixo": "diplomacy5",
+  "tetoPalavras": 12,
+  "personagens": {
+    "yara": "💼 Clara",
+    "client": "🎻 Andrei"
+  },
+  "seo": {
+    "titulo": "What Did You Do Yesterday? | Aula 5 de English for Diplomacy",
+    "descricao": "Conte um dia de trabalho em inglês e fixe 12 verbos irregulares: bought, brought, thought, sent, spent, said e outros. Aula 5 de English for Diplomacy da Capy English."
+  },
+  "hero": {
+    "badge": "Lesson 05 · English for Diplomacy",
+    "emoji": "📋",
+    "titulo1": "What Did You",
+    "titulo2": "Do Yesterday?",
+    "sub": "Um dia inteiro de trabalho contado no passado: quem veio, o que você levou, o que a embaixadora disse e o que não deu tempo de fazer. Aqui começa o treino dos verbos irregulares, em grupos que se parecem.",
+    "tags": [
+      "Verbos irregulares",
+      "Um dia de trabalho",
+      "A2"
+    ],
+    "flutuantes": [
+      "📋",
+      "☕",
+      "🚕",
+      "🗂️"
+    ]
+  },
+  "dialogo": {
+    "h2": "What Did You Do Yesterday?",
+    "sub": "Andrei perdeu um dia cheio na embaixada. Na primeira escuta, descubra quem veio. Na segunda, anote três coisas que a Clara fez e uma que ela não fez.",
+    "achar": [
+      "What did you do yesterday?",
+      "I brought…",
+      "What did she say?",
+      "I didn’t have time."
+    ]
+  },
+  "expressoesSub": "Seis frases para contar e perguntar como foi o dia. Ouça, repita e troque um detalhe.",
+  "vocab": [
+    {
+      "en": "busy",
+      "pt": "cheio, ocupado",
+      "ex": "I had a very busy day.",
+      "emoji": "📋",
+      "tema": "geral"
+    },
+    {
+      "en": "early",
+      "pt": "cedo",
+      "ex": "The delegation came early.",
+      "emoji": "🌅",
+      "tema": "geral"
+    },
+    {
+      "en": "receipt",
+      "pt": "recibo",
+      "ex": "I put the receipt in the folder.",
+      "emoji": "🧾",
+      "tema": "geral"
+    },
+    {
+      "en": "in line",
+      "pt": "na fila",
+      "ex": "I spent forty minutes in line.",
+      "emoji": "🧍",
+      "tema": "geral"
+    },
+    {
+      "en": "bring",
+      "pt": "trazer, levar",
+      "ex": "I brought the folders and the badges.",
+      "emoji": "🗂️",
+      "tema": "geral",
+      "verb": true,
+      "forms": "bring · brought · brought"
+    },
+    {
+      "en": "buy",
+      "pt": "comprar",
+      "ex": "We bought coffee for everyone.",
+      "emoji": "☕",
+      "tema": "geral",
+      "verb": true,
+      "forms": "buy · bought · bought"
+    },
+    {
+      "en": "spend",
+      "pt": "passar (tempo), gastar",
+      "ex": "She spent an hour on the report.",
+      "emoji": "⏳",
+      "tema": "geral",
+      "verb": true,
+      "forms": "spend · spent · spent"
+    },
+    {
+      "en": "send",
+      "pt": "mandar, enviar",
+      "ex": "I sent the new version before lunch.",
+      "emoji": "📤",
+      "tema": "geral",
+      "verb": true,
+      "forms": "send · sent · sent"
+    },
+    {
+      "en": "ambassador",
+      "pt": "embaixador, embaixadora",
+      "ex": "The ambassador read every page.",
+      "emoji": "🎖️",
+      "tema": "area"
+    },
+    {
+      "en": "delegation",
+      "pt": "delegação",
+      "ex": "The delegation came at eight.",
+      "emoji": "🌍",
+      "tema": "area",
+      "revisao": true
+    },
+    {
+      "en": "badge",
+      "pt": "crachá",
+      "ex": "I brought thirty badges.",
+      "emoji": "🪪",
+      "tema": "area"
+    },
+    {
+      "en": "document",
+      "pt": "documento",
+      "ex": "Did you bring the documents?",
+      "emoji": "📄",
+      "tema": "area"
+    },
+    {
+      "en": "report",
+      "pt": "relatório",
+      "ex": "I didn’t finish the report.",
+      "emoji": "📊",
+      "tema": "area"
+    },
+    {
+      "en": "schedule",
+      "pt": "programação, agenda",
+      "ex": "She cut two meetings from the schedule.",
+      "emoji": "🗓️",
+      "tema": "area",
+      "revisao": true
+    }
+  ],
+  "expressoes": [
+    {
+      "expr": "What did you do yesterday?",
+      "pt": "O que você fez ontem?",
+      "emoji": "❓",
+      "usage": "Abra a conversa sobre o dia de alguém.",
+      "example": "What did you do yesterday? I worked at the embassy."
+    },
+    {
+      "expr": "I had a very busy day.",
+      "pt": "Tive um dia muito cheio.",
+      "emoji": "📋",
+      "usage": "Resuma o dia antes de dar os detalhes.",
+      "example": "I had a very busy day. The delegation came early."
+    },
+    {
+      "expr": "What did she say?",
+      "pt": "O que ela disse?",
+      "emoji": "💬",
+      "usage": "Pergunte pela reação de alguém numa reunião.",
+      "example": "You met the ambassador? What did she say?"
+    },
+    {
+      "expr": "She said it was…",
+      "pt": "Ela disse que estava…",
+      "emoji": "👍",
+      "usage": "Conte a opinião de outra pessoa.",
+      "example": "She said it was excellent."
+    },
+    {
+      "expr": "I thought it was…",
+      "pt": "Achei que foi…",
+      "emoji": "💭",
+      "usage": "Dê a sua opinião sobre algo que já acabou.",
+      "example": "I thought it was great, but very long."
+    },
+    {
+      "expr": "I didn’t have time.",
+      "pt": "Não tive tempo.",
+      "emoji": "⏰",
+      "usage": "Explique o que ficou para depois.",
+      "example": "I didn’t finish the report. I didn’t have time."
+    }
+  ],
+  "gramatica": {
+    "titulo": "Patterns: um dia inteiro no passado",
+    "personagens": {
+      "CLARA": "a Brazilian woman (early thirties, light brown skin, shoulder-length wavy dark hair, navy blazer over a white blouse, small badge on a lanyard)",
+      "ANDREI": "a Romanian man (late thirties, light skin, short brown hair, neat beard, grey suit, light blue shirt)"
+    },
+    "cenaAbertura": "In an elegant reception hall with tall windows, {CLARA} and {ANDREI} shake hands and smile. Other guests talk in small groups in the background. No signs.",
+    "slides": [
+      {
+        "padrao": "I **bought…** · She **said…**",
+        "cena": "{CLARA} stands by a tall window with a view of a classic European city with old buildings and a wide boulevard, smiling. No signs.",
+        "frases": [
+          {
+            "en": "I **bought** coffee for everyone.",
+            "pt": "Comprei café para todos."
+          },
+          {
+            "en": "She **said** the program was excellent.",
+            "pt": "Ela disse que o programa era excelente."
+          },
+          {
+            "en": "I **brought** the folders and the badges.",
+            "pt": "Trouxe as pastas e os crachás."
+          },
+          {
+            "en": "We **thought** it was a great visit.",
+            "pt": "Achamos que foi uma ótima visita."
+          },
+          {
+            "en": "Yesterday, I **paid** for the taxi.",
+            "pt": "Ontem eu paguei o táxi."
+          }
+        ]
+      },
+      {
+        "padrao": "I **didn’t send…** · She **didn’t bring…**",
+        "cena": "{CLARA} works at a desk with a laptop and documents in a bright modern office, a small plant beside her. No text on the screen.",
+        "frases": [
+          {
+            "en": "I **didn’t send** the report.",
+            "pt": "Não mandei o relatório."
+          },
+          {
+            "en": "She **didn’t bring** her badge.",
+            "pt": "Ela não trouxe o crachá."
+          },
+          {
+            "en": "We **didn’t buy** lunch.",
+            "pt": "Não compramos almoço."
+          },
+          {
+            "en": "He **didn’t say** anything.",
+            "pt": "Ele não disse nada."
+          },
+          {
+            "en": "I **didn’t pay**. (not: I didn’t paid)",
+            "pt": "Eu não paguei. (e não: I didn’t paid)"
+          }
+        ]
+      },
+      {
+        "padrao": "**Did** you **send…?** · Yes, I **did**.",
+        "cena": "{CLARA} remembers her graduation: she wears a graduation gown and cap and holds a diploma, smiling, on a university lawn. No text.",
+        "frases": [
+          {
+            "en": "**Did you send** the email? Yes, I **did**.",
+            "pt": "Você mandou o e-mail? Sim, mandei."
+          },
+          {
+            "en": "**Did she read** the document? Yes, she **did**.",
+            "pt": "Ela leu o documento? Sim, leu."
+          },
+          {
+            "en": "**Did they come** early? No, they **didn’t**.",
+            "pt": "Eles vieram cedo? Não, não vieram."
+          },
+          {
+            "en": "**Did you catch** the bus? No, I **didn’t**.",
+            "pt": "Você pegou o ônibus? Não, não peguei."
+          },
+          {
+            "en": "**Did he put** the folder here?",
+            "pt": "Ele colocou a pasta aqui?"
+          }
+        ]
+      },
+      {
+        "padrao": "**What did** she **say?** · **Where did** you **put** it?",
+        "cena": "{ANDREI} and {CLARA} sit at a meeting table with folders and coffee cups, the man explaining something with his hands. No text on papers.",
+        "frases": [
+          {
+            "en": "**What did** the ambassador **say?**",
+            "pt": "O que a embaixadora disse?"
+          },
+          {
+            "en": "**Where did** you **put** the receipt?",
+            "pt": "Onde você colocou o recibo?"
+          },
+          {
+            "en": "**When did** you **send** the new version?",
+            "pt": "Quando você mandou a versão nova?"
+          },
+          {
+            "en": "**How much did** you **spend?**",
+            "pt": "Quanto você gastou?"
+          },
+          {
+            "en": "**What did** you **think** of the visit?",
+            "pt": "O que você achou da visita?"
+          }
+        ]
+      }
+    ],
+    "revisao": [
+      {
+        "padrao": 0,
+        "en": "He **caught** the last train home.",
+        "pt": "Ele pegou o último trem para casa."
+      },
+      {
+        "padrao": 1,
+        "en": "They **didn’t cut** the budget.",
+        "pt": "Eles não cortaram o orçamento."
+      },
+      {
+        "padrao": 2,
+        "en": "**Did you build** this table? Yes, I **did**.",
+        "pt": "Você construiu esta mesa? Sim, construí."
+      },
+      {
+        "padrao": 3,
+        "en": "**Who did** you **send** the badges to?",
+        "pt": "Para quem você mandou os crachás?"
+      }
+    ],
+    "cenaRevisao": "{CLARA} and {ANDREI} sit at a small café table near an old concert hall with columns and a round dome, holding coffee cups and laughing. No signs."
+  },
+  "conversation": [
+    {
+      "q": "What did you do yesterday morning? Diga três coisas, em ordem.",
+      "starters": [
+        "Yesterday morning, I…",
+        "Then I…"
+      ],
+      "words": [
+        "sent",
+        "read",
+        "bought"
+      ]
+    },
+    {
+      "q": "What did you buy last week? Where did you buy it?",
+      "starters": [
+        "Last week, I bought…",
+        "I bought it at…"
+      ],
+      "words": [
+        "coffee",
+        "a book",
+        "a gift"
+      ]
+    },
+    {
+      "q": "Did you send any important emails this week? Responda com Yes, I did ou No, I didn’t e dê um detalhe.",
+      "starters": [
+        "Yes, I did. I sent…",
+        "No, I didn’t, but…"
+      ],
+      "words": [
+        "a report",
+        "to my boss",
+        "on Monday"
+      ]
+    },
+    {
+      "q": "How much time did you spend in meetings yesterday?",
+      "starters": [
+        "I spent… in meetings.",
+        "I didn’t spend…"
+      ],
+      "words": [
+        "an hour",
+        "the whole morning",
+        "no time"
+      ]
+    },
+    {
+      "q": "Conte algo que alguém disse no trabalho e que você achou engraçado ou importante.",
+      "starters": [
+        "My boss said…",
+        "I thought it was…"
+      ],
+      "words": [
+        "said",
+        "thought",
+        "funny"
+      ]
+    },
+    {
+      "q": "Troque os papéis. O colega teve um dia cheio. Descubra tudo com What, Who, When e How much.",
+      "starters": [
+        "What did you do?",
+        "Who did you meet?",
+        "How much did you spend?"
+      ],
+      "words": [
+        "ask",
+        "listen",
+        "react"
+      ]
+    },
+    {
+      "q": "O colega disse “I didn’t brought the documents.” Diga a frase certa, com calma.",
+      "starters": [
+        "You mean: I didn’t bring…",
+        "I didn’t bring the documents."
+      ],
+      "words": [
+        "didn’t",
+        "bring"
+      ]
+    },
+    {
+      "q": "Agora, 45 segundos sem parar: o seu dia de ontem, da manhã à noite. Use 5 verbos irregulares.",
+      "starters": [
+        "In the morning, I…",
+        "After lunch, I…",
+        "I didn’t have time to…"
+      ],
+      "words": [
+        "bought",
+        "sent",
+        "read",
+        "thought",
+        "spent"
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What did Clara bring?",
+      "opts": [
+        "Coffee and lunch.",
+        "Two reports.",
+        "Her suitcase.",
+        "The folders and the badges."
+      ],
+      "a": "The folders and the badges.",
+      "rule": "Clara diz: I brought the folders and the badges."
+    },
+    {
+      "q": "What did the ambassador say?",
+      "opts": [
+        "It was excellent.",
+        "It was too long.",
+        "It was late.",
+        "It was expensive."
+      ],
+      "a": "It was excellent.",
+      "rule": "She read every page and said it was excellent."
+    },
+    {
+      "q": "What did the ambassador cut?",
+      "opts": [
+        "The taxi.",
+        "Two meetings.",
+        "The coffee.",
+        "The report."
+      ],
+      "a": "Two meetings.",
+      "rule": "She cut two meetings from the schedule."
+    },
+    {
+      "q": "When did Clara send the new version?",
+      "opts": [
+        "At eight.",
+        "This morning.",
+        "Before lunch.",
+        "Last night."
+      ],
+      "a": "Before lunch.",
+      "rule": "I sent it before lunch."
+    },
+    {
+      "q": "Did Clara finish the report?",
+      "opts": [
+        "Yes, she did.",
+        "No, she doesn’t.",
+        "Yes, she was.",
+        "No, she didn’t."
+      ],
+      "a": "No, she didn’t.",
+      "rule": "Clara diz: No, I didn’t. I didn’t have time!"
+    },
+    {
+      "q": "Escolha a frase certa.",
+      "opts": [
+        "She didn’t brought her badge.",
+        "She didn’t bring her badge.",
+        "She not brought her badge.",
+        "She don’t brought her badge."
+      ],
+      "a": "She didn’t bring her badge.",
+      "rule": "Depois de didn’t, o verbo volta para a forma básica: didn’t bring."
+    },
+    {
+      "q": "Você quer saber quanto a pessoa gastou. O que você pergunta?",
+      "opts": [
+        "How much do you spent?",
+        "How much did you spend?",
+        "How much did you spent?",
+        "How much you spent did?"
+      ],
+      "a": "How much did you spend?",
+      "rule": "Did + verbo na forma básica: did you spend?"
+    },
+    {
+      "q": "“I ___ it was a great visit.” Qual palavra completa a frase?",
+      "opts": [
+        "thinked",
+        "taught",
+        "thought",
+        "though"
+      ],
+      "a": "thought",
+      "rule": "think vira thought. (taught é o passado de teach, ensinar.)"
+    }
+  ],
+  "verbsQuiz": [
+    {
+      "q": "We ___ coffee for everyone. (compramos)",
+      "ans": "bought"
+    },
+    {
+      "q": "I ___ the folders. (trouxe)",
+      "ans": "brought"
+    },
+    {
+      "q": "She ___ it was excellent. (disse)",
+      "ans": "said"
+    },
+    {
+      "q": "I ___ the new version. (mandei)",
+      "ans": "sent"
+    },
+    {
+      "q": "I didn’t ___ for lunch. (paguei)",
+      "ans": "pay"
+    },
+    {
+      "q": "Did you ___ the report? (leu)",
+      "ans": "read"
+    }
+  ],
+  "speak": [
+    "<b>What did you do</b> yesterday?",
+    "I <b>had</b> a very busy day.",
+    "I <b>brought</b> the folders and the badges.",
+    "She <b>said</b> it was excellent.",
+    "We <b>bought</b> coffee for everyone.",
+    "<b>Did you send</b> the report? No, I <b>didn’t</b>.",
+    "I <b>spent</b> forty minutes in line.",
+    "I <b>thought</b> it was great."
+  ],
+  "traducao": [
+    {
+      "pt": "O que você fez ontem?",
+      "en": "What did you do yesterday?",
+      "aceitas": []
+    },
+    {
+      "pt": "Trouxe os documentos.",
+      "en": "I brought the documents.",
+      "aceitas": [
+        "I brought the papers."
+      ]
+    },
+    {
+      "pt": "Ela disse que era excelente.",
+      "en": "She said it was excellent.",
+      "aceitas": [
+        "She said that it was excellent."
+      ]
+    },
+    {
+      "pt": "Compramos café para todos.",
+      "en": "We bought coffee for everyone.",
+      "aceitas": [
+        "We bought coffee for everybody."
+      ]
+    },
+    {
+      "pt": "Não mandei o relatório.",
+      "en": "I didn’t send the report.",
+      "aceitas": [
+        "I did not send the report."
+      ]
+    },
+    {
+      "pt": "Quanto você gastou?",
+      "en": "How much did you spend?",
+      "aceitas": []
+    }
+  ],
+  "lacunas": {
+    "titulo": "A busy day at the embassy",
+    "texto": "Yesterday, a delegation came to the embassy at eight in the morning. Clara [[caught]] a taxi and [[brought]] the folders and the badges. The ambassador read every page and [[said]] the program was excellent, but she [[cut]] two meetings. Clara didn’t [[have]] time for lunch. She [[sent]] the new version, and then she [[bought]] coffee for thirty people. She got home late, but she [[thought]] it was a great day.",
+    "extras": [
+      "buyed",
+      "sended"
+    ]
+  },
+  "passado": {
+    "grupos": [
+      {
+        "titulo": "O som “ót”: -ought e -aught",
+        "verbos": [
+          {
+            "base": "buy",
+            "passado": "bought",
+            "pt": "comprar",
+            "ex": "I bought a new phone.",
+            "exPt": "Comprei um celular novo."
+          },
+          {
+            "base": "bring",
+            "passado": "brought",
+            "pt": "trazer",
+            "ex": "She brought a gift.",
+            "exPt": "Ela trouxe um presente."
+          },
+          {
+            "base": "think",
+            "passado": "thought",
+            "pt": "pensar, achar",
+            "ex": "I thought it was easy.",
+            "exPt": "Achei que era fácil."
+          },
+          {
+            "base": "catch",
+            "passado": "caught",
+            "pt": "pegar",
+            "ex": "He caught the early train.",
+            "exPt": "Ele pegou o trem mais cedo."
+          }
+        ]
+      },
+      {
+        "titulo": "Não mudam na escrita",
+        "verbos": [
+          {
+            "base": "put",
+            "passado": "put",
+            "pt": "colocar",
+            "ex": "I put the keys here.",
+            "exPt": "Coloquei as chaves aqui."
+          },
+          {
+            "base": "cut",
+            "passado": "cut",
+            "pt": "cortar",
+            "ex": "They cut the budget.",
+            "exPt": "Eles cortaram o orçamento."
+          },
+          {
+            "base": "read",
+            "passado": "read",
+            "pt": "ler (no passado, soa “réd”)",
+            "ex": "I read the report last night.",
+            "exPt": "Li o relatório ontem à noite.",
+            "fala": "red"
+          }
+        ]
+      },
+      {
+        "titulo": "O -d vira -t",
+        "verbos": [
+          {
+            "base": "send",
+            "passado": "sent",
+            "pt": "mandar",
+            "ex": "We sent the invitation.",
+            "exPt": "Mandamos o convite."
+          },
+          {
+            "base": "spend",
+            "passado": "spent",
+            "pt": "gastar, passar",
+            "ex": "I spent too much money.",
+            "exPt": "Gastei dinheiro demais."
+          },
+          {
+            "base": "build",
+            "passado": "built",
+            "pt": "construir",
+            "ex": "They built a new school.",
+            "exPt": "Eles construíram uma escola nova."
+          }
+        ]
+      },
+      {
+        "titulo": "Terminam em -aid",
+        "verbos": [
+          {
+            "base": "say",
+            "passado": "said",
+            "pt": "dizer (soa “séd”)",
+            "ex": "He said no.",
+            "exPt": "Ele disse não."
+          },
+          {
+            "base": "pay",
+            "passado": "paid",
+            "pt": "pagar",
+            "ex": "She paid for dinner.",
+            "exPt": "Ela pagou o jantar."
+          }
+        ]
+      }
+    ],
+    "transformar": [
+      {
+        "frase": "She sent the invitation.",
+        "pt": "Ela mandou o convite.",
+        "negativa": [
+          "She didn’t send the invitation."
+        ],
+        "pergunta": [
+          "Did she send the invitation?"
+        ]
+      },
+      {
+        "frase": "They bought the tickets.",
+        "pt": "Eles compraram os ingressos.",
+        "negativa": [
+          "They didn’t buy the tickets."
+        ],
+        "pergunta": [
+          "Did they buy the tickets?"
+        ]
+      },
+      {
+        "frase": "He said yes.",
+        "pt": "Ele disse sim.",
+        "negativa": [
+          "He didn’t say yes."
+        ],
+        "pergunta": [
+          "Did he say yes?"
+        ]
+      },
+      {
+        "frase": "You brought the documents.",
+        "pt": "Você trouxe os documentos.",
+        "negativa": [
+          "You didn’t bring the documents."
+        ],
+        "pergunta": [
+          "Did you bring the documents?"
+        ]
+      },
+      {
+        "frase": "The ambassador read the report.",
+        "pt": "A embaixadora leu o relatório.",
+        "negativa": [
+          "The ambassador didn’t read the report."
+        ],
+        "pergunta": [
+          "Did the ambassador read the report?"
+        ]
+      }
+    ],
+    "voltam": [
+      {
+        "base": "go",
+        "passado": "went",
+        "frase": "I ___ to Geneva last week.",
+        "pt": "Fui a Genebra na semana passada."
+      },
+      {
+        "base": "have",
+        "passado": "had",
+        "frase": "We ___ a long meeting yesterday.",
+        "pt": "Tivemos uma reunião longa ontem."
+      },
+      {
+        "base": "see",
+        "passado": "saw",
+        "frase": "She ___ the minister at the event.",
+        "pt": "Ela viu o ministro no evento."
+      },
+      {
+        "base": "write",
+        "passado": "wrote",
+        "frase": "He ___ a short e-mail.",
+        "pt": "Ele escreveu um e-mail curto."
+      },
+      {
+        "base": "give",
+        "passado": "gave",
+        "frase": "They ___ a great presentation.",
+        "pt": "Eles fizeram uma ótima apresentação."
+      },
+      {
+        "base": "leave",
+        "passado": "left",
+        "frase": "I ___ the office at six.",
+        "pt": "Saí do escritório às seis."
+      }
+    ]
+  },
+  "homework": {
+    "ordem": {
+      "s": "She didn’t bring her badge to the meeting",
+      "w": [
+        "She",
+        "didn’t",
+        "bring",
+        "her",
+        "badge",
+        "to",
+        "the",
+        "meeting"
+      ]
+    },
+    "pares": [
+      {
+        "l": "ambassador",
+        "r": "embaixador"
+      },
+      {
+        "l": "badge",
+        "r": "crachá"
+      },
+      {
+        "l": "receipt",
+        "r": "recibo"
+      },
+      {
+        "l": "in line",
+        "r": "na fila"
+      },
+      {
+        "l": "busy",
+        "r": "ocupado"
+      }
+    ],
+    "erro": {
+      "enunciado": "Corrija a frase: <em>“Did you sent the report?”</em>",
+      "aceitas": [
+        "did you send the report"
+      ],
+      "dica": "Com Did, o verbo fica na forma básica: send."
+    },
+    "completar": [
+      {
+        "f": "I ___ coffee for everyone.",
+        "r": [
+          "bought"
+        ],
+        "dica": "comprei"
+      },
+      {
+        "f": "She ___ it was excellent.",
+        "r": [
+          "said"
+        ],
+        "dica": "disse"
+      },
+      {
+        "f": "I didn’t ___ the report.",
+        "r": [
+          "finish"
+        ],
+        "dica": "terminei (depois de didn’t)"
+      },
+      {
+        "f": "Where did you ___ the receipt?",
+        "r": [
+          "put"
+        ],
+        "dica": "colocou"
+      }
+    ],
+    "compreensao": [
+      {
+        "q": "What did the ambassador cut?",
+        "opts": [
+          "The taxi.",
+          "Two meetings.",
+          "The coffee.",
+          "The report."
+        ],
+        "a": "Two meetings."
+      },
+      {
+        "q": "When did Clara send the new version?",
+        "opts": [
+          "At eight.",
+          "This morning.",
+          "Before lunch.",
+          "Last night."
+        ],
+        "a": "Before lunch."
+      }
+    ],
+    "voz": [
+      "She read every page and said it was excellent.",
+      "I spent forty minutes in line."
+    ],
+    "livre": {
+      "pedido": "Em voz alta: conte em 45 segundos o seu dia de ontem no trabalho. Use pelo menos 4 verbos irregulares da aula e uma frase com I didn’t… Depois conte de novo sem ler. Para enviar por escrito, deixe só as pistas que usou.",
+      "exemplo": "Morning: sent two emails. Lunch: bought a salad. Afternoon: read a report. Not: gym."
+    },
+    "escrita": {
+      "titulo": "O meu dia de ontem em 6 frases",
+      "dica": "Escreva 6 frases no passado: o que fez de manhã, o que comprou ou trouxe, o que alguém disse, quanto tempo passou em algo, uma coisa que não fez e o que achou do dia.",
+      "exemplo": "Yesterday morning, I sent five emails.\nI brought my laptop to the meeting.\nMy boss said the report was good.\nI spent an hour on the phone.\nI didn’t have time for lunch.\nI thought it was a good day."
+    }
+  },
+  "preparacao": {
+    "aquecimento": "Pense no seu dia de ontem. Escolha três coisas que você fez e tente dizer cada uma em inglês, com uma palavra só.",
+    "exemplo": "sent · bought · read. Now say it: Yesterday, I sent an email."
+  },
+  "patternArt": "diplomacy01",
+  "speakingLab": {
+    "title": "Speaking Lab · Um dia inteiro no passado",
+    "intro": "Conte com verbos irregulares, um atrás do outro. Quando errar a forma, pare, diga certo e siga. Devolva sempre uma pergunta com did.",
+    "rounds": [
+      {
+        "label": "1 · Corrente de verbos · 5 min",
+        "text": "Um colega diz o verbo (buy). O outro diz o passado e uma frase: bought. I bought a coffee. Troquem a cada verbo: buy, bring, think, catch, send, spend, say, pay, read, cut. Na segunda rodada, mais rápido."
+      },
+      {
+        "label": "2 · Sim, não e pergunta · 7 min",
+        "text": "Um colega lê a frase do cartão. O outro diz a mesma frase com didn’t e depois a pergunta com Did. Depois troquem.",
+        "cards": [
+          {
+            "label": "Cartão A",
+            "text": "She sent the invitation. · They bought the tickets. · He paid for dinner."
+          },
+          {
+            "label": "Cartão B",
+            "text": "You brought the folders. · She said yes. · We spent a lot of money."
+          }
+        ]
+      },
+      {
+        "label": "3 · O dia do outro · 8 min",
+        "text": "Entreviste o colega sobre o dia de ontem e descubra pelo menos cinco coisas. Depois conte o dia dele para ele: You sent… You bought… You didn’t…",
+        "cards": [
+          {
+            "label": "Só para quem conta",
+            "text": "Morning: caught a taxi, brought coffee. Afternoon: read a long report. Evening: spent two hours in traffic. Didn’t: call home."
+          }
+        ]
+      }
+    ],
+    "outro": "Meta da rodada final: 5 verbos irregulares certos, 1 frase com didn’t e 2 perguntas com did."
+  }
+}

@@ -78,6 +78,41 @@ ${CONTINUAR}
 </div>
 
 `;
+// "🔁 Past verbs" (23/dez/2026): treino dos verbos no passado, montado pelo treino-passado.js.
+// Só entra quando o conteudo.json traz `passado` (aulas 5 a 8).
+const SECAO_PASSADO = `<!-- PAST VERBS (treino de verbos no passado, montado pelo treino-passado.js) -->
+<div id="tab-passado" class="tab-content fade-in hidden">
+  <h2 class="text-2xl font-black text-navy mb-2">🔁 Past verbs</h2>
+  <p class="text-slate-500 text-sm mb-5">Os verbos desta aula no passado: ouça, escreva, mude a frase e relembre os das aulas anteriores.</p>
+  <div id="passado-area" style="scroll-margin-top:9rem"></div>
+${CONTINUAR}
+</div>
+
+`;
+// Os verbos das aulas anteriores que voltam. A aula 5 é a primeira do treino e traz os dela
+// escritos em `passado.voltam`; da 6 em diante saem da frase de exemplo das aulas passadas,
+// 6 por aula, sem repetir os que já voltaram.
+function verbosQueVoltam(n, c = lerConteudo(n)) {
+    if (c.passado.voltam) return c.passado.voltam;
+    const fora = new Set(c.passado.grupos.flatMap(g => g.verbos).map(v => v.base));
+    const anteriores = [];
+    for (let k = n - 1; k >= 5; k--) {
+        const ant = lerConteudo(k);
+        verbosQueVoltam(k, ant).forEach(v => fora.add(v.base));
+        anteriores.push(ant.passado.grupos.flatMap(g => g.verbos));
+    }
+    // Uma de cada aula por vez, um verbo de cada grupo por vez.
+    const filas = anteriores.map(vs => { const l = vs.filter(v => !fora.has(v.base)); return l.filter((_, i) => i % 2 === 0).concat(l.filter((_, i) => i % 2)); });
+    const saida = [];
+    for (let i = 0; saida.length < 6 && filas.some(f => f[i]); i++) for (const f of filas) {
+        const v = f[i];
+        if (v && saida.length < 6 && !saida.some(x => x.base === v.base)) {
+            saida.push({ base: v.base, passado: v.passado, frase: v.ex.replace(new RegExp(`\\b${v.passado}\\b`), '___'), pt: v.exPt });
+        }
+    }
+    return saida;
+}
+const lerConteudo = n => JSON.parse(fs.readFileSync(path.join(RAIZ, `scripts/diplomacy${String(n).padStart(2, '0')}-conteudo.json`), 'utf8'));
 const temPadraoNovo = c => Array.isArray(c.traducao) && !!c.lacunas;
 const palavras = s => String(s).replace(/<[^>]+>/g, '').trim().split(/\s+/).filter(Boolean).length;
 
@@ -246,6 +281,15 @@ function construir(n) {
             `<script>const TRAD_DATA=${jsonNoScript(c.traducao)};const LACUNAS_DATA=${jsonNoScript(c.lacunas)};</script>\n<script src="aula-molde.js`, 'a tag do aula-molde.js');
     }
 
+    if (c.passado) {
+        t = trocar(t, '<!-- HOW DO YOU SAY IT', SECAO_PASSADO + '<!-- HOW DO YOU SAY IT', 'a âncora da tradução');
+        t = trocar(t, "  {id:'traducao',", "  {id:'passado',     rotulo:'🔁 Past verbs'},\n  {id:'traducao',", 'a tradução na ROTA');
+        const dados = { grupos: c.passado.grupos, transformar: c.passado.transformar, voltam: verbosQueVoltam(n, c) };
+        t = t.replace(/<script src="aula-molde\.js[^>]*><\/script>/, m =>
+            `${m}\n<script>window.PASSADO_DATA=${jsonNoScript(dados)};</script>\n<script src="treino-passado.js?v=tp1"></script>`);
+        c.passado.voltamUsados = dados.voltam;
+    }
+
     // 4. Homework
     t = t.split('Lesson 09 — Walk Me Through It').join(`Lesson ${nn} — ${d.titulo}`);
     t = entre(t, '      <p class="text-xs font-black text-red-700 mb-1">❌ Frase com erro:</p>', '      <input id=',
@@ -332,7 +376,7 @@ function validar({ t, d, c, n, nn }) {
     ok(t.includes(`arr.push(${n})`), `push(${n}) na chave do curso`);
     ok(!/Ã[©¡ªµ§]|â€/.test(t), 'zero mojibake');
     const novo = temPadraoNovo(c);
-    ok((t.match(/id="tab-/g) || []).length === (novo ? 11 : 9), novo ? '11 seções tab-* (Prepare + 8 do molde + tradução + lacunas)' : '9 seções tab-* (com o 🎯 Prepare)');
+    ok((t.match(/id="tab-/g) || []).length === (novo ? 11 : 9) + (c.passado ? 1 : 0), novo ? `${c.passado ? 12 : 11} seções tab-* (Prepare + 8 do molde + tradução + lacunas${c.passado ? ' + verbos' : ''})` : '9 seções tab-* (com o 🎯 Prepare)');
     ok(!t.includes('quem atende no telefone'), 'subtítulo das Expressions do curso, não o do GPS');
     if (novo) {
         // Padrão de 12/nov/2026: tradução e texto com lacunas.
@@ -346,6 +390,14 @@ function validar({ t, d, c, n, nn }) {
         ok(Array.isArray(c.lacunas.extras) && c.lacunas.extras.length === 2 && c.lacunas.extras.every(x => !pecas.includes(x)), '2 pedaços de distração que não são respostas');
         ok(palavras(String(c.lacunas.texto).replace(/\[\[|\]\]/g, '')) >= 60, 'texto com 60 palavras ou mais');
         ok(t.includes('id="trad-area"') && t.includes('id="lacunas-area"') && (t.match(/aula-molde\.js\?v=/g) || []).length === 1, 'seções novas ligadas ao aula-molde.js');
+    }
+    if (c.passado) {
+        const vs = c.passado.grupos.flatMap(g => g.verbos), volta = c.passado.voltamUsados;
+        ok(vs.length >= 10 && vs.length <= 12 && new Set(vs.map(v => v.base)).size === vs.length, `Past verbs: 10 a 12 verbos sem repetir (${vs.length})`);
+        ok(vs.every(v => v.pt && v.exPt && new RegExp(`\\b${v.passado}\\b`).test(v.ex)), 'todo verbo tem tradução e uma frase com o passado');
+        ok(c.passado.transformar.length >= 4 && c.passado.transformar.every(f => f.pt && f.negativa.every(x => (/\b(was|were)\b/i.test(f.frase) ? /\b(wasn’t|weren’t)\b/ : /\bdidn’t\b/).test(x)) && f.pergunta.every(x => (/\b(was|were)\b/i.test(f.frase) ? /^(Was|Were) .*\?$/ : /^Did .*\?$/).test(x))), 'frases para mudar: didn’t e Did…? (was/were nas que pedem)');
+        ok(volta.length === 6 && volta.every(v => v.pt && v.frase.split('___').length === 2) && volta.every(v => !vs.some(x => x.base === v.base)), '6 verbos de aulas anteriores voltam: ' + volta.map(v => v.base).join(', '));
+        ok(t.indexOf("{id:'passado'") > t.indexOf("{id:'grammar'") && t.indexOf('window.PASSADO_DATA=') > t.indexOf('src="aula-molde.js') && /treino-passado\.js\?v=/.test(t), 'Past verbs na ROTA, com os dados e o script');
     }
     // Com arquivo gravado, a aula aponta para ele; sem arquivo, cada fala leva a voz do personagem
     // (a voz da IA) e nenhum caminho de mp3 que daria 404.
