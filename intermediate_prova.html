@@ -1595,7 +1595,7 @@ function renderCurrentQuestion() {
   }
 
   if (!q._shuffledOpts) {
-    q._shuffledOpts = [...q.opts].sort(() => Math.random() - 0.5);
+    q._shuffledOpts = ((a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;})([...q.opts]);
   }
   const letters = ['A', 'B', 'C', 'D'];
   const optionsHtml = q.audioOpts ? q._shuffledOpts.map((opt, oi) => {

@@ -341,7 +341,7 @@ function toggleAccordion(id) {
 window.toggleAccordion = toggleAccordion;
 
 // ── PRACTICE ──────────────────────────────────────────────────────────────────
-function shuffle(a) { return [...a].sort(() => Math.random() - .5); }
+function shuffle(a) { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 
 function buildPractice(data) {
   _ensureLessonEngineStyles();
