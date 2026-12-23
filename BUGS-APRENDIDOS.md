@@ -1,5 +1,44 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-21 — Cursos: aula feita sem ✓ no hub, ou só num aparelho (depois do #186)
+
+**Sintoma:** o Luis terminava uma aula de curso e o `classes_<curso>.html` não marcava, ou marcava no celular e
+não no tablet. Medido com Playwright (iPhone 13), aula por aula, entregando o Homework como o aluno:
+Business 0/15, Travel 0/15, Advanced 1/10, Intermediate 13/28 e Starter 0/44 marcavam. Agro, GPS, Medical,
+Interview, Diplomacy e Français marcavam (eles gravam a lista no Homework).
+
+**Causa raiz (cinco):**
+1. O #186 só via a aula feita pela lista do curso ou por TODAS as seções contadas (`sectionsDone >= TOTAL_SECTIONS`).
+   Nos moldes de contador (Business, Travel, Advanced, Intermediate antigo) a entrega do Homework não fecha as
+   outras seções: quem entregava sem tocar em cada "Mark as done" nunca via o ✓.
+2. O Starter (`aula_XX.html`, sem prefixo) não era curso para o Store, e o `classes.html` contava os números de
+   `completedLessons`, que são as lições da TRILHA. A aula 43/44 chamava `Store.get()`/`Store._save()`, que não
+   existem: o erro parava o `submitHomework44` antes de desabilitar o botão.
+3. O hub contava uma vez, ao abrir. O que vinha do servidor depois só aparecia com o `location.reload()` do #186,
+   uma vez por aba (na 2ª aula, nada), e o "voltar" do Safari (cache da página) mostrava o hub antigo.
+4. As listas do aparelho (`capyAgroCompleted`...) não têm dono: a Ana fazia a aula, o Bruno entrava no mesmo
+   celular e via a aula feita, e o `_cursosSincronizar` a subia para a conta dele.
+5. O POST da aula feita era um `fetch` comum: fechar o app logo depois da entrega o cancelava, e o outro aparelho
+   só via quando este voltasse a abrir o site.
+
+**Correção:** o `components.js` avisa `capyLicaoEntregue` quando a entrega do Homework vale (o botão
+`submit…()` ficou desabilitado, a mesma regra do envio ao professor), e o `store.js` marca a aula. O lesson-engine
+(`_sectionsDone/_totalSections`) também conta. `starter` entrou no `CAPY_CURSOS` ("starter:43" = `aula_43.html`).
+Os hubs contam por `Store.cursoAulasFeitas()` e se redesenham por `Store.cursoHubAoMudar()` (`stateChanged`,
+`storage`, `pageshow`). `capyCursosDono` + `state.cursosDono`: outra conta → as listas vão para
+`capyCursosDe_<id>` e as do estado saem; visitante → conta leva as dele. A aula feita posta com `keepalive`.
+`resetProgress` apaga as listas.
+
+**Como pegar isso de novo:** `node --test tests/cursos-memoria.test.js` (duas contas, login por Google, visitante,
+aparelho atrasado, hub que redesenha, Starter, keepalive) e `npx playwright test tests/cursos-memoria.spec.js`
+(uma aula de cada família: entrega o Homework, hub neste celular e no outro).
+
+**Por que aconteceu:** cada molde de aula diz "acabei" de um jeito, e o #186 tentou adivinhar pelas variáveis de
+cada um. O único sinal comum a todos é a entrega do Homework. E chave solta no `localStorage` é do aparelho, não
+de quem está logado.
+
+---
+
 ## 2026-12-19 — `POST /api/track` respondendo 400 (3 seguidos ao abrir a home)
 
 **Sintoma (produção, 18–19/dez):** muitos `POST /api/track 400` no log da Vercel, de alunos de verdade,

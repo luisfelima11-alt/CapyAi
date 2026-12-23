@@ -286,6 +286,23 @@ e o idioma (`lang`, de `YARA_WIDGET.lang`).
 - **2ª fase (ideias, não feito):** IA que completa cada palavra, jogos "Meu caderno", Story Time com as
   palavras, painel do professor, medalhas.
 
+## Aulas de curso feitas: na conta, com dono (19 e 21/dez/2026)
+
+- A conta guarda `cursosConcluidos` ("agro:5", "starter:43" = `aula_43.html`) por união (cliente e
+  `LISTAS_QUE_SO_CRESCEM` do servidor) e `cursoUltimaAula`. As listas do aparelho (`capyAgroCompleted`...,
+  `CAPY_CURSOS` no `store.js`) se completam com a conta ao abrir qualquer página e depois do merge.
+- **A aula fica feita** quando a entrega do Homework vale (`capyLicaoEntregue`, do `components.js`: o botão
+  `submit…()` desabilitou), ou a lista do curso ganhou a aula, ou todas as seções foram contadas.
+  Aula nova não precisa de nada além do botão de entrega que já é regra.
+- **Hub novo de curso:** conte por `Store.cursoAulasFeitas('<curso>')`, nunca pela chave do `localStorage`, e
+  desenhe numa função registrada em `Store.cursoHubAoMudar('<curso>', desenhar)` (redesenha com o merge, outra
+  aba e o "voltar" do Safari). Curso novo: entrada em `CAPY_CURSOS` (o prefixo do arquivo).
+- **Dono:** `capyCursosDono` (aparelho) e `state.cursosDono`. Outra conta no aparelho: as listas da anterior vão
+  para `capyCursosDe_<id>` e voltam quando ela entrar; visitante que entra leva as dele.
+- Testes: `tests/cursos-progresso.test.js`, `tests/cursos-memoria.test.js` e `tests/cursos-memoria.spec.js`.
+
+---
+
 ## 🔥 Sequência: 🧊 justo, foguinho vivo e recuperação (21/dez/2026)
 
 Leia antes a entrada de 21/dez no `BUGS-APRENDIDOS.md` e tire a foto (`node scripts/foto-streaks.mjs`, só a mestre:

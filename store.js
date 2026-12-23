@@ -29,11 +29,15 @@ globalThis.capyDiasEntre = globalThis.capyDiasEntre || function (a, b) {
 // hub contava por ela: o aluno trocava de celular ou de tablet e via "0 de 24".
 // Agora a conta guarda `cursosConcluidos` ("agro:5"), por união, e as duas
 // listas se completam. O prefixo é o do arquivo: agro_aula_05.html.
+// O Starter (aula_05.html, sem prefixo) entrou em 21/dez/2026: as 44 aulas dele
+// nunca guardavam nada, e o classes.html contava as lições da TRILHA como se
+// fossem aulas do Starter. "starter:43" é o arquivo aula_43.html.
 var CAPY_CURSOS = window.CAPY_CURSOS || {
     agro: 'capyAgroCompleted', advanced: 'capyAdvancedCompleted', business: 'capyBizCompleted',
     diplomacy: 'capyDiplomacyCompleted', fr: 'capyFrCompleted', gpstronic: 'capyGpstronicCompleted',
     holidays: 'capyHolidaysCompleted', intermediate: 'capyIntermediateCompleted',
-    interview: 'capyInterviewCompleted', med: 'capyMedCompleted', travel: 'capyTravelCompleted'
+    interview: 'capyInterviewCompleted', med: 'capyMedCompleted', travel: 'capyTravelCompleted',
+    starter: 'capyStarterCompleted'
 };
 window.CAPY_CURSOS = CAPY_CURSOS;
 
@@ -94,7 +98,10 @@ const Store = {
         // aparelho (capyAgroCompleted...): trocar de aparelho zerava o curso.
         cursosConcluidos: [],
         // A última aula aberta de cada curso: { agro: { n: 5, em: 1734... } }
-        cursoUltimaAula: {}
+        cursoUltimaAula: {},
+        // De qual conta são as duas acima ('visitante' sem conta). Duas contas
+        // no mesmo aparelho não se misturam (21/dez/2026).
+        cursosDono: ''
     },
     
     init() {
@@ -113,8 +120,10 @@ const Store = {
         this.checkDailyReset();
         if (this._diasDaSequencia()) this.save({ postar: false });
         // Antes da página do curso ler a lista do aparelho: o que a conta já
-        // sabe (da última leitura do servidor) entra nela.
-        if (this._cursosSincronizar().estado) this.save({ postar: false });
+        // sabe (da última leitura do servidor) entra nela. Antes disso, as
+        // listas de OUTRA conta que usou este aparelho saem da frente.
+        const donoMudou = this._cursosDono();
+        if (this._cursosSincronizar().estado || donoMudou) this.save({ postar: false });
         this._cursoPaginaIniciar();
         // Background-sync plan from /api/me (fresh after Kiwify webhook updates it).
         // Forces immediate sync if URL has ?refresh=1 (used after Kiwify checkout return).
@@ -226,12 +235,17 @@ const Store = {
             const depois = foto();
 
             // As listas de curso do aparelho e as da conta, nos dois sentidos.
+            // O que veio do servidor é desta conta.
+            if (this.state.cursosDono !== String(conta.id)) { this.state.cursosDono = String(conta.id); mudou = true; }
             const cursos = this._cursosSincronizar();
             if (cursos.estado) mudou = true;
 
             this._remoteReady = true;
+            // O save() avisa `stateChanged`, e o hub do curso se redesenha com o
+            // que veio de outro aparelho. Sem mudança no estado, só a lista do
+            // aparelho mudou: o aviso sai do mesmo jeito.
             if (mudou || antes !== depois || this._postPendente) this.save();
-            if (cursos.aparelho) this._cursoHubAtualizar();
+            else if (cursos.aparelho) document.dispatchEvent(new Event('stateChanged'));
         } catch (e) { /* offline ou sem sessão: segue com o que tem local */ }
     },
 
@@ -434,6 +448,9 @@ const Store = {
         if (this._mergeEmCurso) { try { await this._mergeEmCurso; } catch (e) { /* segue */ } }
         this.state = JSON.parse(this._inicial);
         this._estadoNovo = false;
+        // As listas de aula de curso do aparelho também: sem isso o
+        // _cursosSincronizar devolvia as aulas para o estado zerado.
+        for (const chave of Object.values(CAPY_CURSOS)) { try { localStorage.removeItem(chave); } catch (e) { /* sem armazenamento */ } }
         this.checkDailyReset();               // grava só no aparelho
         const conta = this._contaDoCache();
         if (!conta) return true;
@@ -847,7 +864,10 @@ const Store = {
     // postar:false grava só localmente. Usado no reset diário e na migração,
     // que rodam ANTES do mergeFromServer — postar ali deixa um aparelho
     // atrasado sobrescrever no servidor o progresso feito em outro.
-    save({ postar = true } = {}) {
+    // `urgente` (aula de curso concluída): o POST sai com keepalive, que
+    // sobrevive ao fechar a página. Só com corpo pequeno (o navegador recusa
+    // keepalive acima de 64 KB); se recusar, vai o POST comum.
+    save({ postar = true, urgente = false } = {}) {
         localStorage.setItem('capyYaraState', JSON.stringify(this.state));
         document.dispatchEvent(new Event('stateChanged'));
         if (!postar) return;
@@ -855,6 +875,10 @@ const Store = {
         try {
             const session = this._contaDoCache();
             if (!session) return;
+            // Aba aberta desde antes de outra conta entrar (noutra aba): as
+            // aulas de curso da memória são da conta anterior e não sobem.
+            const donoCursos = this.state.cursosDono;
+            if (donoCursos && donoCursos !== 'visitante' && donoCursos !== String(session.id)) this._cursosDono();
             localStorage.setItem('capyYaraState_' + session.id, JSON.stringify(this.state));
             if (!this._remoteReady) {
                 // Ainda não leu o servidor: posta quando o merge terminar. Se o
@@ -864,11 +888,15 @@ const Store = {
                 return;
             }
             this._postPendente = false;
-            fetch('/api/db', {
+            const corpo = JSON.stringify({ type: 'state', userId: session.id, payload: this.state });
+            const enviar = (keepalive) => fetch('/api/db', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ type: 'state', userId: session.id, payload: this.state })
-            }).catch(e => {});
+                body: corpo,
+                ...(keepalive ? { keepalive: true } : {})
+            });
+            const comKeepalive = urgente && corpo.length < 60000;
+            enviar(comKeepalive).catch(() => { if (comKeepalive) enviar(false).catch(() => {}); });
         } catch(e) {}
     },
 
@@ -1157,31 +1185,97 @@ const Store = {
         if (nova) this.state.cursosConcluidos.push(k);
         const local = this._cursoListaAparelho(curso);
         if (!local.includes(n)) { try { localStorage.setItem(CAPY_CURSOS[curso], JSON.stringify([...local, n])); } catch (e) { /* cheio */ } }
-        if (nova) this.save();
+        // `urgente`: o aluno costuma fechar o app logo depois de entregar o
+        // Homework, e um fetch comum morre junto com a página.
+        if (nova) this.save({ urgente: true });
         return nova;
+    },
+
+    // De quem são as listas de curso do aparelho (capyAgroCompleted...) e as
+    // do estado (21/dez/2026). As páginas de aula gravam a lista sem dono, e ela
+    // é do aparelho, não da conta: a Ana fazia a aula 3 do Agro, saía, o Bruno
+    // entrava no mesmo celular e a aula 3 aparecia feita para ele (e subia para
+    // a conta dele). Agora: outra conta → as listas da anterior vão para
+    // `capyCursosDe_<id>` (voltam quando ela entrar de novo) e as do estado
+    // saem; visitante que entra numa conta leva o que fez. Devolve true se o
+    // estado mudou.
+    _cursosDono() {
+        const conta = this._contaDoCache();
+        const atual = conta ? String(conta.id) : 'visitante';
+        let dono = null;
+        try { dono = localStorage.getItem('capyCursosDono'); } catch (e) { return false; }
+        if (dono && dono !== atual && dono !== 'visitante') {
+            const guardado = {};
+            for (const [curso, chave] of Object.entries(CAPY_CURSOS)) {
+                const lista = this._cursoListaAparelho(curso);
+                if (lista.length) guardado[curso] = lista;
+                try { localStorage.removeItem(chave); } catch (e) { /* sem armazenamento */ }
+            }
+            if (Object.keys(guardado).length) {
+                let antes = {};
+                try { antes = JSON.parse(localStorage.getItem('capyCursosDe_' + dono) || '{}') || {}; } catch (e) { antes = {}; }
+                for (const [curso, lista] of Object.entries(guardado)) guardado[curso] = [...new Set([...(Array.isArray(antes[curso]) ? antes[curso] : []), ...lista])];
+                try { localStorage.setItem('capyCursosDe_' + dono, JSON.stringify({ ...antes, ...guardado })); } catch (e) { /* cheio */ }
+            }
+        }
+        if (atual !== 'visitante' && dono !== atual) {
+            let guardado = null;
+            try { guardado = JSON.parse(localStorage.getItem('capyCursosDe_' + atual) || 'null'); } catch (e) { guardado = null; }
+            if (guardado && typeof guardado === 'object') {
+                for (const [curso, lista] of Object.entries(guardado)) {
+                    if (!CAPY_CURSOS[curso] || !Array.isArray(lista)) continue;
+                    const juntos = [...new Set([...this._cursoListaAparelho(curso), ...lista.map(Number).filter(n => Number.isInteger(n) && n > 0)])];
+                    try { localStorage.setItem(CAPY_CURSOS[curso], JSON.stringify(juntos)); } catch (e) { /* cheio */ }
+                }
+                try { localStorage.removeItem('capyCursosDe_' + atual); } catch (e) { /* segue */ }
+            }
+        }
+        try { localStorage.setItem('capyCursosDono', atual); } catch (e) { /* segue */ }
+
+        let mudou = false;
+        const donoEstado = typeof this.state.cursosDono === 'string' ? this.state.cursosDono : '';
+        if (donoEstado && donoEstado !== atual && donoEstado !== 'visitante') {
+            // O estado na memória é de outra conta (o login com Google ou link
+            // não troca o capyYaraState): as aulas dela não entram nesta.
+            this.state.cursosConcluidos = [];
+            this.state.cursoUltimaAula = {};
+            mudou = true;
+        }
+        if (donoEstado !== atual) { this.state.cursosDono = atual; mudou = true; }
+        return mudou;
     },
 
     // A aula de curso desta página: { curso, n } ou null.
     _cursoDaPagina() {
         try {
-            const m = String(location.pathname || '').match(/(?:^|\/)([a-z]+)_aula_(\d{1,3})(?:\.html)?$/);
-            if (!m || !CAPY_CURSOS[m[1]]) return null;
-            return { curso: m[1], n: Number(m[2]) };
+            const caminho = String(location.pathname || '');
+            const m = caminho.match(/(?:^|\/)([a-z]+)_aula_(\d{1,3})(?:\.html)?$/);
+            if (m) return CAPY_CURSOS[m[1]] ? { curso: m[1], n: Number(m[2]) } : null;
+            const s = caminho.match(/(?:^|\/)aula_(\d{1,3})(?:\.html)?$/);
+            return s ? { curso: 'starter', n: Number(s[1]) } : null;
         } catch (e) { return null; }
     },
 
     // A página da aula diz que acabou? Cada molde tem o seu jeito: a lista do
-    // curso (gravada no Homework), as seções contadas (TOTAL_SECTIONS) ou a
-    // rota de seções (aula-molde). Os nomes são globais das páginas.
-    _cursoConferirAula() {
+    // curso (gravada no Homework), as seções contadas (TOTAL_SECTIONS, ou as do
+    // lesson-engine.js), a rota de seções (aula-molde) ou a entrega do Homework
+    // (`capyLicaoEntregue`, do components.js, que vale em todos os moldes).
+    // Os nomes são globais das páginas.
+    _cursoConferirAula({ entregue = false } = {}) {
         const a = this._cursoDaPagina();
         if (!a) return false;
-        let feita = this._cursoListaAparelho(a.curso).includes(a.n);
+        let feita = entregue || this._cursoListaAparelho(a.curso).includes(a.n);
         if (!feita) {
             try {
                 // eslint-disable-next-line no-undef
                 if (typeof sectionsDone !== 'undefined' && typeof TOTAL_SECTIONS !== 'undefined' && Number(TOTAL_SECTIONS) > 0 && Number(sectionsDone) >= Number(TOTAL_SECTIONS)) feita = true;
             } catch (e) { /* página sem contador */ }
+        }
+        if (!feita) {
+            try {
+                // eslint-disable-next-line no-undef
+                if (typeof _sectionsDone !== 'undefined' && typeof _totalSections !== 'undefined' && typeof initLesson === 'function' && Number(_totalSections) > 0 && Number(_sectionsDone) >= Number(_totalSections)) feita = true;
+            } catch (e) { /* sem lesson-engine */ }
         }
         if (!feita) {
             try {
@@ -1201,6 +1295,7 @@ const Store = {
         this.state.cursoUltimaAula[a.curso] = { n: a.n, em: Date.now() };
         this.save();
         try {
+            document.addEventListener('capyLicaoEntregue', () => this._cursoConferirAula({ entregue: true }));
             window.addEventListener('pagehide', () => this._cursoConferirAula());
             document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this._cursoConferirAula(); });
         } catch (e) { /* sem document */ }
@@ -1218,8 +1313,7 @@ const Store = {
         return lista.slice().sort((a, b) => a.n - b.n).find(l => !feitas.has(Number(l.n))) || null;
     },
 
-    // No hub do curso (classes_agro.html...): o botão "Continuar de onde parou"
-    // e o contador, que a página já montou com a lista do aparelho.
+    // No hub do curso (classes_agro.html...): o botão "Continuar de onde parou".
     _cursoHubDaPagina() {
         try {
             const m = String(location.pathname || '').match(/(?:^|\/)classes_([a-z]+)(?:\.html)?$/);
@@ -1227,15 +1321,44 @@ const Store = {
         } catch (e) { return null; }
     },
 
-    _cursoHubAtualizar() {
-        const curso = this._cursoHubDaPagina();
-        if (!curso) return;
-        // O servidor trouxe aula feita em outro aparelho: a página contou antes
-        // dela. Recarrega uma vez só por visita.
+    // O que o hub mostra: as aulas feitas e a última aberta de cada curso, e as
+    // aulas de Espanhol/Italiano (completedLessons "es_aula_01").
+    _cursoAssinatura(cursos) {
+        const ultima = this.state.cursoUltimaAula || {};
+        const romance = (Array.isArray(this.state.completedLessons) ? this.state.completedLessons : [])
+            .filter(k => typeof k === 'string' && /_aula_|^tr:/.test(k)).sort().join('.');
+        return cursos.map(c => c + ':' + this.cursoAulasFeitas(c).join('.') + '@' + (Number(ultima[c]?.n) || '')).join('|') + '|' + romance;
+    },
+
+    // O hub se redesenha quando chega aula feita em outro aparelho (merge com
+    // o servidor) ou noutra aba, e quando o Safari devolve a página do cache
+    // ao tocar em "voltar" depois da aula. `desenhar` é a função da página que
+    // monta o contador e os cartões; `curso` null = todos (classes.html).
+    // Até 21/dez o hub contava uma vez só, ao abrir, e o 19/dez recarregava a
+    // página uma única vez por aba.
+    cursoHubAoMudar(curso, desenhar) {
+        const cursos = curso ? [curso] : Object.keys(CAPY_CURSOS);
+        let antes = this._cursoAssinatura(cursos);
+        const conferir = () => {
+            const agora = this._cursoAssinatura(cursos);
+            if (agora === antes) return;
+            antes = agora;
+            try { desenhar(); } catch (e) { /* a página segue com o que tem */ }
+            this.cursoHubBotaoContinuar();
+        };
         try {
-            const marca = 'capyCursoRecarregou_' + curso;
-            if (!sessionStorage.getItem(marca)) { sessionStorage.setItem(marca, '1'); location.reload(); }
-        } catch (e) { /* sem sessionStorage */ }
+            document.addEventListener('stateChanged', conferir);
+            window.addEventListener('storage', e => {
+                if (e.key === 'capyYaraState') { try { this.state = { ...this.state, ...JSON.parse(e.newValue || '{}') }; } catch (x) { /* segue */ } }
+                conferir();
+            });
+            window.addEventListener('pageshow', e => {
+                if (!e.persisted) return;
+                try { this.state = { ...this.state, ...JSON.parse(localStorage.getItem('capyYaraState') || '{}') }; } catch (x) { /* segue */ }
+                conferir();
+            });
+        } catch (e) { /* sem document */ }
+        return conferir;
     },
 
     cursoHubBotaoContinuar() {
@@ -1245,22 +1368,21 @@ const Store = {
         // eslint-disable-next-line no-undef
         try { if (typeof LESSONS !== 'undefined' && Array.isArray(LESSONS)) aulas = LESSONS; } catch (e) { aulas = []; }
         const rotulo = document.getElementById('progress-label');
-        if (!aulas.length || !rotulo || document.getElementById('curso-continuar')) return;
+        if (!aulas.length || !rotulo) return;
         const feitas = this.cursoAulasFeitas(curso).filter(n => aulas.some(l => Number(l.n) === n)).length;
         const prox = this.cursoProximaAula(curso, aulas);
-        if (!prox) return;
+        let a = document.getElementById('curso-continuar');
+        if (!prox) { if (a) a.remove(); return; }
         const n2 = String(prox.n).padStart(2, '0');
-        const a = document.createElement('a');
-        a.id = 'curso-continuar';
+        if (!a) {
+            a = document.createElement('a');
+            a.id = 'curso-continuar';
+            a.className = 'inline-flex items-center gap-2 mt-3 bg-white text-slate-900 font-black text-sm px-4 py-2 rounded-full shadow hover:scale-105 transition-transform';
+            rotulo.insertAdjacentElement('afterend', a);
+        }
         a.href = prox.href || (curso + '_aula_' + n2 + '.html');
-        // Estilo direto, sem classes: o store.js entra no CSS pré-montado das
-        // páginas protegidas (tailwind.security.config.js), e classe nova aqui
-        // deixaria aquele CSS desatualizado.
-        a.style.cssText = 'display:inline-flex;align-items:center;gap:.5rem;margin-top:.75rem;background:#fff;color:#0f172a;font-weight:900;font-size:.875rem;padding:.5rem 1rem;border-radius:9999px;box-shadow:0 1px 3px rgba(0,0,0,.2)';
         a.textContent = (feitas || this.state.cursoUltimaAula?.[curso] ? 'Continuar de onde parou: aula ' : 'Começar pela aula ') + prox.n + ' →';
-        rotulo.insertAdjacentElement('afterend', a);
     },
-
     addCredits(amount) {
         this.state.aiCreditsExtra = (this.state.aiCreditsExtra || 0) + amount;
         this.save();
