@@ -2568,7 +2568,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const load = () => {
         if (/\/(?:6_home_forest_expedition|landing)\.html$/i.test(p) || p === '/') {
             const intro = document.createElement('script');
-            intro.src = 'assets/js/seasonal/natal-home-intro.js?v=nh1';
+            intro.src = 'assets/js/seasonal/natal-home-intro.js?v=nh2';
             intro.defer = true;
             document.head.appendChild(intro);
         }
