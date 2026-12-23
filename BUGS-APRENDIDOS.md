@@ -1,5 +1,21 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-21 — Typing PT → EN: "Perdoar" → "forgive" dava errado (lição 71, Dia 2)
+
+**Sintoma:** no Typing (Dia 2 das lições 53, 56, 59... e a aba Typing de todas), o cartão "Perdoar"
+pedia `To forgive`. Quem digitava só `forgive` via o cartão tremer e "💡 Quase". Na lição 71, 14 dos
+30 itens são "To …"; num sorteio de 15, uns 7 cobravam o "to" sem avisar. Item longo passava
+(`To meet halfway`), o que escondia o defeito.
+**Causa raiz:** `checkTyping()` comparava o digitado com o `card.en` inteiro (`"to forgive"`). A distância
+de `forgive` é 3, e a tolerância para 10 letras é 2.
+**Correção:** no PT → EN do inglês, quando a resposta começa com `to `, o "to" sai dos dois lados antes do
+Levenshtein: `forgive`, `to forgive` e `To Forgive` valem. O erro continua mostrando a resposta inteira
+("💡 Quase — a resposta é To forgive"). EN → PT e francês não mudaram.
+**Como pegar (5 s):** `grep -n "vale com e sem o \"to\"" lessons.html` (tem que achar o ramo no `checkTyping`)
+e `tests/typing-to.spec.js` (lição 71, Dia 2).
+
+---
+
 ## 2026-12-21 — Trilha: o dia recomeçava do passo 1, o outro aparelho não sabia de nada e dias feitos sumiam
 
 **Sintomas (Luis):**
