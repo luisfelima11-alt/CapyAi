@@ -349,6 +349,9 @@ function validar({ t, d, c, n, nn }) {
     }
     // Com arquivo gravado, a aula aponta para ele; sem arquivo, cada fala leva a voz do personagem
     // (a voz da IA) e nenhum caminho de mp3 que daria 404.
+    // "audio": "elevenlabs": a aula fala ao vivo pelo /api/tts (ElevenLabs, OpenAI de reserva).
+    // Um mp3 esquecido na pasta tomaria o lugar da voz ao vivo.
+    if (d.audio === 'elevenlabs') ok(!temAudio(`diplomacy${nn}`, 0), 'áudio ElevenLabs ao vivo: nenhum mp3 gravado na pasta');
     if (temAudio(`diplomacy${nn}`, 19)) ok(t.includes(`/assets/audio/diplomacy${nn}/s20.mp3`), 'áudio da 20ª fala apontado');
     else ok(!t.includes(`/assets/audio/diplomacy${nn}/`) && d.linhas.every(l => (d.vozes || {})[l.who]), 'sem mp3 gravado: nenhuma fala aponta para arquivo, e todas têm a voz do personagem');
     ok(c.vocab.length === 14, '14 palavras de vocabulário');

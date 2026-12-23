@@ -33,6 +33,10 @@ const custom = {
     prompt: 'Conte uma viagem ou um evento de trabalho: aonde você foi, o que fez e uma coisa que não deu tempo de fazer. Use o passado.',
     model: 'Last week, I went to Brussels. I attended a conference. I didn’t have much free time.',
   },
+  diplomacy_aula_04: {
+    prompt: 'Dite um e-mail curto de trabalho: a saudação, por que você escreve, um pedido educado e o fecho.',
+    model: 'Dear Ms. Ionescu, I’m writing to suggest two dates. Could you confirm by Friday? Best regards, Clara',
+  },
   fr_aula_01: {
     prompt: 'Em francês, cumprimente a pessoa, apresente-se e pergunte o nome dela. Depois, diga de onde você é.',
     model: 'Bonjour ! Je m’appelle Camille. Comment vous appelez-vous ? Je viens du Brésil.',
