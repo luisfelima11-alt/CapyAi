@@ -286,6 +286,35 @@ e o idioma (`lang`, de `YARA_WIDGET.lang`).
 - **2ª fase (ideias, não feito):** IA que completa cada palavra, jogos "Meu caderno", Story Time com as
   palavras, painel do professor, medalhas.
 
+## 🔥 Sequência: 🧊 justo, foguinho vivo e recuperação (21/dez/2026)
+
+Leia antes a entrada de 21/dez no `BUGS-APRENDIDOS.md` e tire a foto (`node scripts/foto-streaks.mjs`, só a mestre:
+lê a produção). Dia é sempre o de Brasília (`capyHojeBR`).
+
+- **Pratica** = qualquer XP (`addXP` → `activateStreak`), um dia da trilha, uma mensagem respondida no `ai_chat.html`
+  ou uma ligação de 30 s+ (`conversa-core.js`). O `activateStreak` conta o dia uma vez só.
+- **🧊:** N freezes cobrem N dias de falta que já passaram (nunca hoje), abrindo o site ou não, e só se cobrirem o
+  buraco inteiro. Preço e teto não mudaram (80 🫐, 2 no bolso, compra na `learn.html`). Livro-caixa que sincroniza:
+  `freezeIds` (compra = id `f-…`; `leg-0`/`leg-N` da migração, por interseção) e `freezeUsos` ("dia|id"). O
+  `streakFreezes` é derivado (ids sem uso): nunca some ou subtraia dele na mão.
+- **Missão de recuperação** (constantes em `Store.SEQ`): perdeu uma sequência de **2+ dias**, por **48 h** (os dois
+  dias de Brasília depois do dia que faltou, `ate` = fim + 3) aparecem "Recupere seus N dias 🔥" na home
+  (`#home-recuperar`) e na folha do 🔥. **2 dias da trilha** (mini-lições novas, `completeMini`) no prazo → a
+  sequência vira `N + dias estudados desde a perda` (MAIOR, nunca soma: concluir em dois aparelhos dá o mesmo) e o
+  buraco vai para `diasRecuperados` ("↺ recuperado" na semana). **Uma por vez**, e no máximo uma recuperação
+  **a cada 30 dias** (contados da última concluída, `recuperacoes`). Eventos `streak_recuperacao_oferecida/concluida`
+  (estão no `TRACK_EVENTS`).
+- **Entre aparelhos** (`_mesclarSequencia` no store = `mesclarSequencia` no servidor, mesmas regras): `streakDays`
+  e `lastPracticeDate` em par (dia mais novo vence; empate, o maior; dia seguido de um já salvo soma), listas por
+  união, `melhorSequencia` pelo maior, `streakPerdido` igual junta o progresso e fica concluído se um lado concluiu.
+  `reset: true` zera tudo. Campo novo da sequência entra nos dois lados e em `tests/streak-recuperar.test.js`.
+- **Na tela:** a pílula `#nav-streak-pill` (components.js, `window.CapyFogo`) fica cinza até a 1ª prática do dia e
+  acende com a bolha "🔥 6 → 7" (evento `streakIncrementado`; sem movimento com `prefers-reduced-motion`). Tocar abre
+  a folha: dias, recorde (`melhorSequencia`, só cresce), 🧊 e a missão. Só `textContent` e estilo pelo DOM (vale nas
+  páginas de CSP rígida). Os dados vêm de `Store.resumoSequencia()`. Marcos (3/7/14/30) em português.
+- Testes: `tests/streak-br.test.js`, `tests/sequencia-xp.test.js`, `tests/streak-recuperar.test.js` (todos no
+  `test:security`; `TZ=Asia/Tokyo npm run test:streak`) e `tests/streak-vivo.spec.js`.
+
 ## Extensão "Capy no YouTube" (Fase 1, 07/nov/2026)
 
 Pasta `extensao/` (Manifest V3, Chrome e Edge). Ela não vai para o site: está no `.vercelignore`.

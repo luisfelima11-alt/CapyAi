@@ -1,5 +1,40 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-21 — 🔥: o 🧊 punia quem sumia, o saldo brigava entre aparelhos e um 12 antigo ressuscitava
+
+Quatro defeitos da sequência, achados juntos (proposta do foguinho, 19/dez). **Antes de mexer na sequência:**
+`node scripts/foto-streaks.mjs` (foto) e, 24 h depois do deploy, `--comparar` (o arquivo tinha sumido do
+repositório e foi recriado; ele lê a API de produção, então quem roda é a sessão mestre).
+
+1. **O 🧊 cobria um dia só.** Quem tinha 2 🧊 e sumia 2 dias perdia a sequência, e quem *abria* o site todo dia
+   sem estudar gastava um por dia e se salvava. **Causa:** `resolverStreak` só aceitava `gap === 2`.
+   **Correção:** N 🧊 cobrem N dias que já passaram (nunca hoje), abrindo o site ou não, e só se cobrirem o
+   buraco inteiro. Os dias cobertos ficam em `freezeUsos` e a semana da home mostra 🧊 neles.
+2. **Saldo de 🧊 por aparelho.** `streakFreezes` ficava fora do merge, o último aparelho que salvava vencia: 🧊
+   comprado sumia, 🧊 gasto voltava. **Correção:** livro-caixa `freezeIds` (cada compra um id, união; os
+   antigos viram `leg-1…` com `leg-0` marcando a migração, e os `leg-` entram por **interseção**, para o aparelho
+   atrasado não devolver um gasto) + `freezeUsos` ("dia|id", união). O saldo é recontado no store e no servidor
+   (`mesclarSequencia`, `saldoDeFreezes`); o número mandado pelo navegador não vale.
+3. **Um 12 antigo grudava em hoje.** O `_mesclar` do store levava `streakDays` pelo MAIOR, separado da data:
+   quem recomeçou em 1 hoje e recebia (05/dez, 12) do servidor ficava com 12 hoje. **Correção:** o par
+   `streakDays` + `lastPracticeDate` também no store, igual ao servidor desde 12/dez; e nos dois lados, um dia
+   seguido de outro já salvo (ou só com 🧊/recuperados no meio) soma em vez de recomeçar.
+4. **Conversar com a Yara não contava**, e o ranking prometia "+5 XP / mensagem". Chat respondido e ligação de
+   30 s+ chamam `Store.activateStreak()`; o texto do ranking virou "Conta no 🔥 do dia" (dar XP por mensagem
+   deixaria subir no ranking público mandando "oi" e gastaria IA).
+
+Junto: o Desafio do Dia dizia "N-day streak" contando o **total** de dias jogados e dava Week Warrior no 7º dia
+jogado, seguido ou não (`desafiosSeguidos`).
+
+**Como pegar isso de novo:** `tests/streak-recuperar.test.js` (no `test:security`: 🧊 abrir × sumir, compras em dois
+aparelhos com o `api/index.js` de verdade, missão de recuperação, chat/voz, desafio) e `tests/streak-vivo.spec.js`.
+`TZ=Asia/Tokyo npm run test:streak` continua valendo.
+
+**Por que aconteceu:** saldo gastável e número derivado salvos como se fossem fatos. O que sincroniza tem que ser
+fato que só cresce (ids, dias), e o número sai deles na hora.
+
+---
+
 ## 2026-12-19 — Cursos: "0 de 24 aulas concluídas" depois de fazer várias aulas
 
 **Sintoma:** o aluno fazia aulas de um curso (Agro, Business, Intermediário...) no tablet, abria o curso no
