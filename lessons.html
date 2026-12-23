@@ -464,7 +464,7 @@
 <script src="capy-skins.js?v=skins2"></script>
 <script src="auth-secure.js?v=sexp1"></script>
 <script src="memory.js?v=mem2"></script>
-<script src="store.js?v=cm1"></script>
+<script src="store.js?v=st9mt1"></script>
 <script src="streak-overlay.js?v=land1"></script>
 <script src="components.js?v=cm1"></script>
 <script src="celebration.js?v=cel3"></script>
@@ -618,6 +618,9 @@ function markToolDone(id, toolKey, stars) {
   if (GUIDED_MODE && (activeSteps[guidedStep] === toolKey || jogoDoPasso)) {
     const banner = document.getElementById('guided-continue-banner');
     if (banner) { banner.style.display = 'block'; window.scrollTo({top:0,behavior:'smooth'}); }
+    // Passo feito: quem fechar a lição agora volta no passo seguinte, sem
+    // depender do toque em "Continue" (o dia recomeçava do passo 1).
+    if (miniNum > 0 && guidedStep < activeSteps.length - 1) saveGuidedStep(id, guidedStep + 1);
     // Último passo do dia: o dia já fica marcado na trilha, mesmo que o aluno
     // saia sem tocar em "Continue" (o XP do dia continua saindo no Continue).
     if (miniNum > 0 && guidedStep === activeSteps.length - 1 && window.Store) {
@@ -1753,12 +1756,22 @@ function getGuidedStep(lessonId) {
     localStorage.removeItem(sKey);
     localStorage.setItem(vKey, GUIDED_VERSION);
   }
-  return parseInt(localStorage.getItem(sKey) || '0');
+  let passo = parseInt(localStorage.getItem(sKey) || '0');
+  // O passo do dia mora na conta (Store.passoTrilha, 21/dez/2026): vale em
+  // qualquer aparelho e não mistura contas. O localStorage fica de cache só
+  // para o dia já feito (o refazer).
+  const lang = _lessonLanguage();
+  if (miniNum > 0 && window.Store && Store.passoDaTrilha
+      && !Store.isMiniDone(lessonId, miniNum, lang) && !Store.isTrailLessonDone(lessonId, lang)) {
+    passo = Store.passoDaTrilha(lessonId, miniNum, lang);
+  }
+  return Math.max(0, Math.min(passo || 0, activeSteps.length - 1));
 }
 function saveGuidedStep(lessonId, step) {
   const suffix = _miniSuffix();
   localStorage.setItem('capyGuidedStep_' + lessonId + suffix, step);
   localStorage.setItem('capyGuidedVer_' + lessonId + suffix, GUIDED_VERSION);
+  if (miniNum > 0 && window.Store && Store.guardarPassoTrilha) Store.guardarPassoTrilha(lessonId, miniNum, _lessonLanguage(), step);
 }
 
 function updateGuidedHeader() {
@@ -2089,7 +2102,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   if (GUIDED_MODE && miniNum > 0) {
-    try { localStorage.setItem('capyLastMini_' + startLang, JSON.stringify({ lessonId: startId, miniNum, lang: startLang, at: Date.now() })); } catch(e) {}
+    // `conta`: de quem é esta marca (outra conta no mesmo aparelho a ignora).
+    const contaDaMarca = (window.Store && Store._contaDoCache && Store._contaDoCache()) || null;
+    try { localStorage.setItem('capyLastMini_' + startLang, JSON.stringify({ lessonId: startId, miniNum, lang: startLang, at: Date.now(), conta: contaDaMarca ? String(contaDaMarca.id) : null })); } catch(e) {}
   }
 
   if (GUIDED_MODE) {
@@ -2110,6 +2125,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Analytics: normal lesson load (funnel entry point)
   if (window.capyTrack) capyTrack('mini_start', { lessonId: String(startId) });
 
+  // O passo do dia vem da conta: espera o merge com o servidor (no máximo 3 s)
+  // antes de escolher o passo, senão o outro aparelho abria sempre no passo 1.
+  if (GUIDED_MODE && miniNum > 0 && window.Store && Store.aguardarServidor) await Store.aguardarServidor(3000);
   loadLesson(startId);
   if (!GUIDED_MODE) {
     updateSidebarXP();
@@ -2199,6 +2217,11 @@ async function loadLesson(id) {
 
   if (GUIDED_MODE) {
     guidedStep = getGuidedStep(id);
+    // O dia aberto vai para a conta (o "Continuar" do outro aparelho aponta
+    // para ele). Só depois de ler o servidor, para não passar à frente dele.
+    if (miniNum > 0 && window.Store && Store.guardarPassoTrilha && (Store._remoteReady || !Store._contaDoCache())) {
+      Store.guardarPassoTrilha(id, miniNum, _lessonLanguage(), guidedStep);
+    }
     updateGuidedHeader();
     const stepTool = activeSteps[guidedStep];
     if (stepTool === 'game') {

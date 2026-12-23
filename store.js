@@ -101,10 +101,19 @@ const Store = {
         cursoUltimaAula: {},
         // De qual conta são as duas acima ('visitante' sem conta). Duas contas
         // no mesmo aparelho não se misturam (21/dez/2026).
-        cursosDono: ''
+        cursosDono: '',
+        // ── Trilha diária: o passo dentro de cada dia (21/dez/2026) ──────
+        // { "5_2": { p: 1, em: 1734… } } — a chave é a do completedMinis.
+        // Antes só existia no aparelho (capyGuidedStep_…).
+        passoTrilha: {}
     },
     
     init() {
+        // De quem é o estado do aparelho, antes de lê-lo (outra conta entrou?).
+        try {
+            this._donoGarantir(this._contaDoCache());
+            this._donoMem = localStorage.getItem(this._DONO) || '';
+        } catch (e) { /* sem armazenamento */ }
         const saved = localStorage.getItem('capyYaraState');
         // Aparelho sem estado próprio: no merge, o do servidor vale inteiro.
         this._estadoNovo = !saved;
@@ -116,6 +125,7 @@ const Store = {
             // antes do merge (apagava XP, frutinhas e aulas de quem tem conta).
             this.save({ postar: false });
         }
+        if (this._passoMigrarDoAparelho()) this.save({ postar: false });
         this.migrarStreakBR();   // backfill de lastPracticeDate, antes do reset
         this.checkDailyReset();
         if (this._diasDaSequencia()) this.save({ postar: false });
@@ -178,6 +188,77 @@ const Store = {
         } catch (e) { return null; }
     },
 
+    // ── De quem é o estado deste aparelho (21/dez/2026) ──────────────────────
+    // `capyYaraState` era um só por aparelho. A Bia entrava no computador da
+    // Ana e herdava os dias e os passos da Ana, e o merge ainda os postava na
+    // conta da Bia. Agora o aparelho guarda o dono (`capyYaraStateDono`): entra
+    // outra conta, o estado do dono vai para `capyYaraState_<dono>` e o da conta
+    // que entrou volta de `capyYaraState_<id>` (ou começa do zero e o merge traz
+    // o servidor). Visitante não troca nada: o que ele fez fica no aparelho e
+    // entra na conta que ele criar ou com que entrar. Devolve true se trocou.
+    _DONO: 'capyYaraStateDono',
+    // De quem é o estado NA MEMÓRIA desta aba ('' = visitante). O dono do
+    // aparelho muda quando outra conta entra noutra aba; esta continua com o
+    // estado da anterior e, sem isto, o postaria na conta nova (22/dez/2026).
+    _donoMem: '',
+    _donoGarantir(conta) {
+        if (!conta || !conta.id) return false;
+        const id = String(conta.id);
+        const dono = localStorage.getItem(this._DONO) || this._donoLegado(id);
+        if (dono === id) { localStorage.setItem(this._DONO, id); return false; }
+        const atual = localStorage.getItem('capyYaraState');
+        if (atual) localStorage.setItem('capyYaraState_' + dono, atual);
+        const daConta = localStorage.getItem('capyYaraState_' + id);
+        if (daConta) localStorage.setItem('capyYaraState', daConta);
+        else localStorage.removeItem('capyYaraState');
+        localStorage.setItem(this._DONO, id);
+        localStorage.removeItem('capyPlanSyncedAt');   // o plano é o da conta nova
+        // "Último dia aberto" da trilha sem dono (de antes de 21/dez) era do
+        // dono anterior: o "Continuar" da conta nova apontava para o dia dele.
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+            const k = localStorage.key(i) || '';
+            if (!k.startsWith('capyLastMini')) continue;
+            let marca = null;
+            try { marca = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { marca = null; }
+            if (!marca || !marca.conta) localStorage.removeItem(k);
+        }
+        return true;
+    },
+    // Aparelho de antes desta regra: o estado é de quem tem a cópia idêntica
+    // (o save() grava as duas juntas). Na dúvida, de quem está logado.
+    _donoLegado(id) {
+        const atual = localStorage.getItem('capyYaraState');
+        if (!atual || localStorage.getItem('capyYaraState_' + id) === atual) return id;
+        const iguais = [];
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('capyYaraState_') && k !== 'capyYaraState_' + id && localStorage.getItem(k) === atual) iguais.push(k.slice('capyYaraState_'.length));
+        }
+        return iguais.length === 1 ? iguais[0] : id;
+    },
+    // Põe na memória o estado da conta logada, se o que está lá é de outra.
+    // O que está na memória já foi guardado no nome do dono. true = trocou.
+    _trocarDeConta(conta) {
+        if (!conta || !conta.id) return false;
+        const id = String(conta.id);
+        const outroAparelho = this._donoGarantir(conta);
+        const outraMemoria = Boolean(this._donoMem) && this._donoMem !== id;
+        this._donoMem = id;
+        if (!outroAparelho && !outraMemoria) return false;
+        this._recarregarDoAparelho();
+        return true;
+    },
+    // Depois de uma troca no meio da página: lê o estado da conta que entrou.
+    _recarregarDoAparelho() {
+        const saved = localStorage.getItem('capyYaraState');
+        this._estadoNovo = !saved;
+        this.state = saved ? { ...JSON.parse(this._inicial), ...JSON.parse(saved) } : JSON.parse(this._inicial);
+        this._remoteReady = false;
+        this._cursosDono();      // as listas de aula do aparelho trocam junto
+        this.checkDailyReset();
+        this.syncPlanFromServer({ force: true });
+    },
+
     async _mesclarComServidor() {
         try {
             // A sessão VERIFICADA (e o CSRF desta aba) antes de qualquer coisa.
@@ -186,10 +267,15 @@ const Store = {
             }
             const conta = this._contaDoCache();
             if (!conta) return;
+            // A sessão verificada pode ser de outra conta que a do cache lido no
+            // init (entrou pelo link, pelo Google): troca o estado antes do merge.
+            this._trocarDeConta(conta);
 
             const r = await fetch('/api/db?type=state');
             if (!r.ok) return;
             const remoto = await r.json();
+            // Outra conta entrou enquanto o servidor respondia: não misturar.
+            if (String(this._contaDoCache()?.id || '') !== String(conta.id)) return;
             let mudou = false;
             if (remoto && typeof remoto === 'object') {
                 if (this._estadoNovo) {
@@ -268,6 +354,11 @@ const Store = {
         const p = s.streakPerdido, pr = remoto.streakPerdido;
         if (p && p.id && (!pr || pr.id !== p.id || (p.concluida && !pr.concluida) ||
             (Array.isArray(p.progresso) && p.progresso.some(k => !(Array.isArray(pr.progresso) && pr.progresso.includes(k)))))) return true;
+        // Passo da trilha mais novo neste aparelho.
+        const passosLa = remoto.passoTrilha && typeof remoto.passoTrilha === 'object' ? remoto.passoTrilha : {};
+        for (const [k, v] of Object.entries(this._passos())) {
+            if (this._passoValido(v) && (Number(v.em) || 0) > (Number(passosLa[k]?.em) || 0)) return true;
+        }
         return false;
     },
 
@@ -358,6 +449,9 @@ const Store = {
                 if ((Number(v.em) || 0) > (Number(alvo[curso]?.em) || 0)) { alvo[curso] = { n: Number(v.n), em: Number(v.em) || 0 }; mudou = true; }
             }
         }
+        // Passo dentro do dia da trilha: o mais recente de cada dia; o dia
+        // feito (nos dois aparelhos) sai da lista.
+        if (this._passoMesclar(remoto.passoTrilha)) mudou = true;
         // streakFreezes (o número) continua FORA do merge: é saldo gastável, e
         // pelo MAIOR reembolsaria o freeze. O que sincroniza é o livro-caixa
         // (freezeIds/freezeUsos, em _mesclarSequencia), e o saldo sai dele.
@@ -868,6 +962,17 @@ const Store = {
     // sobrevive ao fechar a página. Só com corpo pequeno (o navegador recusa
     // keepalive acima de 64 KB); se recusar, vai o POST comum.
     save({ postar = true, urgente = false } = {}) {
+        // Aba antiga: outra conta entrou noutra aba e o aparelho já é dela.
+        // Gravar aqui poria o estado da conta anterior por cima do dela.
+        try {
+            const logada = this._contaDoCache();
+            if (logada && this._donoMem && this._donoMem !== String(logada.id) && localStorage.getItem(this._DONO) === String(logada.id)) {
+                this._trocarDeConta(logada);
+                document.dispatchEvent(new Event('stateChanged'));
+                this.mergeFromServer();
+                return;
+            }
+        } catch (e) { /* sem armazenamento */ }
         localStorage.setItem('capyYaraState', JSON.stringify(this.state));
         document.dispatchEvent(new Event('stateChanged'));
         if (!postar) return;
@@ -875,6 +980,13 @@ const Store = {
         try {
             const session = this._contaDoCache();
             if (!session) return;
+            // O estado em memória ainda é de outra conta (a troca acontece no
+            // merge): nem a cópia nem o POST podem ir para a conta logada.
+            if (localStorage.getItem(this._DONO) !== String(session.id)) {
+                this._postPendente = true;
+                if (!this._mergeEmCurso && Date.now() - this._ultimoMerge > 15000) this.mergeFromServer();
+                return;
+            }
             // Aba aberta desde antes de outra conta entrar (noutra aba): as
             // aulas de curso da memória são da conta anterior e não sobem.
             const donoCursos = this.state.cursosDono;
@@ -1029,6 +1141,7 @@ const Store = {
         if (!this.state.completedMinis) this.state.completedMinis = [];
         if (!this.state.completedMinis.includes(key)) {
             this.state.completedMinis.push(key);
+            this._passoPodar();      // o dia acabou: o passo dele sai da conta
             this.save();
             this.questProgress('complete_minis', 1);
             this._recuperacaoAvancar(key);   // um dia da trilha conta para a missão 🔥
@@ -1063,6 +1176,7 @@ const Store = {
             }
         }
         this.completeLesson(lessonId, language);
+        this._passoPodar();
         this.save();
     },
 
@@ -1086,6 +1200,110 @@ const Store = {
         if (!this.state.completedLessons) return false;
         return this.state.completedLessons.includes(this._lessonKey(lessonId, language)) ||
             (language === 'fr' && this.state.completedLessons.includes(lessonId));
+    },
+
+    // ── O passo dentro de um dia da Trilha (21/dez/2026) ─────────────────────
+    // Morava só no localStorage (capyGuidedStep_<lição>_<idioma>_m<dia>), e só
+    // era gravado no "Continue": quem terminava o passo e fechava, quem abria no
+    // outro aparelho (ou no app instalado do celular) recomeçava o dia. Agora
+    // mora na conta, em `passoTrilha`, com a hora: no merge e no servidor fica o
+    // mais recente de cada dia. O dia feito sai (o completedMinis já diz).
+    _PASSOS_MAX: 60,
+    _passos() {
+        const v = this.state.passoTrilha;
+        if (v && typeof v === 'object' && !Array.isArray(v)) return v;
+        return (this.state.passoTrilha = {});
+    },
+    _passoValido(v) {
+        return Boolean(v) && typeof v === 'object' && Number.isInteger(Number(v.p)) && Number(v.p) >= 0 && Number(v.p) <= 9;
+    },
+    // "5_2" / "fr:201_3" → o dia já está feito (ou a chave não é de um dia).
+    _passoDiaFeito(chave) {
+        const m = /^(?:([a-z]{2}):)?(\d{1,5})_([1-4])$/.exec(String(chave));
+        if (!m) return true;
+        const lang = m[1] || 'en', id = Number(m[2]), dia = Number(m[3]);
+        return this.isMiniDone(id, dia, lang) || this.isTrailLessonDone(id, lang);
+    },
+    // Tira dia feito, entrada estragada e o excesso (ficam os mais recentes).
+    _passoPodar() {
+        const passos = this._passos();
+        let mudou = false;
+        for (const [k, v] of Object.entries(passos)) {
+            if (!this._passoValido(v) || this._passoDiaFeito(k)) { delete passos[k]; mudou = true; }
+        }
+        const chaves = Object.keys(passos);
+        if (chaves.length > this._PASSOS_MAX) {
+            chaves.sort((a, b) => (Number(passos[b].em) || 0) - (Number(passos[a].em) || 0))
+                .slice(this._PASSOS_MAX).forEach(k => { delete passos[k]; });
+            mudou = true;
+        }
+        return mudou;
+    },
+    _passoMesclar(remoto) {
+        if (!remoto || typeof remoto !== 'object' || Array.isArray(remoto)) return this._passoPodar();
+        const passos = this._passos();
+        let mudou = false;
+        for (const [k, v] of Object.entries(remoto)) {
+            if (!this._passoValido(v)) continue;
+            const em = Number(v.em) || 0;
+            if (!passos[k] || em > (Number(passos[k].em) || 0)) { passos[k] = { p: Number(v.p), em }; mudou = true; }
+        }
+        return this._passoPodar() || mudou;
+    },
+    // O passo (0 = primeiro) em que o dia parou, em qualquer aparelho.
+    passoDaTrilha(lessonId, miniNum, language = 'en') {
+        const k = this._miniKey(Number(lessonId), Number(miniNum), language);
+        const v = this._passos()[k];
+        return this._passoValido(v) && !this._passoDiaFeito(k) ? Number(v.p) : 0;
+    },
+    guardarPassoTrilha(lessonId, miniNum, language = 'en', passo = 0) {
+        const k = this._miniKey(Number(lessonId), Number(miniNum), language);
+        if (this._passoDiaFeito(k)) return false;
+        this._passos()[k] = { p: Math.min(9, Math.max(0, Math.floor(Number(passo) || 0))), em: Date.now() };
+        this._passoPodar();
+        this.save();
+        return true;
+    },
+    // O último dia aberto (e ainda não feito) de um idioma: { lessonId, miniNum, passo, em }.
+    ultimoDiaDaTrilha(language = 'en') {
+        let melhor = null;
+        for (const [k, v] of Object.entries(this._passos())) {
+            const m = /^(?:([a-z]{2}):)?(\d{1,5})_([1-4])$/.exec(k);
+            if (!m || (m[1] || 'en') !== language || !this._passoValido(v) || this._passoDiaFeito(k)) continue;
+            const em = Number(v.em) || 0;
+            if (!melhor || em > melhor.em) melhor = { lessonId: Number(m[2]), miniNum: Number(m[3]), passo: Number(v.p), em };
+        }
+        return melhor;
+    },
+    // Os passos que só existiam neste aparelho entram na conta de quem é o
+    // estado, uma vez por aparelho. Hora 0: qualquer passo da conta vale mais.
+    _passoMigrarDoAparelho() {
+        try {
+            if (localStorage.getItem('capyPassoTrilhaMigrado')) return false;
+            localStorage.setItem('capyPassoTrilhaMigrado', '1');
+            const passos = this._passos();
+            let mudou = false;
+            for (let i = 0; i < localStorage.length; i++) {
+                const chave = localStorage.key(i) || '';
+                const m = /^capyGuidedStep_(\d{1,5})_([a-z]{2})_m([1-4])$/.exec(chave);
+                if (!m || localStorage.getItem(chave.replace('capyGuidedStep_', 'capyGuidedVer_')) !== 'v2') continue;
+                const p = parseInt(localStorage.getItem(chave) || '0', 10);
+                const k = this._miniKey(Number(m[1]), Number(m[3]), m[2]);
+                if (!(p > 0) || p > 9 || passos[k] || this._passoDiaFeito(k)) continue;
+                passos[k] = { p, em: 0 };
+                mudou = true;
+            }
+            return mudou;
+        } catch (e) { return false; }
+    },
+    // Espera o merge que está em curso (no máximo `ms`). true = leu o servidor.
+    aguardarServidor(ms = 3000) {
+        const emCurso = this._mergeEmCurso;
+        if (!emCurso) return Promise.resolve(this._remoteReady);
+        return Promise.race([
+            emCurso.then(() => this._remoteReady, () => false),
+            new Promise(r => setTimeout(() => r(false), ms)),
+        ]);
     },
 
     setPlayerName(name) {

@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"/>
   <script src="capy-skins.js?v=skins2"></script>
 <script src="auth-secure.js?v=sexp1"></script>
-  <script src="store.js?v=cm1"></script>
+  <script src="store.js?v=st9mt1"></script>
 <script src="streak-overlay.js?v=land1"></script>
   <script src="badge-toast.js?v=btfogo1" defer></script>
   <script src="levelup-overlay.js?v=yn2"></script>
@@ -2086,8 +2086,14 @@ function isMiniUnlocked(lessonId, miniNum) {
 function isMiniCurrent(lessonId, miniNum) {
   return !isMiniDone(lessonId, miniNum) && isMiniUnlocked(lessonId, miniNum);
 }
+// O passo do dia vem da conta (Store.passoTrilha), igual em todo aparelho.
 function getMiniStepProgress(lessonId, miniNum) {
+  if (window.Store && Store.passoDaTrilha) return Store.passoDaTrilha(lessonId, miniNum, currentTrailLang);
   return parseInt(localStorage.getItem(`capyGuidedStep_${lessonId}_${currentTrailLang}_m${miniNum}`) || '0');
+}
+function recomecarDia(lessonId, miniNum) {
+  localStorage.removeItem(`capyGuidedStep_${lessonId}_${currentTrailLang}_m${miniNum}`);
+  if (window.Store && Store.guardarPassoTrilha) Store.guardarPassoTrilha(lessonId, miniNum, currentTrailLang, 0);
 }
 
 // ── Build trail HTML ──────────────────────────────────────────────────────────
@@ -2401,7 +2407,7 @@ function openPopup(lessonId, miniNum) {
     replayBtn.classList.remove('hidden');
     replayBtn.textContent = 'Redo Day';
     replayBtn.onclick     = () => {
-      localStorage.removeItem(`capyGuidedStep_${lessonId}_${currentTrailLang}_m${miniNum}`);
+      recomecarDia(lessonId, miniNum);
       window.location.href = url;
     };
   } else if (step > 0) {
@@ -2411,7 +2417,7 @@ function openPopup(lessonId, miniNum) {
     replayBtn.classList.remove('hidden');
     replayBtn.textContent = 'Restart Day';
     replayBtn.onclick     = () => {
-      localStorage.removeItem(`capyGuidedStep_${lessonId}_${currentTrailLang}_m${miniNum}`);
+      recomecarDia(lessonId, miniNum);
       window.location.href = url;
     };
   } else {
@@ -2468,9 +2474,14 @@ function computeNextMini(lang) {
   const minis = MINI_TRAIL.filter(m => chapterIds.includes(m.chapter));
   if (minis.length === 0) return null;
 
-  // (a) Explicit resume — user just opened a mini in lessons.html
+  // (a) Explicit resume — user just opened a mini in lessons.html. O último
+  // dia aberto vem da conta (qualquer aparelho) ou deste aparelho, o mais novo.
   try {
-    const last = JSON.parse(localStorage.getItem('capyLastMini_' + lang) || (lang === 'en' ? localStorage.getItem('capyLastMini') : 'null') || 'null');
+    let last = JSON.parse(localStorage.getItem('capyLastMini_' + lang) || (lang === 'en' ? localStorage.getItem('capyLastMini') : 'null') || 'null');
+    const daConta = window.Store && Store.ultimoDiaDaTrilha ? Store.ultimoDiaDaTrilha(lang) : null;
+    const conta = window.Store && Store._contaDoCache ? Store._contaDoCache() : null;
+    if (last && last.conta && (!conta || String(conta.id) !== last.conta)) last = null;   // marca de outra conta
+    if (daConta && (!last || daConta.em >= (Number(last.at) || 0))) last = daConta;
     if (last && typeof last.lessonId !== 'undefined') {
       const m = minis.find(x => x.lessonId === last.lessonId && x.miniNum === last.miniNum);
       if (m && !isMiniDone(m.lessonId, m.miniNum)) return m;
@@ -2808,7 +2819,7 @@ function renderStreakRisco() {
 }
 
 function trailCompletionSnapshot() {
-  return JSON.stringify([Store.state.completedLessons, Store.state.completedMinis]);
+  return JSON.stringify([Store.state.completedLessons, Store.state.completedMinis, Store.state.passoTrilha]);
 }
 
 let renderedTrailCompletion = trailCompletionSnapshot();

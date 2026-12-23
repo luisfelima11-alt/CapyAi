@@ -204,7 +204,7 @@ body.lg-home { overflow-x: hidden; }
 
 <script src="capy-skins.js?v=skins2"></script>
 <script src="auth-secure.js?v=sexp1"></script>
-<script src="store.js?v=cm1"></script>
+<script src="store.js?v=st9mt1"></script>
 <script src="streak-overlay.js?v=land1"></script>
 <script src="badge-toast.js?v=btfogo1"></script>
 <script src="levelup-overlay.js?v=yn2"></script>
@@ -295,7 +295,12 @@ function miniDone(lessonId, miniNum) {
 
 function nextMini() {
   try {
-    const last = JSON.parse(localStorage.getItem('capyLastMini_fr') || 'null');
+    let last = JSON.parse(localStorage.getItem('capyLastMini_fr') || 'null');
+    // O último dia aberto na conta (qualquer aparelho), se for o mais novo.
+    const daConta = window.Store && Store.ultimoDiaDaTrilha ? Store.ultimoDiaDaTrilha('fr') : null;
+    const conta = window.Store && Store._contaDoCache ? Store._contaDoCache() : null;
+    if (last && last.conta && (!conta || String(conta.id) !== last.conta)) last = null;   // marca de outra conta
+    if (daConta && (!last || daConta.em >= (Number(last.at) || 0))) last = daConta;
     const lesson = TRAIL_FR.find(unit => unit.id === last?.lessonId);
     if (lesson && [1, 2, 3, 4].includes(last.miniNum) && !miniDone(lesson.id, last.miniNum)) {
       return { lesson, mini: last.miniNum, resumed: true };
@@ -303,7 +308,8 @@ function nextMini() {
   } catch { /* Ignore invalid resume data. */ }
 
   for (const lesson of TRAIL_FR) for (let mini = 1; mini <= 4; mini++) {
-    if (!miniDone(lesson.id, mini) && Number(localStorage.getItem(`capyGuidedStep_${lesson.id}_fr_m${mini}`)) > 0) {
+    const passo = window.Store && Store.passoDaTrilha ? Store.passoDaTrilha(lesson.id, mini, 'fr') : Number(localStorage.getItem(`capyGuidedStep_${lesson.id}_fr_m${mini}`));
+    if (!miniDone(lesson.id, mini) && passo > 0) {
       return { lesson, mini, resumed: true };
     }
   }
