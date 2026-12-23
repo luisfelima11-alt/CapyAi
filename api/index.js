@@ -1790,6 +1790,7 @@ function resumoDoAluno(a, st, prof, today) {
         level: p.english_level || null,
         xp,
         streakDays,
+        melhorSequencia: Math.max(Number(d.melhorSequencia) || 0, streakDays),
         lastPractice: praticou || null,
         daysSincePractice,
         hasPush: Boolean(d.pushSub && d.pushSub.endpoint),

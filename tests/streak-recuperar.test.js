@@ -212,7 +212,9 @@ test('um dia da trilha em cada dia da janela: volta para 12 (10 + os 2 dias estu
 test('janela vencida: o 2º dia da trilha depois do prazo não recupera nada', () => {
   let s = abrir(as10h('2026-12-12'), DEZ10);
   s.completeMini(4, 1);
+  assert.equal(s.resumoSequencia().recuperacao.feitos, 1);
   s = abrir(as10h('2026-12-15'), puro(s.state));
+  assert.equal(s.resumoSequencia().recuperacao, null, 'prazo vencido: a missão some');
   s.completeMini(4, 2);
   s.addXP(10);                       // o XP que a página da trilha dá
   assert.equal(s.state.streakDays, 1);
@@ -477,4 +479,20 @@ test('/api/track aceita os eventos da missão de recuperação', async () => {
     const r = await chamar('POST', '/api/track', { event, meta: {} });
     assert.equal(r.status, 200, event);
   }
+});
+
+test('foto-streaks --comparar aponta quem caiu estudando e recorde que desceu', async () => {
+  const { comparar } = await import('../scripts/foto-streaks.mjs');
+  const antes = { alunos: [
+    { id: 1, name: 'Ana', streakDays: 9, melhorSequencia: 9, lastPractice: '2026-12-10', daysSincePractice: 0 },
+    { id: 2, name: 'Bia', streakDays: 4, melhorSequencia: 4, lastPractice: '2026-12-08', daysSincePractice: 2 },
+  ] };
+  const depois = { alunos: [
+    { id: 1, name: 'Ana', streakDays: 1, melhorSequencia: 9, lastPractice: '2026-12-11', daysSincePractice: 0 },
+    { id: 2, name: 'Bia', streakDays: 0, melhorSequencia: 3, lastPractice: '2026-12-08', daysSincePractice: 3 },
+  ] };
+  const r = comparar(antes, depois);
+  assert.equal(r.caiu.length, 2);
+  assert.equal(r.suspeitos.length, 2, 'Ana caiu estudando; o recorde da Bia desceu');
+  assert.equal(comparar(antes, antes).suspeitos.length, 0);
 });
