@@ -339,6 +339,7 @@ function updateFlashcard() {
     const container = document.getElementById('card-container');
     if (container) container.classList.remove('flipped');
     updateFavoriteButton();
+    pintarTelaCheia();
 }
 
 function nextCard() {
@@ -350,6 +351,104 @@ function nextCard() {
         finishDeck();
     }
 }
+
+function prevCard() {
+    if (currentCardIndex === 0) return;
+    currentCardIndex--;
+    updateFlashcard();
+}
+
+// ── Tela cheia: só o cartão (pedido do Luis, 23/dez/2026) ─────────────────────
+// O mesmo #card-container vai para uma camada por cima da página e volta para o
+// lugar ao fechar: voz, frase e tradução continuam iguais. O iPhone não tem tela
+// cheia de verdade para uma página, por isso a camada cobre tudo sozinha; onde
+// existe a API, as barras do navegador também somem.
+let telaCheia = null;
+function abrirTelaCheia() {
+    if (telaCheia) return;
+    const cartao = document.getElementById('card-container');
+    const lugar = document.createComment('cartão');
+    cartao.before(lugar);
+    const camada = document.createElement('div');
+    camada.className = 'fc-cheia';
+    camada.setAttribute('role', 'dialog');
+    camada.setAttribute('aria-modal', 'true');
+    camada.setAttribute('aria-label', 'Cartão em tela cheia');
+    const botao = (classe, icone, rotulo, acao) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'fc-button ' + classe;
+        b.setAttribute('aria-label', rotulo);
+        const i = document.createElement('span');
+        i.className = 'material-symbols-outlined fc-icon';
+        i.setAttribute('aria-hidden', 'true');
+        i.textContent = icone;
+        b.appendChild(i);
+        b.addEventListener('click', acao);
+        return b;
+    };
+    const fechar = botao('fc-cheia-fechar', 'close', 'Sair da tela cheia', fecharTelaCheia);
+    const antes = botao('fc-cheia-antes', 'chevron_left', 'Cartão anterior', prevCard);
+    const depois = botao('fc-cheia-depois', 'chevron_right', 'Próximo cartão', nextCard);
+    const conta = document.createElement('span');
+    conta.className = 'fc-cheia-conta';
+    conta.setAttribute('aria-live', 'polite');
+    camada.append(fechar, cartao, antes, conta, depois);
+    document.body.appendChild(camada);
+    const fora = [...document.body.children].filter(e => e !== camada && !e.inert && !/^(SCRIPT|STYLE|LINK)$/.test(e.tagName));
+    fora.forEach(e => { e.inert = true; });
+    document.body.classList.add('fc-sem-rolar');
+    telaCheia = { camada, cartao, lugar, fora, antes, conta, volta: document.activeElement };
+    pintarTelaCheia();
+    fechar.focus({ preventScroll: true });
+    const esta = telaCheia;
+    try {
+        document.documentElement.requestFullscreen?.()?.then(() => {
+            if (telaCheia === esta) esta.nativa = true;
+            else if (!telaCheia) document.exitFullscreen()?.catch(() => {});   // fechou antes de abrir
+        }).catch(() => {});
+    } catch (e) { /* sem a API: a camada já cobre */ }
+
+    // Arrastar para o lado troca de cartão; o toque simples continua virando.
+    let x0 = null, y0 = 0;
+    camada.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+    camada.addEventListener('touchend', e => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        e.preventDefault();      // sem o clique que viraria o cartão
+        if (dx < 0) nextCard(); else prevCard();
+    });
+}
+
+function fecharTelaCheia() {
+    if (!telaCheia) return;
+    const t = telaCheia;
+    telaCheia = null;
+    t.lugar.replaceWith(t.cartao);
+    t.camada.remove();
+    t.fora.forEach(e => { e.inert = false; });
+    document.body.classList.remove('fc-sem-rolar');
+    if (document.fullscreenElement) { try { document.exitFullscreen()?.catch(() => {}); } catch (e) { /* já saiu */ } }
+    document.getElementById('fc-abrir-cheia')?.focus({ preventScroll: true });
+}
+
+function pintarTelaCheia() {
+    if (!telaCheia) return;
+    telaCheia.conta.textContent = `${currentCardIndex + 1} / ${getActiveDeck().cards.length}`;
+    telaCheia.antes.disabled = currentCardIndex === 0;
+}
+
+document.addEventListener('keydown', e => {
+    if (!telaCheia || document.querySelector('dialog[open]')) return;
+    if (e.key === 'Escape') { e.preventDefault(); fecharTelaCheia(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); nextCard(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); prevCard(); }
+    else if ((e.key === ' ' || e.key === 'Enter') && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggleFlip(telaCheia.cartao); }
+});
+// Sair da tela cheia do navegador (Esc, gesto do celular) fecha a camada junto.
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && telaCheia?.nativa) fecharTelaCheia(); });
 
 function flashcardKey(card) {
     return card.k || `${activeDeckId}:${card.word}`;
@@ -506,6 +605,7 @@ function updateMasterySummary() {
 }
 
 function finishDeck() {
+    fecharTelaCheia();
     const deck = getActiveDeck();
     if (window.Store) {
         Store.addXP(50);
@@ -751,6 +851,7 @@ function applyAIDeck(topic, cards) {
 // ── Boot ──────────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
     renderLinguas();
+    document.getElementById('fc-abrir-cheia')?.addEventListener('click', abrirTelaCheia);
     updateDeckPicker();
     updateFlashcard();
     renderAITopics();

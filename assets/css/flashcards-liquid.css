@@ -86,6 +86,44 @@
 .fc-card-front img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .fc-card-front img.fc-foto-inteira { object-fit:contain; background:#1c2f57; }
 .fc-page #card-emoji-placeholder { font-size:clamp(4.5rem,15vw,8rem); line-height:1; }
+.fc-abrir-cheia { flex:none; min-height:2.75rem; padding:.46rem .7rem; font-size:.76rem; }
+.fc-abrir-cheia .fc-icon { font-size:1.35rem; }
+/* Tela cheia: só o cartão, por cima de tudo (menus inclusive). */
+.fc-cheia {
+  position:fixed; inset:0; z-index:9000; display:grid; gap:.75rem;
+  grid-template:"fechar fechar fechar" auto "cartao cartao cartao" minmax(0,1fr) "antes conta depois" auto / 1fr auto 1fr;
+  padding:max(.75rem,env(safe-area-inset-top)) max(.75rem,env(safe-area-inset-right)) max(.75rem,env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left));
+  background:#081024 radial-gradient(ellipse at 82% 6%,#241c44 0,transparent 38rem);
+}
+.fc-sem-rolar { overflow:hidden; }
+.fc-cheia .fc-card { grid-area:cartao; height:100%; max-width:72rem; margin-inline:auto; }
+.fc-cheia .fc-button { width:3rem; height:3rem; min-height:3rem; padding:0; border-radius:999px; }
+.fc-cheia .fc-button>.fc-icon { font-size:1.6rem; }
+.fc-cheia .fc-card .fc-button { width:auto; height:auto; padding:.7rem 1rem; border-radius:.9rem; font-size:1rem; }
+.fc-cheia .fc-card .fc-button>.fc-icon { font-size:1.3rem; }
+.fc-cheia-fechar { grid-area:fechar; justify-self:end; }
+.fc-cheia-antes { grid-area:antes; justify-self:end; }
+.fc-cheia-depois { grid-area:depois; justify-self:start; }
+.fc-cheia-conta { grid-area:conta; align-self:center; min-width:5rem; text-align:center; font-weight:800; font-variant-numeric:tabular-nums; color:var(--fc-mint); }
+.fc-cheia #card-word { font-size:clamp(2.4rem,9vw,6rem); }
+.fc-cheia #card-pron { font-size:clamp(1.1rem,3vw,1.7rem); }
+.fc-cheia .fc-example { max-width:44rem; font-size:clamp(1.15rem,3.4vw,1.9rem); }
+.fc-cheia .fc-translation { width:min(100%,38rem); padding:.8rem 1rem; }
+.fc-cheia #translate-result { font-size:clamp(1.2rem,3vw,1.7rem); }
+.fc-cheia #translate-example { font-size:clamp(.95rem,2vw,1.2rem); }
+.fc-cheia #card-emoji-placeholder { font-size:clamp(8rem,32vmin,20rem); }
+@media (max-height:480px) {
+  .fc-cheia { grid-template:"antes cartao depois" minmax(0,1fr) / auto minmax(0,1fr) auto; }
+  .fc-cheia-antes,.fc-cheia-depois { align-self:center; }
+  .fc-cheia-fechar { position:absolute; top:.75rem; right:max(.75rem,env(safe-area-inset-right)); }
+  .fc-cheia-conta { display:none; }
+  .fc-cheia #card-icon,.fc-cheia .fc-translation .fc-eyebrow { display:none; }
+  .fc-cheia #card-word { font-size:2.4rem; }
+  .fc-cheia .fc-example { font-size:1.15rem; }
+  .fc-cheia .fc-card .fc-button { min-height:2.75rem; padding:.4rem 1rem; }
+  .fc-cheia .fc-translation { padding:.4rem .8rem; }
+  .fc-cheia #card-emoji-placeholder { font-size:min(9rem,42vh); }
+}
 .fc-card-hint {
   position:absolute; bottom:.8rem; display:flex; gap:.35rem; align-items:center; padding:.4rem .68rem;
   color:#fff; background:#0c1535de; border-radius:.75rem; font-weight:800; font-size:.75rem;
