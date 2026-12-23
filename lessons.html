@@ -804,8 +804,6 @@ function renderReviewStep() {
   const opts = shuffle([item.pt, ...distractors]);
   const isListening = reviewIdx % 2 === 1;
   const ttsLang = item.lang === 'fr' ? 'fr-FR' : item.lang === 'es' ? 'es-ES' : item.lang === 'it' ? 'it-IT' : item.lang === 'tr' ? 'tr-TR' : 'en-US';
-  const safeEn = String(item.en || '').replace(/'/g, "\\'");
-  const safePt = String(item.pt || '').replace(/'/g, "\\'");
 
   container.innerHTML = `
     <div id="review-card" class="exa">
@@ -817,29 +815,33 @@ function renderReviewStep() {
       <div class="text-center py-3 mb-4">
         ${isListening ? `
           <p class="exc-dica mb-3">Ouça e escolha a tradução</p>
-          <button type="button" onclick="this.classList.remove('pulsa');speakWord('${safeEn}', '${ttsLang}')" class="exc-play pulsa mx-auto" aria-label="Ouvir palavra">
+          <button type="button" data-ouvir class="exc-play pulsa mx-auto" aria-label="Ouvir palavra">
             <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">volume_up</span>
           </button>
           <div id="review-reveal" class="mt-3 min-h-[1.6rem] text-xs font-bold text-slate-300">Toque para ouvir novamente</div>
         ` : `
           <p class="exa-eyebrow mb-2">Qual é a tradução?</p>
-          <p class="font-headline text-3xl font-black text-white">${item.en}</p>
-          <button type="button" onclick="speakWord('${safeEn}', '${ttsLang}')" class="exa-audio-pill mt-3">
+          <p class="font-headline text-3xl font-black text-white">${exEsc(item.en)}</p>
+          <button type="button" data-ouvir class="exa-audio-pill mt-3">
             <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1;">volume_up</span> Ouvir pronúncia
           </button>
         `}
       </div>
       <div class="exa-opcoes" id="review-opts">
         ${opts.map((o, i) => `
-          <button id="ropt-${i}" class="choice-btn exa-op"
-                  onclick="answerReview(this,'${String(o).replace(/'/g, "\\'")}','${safePt}','${safeEn}',${item.lessonId || 0},'${ttsLang}')">
-            ${o}
+          <button id="ropt-${i}" class="choice-btn exa-op" data-i="${i}">
+            ${exEsc(o)}
           </button>
         `).join('')}
       </div>
       <div id="review-fb" class="hidden"></div>
     </div>
   `;
+  // Texto pelo listener, nunca dentro do onclick="…" (BUGS-APRENDIDOS, 22/dez/2026).
+  container.querySelectorAll('[data-ouvir]').forEach(b =>
+    b.addEventListener('click', () => { b.classList.remove('pulsa'); speakWord(item.en, ttsLang); }));
+  container.querySelectorAll('#review-opts .choice-btn').forEach(b =>
+    b.addEventListener('click', () => answerReview(b, opts[b.dataset.i], item.pt, item.en, item.lessonId || 0, ttsLang)));
   if (isListening) setTimeout(() => speakWord(item.en, ttsLang), 150);
 }
 
@@ -851,7 +853,7 @@ function answerReview(btn, chosen, correct, en, lessonId, ttsLang) {
   const fb = document.getElementById('review-fb');
   if (window.CapySound) isCorrect ? CapySound.correct() : CapySound.wrong();
   if (rev) {
-    rev.innerHTML = `<span class="block font-black text-lg text-white">${en}</span><span class="block text-xs font-bold text-pink-300">${correct}</span>`;
+    rev.innerHTML = `<span class="block font-black text-lg text-white">${exEsc(en)}</span><span class="block text-xs font-bold text-pink-300">${exEsc(correct)}</span>`;
   }
   if (isCorrect) {
     btn.classList.add('correct');
@@ -867,7 +869,7 @@ function answerReview(btn, chosen, correct, en, lessonId, ttsLang) {
     btn.classList.add('wrong');
     document.querySelectorAll('#review-opts .choice-btn').forEach(b => { if (b.textContent.trim() === correct) b.classList.add('correct'); });
     updateWeakWordSRS(lessonId, en, false);
-    if (fb) { fb.className = 'exa-fb quase'; fb.innerHTML = `<span>Quase! A tradução é:</span><span>${en} = ${correct}</span>`; }
+    if (fb) { fb.className = 'exa-fb quase'; fb.innerHTML = `<span>Quase! A tradução é:</span><span>${exEsc(en)} = ${exEsc(correct)}</span>`; }
     if (card) { card.classList.remove('treme'); void card.offsetWidth; card.classList.add('treme'); }
   }
   if (ttsLang) speakWord(en, ttsLang);
@@ -1333,10 +1335,15 @@ function renderAIChat() {
   const chipsWrap = document.getElementById('aichat-vocab-chips');
   if (chipsWrap && currentLesson.vocab) {
     chipsWrap.innerHTML = `<span class="text-[10px] font-black uppercase tracking-wider text-slate-400 shrink-0 mr-1">Palavras:</span>` +
-      currentLesson.vocab.slice(0, 6).map(v => {
-        const w = String(v.en || '').replace(/'/g, "\\'");
-        return `<button type="button" onclick="const inp=document.getElementById('aichat-input');if(inp&&!inp.disabled){inp.value=(inp.value?inp.value+' ':'')+'${w}';inp.focus();}" class="shrink-0 text-xs font-extrabold px-2.5 py-1 rounded-full bg-white/10 hover:bg-pink-500/30 text-pink-100 transition-colors">${v.en}</button>`;
+      currentLesson.vocab.slice(0, 6).map((v, i) => {
+        return `<button type="button" data-i="${i}" class="shrink-0 text-xs font-extrabold px-2.5 py-1 rounded-full bg-white/10 hover:bg-pink-500/30 text-pink-100 transition-colors">${exEsc(v.en)}</button>`;
       }).join('');
+      // Texto pelo listener, nunca dentro do onclick="…" (BUGS-APRENDIDOS, 22/dez/2026).
+    chipsWrap.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', () => {
+      const inp = document.getElementById('aichat-input');
+      const w = String(currentLesson.vocab[b.dataset.i].en || '');
+      if (inp && !inp.disabled) { inp.value = (inp.value ? inp.value + ' ' : '') + w; inp.focus(); }
+    }));
   }
   document.getElementById('aichat-messages').innerHTML = '';
   document.getElementById('aichat-done-row').style.display = 'none';
@@ -2286,10 +2293,9 @@ let vocabKnown = new Set();
 function renderVocab() {
   const vocab = shuffledVocab.length ? shuffledVocab : currentLesson.vocab;
   const card  = vocab[vocabIdx];
-  const safeEn = card.en.replace(/'/g, "\\'");
-  const safePt = card.pt.replace(/'/g, "\\'");
   const pctBar = Math.round(((vocabIdx + 1) / vocab.length) * 100);
-  document.getElementById('panel-vocab').innerHTML = `
+  const painel = document.getElementById('panel-vocab');
+  painel.innerHTML = `
     <div class="exa">
       <div class="exa-topo">
         <span>🃏 Flashcard ${vocabIdx + 1} / ${vocab.length}</span>
@@ -2318,13 +2324,13 @@ function renderVocab() {
 
       <!-- Audio controls -->
       <div class="flex flex-wrap items-center justify-center gap-2 mb-4">
-        <button type="button" onclick="speakWord('${safeEn}','${CUR_TTS_LANG}')" class="exa-audio-pill">
+        <button type="button" data-ouvir="en" class="exa-audio-pill">
           <span class="material-symbols-outlined text-base text-pink-300" style="font-variation-settings:'FILL' 1;">volume_up</span> ${_lessonLanguage().toUpperCase()}
         </button>
-        <button type="button" onclick="if(window.CapyVoz&&CapyVoz.falar){CapyVoz.falar('${safeEn}',{lang:'${CUR_TTS_LANG}',rate:0.72});}else{speakWord('${safeEn}','${CUR_TTS_LANG}');}" class="exa-audio-pill">
+        <button type="button" data-ouvir="devagar" class="exa-audio-pill">
           🐢 Devagar
         </button>
-        <button type="button" onclick="speakWord('${safePt}','pt-BR')" class="exa-audio-pill">
+        <button type="button" data-ouvir="pt" class="exa-audio-pill">
           <span class="material-symbols-outlined text-base text-emerald-300" style="font-variation-settings:'FILL' 1;">volume_up</span> PT
         </button>
       </div>
@@ -2335,7 +2341,7 @@ function renderVocab() {
         ${vocabIdx < vocab.length - 1
           ? `<button type="button" onclick="vocabGoTo(${vocabIdx+1})" class="exa-btn-sec flex-1">🔄 Rever depois</button>
              <button type="button" onclick="vocabMarkKnown(${vocabIdx})" class="exa-btn-pri">✓ Já sei →</button>`
-          : `<button type="button" onclick="vocabKnown.add('${safeEn}');markToolDone(currentLesson.id,'vocab');if(!GUIDED_MODE)switchTool('quiz')" class="exa-btn-pri">✓ Concluir &amp; ir pro Quiz →</button>`
+          : `<button type="button" data-concluir class="exa-btn-pri">✓ Concluir &amp; ir pro Quiz →</button>`
         }
       </div>
 
@@ -2356,6 +2362,16 @@ function renderVocab() {
       </details>
     </div>
   `;
+  // Texto pelo listener, nunca dentro do onclick="…" (BUGS-APRENDIDOS, 22/dez/2026).
+  painel.querySelectorAll('[data-ouvir]').forEach(b => b.addEventListener('click', () => {
+    const modo = b.dataset.ouvir;
+    if (modo === 'pt') speakWord(card.pt, 'pt-BR');
+    else if (modo === 'devagar') falarDevagar(card.en, CUR_TTS_LANG);
+    else speakWord(card.en, CUR_TTS_LANG);
+  }));
+  painel.querySelector('[data-concluir]')?.addEventListener('click', () => {
+    vocabKnown.add(card.en); markToolDone(currentLesson.id, 'vocab'); if (!GUIDED_MODE) switchTool('quiz');
+  });
   setTimeout(() => speakWord(card.en, CUR_TTS_LANG), 150);
 }
 function vocabMarkKnown(i) {
@@ -2374,6 +2390,11 @@ function speakWord(text, lang) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang; u.rate = 0.85;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+// "🐢 Devagar" do Vocab e do Speak: a voz do CapyVoz em 0,72, ou a voz normal.
+function falarDevagar(text, lang) {
+  if (window.CapyVoz && CapyVoz.falar) CapyVoz.falar(text, { lang, rate: 0.72 });
+  else speakWord(text, lang);
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -2580,7 +2601,9 @@ function renderBuild() {
   const words = shuffle(sent.split(' '));
   buildBuilt = [];
   const pctBar = Math.round(((buildSentIdx + 1) / sents.length) * 100);
-  document.getElementById('panel-build').innerHTML = `
+  const idx = buildSentIdx;
+  const painel = document.getElementById('panel-build');
+  painel.innerHTML = `
     <div id="build-card" class="exa">
       <div class="exa-topo">
         <span>${buildSentIdx+1} / ${sents.length} frases</span>
@@ -2613,10 +2636,12 @@ function renderBuild() {
 
       <div class="exa-actions">
         <button type="button" onclick="buildClear()" class="exa-btn-sec">✕ Limpar</button>
-        <button type="button" onclick="buildCheck('${sent.replace(/'/g,"\\'")}',${buildSentIdx})" class="exa-btn-pri">✓ Verificar</button>
+        <button type="button" data-verificar class="exa-btn-pri">✓ Verificar</button>
       </div>
     </div>
   `;
+  // Texto pelo listener, nunca dentro do onclick="…" (BUGS-APRENDIDOS, 22/dez/2026): as frases da lição 109 têm aspas retas.
+  painel.querySelector('[data-verificar]').addEventListener('click', () => buildCheck(sent, idx));
 }
 function buildAdd(btn) {
   if (btn.classList.contains('used')) return;
@@ -2742,11 +2767,11 @@ function renderExpr() {
       <!-- Sub-view 1: Study expressions -->
       <div id="expr-study-view" class="space-y-3">
         <div class="grid sm:grid-cols-2 gap-3">
-          ${exprs.map(e => `
+          ${exprs.map((e, i) => `
             <div class="rounded-2xl p-4" style="background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)">
               <div class="flex items-start justify-between gap-2.5 mb-2">
                 <p class="font-headline text-base sm:text-lg font-black text-white leading-snug">"${exEsc(e.expr)}"</p>
-                <button type="button" onclick="speakWord('${e.expr.replace(/'/g,"\\'")}','${CUR_TTS_LANG}')" class="w-10 h-10 rounded-full bg-pink-500/25 hover:bg-pink-500/45 text-pink-200 flex items-center justify-center flex-shrink-0 transition-all" aria-label="Ouvir expressão">
+                <button type="button" data-i="${i}" class="w-10 h-10 rounded-full bg-pink-500/25 hover:bg-pink-500/45 text-pink-200 flex items-center justify-center flex-shrink-0 transition-all" aria-label="Ouvir expressão">
                   <span class="material-symbols-outlined text-lg" style="font-variation-settings:'FILL' 1;">volume_up</span>
                 </button>
               </div>
@@ -2767,6 +2792,9 @@ function renderExpr() {
       </div>
     </div>
   `;
+  // Texto pelo listener, nunca dentro do onclick="…" (BUGS-APRENDIDOS, 22/dez/2026).
+  document.querySelectorAll('#expr-study-view button[data-i]').forEach(b =>
+    b.addEventListener('click', () => speakWord(exprs[b.dataset.i].expr, CUR_TTS_LANG)));
   renderExprMatch();
 }
 
@@ -2782,7 +2810,7 @@ function renderExprMatch() {
       <div class="space-y-2" id="match-left">
         ${lefts.map((l,i) => `
           <button type="button" id="ml-${i}" class="match-item exa-tile !w-full !justify-start !text-left !text-xs sm:!text-sm !px-3.5 !py-3"
-                  data-val="${exEsc(l)}" onclick="exprSelectLeft(this,'${l.replace(/'/g,"\\'")}')">
+                  data-val="${exEsc(l)}" onclick="exprSelectLeft(this,this.dataset.val)">
             ${exEsc(l)}
           </button>
         `).join('')}
@@ -2790,7 +2818,7 @@ function renderExprMatch() {
       <div class="space-y-2" id="match-right">
         ${rights.map((r,i) => `
           <button type="button" id="mr-${i}" class="match-item exa-tile !w-full !justify-start !text-left !text-xs sm:!text-sm !px-3.5 !py-3 !font-semibold"
-                  data-val="${exEsc(r)}" onclick="exprSelectRight(this,'${r.replace(/'/g,"\\'")}')">
+                  data-val="${exEsc(r)}" onclick="exprSelectRight(this,this.dataset.val)">
             ${exEsc(r)}
           </button>
         `).join('')}
@@ -2860,7 +2888,8 @@ function renderGram() {
   const g = currentLesson.grammar;
   if (!g) { document.getElementById('panel-gram').innerHTML = '<div class="exa text-center text-slate-300 py-10">Padrões em breve.</div>'; return; }
   markToolDone(currentLesson.id, 'gram');
-  document.getElementById('panel-gram').innerHTML = `
+  const painel = document.getElementById('panel-gram');
+  painel.innerHTML = `
     <div class="exa space-y-5">
       <div>
         <div class="flex items-center gap-3 mb-4">
@@ -2909,7 +2938,7 @@ function renderGram() {
             <div class="flex items-center gap-3 p-3 rounded-2xl bg-white/[0.06]">
               <span class="w-6 h-6 bg-white/15 text-pink-200 rounded-full flex items-center justify-center text-xs font-black flex-shrink-0">${i+1}</span>
               <p class="text-white font-semibold text-sm flex-1">${exEsc(s)}</p>
-              <button type="button" onclick="speakWord('${s.replace(/'/g,"\\'")}','${CUR_TTS_LANG}')" class="flex-shrink-0 w-10 h-10 bg-pink-500/25 hover:bg-pink-500/45 text-pink-200 rounded-full flex items-center justify-center transition-all" aria-label="Ouvir frase">
+              <button type="button" data-i="${i}" class="flex-shrink-0 w-10 h-10 bg-pink-500/25 hover:bg-pink-500/45 text-pink-200 rounded-full flex items-center justify-center transition-all" aria-label="Ouvir frase">
                 <span class="material-symbols-outlined text-lg" style="font-variation-settings:'FILL' 1;">volume_up</span>
               </button>
             </div>
@@ -2918,6 +2947,9 @@ function renderGram() {
       </div>
     </div>
   `;
+  // Texto pelo listener, nunca dentro do onclick="…" (BUGS-APRENDIDOS, 22/dez/2026).
+  painel.querySelectorAll('button[data-i]').forEach(b =>
+    b.addEventListener('click', () => speakWord(currentLesson.sentences[b.dataset.i], CUR_TTS_LANG)));
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -2944,8 +2976,8 @@ function renderSpeak() {
   const skipped = i => isEnglishDay3Speech() && skippedEnglishPhrases.has(i);
   const doneCount = phrases.reduce((acc, _, i) => acc + (i < speakIdx && !skipped(i) ? 1 : 0), 0);
   const pctBar = Math.round(((speakIdx + 1) / phrases.length) * 100);
-  const safePhrase = phrase.replace(/'/g, "\\'");
-  document.getElementById('panel-speak').innerHTML = `
+  const painel = document.getElementById('panel-speak');
+  painel.innerHTML = `
     <div id="speak-card" class="exa">
       <div class="exa-topo">
         <span>${speakIdx+1} / ${phrases.length} frases</span>
@@ -2958,16 +2990,16 @@ function renderSpeak() {
         <p class="font-headline text-2xl sm:text-3xl font-black text-white leading-snug mb-4">"${exEsc(phrase)}"</p>
 
         <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
-          <button type="button" onclick="speakWord('${safePhrase}','${CUR_TTS_LANG}')" class="exa-audio-pill">
+          <button type="button" data-ouvir="1" class="exa-audio-pill">
             <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1;">volume_up</span> Ouvir exemplo
           </button>
-          <button type="button" onclick="if(window.CapyVoz&&CapyVoz.falar){CapyVoz.falar('${safePhrase}',{lang:'${CUR_TTS_LANG}',rate:0.72});}else{speakWord('${safePhrase}','${CUR_TTS_LANG}');}" class="exa-audio-pill">
+          <button type="button" data-ouvir="devagar" class="exa-audio-pill">
             🐢 Devagar
           </button>
         </div>
 
         <div class="py-1">
-          <button type="button" id="mic-btn" onclick="toggleMic('${safePhrase}')" class="exa-mic" aria-label="Gravar pronúncia">
+          <button type="button" id="mic-btn" class="exa-mic" aria-label="Gravar pronúncia">
             <span class="material-symbols-outlined text-4xl" style="font-variation-settings:'FILL' 1;">mic</span>
           </button>
           <p id="mic-hint" class="text-xs text-teal-200 mt-3 font-extrabold tracking-wide uppercase">Toque para falar</p>
@@ -2997,6 +3029,10 @@ function renderSpeak() {
       ${finalSkip ? '<p class="text-center text-xs text-slate-300 mt-3">O dia será concluído pelo exercício de montar frases. Pular não dá XP nem conta na missão de fala.</p>' : ''}
     </div>
   `;
+  // Texto pelo listener, nunca dentro do onclick="…" (BUGS-APRENDIDOS, 22/dez/2026).
+  painel.querySelectorAll('[data-ouvir]').forEach(b => b.addEventListener('click', () =>
+    b.dataset.ouvir === 'devagar' ? falarDevagar(phrase, CUR_TTS_LANG) : speakWord(phrase, CUR_TTS_LANG)));
+  document.getElementById('mic-btn').addEventListener('click', () => toggleMic(phrase));
 }
 
 async function toggleMic(phrase) {
@@ -3149,7 +3185,7 @@ function renderProgressDashboard() {
         </div>
         <div class="flex items-center gap-2">
           ${p.xpEarned ? `<span class="inline-flex items-center gap-1 text-xs font-black text-amber-200 bg-amber-400/15 px-2.5 py-1 rounded-full" style="box-shadow:inset 0 0 0 1px rgba(251,191,36,.38)"><img src="assets/img/elements/xp-bolt-3d.png?v=y1" alt="" aria-hidden="true" class="w-3.5 h-3.5 object-contain" onerror="this.style.display='none'"/>+${p.xpEarned} XP</span>` : ''}
-          ${nextTool ? `<button onclick="switchTool('${nextTool}')" class="text-xs font-black text-white px-3.5 py-1.5 rounded-full transition-all hover:brightness-110 active:scale-95" style="background:linear-gradient(135deg,#ec4899,#db2777);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)">Continuar →</button>` : `<span class="text-xs font-black text-emerald-200 bg-emerald-500/20 px-3 py-1 rounded-full" style="box-shadow:inset 0 0 0 1px rgba(52,211,153,.45)">✓ Completo!</span>`}
+          ${nextTool ? `<button data-tool="${nextTool}" onclick="switchTool(this.dataset.tool)" class="text-xs font-black text-white px-3.5 py-1.5 rounded-full transition-all hover:brightness-110 active:scale-95" style="background:linear-gradient(135deg,#ec4899,#db2777);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)">Continuar →</button>` : `<span class="text-xs font-black text-emerald-200 bg-emerald-500/20 px-3 py-1 rounded-full" style="box-shadow:inset 0 0 0 1px rgba(52,211,153,.45)">✓ Completo!</span>`}
         </div>
       </div>
       <div class="w-full bg-white/10 rounded-full h-2 mb-3 overflow-hidden">
@@ -3161,7 +3197,7 @@ function renderProgressDashboard() {
           const isActive = k === currentTool;
           const starsStr = p.stars[k] ? ' ' + '⭐'.repeat(p.stars[k]) : '';
           const cls = isDone ? 'done' : (isActive ? 'active-pill' : 'todo');
-          return `<span class="prog-pill ${cls}" onclick="switchTool('${k}')" title="${toolLabels[k]}">${toolLabels[k]}${starsStr}</span>`;
+          return `<span class="prog-pill ${cls}" data-tool="${k}" onclick="switchTool(this.dataset.tool)" title="${toolLabels[k]}">${toolLabels[k]}${starsStr}</span>`;
         }).join('')}
       </div>
       ${weakHtml}
@@ -3329,7 +3365,6 @@ function renderTyping() {
   const card = vocab[typeIdx];
   const isEnToPt = typeMode === 'en-to-pt';
   const prompt = isEnToPt ? card.en : card.pt;
-  const safePrompt = prompt.replace(/'/g, "\\'");
   const promptLang = isEnToPt ? CUR_TTS_LANG : 'pt-BR';
   const langCode = _lessonLanguage().toUpperCase();
   const answerLang = isEnToPt ? 'PT' : langCode;
@@ -3347,12 +3382,12 @@ function renderTyping() {
 
       <div class="rounded-2xl p-6 text-center mb-3 bg-white/5" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.12)">
         <p class="exa-eyebrow !text-sky-300 mb-2">Digite em ${answerLang}</p>
-        <p class="font-headline text-2xl sm:text-3xl font-black text-white mb-3 leading-snug">${prompt}</p>
+        <p class="font-headline text-2xl sm:text-3xl font-black text-white mb-3 leading-snug">${exEsc(prompt)}</p>
         <div class="flex items-center justify-center gap-2 flex-wrap">
-          <button type="button" onclick="speakWord('${safePrompt}','${promptLang}')" class="exa-audio-pill">
+          <button type="button" data-ouvir="1" class="exa-audio-pill">
             <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1;">volume_up</span> Ouvir
           </button>
-          <button type="button" onclick="speakWord('${safePrompt}','${promptLang}',0.72)" class="exa-audio-pill">
+          <button type="button" data-ouvir="0.72" class="exa-audio-pill">
             🐢 Devagar
           </button>
         </div>
@@ -3375,6 +3410,10 @@ function renderTyping() {
       <p class="text-center text-xs font-extrabold text-emerald-300 mt-3">✓ ${typeScore} corretas · 💡 <span id="type-hint-count" role="status">${typeHintLabel()}</span></p>
     </div>
   `;
+  // O texto vai pelo listener, nunca dentro do onclick="…": uma aspa reta no
+  // vocabulário fechava o atributo e o botão morria (BUGS-APRENDIDOS, 21/dez/2026).
+  document.querySelectorAll('#typing-card [data-ouvir]').forEach(b =>
+    b.addEventListener('click', () => speakWord(prompt, promptLang, b.dataset.ouvir === '1' ? undefined : Number(b.dataset.ouvir))));
   if (!typeChecked) setTimeout(() => document.getElementById('type-input')?.focus(), 100);
 }
 // Formatação decorativa e alternativas do material não fazem parte da resposta.
@@ -3518,9 +3557,8 @@ function renderSpeed() {
   const others = shuffle(vocab.filter((_,i) => i !== speedIdx)).slice(0,3);
   const opts   = shuffle([card, ...others]);
   const pctBar = Math.round(((speedIdx + 1) / vocab.length) * 100);
-  const safeEn = card.en.replace(/'/g, "\\'");
-  const safePt = card.pt.replace(/'/g, "\\'");
-  document.getElementById('panel-speed').innerHTML = `
+  const painel = document.getElementById('panel-speed');
+  painel.innerHTML = `
     <div id="speed-card" class="exa">
       <div class="exa-topo">
         <span>⚡ ${speedIdx+1} / ${vocab.length}</span>
@@ -3542,7 +3580,7 @@ function renderSpeed() {
           <span id="speed-secs" class="absolute inset-0 flex items-center justify-center font-black text-2xl text-white">6</span>
         </div>
         <p class="font-headline text-3xl font-black text-white leading-tight">${exEsc(card.en)}</p>
-        <button type="button" onclick="speakWord('${safeEn}','${CUR_TTS_LANG}')" class="exa-audio-pill mt-3" aria-label="Ouvir palavra">
+        <button type="button" data-ouvir class="exa-audio-pill mt-3" aria-label="Ouvir palavra">
           <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1;">volume_up</span> Ouvir
         </button>
       </div>
@@ -3551,8 +3589,7 @@ function renderSpeed() {
         ${opts.map(o => {
           const isCorrect = o.en === card.en;
           return `<button type="button" class="choice-btn exa-op"
-                          data-correct="${isCorrect}"
-                          onclick="answerSpeed(this,${isCorrect},'${safeEn}','${safePt}')">
+                          data-correct="${isCorrect}">
                     ${exEsc(o.pt)}
                   </button>`;
         }).join('')}
@@ -3560,6 +3597,11 @@ function renderSpeed() {
       <div id="speed-fb" class="hidden"></div>
     </div>
   `;
+  // Texto pelo listener, nunca dentro do onclick="…": "Piada de "toc-toc"" (lição 96)
+  // fechava o atributo e nenhum dos 4 botões respondia (BUGS-APRENDIDOS, 21/dez/2026).
+  painel.querySelector('[data-ouvir]').addEventListener('click', () => speakWord(card.en, CUR_TTS_LANG));
+  painel.querySelectorAll('#speed-opts .choice-btn').forEach(b =>
+    b.addEventListener('click', () => answerSpeed(b, b.dataset.correct === 'true', card.en, card.pt)));
   startSpeedTimer(card.en, card.pt);
 }
 function startSpeedTimer(en, pt) {
@@ -3681,8 +3723,8 @@ function renderScramble() {
   scrambleInput = [];
   scrambleAnswered = false;
   const pctBar = Math.round(((scrambleIdx + 1) / words.length) * 100);
-  const safeEn = card.en.replace(/'/g, "\\'");
-  document.getElementById('panel-scramble').innerHTML = `
+  const painel = document.getElementById('panel-scramble');
+  painel.innerHTML = `
     <div id="scramble-card" class="exa">
       <div class="exa-topo">
         <span>🧩 ${scrambleIdx+1} / ${words.length}</span>
@@ -3693,7 +3735,7 @@ function renderScramble() {
       <div class="text-center py-2 mb-4">
         <p class="exa-eyebrow mb-1.5">Monte a palavra em ${_lessonLanguageName()}</p>
         <p class="font-headline text-2xl sm:text-3xl font-black text-white">${exEsc(card.pt)}</p>
-        <button type="button" onclick="speakWord('${safeEn}','${CUR_TTS_LANG}')" class="exa-audio-pill mt-3">
+        <button type="button" data-ouvir class="exa-audio-pill mt-3">
           <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1;">volume_up</span> Ouvir pronúncia
         </button>
       </div>
@@ -3707,7 +3749,7 @@ function renderScramble() {
       <div id="scramble-tiles" class="exa-bank">
         ${letters.map((l,i) => `
           <button type="button" id="stile-${i}" class="scramble-tile" data-letter="${exEsc(l)}" data-idx="${i}"
-                  onclick="scramblePressLetter(${i},'${l.replace(/'/g,"\\'")}')">
+                  onclick="scramblePressLetter(${i},this.dataset.letter)">
             ${exEsc(l)}
           </button>
         `).join('')}
@@ -3722,6 +3764,8 @@ function renderScramble() {
       </div>
     </div>
   `;
+  // Texto pelo listener, nunca dentro do onclick="…" (BUGS-APRENDIDOS, 22/dez/2026).
+  painel.querySelector('[data-ouvir]').addEventListener('click', () => speakWord(card.en, CUR_TTS_LANG));
   renderScrambleBoxes(card.en.length);
 }
 function renderScrambleBoxes(len) {
