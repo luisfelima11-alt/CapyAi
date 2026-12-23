@@ -1,5 +1,260 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-22 — Trilha: aspas, barra invertida ou "<" no conteúdo travavam botões de quase todos os exercícios
+
+**Sintoma:** com uma aspa reta no texto da lição, botões paravam de responder, com `pageerror: Invalid or
+unexpected token` no console: o "✓ Verificar" do Build (as frases da lição 109 têm aspas retas), os 🔊 do Vocab,
+das Expressions, dos Patterns, do Speak e do Scramble, o 🎤 do Speak, as letras do Scramble, as opções da Revisão
+e o atalho de palavra do chat do Dia 4. Na Revisão, uma palavra com `<b>` (vinda de outro aparelho ou da extensão)
+virava HTML.
+
+**Causa raiz:** os `render*()` de `lessons.html` montavam o texto dentro do atributo:
+`onclick="buildCheck('${sent.replace(/'/g,"\\'")}',${i})"`, `speakWord('${safeEn}',…)`, `answerReview(this,'${o}',…)`,
+`scramblePressLetter(${i},'${l}')`, `toggleMic('${safePhrase}')`. Escapar só o apóstrofo não basta: a aspa dupla
+fecha o `onclick="…"`, a barra invertida quebra a string do JS. A Revisão ainda punha `${item.en}` e as opções
+no `innerHTML` sem escape.
+
+**Correção:** nenhum handler inline recebe texto. Os botões levam só `data-i`/`data-ouvir`/`data-verificar`/
+`data-concluir`, e um `addEventListener` logo depois do `innerHTML` chama a função com o valor da variável (mesmo
+padrão do Speed/Typing de 21/dez, idêntico ao da `claude/trilha-81-108-conteudo`). Onde o valor já estava num
+`data-*` escapado, o handler lê dele (`exprSelectLeft(this,this.dataset.val)`, `scramblePressLetter(i,this.dataset.letter)`).
+Revisão e chips do chat passaram a mostrar o texto com `exEsc`. O "🐢 Devagar" do Vocab e do Speak virou
+`falarDevagar(texto, lang)`.
+
+**Como pegar isso de novo (5 s):** `node --test tests/onclick-sem-texto.test.js` (está no `test:security`): reprova
+qualquer `on…="…"` de `lessons.html`/`quadro.html` com `${…}` entre aspas ou que não seja um número (índice). O teste
+de navegador: `tests/aspas-trilha.spec.js` (os 4 dias, Vocab/Expressions/Patterns e a Revisão com `"`, `'`, `\` e `<b>`).
+
+**Por que aconteceu:** o primeiro botão foi feito com `'${texto}'` e os outros copiaram. Texto em `onclick` precisa
+de escape para HTML e para JS ao mesmo tempo; o jeito simples é não pôr texto ali (regra do CLAUDE.md).
+
+---
+
+## 2026-12-21 — Reading Room, Story Time, jogos novos e Holidays voltaram para a voz do navegador
+
+**Sintoma:** o `tests/voz-capy.test.js` vermelho desde 16/dez, e ninguém viu. Na prática: a Reading Room e
+a Story Time ilustradas tocavam o áudio por um `new Audio()` criado **depois** do `fetch('/api/tts')` (mudo
+no iPhone, que só toca o elemento liberado no toque); 8 jogos de 16/dez (Hot Potato, Impostor, Mímica, Quem sou
+eu, Sem dizer, Stop, Jogo da velha, Trivia Show) falavam pelo `CapyTTS` antigo (outro endereço no CDN:
+`&lang=en`, crédito da ElevenLabs gasto de novo para a mesma frase, e o cache `capy-tts-v1` com a voz de antes
+de 12/dez); o Capy Noel Gift Rush e as 3 aulas do Holidays só tinham a voz robótica do navegador, e o Holidays
+nem carregava o `vocab-focus.js` (sem tela cheia e sem "Ouvir todas as palavras").
+
+**Causa raiz:** páginas reescritas ou criadas fora do caminho de 14/dez (`voz-capy.js` / `CapyVoz.falar`)
+copiaram o player de áudio de outra página, e o CI não roda `node --test tests/*.test.js` inteiro, então o
+teste que denunciava isso ficou vermelho por dias.
+
+**Correção:** `speakNeural`/`speakNeuralClip` da Reading Room e da Story Time chamam `CapyVoz.falar` (e
+`stopSpeech` chama `CapyVoz.parar`); os 9 jogos e o `holidays-lesson.js` falam primeiro pela `CapyVoz`; o
+Holidays carrega `voz-capy.js` e `vocab-focus.js`. O `voz-capy.js` ganhou o alemão (`de-DE`, que a Reading
+Room e a Story Time oferecem e o `/api/tts` já falava): `vc2` → `vc3`, `hol1` → `hol2`.
+
+**Como pegar isso de novo (5 s):**
+`node --test tests/voz-capy.test.js` e
+`grep -ln "new Audio(" reading_room.html story_time.html *_game.html` (página de estudo não cria `Audio` depois de um `await`).
+
+**Por que aconteceu:** página nova que fala em inglês tem que usar `CapyVoz.falar` (ou o `tts-en.js` nas aulas),
+nunca um player próprio. E rode a suíte `node --test tests/*.test.js` inteira antes do PR, não só o `test:security`.
+
+---
+
+## 2026-12-21 — Trilha, Speed (Dia 2): uma aspa no vocabulário travava os 4 botões
+
+**Sintoma:** na lição 96, quando a carta do Speed era "Knock-knock joke", nenhum dos 4 botões respondia: o
+relógio zerava e a palavra contava como perdida, mesmo para quem tocou na certa. No console, `pageerror:
+Invalid or unexpected token`. No Typing da 98, o "Ouvir" do enunciado `Vou (forma informal de "going to")` não
+falava nada.
+
+**Causa raiz:** `renderSpeed()` e `renderTyping()` (`lessons.html`) punham o texto da lição dentro do atributo:
+`onclick="answerSpeed(this,true,'${safeEn}','${safePt}')"` e `onclick="speakWord('${safePrompt}',…)"`, escapando
+só o apóstrofo. A tradução `Piada de "toc-toc"` tem aspas duplas, que fecham o `onclick="…"` no meio; uma barra
+invertida também quebraria a string do JS.
+
+**Correção:** os dois jogos montam os botões sem texto no `onclick` (`data-correct`, `data-ouvir`) e ligam um
+`addEventListener` logo depois do `innerHTML`, com `card.en`/`card.pt`/`prompt` vindos da variável, não do HTML.
+O enunciado do Typing passou a sair com `exEsc`. No conteúdo, as lições 81–108 usam aspas curvas (“ ”), e
+`tests/trilha-conteudo-81-108.test.js` falha se voltar uma aspa reta como citação.
+
+**Como pegar isso de novo (5 s):** `grep -n "onclick=\"[^\"]*'\${" lessons.html` lista todo `onclick` que ainda recebe
+texto por `${…}` entre aspas simples (Revisão, Vocab, Build, Speak, Expressions, Patterns e Scramble ainda fazem
+isso; o `buildCheck` do Build quebra com as frases da lição 109, que têm aspas retas). O teste de verdade: `tests/aspas-licao.spec.js` (Speed da 96 e Typing da 98 com um item que tem `"`,
+`'` e `\`).
+
+**Por que aconteceu:** escapar à mão um tipo de aspa dá a impressão de resolver; o atributo HTML usa a outra.
+Texto em `onclick` precisa de escape para HTML **e** para JS ao mesmo tempo, e o jeito simples é não pôr texto ali
+(regra de segurança do CLAUDE.md: listeners com índice ou `data-*`).
+
+---
+
+## 2026-12-21 — Typing PT → EN: "Perdoar" → "forgive" dava errado (lição 71, Dia 2)
+
+**Sintoma:** no Typing (Dia 2 das lições 53, 56, 59... e a aba Typing de todas), o cartão "Perdoar"
+pedia `To forgive`. Quem digitava só `forgive` via o cartão tremer e "💡 Quase". Na lição 71, 14 dos
+30 itens são "To …"; num sorteio de 15, uns 7 cobravam o "to" sem avisar. Item longo passava
+(`To meet halfway`), o que escondia o defeito.
+**Causa raiz:** `checkTyping()` comparava o digitado com o `card.en` inteiro (`"to forgive"`). A distância
+de `forgive` é 3, e a tolerância para 10 letras é 2.
+**Correção:** no PT → EN do inglês, quando a resposta começa com `to `, o "to" sai dos dois lados antes do
+Levenshtein: `forgive`, `to forgive` e `To Forgive` valem. O erro continua mostrando a resposta inteira
+("💡 Quase — a resposta é To forgive"). EN → PT e francês não mudaram.
+**Como pegar (5 s):** `grep -n "vale com e sem o \"to\"" lessons.html` (tem que achar o ramo no `checkTyping`)
+e `tests/typing-to.spec.js` (lição 71, Dia 2).
+
+---
+
+## 2026-12-21 — Trilha: o dia recomeçava do passo 1, o outro aparelho não sabia de nada e dias feitos sumiam
+
+**Sintomas (Luis):**
+- (a) fechar a lição no meio de um dia e voltar recomeçava o dia do passo 1;
+- (b) o celular não sabia o que foi feito no computador (mesma conta);
+- (c) dias já feitos voltavam a aparecer como não feitos.
+
+**Causa raiz:**
+- **(a) e (b):** o passo dentro do dia só existia no `localStorage` (`capyGuidedStep_<lição>_<idioma>_m<dia>`), e
+  só era gravado no toque em "Continue".
+  - Quem terminava a atividade e fechava a lição voltava ao passo 1.
+  - Outro aparelho, ou o app instalado no iPhone (que tem armazenamento próprio), nunca via o passo.
+  - O "Continuar" da trilha (`capyLastMini_<idioma>`) também era só do aparelho.
+- **(c):** a tela de login com e-mail copiava o estado do servidor por cima do `capyYaraState`.
+  - Os dias feitos naquele aparelho que ainda não tinham subido sumiam. Isso acontece, por exemplo, com a sessão
+    caída: o `capySession` é apagado no 401, e o `save()` deixa de postar.
+  - O cadastro trocava o estado por `{playerName}` e apagava o que o visitante tinha feito.
+- **Contas misturadas:** o `capyYaraState` era um só por aparelho.
+  - A Bia, entrando pelo Google no computador da Ana, herdava os dias, os passos e o "Continuar" da Ana.
+  - O merge ainda postava tudo na conta da Bia.
+
+**Correção:**
+- `passoTrilha {"5_2": {p, em}}` no estado.
+  - Fica o mais recente de cada dia, no `_mesclar` e no `progressoQueSoSobe` (`juntarPassosDaTrilha`). O dia feito
+    sai, e ficam no máximo 60.
+  - O passo é gravado ao terminar a atividade.
+  - O `lessons.html` espera o merge antes de escolher o passo. O `learn.html` e o `learn_fr.html` leem o passo e o
+    último dia aberto da conta.
+- O aparelho guarda o dono do estado (`capyYaraStateDono`).
+  - Outra conta troca o estado (`_donoGarantir`), e a do dono vai para `capyYaraState_<id>`.
+  - O `save()` não posta o estado de outro dono.
+  - Os `capyLastMini` sem conta são apagados na troca.
+- A tela de login não toca mais no estado. O cadastro só manda o nome.
+
+**Como pegar (5 s):** `node --test tests/trilha-memoria.test.js`. O caminho no navegador (dois aparelhos, sessão
+caída, visitante → cadastro, duas contas) está no `tests/trilha-memoria.spec.js`.
+`grep -rn "setItem('capyYaraState'" --include=*.js --include=*.html . | grep -vE "node_modules|store.js|tests/"`
+tem que sair vazio.
+
+**Por que aconteceu:**
+- O progresso da trilha nasceu no aparelho, e só os dias foram para a conta.
+- "Entrar" foi escrito como "trocar o estado do aparelho pelo do servidor", o que só é seguro com um aparelho, uma
+  conta e sem nada pendente.
+
+---
+
+## 2026-12-21 — Cursos: aula feita sem ✓ no hub, ou só num aparelho (depois do #186)
+
+**Sintoma:** o Luis terminava uma aula de curso e o `classes_<curso>.html` não marcava, ou marcava no celular e
+não no tablet. Medido com Playwright (iPhone 13), aula por aula, entregando o Homework como o aluno:
+Business 0/15, Travel 0/15, Advanced 1/10, Intermediate 13/28 e Starter 0/44 marcavam. Agro, GPS, Medical,
+Interview, Diplomacy e Français marcavam (eles gravam a lista no Homework).
+
+**Causa raiz (cinco):**
+1. O #186 só via a aula feita pela lista do curso ou por TODAS as seções contadas (`sectionsDone >= TOTAL_SECTIONS`).
+   Nos moldes de contador (Business, Travel, Advanced, Intermediate antigo) a entrega do Homework não fecha as
+   outras seções: quem entregava sem tocar em cada "Mark as done" nunca via o ✓.
+2. O Starter (`aula_XX.html`, sem prefixo) não era curso para o Store, e o `classes.html` contava os números de
+   `completedLessons`, que são as lições da TRILHA. A aula 43/44 chamava `Store.get()`/`Store._save()`, que não
+   existem: o erro parava o `submitHomework44` antes de desabilitar o botão.
+3. O hub contava uma vez, ao abrir. O que vinha do servidor depois só aparecia com o `location.reload()` do #186,
+   uma vez por aba (na 2ª aula, nada), e o "voltar" do Safari (cache da página) mostrava o hub antigo.
+4. As listas do aparelho (`capyAgroCompleted`...) não têm dono: a Ana fazia a aula, o Bruno entrava no mesmo
+   celular e via a aula feita, e o `_cursosSincronizar` a subia para a conta dele.
+5. O POST da aula feita era um `fetch` comum: fechar o app logo depois da entrega o cancelava, e o outro aparelho
+   só via quando este voltasse a abrir o site.
+
+**Correção:** o `components.js` avisa `capyLicaoEntregue` quando a entrega do Homework vale (o botão
+`submit…()` ficou desabilitado, a mesma regra do envio ao professor), e o `store.js` marca a aula. O lesson-engine
+(`_sectionsDone/_totalSections`) também conta. `starter` entrou no `CAPY_CURSOS` ("starter:43" = `aula_43.html`).
+Os hubs contam por `Store.cursoAulasFeitas()` e se redesenham por `Store.cursoHubAoMudar()` (`stateChanged`,
+`storage`, `pageshow`). `capyCursosDono` + `state.cursosDono`: outra conta → as listas vão para
+`capyCursosDe_<id>` e as do estado saem; visitante → conta leva as dele. A aula feita posta com `keepalive`.
+`resetProgress` apaga as listas.
+
+**Como pegar isso de novo:** `node --test tests/cursos-memoria.test.js` (duas contas, login por Google, visitante,
+aparelho atrasado, hub que redesenha, Starter, keepalive) e `npx playwright test tests/cursos-memoria.spec.js`
+(uma aula de cada família: entrega o Homework, hub neste celular e no outro).
+
+**Por que aconteceu:** cada molde de aula diz "acabei" de um jeito, e o #186 tentou adivinhar pelas variáveis de
+cada um. O único sinal comum a todos é a entrega do Homework. E chave solta no `localStorage` é do aparelho, não
+de quem está logado.
+
+---
+
+## 2026-12-19 — `POST /api/track` respondendo 400 (3 seguidos ao abrir a home)
+
+**Sintoma (produção, 18–19/dez):** muitos `POST /api/track 400` no log da Vercel, de alunos de verdade,
+vários em sequência no carregamento da página. Nada aparecia para o aluno (o `capyTrack` é fogo e esquece),
+mas as contagens desses eventos nunca chegavam ao `__analytics_<dia>`.
+
+**Causa raiz:** o servidor só aceita eventos do `TRACK_EVENTS` (`api/index.js`) e responde
+`400 invalid_event` para o resto. Sete eventos foram criados nas páginas sem entrar na lista:
+- `feed_card_view` e `feed_card_action` (`assets/js/pages/home-feed.js`, home em feed de 09/dez). O
+  `feed_card_view` dispara uma vez por cartão que aparece na tela: os "3 seguidos" ao abrir a home;
+- `notebook_word_saved` (`components.js`) e `notebook_review_done` (`smart-notebook.js`), 01/dez;
+- `preparacao_iniciada` e `preparacao_concluida` (`preparacao-pagina.js`), 09/nov;
+- `apresentacao_whatsapp` (`assets/js/pages/apresentacao.js`), 08/dez.
+
+Nenhum teste comparava o que o navegador manda com o que o servidor aceita. De quebra, `{"event":{"toString":1}}`
+derrubava a rota com 500 (`String()` de um objeto sem `toString`).
+
+**Correção:** os 7 entraram no `TRACK_EVENTS`. O recorte por evento (`byLesson`) agora sai de
+`recorteDoEvento(meta)`: `lessonId` ou, nos eventos sem lição, `card` (cartão do feed) ou `aula` (preparação),
+sempre um id curto (`/^[A-Za-z0-9_.-]{1,40}$/`), nunca texto livre. O `event` só vale se for string.
+A lista continua fechada: nome desconhecido, com espaço, em maiúsculas, `__proto__`/`constructor` = 400.
+Nenhum arquivo do navegador mudou (sem troca de `?v=`).
+
+**Como pegar isso de novo:**
+```bash
+node --test tests/track.test.js   # lê todo capyTrack('x')/medir('x')/rastrear('x') das páginas e exige x no TRACK_EVENTS
+```
+
+**Regra:** evento novo no `capyTrack` entra no `TRACK_EVENTS` no mesmo commit. Atalho novo que repassa para o
+`capyTrack` (como `medir` ou `rastrear`) entra no regex `CHAMADA` do `tests/track.test.js`.
+
+---
+
+## 2026-12-21 — 🔥: o 🧊 punia quem sumia, o saldo brigava entre aparelhos e um 12 antigo ressuscitava
+
+Quatro defeitos da sequência, achados juntos (proposta do foguinho, 19/dez). **Antes de mexer na sequência:**
+`node scripts/foto-streaks.mjs` (foto) e, 24 h depois do deploy, `--comparar` (o arquivo tinha sumido do
+repositório e foi recriado; ele lê a API de produção, então quem roda é a sessão mestre).
+
+1. **O 🧊 cobria um dia só.** Quem tinha 2 🧊 e sumia 2 dias perdia a sequência, e quem *abria* o site todo dia
+   sem estudar gastava um por dia e se salvava. **Causa:** `resolverStreak` só aceitava `gap === 2`.
+   **Correção:** N 🧊 cobrem N dias que já passaram (nunca hoje), abrindo o site ou não, e só se cobrirem o
+   buraco inteiro. Os dias cobertos ficam em `freezeUsos` e a semana da home mostra 🧊 neles.
+2. **Saldo de 🧊 por aparelho.** `streakFreezes` ficava fora do merge, o último aparelho que salvava vencia: 🧊
+   comprado sumia, 🧊 gasto voltava. **Correção:** livro-caixa `freezeIds` (cada compra um id, união; os
+   antigos viram `leg-1…` com `leg-0` marcando a migração, e os `leg-` entram por **interseção**, para o aparelho
+   atrasado não devolver um gasto) + `freezeUsos` ("dia|id", união). O saldo é recontado no store e no servidor
+   (`mesclarSequencia`, `saldoDeFreezes`); o número mandado pelo navegador não vale.
+3. **Um 12 antigo grudava em hoje.** O `_mesclar` do store levava `streakDays` pelo MAIOR, separado da data:
+   quem recomeçou em 1 hoje e recebia (05/dez, 12) do servidor ficava com 12 hoje. **Correção:** o par
+   `streakDays` + `lastPracticeDate` também no store, igual ao servidor desde 12/dez; e nos dois lados, um dia
+   seguido de outro já salvo (ou só com 🧊/recuperados no meio) soma em vez de recomeçar.
+4. **Conversar com a Yara não contava**, e o ranking prometia "+5 XP / mensagem". Chat respondido e ligação de
+   30 s+ chamam `Store.activateStreak()`; o texto do ranking virou "Conta no 🔥 do dia" (dar XP por mensagem
+   deixaria subir no ranking público mandando "oi" e gastaria IA).
+
+Junto: o Desafio do Dia dizia "N-day streak" contando o **total** de dias jogados e dava Week Warrior no 7º dia
+jogado, seguido ou não (`desafiosSeguidos`).
+
+**Como pegar isso de novo:** `tests/streak-recuperar.test.js` (no `test:security`: 🧊 abrir × sumir, compras em dois
+aparelhos com o `api/index.js` de verdade, missão de recuperação, chat/voz, desafio) e `tests/streak-vivo.spec.js`.
+`TZ=Asia/Tokyo npm run test:streak` continua valendo.
+
+**Por que aconteceu:** saldo gastável e número derivado salvos como se fossem fatos. O que sincroniza tem que ser
+fato que só cresce (ids, dias), e o número sai deles na hora.
+
+---
+
 ## 2026-12-19 — Cursos: "0 de 24 aulas concluídas" depois de fazer várias aulas
 
 **Sintoma:** o aluno fazia aulas de um curso (Agro, Business, Intermediário...) no tablet, abria o curso no

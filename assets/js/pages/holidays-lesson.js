@@ -43,7 +43,10 @@
     }[c]));
   }
 
+  // A voz da Capy (voz-capy.js: /api/tts pelo CapyAudio, que toca no iPhone), como nas
+  // outras aulas; a do navegador só se o voz-capy.js não carregou.
   function speak(text, rate) {
+    if (window.CapyVoz) return window.CapyVoz.falar(text, { rate: rate || dlgRate || 0.92 });
     return new Promise(resolve => {
       if (!window.speechSynthesis) { resolve(); return; }
       try {
@@ -61,6 +64,7 @@
   function stopSpeech() {
     dlgTurno++;
     dlgTocando = false;
+    try { if (window.CapyVoz) window.CapyVoz.parar(); } catch (e) {}
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     document.querySelectorAll('.dlg-linha').forEach(el => el.classList.remove('tocando'));
     const txt = document.getElementById('dlg-play-txt');

@@ -325,12 +325,15 @@
     if (b) location.hash = b.dataset.ir;
   });
   document.addEventListener('keydown', e => {
-    if (!document.body.classList.contains('modo-plano')) return;
+    if (e.key !== 'Escape' && e.key !== 'ArrowLeft') return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-    if (e.key === 'Escape' || e.key === 'ArrowLeft') {
-      const v = document.querySelector('#planos-palco .voltar');
-      if (v) { e.preventDefault(); v.click(); }
-    }
+    // Pelo endereço, não pelo botão da tela: logo depois de um "Voltar" o
+    // endereço já mudou e a tela ainda é a anterior, e o botão dela levava ao
+    // mesmo lugar (o Esc não fazia nada).
+    const r = rota();
+    if (!r) return;
+    e.preventDefault();
+    location.hash = r.formato ? r.plano.slug : 'planos';
   });
   window.addEventListener('hashchange', () => mostrar(true));
 

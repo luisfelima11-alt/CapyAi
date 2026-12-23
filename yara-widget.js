@@ -18,7 +18,7 @@
 
   // A mesma versao que a ai_chat.html e a entrevista.html carregam. Um teste
   // garante que as tres andam juntas.
-  const CORE_SRC = 'conversa-core.js?v=vt2';
+  const CORE_SRC = 'conversa-core.js?v=vtfogo1';
 
   // ── Em que aula estamos ──────────────────────────────────────────────────
   // Aula de curso: o proprio nome do arquivo. Trilha (lessons.html): a licao

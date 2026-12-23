@@ -67,6 +67,15 @@ for (const [nome, opts] of [['celular', (({ defaultBrowserType, ...d }) => ({ ..
       await page.goBack();
       await expect(page).toHaveURL(/#fale-sem-medo$/);
 
+      // Esc na hora em que o endereço muda, antes de a tela trocar: volta mais um nível.
+      await page.goto('/apresentacao#fale-sem-medo-grupo');
+      await expect(palco).toContainText('Como é a aula em grupo');
+      await page.evaluate(() => {
+        document.querySelector('#planos-palco .voltar').click();
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      });
+      await expect(page).toHaveURL(/#planos$/);
+
       await expect(page.locator('body')).not.toContainText(/gram[aá]tica|grammar/i);
       expect(erros).toEqual([]);
     });

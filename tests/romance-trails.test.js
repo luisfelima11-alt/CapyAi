@@ -69,7 +69,9 @@ test('catalogue and course ranges stay disjoint from existing courses',()=>{
   }
  }
  assert.equal(new Set(index.map(l=>l.id)).size,index.length);
- assert.equal(index.filter(l=>l.lang==='en').length,241);
+ // 241 + os 5 episódios da Mini-Trilha de Festas (1101-1105, 18/dez).
+ assert.equal(index.filter(l=>l.lang==='en').length,246);
+ assert.deepEqual(index.filter(l=>l.lang==='en'&&l.id>1100).map(l=>l.id),[1101,1102,1103,1104,1105]);
  assert.equal(index.filter(l=>l.lang==='fr').length,42);
  assert.equal(index.filter(l=>l.lang==='tr').length,36);
 });
