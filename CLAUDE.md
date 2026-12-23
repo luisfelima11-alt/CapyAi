@@ -460,14 +460,28 @@ Tailwind classes to them, rebuild it (`npm run build:security-assets`, or only i
 
 ### State Management (`store.js`)
 
-Global state in `localStorage` key `capyYaraState_{userId}`:
-- `xp`, `badges[]`, `completedLessons[]`, `completedMinis[]`
+Global state in `localStorage` key `capyYaraState` (the device's owner is `capyYaraStateDono`; each account's copy
+is `capyYaraState_{userId}`):
+- `xp`, `badges[]`, `completedLessons[]`, `completedMinis[]`, `passoTrilha{}`
 - `planType`: `'free'` | `'pro'` | `'super'` — a UI hint synced from `/api/me`; the server enforces plans
 - `starBerries`, `streakDays`, `aiUsageToday`
 
 Key methods: `Store.addXP(n)`, `Store.completeLesson(id)`, `Store.completeMini(lessonId, miniNum)`, `Store.consumeAI()`.
 
 Fires DOM events: `stateChanged`, `levelUp`, `badgeUnlocked`, `streakMilestone`.
+
+**Memória da Trilha (21/dez/2026):**
+- O passo dentro do dia mora na conta: `passoTrilha {"<chave do completedMinis>": {p, em}}`.
+  - Use `Store.passoDaTrilha` / `guardarPassoTrilha` / `ultimoDiaDaTrilha`, nunca o `capyGuidedStep_…` cru: ele
+    é só um cache do aparelho, lido apenas para refazer um dia já feito.
+  - Fica o mais recente de cada dia, no `_mesclar` e no servidor (`juntarPassosDaTrilha`). O dia feito sai.
+  - O passo é gravado quando a atividade termina, não só no "Continue".
+  - O `lessons.html` espera o merge (`Store.aguardarServidor`) antes de escolher o passo.
+- Outra conta no mesmo aparelho troca o estado inteiro (`_donoGarantir`). O `save()` não posta nem copia estado de
+  outro dono.
+- Nenhuma página escreve `capyYaraState` à mão: a tela de login e o cadastro deixaram de fazer isso, porque
+  apagavam dias feitos.
+- Testes: `tests/trilha-memoria.test.js` (no `test:security`) e `tests/trilha-memoria.spec.js`.
 
 ### Auth and sessions (`auth-secure.js` + `/api/auth/*`)
 
@@ -546,7 +560,7 @@ The lyrics proxies (`ROTAS_SEM_IA`) have their own limit and never spend a guest
 
 ### Lesson Architecture
 
-Trail defined in `learn.html` (`TRAIL` array, 24 lessons, 4 chapters). Each lesson has 4 mini-lessons × 6 steps (Listen, Quiz, Game, Build, Speak, Chat). Progress key: `localStorage.capyGuidedStep_{lessonId}_m{miniNum}`.
+Trail defined in `learn.html` (`TRAIL` array, 24 lessons, 4 chapters). Each lesson has 4 mini-lessons × 6 steps (Listen, Quiz, Game, Build, Speak, Chat). Progress: days in `completedMinis`, the step inside a day in `Store.state.passoTrilha` (see "Memória da Trilha").
 
 ### Aula Pages (`aula_XX.html`)
 

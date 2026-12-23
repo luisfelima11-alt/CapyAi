@@ -1,5 +1,51 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-21 — Trilha: o dia recomeçava do passo 1, o outro aparelho não sabia de nada e dias feitos sumiam
+
+**Sintomas (Luis):**
+- (a) fechar a lição no meio de um dia e voltar recomeçava o dia do passo 1;
+- (b) o celular não sabia o que foi feito no computador (mesma conta);
+- (c) dias já feitos voltavam a aparecer como não feitos.
+
+**Causa raiz:**
+- **(a) e (b):** o passo dentro do dia só existia no `localStorage` (`capyGuidedStep_<lição>_<idioma>_m<dia>`), e
+  só era gravado no toque em "Continue".
+  - Quem terminava a atividade e fechava a lição voltava ao passo 1.
+  - Outro aparelho, ou o app instalado no iPhone (que tem armazenamento próprio), nunca via o passo.
+  - O "Continuar" da trilha (`capyLastMini_<idioma>`) também era só do aparelho.
+- **(c):** a tela de login com e-mail copiava o estado do servidor por cima do `capyYaraState`.
+  - Os dias feitos naquele aparelho que ainda não tinham subido sumiam. Isso acontece, por exemplo, com a sessão
+    caída: o `capySession` é apagado no 401, e o `save()` deixa de postar.
+  - O cadastro trocava o estado por `{playerName}` e apagava o que o visitante tinha feito.
+- **Contas misturadas:** o `capyYaraState` era um só por aparelho.
+  - A Bia, entrando pelo Google no computador da Ana, herdava os dias, os passos e o "Continuar" da Ana.
+  - O merge ainda postava tudo na conta da Bia.
+
+**Correção:**
+- `passoTrilha {"5_2": {p, em}}` no estado.
+  - Fica o mais recente de cada dia, no `_mesclar` e no `progressoQueSoSobe` (`juntarPassosDaTrilha`). O dia feito
+    sai, e ficam no máximo 60.
+  - O passo é gravado ao terminar a atividade.
+  - O `lessons.html` espera o merge antes de escolher o passo. O `learn.html` e o `learn_fr.html` leem o passo e o
+    último dia aberto da conta.
+- O aparelho guarda o dono do estado (`capyYaraStateDono`).
+  - Outra conta troca o estado (`_donoGarantir`), e a do dono vai para `capyYaraState_<id>`.
+  - O `save()` não posta o estado de outro dono.
+  - Os `capyLastMini` sem conta são apagados na troca.
+- A tela de login não toca mais no estado. O cadastro só manda o nome.
+
+**Como pegar (5 s):** `node --test tests/trilha-memoria.test.js`. O caminho no navegador (dois aparelhos, sessão
+caída, visitante → cadastro, duas contas) está no `tests/trilha-memoria.spec.js`.
+`grep -rn "setItem('capyYaraState'" --include=*.js --include=*.html . | grep -v node_modules | grep -v store.js`
+tem que sair vazio.
+
+**Por que aconteceu:**
+- O progresso da trilha nasceu no aparelho, e só os dias foram para a conta.
+- "Entrar" foi escrito como "trocar o estado do aparelho pelo do servidor", o que só é seguro com um aparelho, uma
+  conta e sem nada pendente.
+
+---
+
 ## 2026-12-19 — Cursos: "0 de 24 aulas concluídas" depois de fazer várias aulas
 
 **Sintoma:** o aluno fazia aulas de um curso (Agro, Business, Intermediário...) no tablet, abria o curso no
