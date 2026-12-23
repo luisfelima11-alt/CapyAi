@@ -55,10 +55,11 @@ async function abrir(page, url, { local = {}, licao = 4 } = {}) {
     window.speakWord = (t, lang) => window.__falado.push([t, lang]);
     window.CapyVoz = { falar: (t, o) => window.__falado.push([t, o.lang, 'devagar']) };
     window.toggleMic = t => window.__mic.push(t);
-    // os exercícios sorteiam a ordem: o item vai para a 1ª posição
+    // os exercícios sorteiam a ordem (e o vocabulário, 15 das 30): o item vai para a 1ª posição
     window.paraFrente = (v, x) => {
       const i = v.findIndex(y => y === x || (y && x && y.en !== undefined && y.en === x.en));
       if (i > 0) [v[0], v[i]] = [v[i], v[0]];
+      else if (i < 0) v[0] = x;
     };
   });
   return erros;
@@ -122,6 +123,7 @@ test('Dia 2: Scramble monta a palavra com aspas e barra invertida', async ({ pag
   await esperarLicao(page);
   await expect(page.locator('#scramble-tiles')).toBeVisible();
   await page.evaluate(scr => {
+    if (shuffledVocab.length) paraFrente(shuffledVocab, scr);
     const w = getScrambleWords();
     scrambleIdx = w.findIndex(x => x.en === scr.en); scrambleDone = false; renderScramble();
   }, SCR);
@@ -218,10 +220,12 @@ test('Fora da trilha: Vocab, Expressions e Patterns falam o texto com aspas', as
     switchTool('vocab');
     const v = shuffledVocab.length ? shuffledVocab : currentLesson.vocab;
     const i = v.findIndex(x => x.en === voc.en);
-    [v[v.length - 1], v[i]] = [v[i], v[v.length - 1]];
+    if (i < 0) v[v.length - 1] = voc;
+    else [v[v.length - 1], v[i]] = [v[i], v[v.length - 1]];
     vocabGoTo(v.length - 1);
   }, VOC);
   await expect(page.locator('#flip-card .flip-front p')).toHaveText(VOC.en);
+  await page.waitForTimeout(400);   // a carta nova se fala sozinha em 150 ms
   await limparFala(page);
   await page.locator('#panel-vocab button.exa-audio-pill').nth(0).click();
   await page.locator('#panel-vocab button.exa-audio-pill').nth(1).click();
