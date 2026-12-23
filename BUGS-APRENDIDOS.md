@@ -1,5 +1,20 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-23 — Lembrete diário: o Resend recusava alguns e-mails com 429
+
+**Sintoma:** `[send-reminders] Resend 429 Too many requests` nos erros da Vercel, 7 vezes de 14 a 22/dez. Cada um era
+um aluno sem o lembrete do dia.
+
+**Causa raiz:** o cron manda um e-mail atrás do outro, sem intervalo. Com o Resend respondendo rápido, passava de 10 por
+segundo, e a recusa não era repetida.
+
+**Correção:** `enviarEmSerie` (`api/index.js`): 150 ms entre os envios; no 429 de ritmo espera o `Retry-After` e tenta de
+novo, até 3 vezes; cota estourada (`daily_quota_exceeded`, também 429) para os envios. Todo envio em laço usa essa função.
+
+**Como pegar isso de novo:** `tests/lembrete-streak.test.js` e `get_runtime_errors` na Vercel.
+
+---
+
 ## 2026-12-23 — Flashcards: foto que não era da palavra, e "Já sei" na revisão não valia
 
 **Sintoma:** "Angry" mostrava um abajur, "Ear" uma van, "Foot" um livro; 12 das 61 fotos davam 404 (caíam no
