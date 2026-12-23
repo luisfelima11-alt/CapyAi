@@ -144,11 +144,23 @@ test('sem freeze, faltar um dia inteiro zera', () => {
     assert.equal(s.state.streakDays, 0);
 });
 
-test('freeze cobre um dia so, nao dois', () => {
+// Regra nova (21/dez/2026): N freezes cobrem N dias, mesmo sem abrir o site.
+// Antes "freeze cobre um dia so": quem sumia 2 dias com 2 🧊 perdia tudo.
+test('2 freezes cobrem 2 dias de falta, sem ter aberto o site', () => {
     const m = montar({ agora: '2026-09-05T13:00:00Z', estado: { streakDays: 9, lastPracticeDate: '2026-09-02', streakFreezes: 2, streakSchema: 1 } });
     const s = abrirApp(m);
-    assert.equal(s.state.streakDays, 0, 'gap de 3 dias nao e coberto');
-    assert.equal(s.state.streakFreezes, 2, 'nao desperdicou freeze numa streak ja perdida');
+    assert.equal(s.state.streakDays, 9, 'dias 3 e 4 cobertos');
+    assert.equal(s.state.streakFreezes, 0);
+    assert.deepEqual([...s.diasCongelados()], ['2026-09-03', '2026-09-04']);
+    s.activateStreak();
+    assert.equal(s.state.streakDays, 10);
+});
+
+test('1 freeze nao cobre 2 dias, e nao e desperdicado numa sequencia perdida', () => {
+    const m = montar({ agora: '2026-09-05T13:00:00Z', estado: { streakDays: 9, lastPracticeDate: '2026-09-02', streakFreezes: 1, streakSchema: 1 } });
+    const s = abrirApp(m);
+    assert.equal(s.state.streakDays, 0, 'gap de 2 dias com 1 freeze nao e coberto');
+    assert.equal(s.state.streakFreezes, 1, 'nao desperdicou freeze numa streak ja perdida');
 });
 
 test('sumir por dias e voltar recomeca em 1', () => {

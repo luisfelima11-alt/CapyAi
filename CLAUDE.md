@@ -286,6 +286,52 @@ e o idioma (`lang`, de `YARA_WIDGET.lang`).
 - **2ª fase (ideias, não feito):** IA que completa cada palavra, jogos "Meu caderno", Story Time com as
   palavras, painel do professor, medalhas.
 
+## Aulas de curso feitas: na conta, com dono (19 e 21/dez/2026)
+
+- A conta guarda `cursosConcluidos` ("agro:5", "starter:43" = `aula_43.html`) por união (cliente e
+  `LISTAS_QUE_SO_CRESCEM` do servidor) e `cursoUltimaAula`. As listas do aparelho (`capyAgroCompleted`...,
+  `CAPY_CURSOS` no `store.js`) se completam com a conta ao abrir qualquer página e depois do merge.
+- **A aula fica feita** quando a entrega do Homework vale (`capyLicaoEntregue`, do `components.js`: o botão
+  `submit…()` desabilitou), ou a lista do curso ganhou a aula, ou todas as seções foram contadas.
+  Aula nova não precisa de nada além do botão de entrega que já é regra.
+- **Hub novo de curso:** conte por `Store.cursoAulasFeitas('<curso>')`, nunca pela chave do `localStorage`, e
+  desenhe numa função registrada em `Store.cursoHubAoMudar('<curso>', desenhar)` (redesenha com o merge, outra
+  aba e o "voltar" do Safari). Curso novo: entrada em `CAPY_CURSOS` (o prefixo do arquivo).
+- **Dono:** `capyCursosDono` (aparelho) e `state.cursosDono`. Outra conta no aparelho: as listas da anterior vão
+  para `capyCursosDe_<id>` e voltam quando ela entrar; visitante que entra leva as dele.
+- Testes: `tests/cursos-progresso.test.js`, `tests/cursos-memoria.test.js` e `tests/cursos-memoria.spec.js`.
+
+---
+
+## 🔥 Sequência: 🧊 justo, foguinho vivo e recuperação (21/dez/2026)
+
+Leia antes a entrada de 21/dez no `BUGS-APRENDIDOS.md` e tire a foto (`node scripts/foto-streaks.mjs`, só a mestre:
+lê a produção). Dia é sempre o de Brasília (`capyHojeBR`).
+
+- **Pratica** = qualquer XP (`addXP` → `activateStreak`), um dia da trilha, uma mensagem respondida no `ai_chat.html`
+  ou uma ligação de 30 s+ (`conversa-core.js`). O `activateStreak` conta o dia uma vez só.
+- **🧊:** N freezes cobrem N dias de falta que já passaram (nunca hoje), abrindo o site ou não, e só se cobrirem o
+  buraco inteiro. Preço e teto não mudaram (80 🫐, 2 no bolso, compra na `learn.html`). Livro-caixa que sincroniza:
+  `freezeIds` (compra = id `f-…`; `leg-0`/`leg-N` da migração, por interseção) e `freezeUsos` ("dia|id"). O
+  `streakFreezes` é derivado (ids sem uso): nunca some ou subtraia dele na mão.
+- **Missão de recuperação** (constantes em `Store.SEQ`): perdeu uma sequência de **2+ dias**, por **48 h** (os dois
+  dias de Brasília depois do dia que faltou, `ate` = fim + 3) aparecem "Recupere seus N dias 🔥" na home
+  (`#home-recuperar`) e na folha do 🔥. **2 dias da trilha** (mini-lições novas, `completeMini`) no prazo → a
+  sequência vira `N + dias estudados desde a perda` (MAIOR, nunca soma: concluir em dois aparelhos dá o mesmo) e o
+  buraco vai para `diasRecuperados` ("↺ recuperado" na semana). **Uma por vez**, e no máximo uma recuperação
+  **a cada 30 dias** (contados da última concluída, `recuperacoes`). Eventos `streak_recuperacao_oferecida/concluida`
+  (estão no `TRACK_EVENTS`).
+- **Entre aparelhos** (`_mesclarSequencia` no store = `mesclarSequencia` no servidor, mesmas regras): `streakDays`
+  e `lastPracticeDate` em par (dia mais novo vence; empate, o maior; dia seguido de um já salvo soma), listas por
+  união, `melhorSequencia` pelo maior, `streakPerdido` igual junta o progresso e fica concluído se um lado concluiu.
+  `reset: true` zera tudo. Campo novo da sequência entra nos dois lados e em `tests/streak-recuperar.test.js`.
+- **Na tela:** a pílula `#nav-streak-pill` (components.js, `window.CapyFogo`) fica cinza até a 1ª prática do dia e
+  acende com a bolha "🔥 6 → 7" (evento `streakIncrementado`; sem movimento com `prefers-reduced-motion`). Tocar abre
+  a folha: dias, recorde (`melhorSequencia`, só cresce), 🧊 e a missão. Só `textContent` e estilo pelo DOM (vale nas
+  páginas de CSP rígida). Os dados vêm de `Store.resumoSequencia()`. Marcos (3/7/14/30) em português.
+- Testes: `tests/streak-br.test.js`, `tests/sequencia-xp.test.js`, `tests/streak-recuperar.test.js` (todos no
+  `test:security`; `TZ=Asia/Tokyo npm run test:streak`) e `tests/streak-vivo.spec.js`.
+
 ## Extensão "Capy no YouTube" (Fase 1, 07/nov/2026)
 
 Pasta `extensao/` (Manifest V3, Chrome e Edge). Ela não vai para o site: está no `.vercelignore`.
@@ -460,14 +506,28 @@ Tailwind classes to them, rebuild it (`npm run build:security-assets`, or only i
 
 ### State Management (`store.js`)
 
-Global state in `localStorage` key `capyYaraState_{userId}`:
-- `xp`, `badges[]`, `completedLessons[]`, `completedMinis[]`
+Global state in `localStorage` key `capyYaraState` (the device's owner is `capyYaraStateDono`; each account's copy
+is `capyYaraState_{userId}`):
+- `xp`, `badges[]`, `completedLessons[]`, `completedMinis[]`, `passoTrilha{}`
 - `planType`: `'free'` | `'pro'` | `'super'` — a UI hint synced from `/api/me`; the server enforces plans
 - `starBerries`, `streakDays`, `aiUsageToday`
 
 Key methods: `Store.addXP(n)`, `Store.completeLesson(id)`, `Store.completeMini(lessonId, miniNum)`, `Store.consumeAI()`.
 
 Fires DOM events: `stateChanged`, `levelUp`, `badgeUnlocked`, `streakMilestone`.
+
+**Memória da Trilha (21/dez/2026):**
+- O passo dentro do dia mora na conta: `passoTrilha {"<chave do completedMinis>": {p, em}}`.
+  - Use `Store.passoDaTrilha` / `guardarPassoTrilha` / `ultimoDiaDaTrilha`, nunca o `capyGuidedStep_…` cru: ele
+    é só um cache do aparelho, lido apenas para refazer um dia já feito.
+  - Fica o mais recente de cada dia, no `_mesclar` e no servidor (`juntarPassosDaTrilha`). O dia feito sai.
+  - O passo é gravado quando a atividade termina, não só no "Continue".
+  - O `lessons.html` espera o merge (`Store.aguardarServidor`) antes de escolher o passo.
+- Outra conta no mesmo aparelho troca o estado inteiro (`_donoGarantir`). O `save()` não posta nem copia estado de
+  outro dono.
+- Nenhuma página escreve `capyYaraState` à mão: a tela de login e o cadastro deixaram de fazer isso, porque
+  apagavam dias feitos.
+- Testes: `tests/trilha-memoria.test.js` (no `test:security`) e `tests/trilha-memoria.spec.js`.
 
 ### Auth and sessions (`auth-secure.js` + `/api/auth/*`)
 
@@ -546,7 +606,7 @@ The lyrics proxies (`ROTAS_SEM_IA`) have their own limit and never spend a guest
 
 ### Lesson Architecture
 
-Trail defined in `learn.html` (`TRAIL` array, 24 lessons, 4 chapters). Each lesson has 4 mini-lessons × 6 steps (Listen, Quiz, Game, Build, Speak, Chat). Progress key: `localStorage.capyGuidedStep_{lessonId}_m{miniNum}`.
+Trail defined in `learn.html` (`TRAIL` array, 24 lessons, 4 chapters). Each lesson has 4 mini-lessons × 6 steps (Listen, Quiz, Game, Build, Speak, Chat). Progress: days in `completedMinis`, the step inside a day in `Store.state.passoTrilha` (see "Memória da Trilha").
 
 ### Aula Pages (`aula_XX.html`)
 

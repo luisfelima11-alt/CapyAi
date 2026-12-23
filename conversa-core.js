@@ -43,6 +43,12 @@ function CapyChamada(opcoes) {
     }
     vivas.clear();
     emit('aoEstado','desconectado'); emit('aoUso',{...usage});
+    // Conversar com a Yara e pratica (21/dez/2026): ligacao de 30 s ou mais (a
+    // mesma regua do "Plano de hoje") mantem o 🔥 do dia. Uma vez por dia: o
+    // activateStreak so conta o dia uma vez.
+    if (s.connected && duration >= 30000) {
+      try { const St = globalThis.Store; if (St && typeof St.activateStreak === 'function') St.activateStreak(); } catch (_) {}
+    }
     if (s.connected) emit('aoDesligar',reason || 'manual',{uso:{...usage},transcricao:transcript.map(t=>({...t})),duracaoMs:duration});
   }
   // O 2o argumento diz POR QUE falhou ({status, erro} da resposta do token).

@@ -148,7 +148,49 @@ function isAnnualSubscription(payload) {
         payload.charge_frequency,
         payload.Product?.product_name, // last-resort: name "Anual" in some setups
     ].filter(Boolean).map(String).join(' ').toLowerCase();
-    return /anual|annual|yearly|ano(?!\w)|year/i.test(candidates);
+    // "ano" só como palavra inteira: sem o \b, o "ano" de "Plano Mensal" fazia o
+    // mensal liberar 400 dias (achado na simulação de 21/dez/2026).
+    return /anual|annual|yearly|\bano\b|year/i.test(candidates);
+}
+
+// Super Semestral (21/dez/2026): assinatura que cobra a cada 6 meses. Sem isto
+// ela caía nos 35 dias do mensal e o aluno perdia o Super no 2º mês.
+function isSemestralSubscription(payload) {
+    const candidates = [
+        payload.Subscription?.plan?.name,
+        payload.Subscription?.plan?.frequency,
+        payload.Subscription?.charge_frequency,
+        payload.Subscription?.frequency,
+        payload.subscription_plan,
+        payload.plan_name,
+        payload.charge_frequency,
+        payload.Product?.product_name,
+    ].filter(Boolean).map(String).join(' ').toLowerCase();
+    return /semestr|semiannual|semi-annual|biannual|six[_ -]?months?|6[_ -]?(meses|months?)/i.test(candidates);
+}
+
+// Quantos dias o pagamento aprovado libera (com folga; renova a cada cobrança).
+function diasDaAssinatura(payload) {
+    if (isSemestralSubscription(payload)) return 190;
+    if (isAnnualSubscription(payload)) return 400;
+    return 35;
+}
+
+// ── Live da turma do Super (21/dez/2026) ─────────────────────────────────────
+// Todo sábado às 17h (Brasília), no Google Meet. O Luis cola o link fixo da
+// reunião no admin; ele fica numa linha sintética de user_state (RLS: só o
+// servidor lê) e só é entregue a quem está no Super (GET /api/live).
+const LIVE_ID = '__admin_live';
+const LIVE_DIA = 'sábado';
+const LIVE_HORA = '17h';
+// Só link de reunião do Google Meet (abc-defg-hij): nada de outro site.
+function linkDeLiveValido(link) {
+    return /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/.test(String(link || ''));
+}
+async function lerLive() {
+    const rows = await sb(`/user_state?user_id=eq.${LIVE_ID}&select=data`);
+    const data = Array.isArray(rows) && rows[0] && rows[0].data ? rows[0].data : {};
+    return { link: linkDeLiveValido(data.link) ? data.link : '', atualizado: data.atualizado || null };
 }
 
 // Read raw body (needed for HMAC validation — readBody() parses JSON).
@@ -312,7 +354,29 @@ const TRACK_EVENTS = new Set([
     'home_ligar', 'home_super', 'home_chat', 'home_curso', 'home_plano',
     // Explorar por objetivo (16/dez/2026): qual objetivo, sorteio e qual recurso o aluno abre.
     'explorar_objetivo', 'explorar_sorteio', 'explorar_abrir',
+    // Eventos que as páginas já mandavam e o servidor recusava com 400 (achado em
+    // 19/dez/2026 nos logs: 3 feed_card_view seguidos ao abrir a home). Evento novo
+    // no navegador entra aqui no mesmo commit; tests/track.test.js confere.
+    'feed_card_view', 'feed_card_action',                 // home em feed (09/dez)
+    'notebook_word_saved', 'notebook_review_done',        // Smart Notebook (01/dez)
+    'preparacao_iniciada', 'preparacao_concluida',        // preparacao.html (09/nov)
+    'apresentacao_whatsapp',                              // /apresentacao (08/dez)
+    // Missão de recuperação do 🔥 (21/dez/2026): oferecida e concluída.
+    'streak_recuperacao_oferecida', 'streak_recuperacao_concluida',
 ]);
+
+// Recorte opcional de cada evento (byLesson): o id da lição ou, nos eventos que
+// não têm lição, o cartão do feed ou a aula da preparação. Um só campo, e só
+// um id curto (nunca texto do aluno).
+function recorteDoEvento(meta) {
+    if (!meta || typeof meta !== 'object') return '';
+    for (const k of ['lessonId', 'card', 'aula']) {
+        if (meta[k] == null) continue;
+        const v = String(meta[k]);
+        return /^[A-Za-z0-9_.-]{1,40}$/.test(v) ? v : '';
+    }
+    return '';
+}
 
 async function getUserPlan(userId) {
     if (!userId) return 'free';
@@ -901,14 +965,24 @@ const PLANO_PAGINAS_PADRAO = {
         { titulo: 'Aula grátis (diagnóstico)', itens: ['Descobrir profissão, objetivo, nível e gostos', 'Dar uma aula montada nesses interesses', 'No fim, a apresentação com o plano e os preços'] },
         { titulo: 'O que o aluno recebe', itens: ['Curso personalizado (trilha e temas dele)', 'Aulas ao vivo + aulas temáticas', 'A Yara para praticar entre as aulas', 'Reposição grátis no fim de semana se faltar'] },
     ] },
+    // Preços (20/dez/2026): dois planos, cada um com Individual e Grupo. A
+    // página /apresentacao lê pelos títulos: "<Plano>" (descrição + o que
+    // inclui), "<Plano> · Individual" e "<Plano> · Grupo" (valores por mês),
+    // "Como é o individual" e "Como é a aula em grupo" (regras de cada formato).
     precos: { titulo: 'Preços', blocos: [
-        { titulo: 'Individual', itens: ['1 aula por semana: R$ 280', '2 aulas por semana: R$ 400 (o mais escolhido)', '3 aulas por semana: R$ 600', 'Aula avulsa de quem não é aluno: R$ 70', 'Aula experimental: grátis'] },
-        { titulo: 'Dupla e grupo (2 aulas por semana, por pessoa)', itens: ['Dupla: R$ 300', 'Trio: R$ 250', '4 pessoas: R$ 220', 'Dupla em 1 aula por semana: R$ 200'] },
+        { titulo: 'Do Zero à Fluência', texto: 'O curso completo, montado para você: trilha, material, folha de cada aula e a Yara para treinar entre as aulas.', itens: ['Trilha montada pelo seu objetivo e profissão', 'Material e folha da aula em PDF', 'Aulas ao vivo com o professor Luis', 'A Yara para treinar conversa entre as aulas', 'Avaliação de cada aula na sua conta', 'Aula experimental grátis'] },
+        { titulo: 'Do Zero à Fluência · Individual', itens: ['1 aula por semana: R$ 280', '2 aulas por semana: R$ 400 (o mais escolhido)', '3 aulas por semana: R$ 600', 'Aula experimental: grátis'] },
+        { titulo: 'Do Zero à Fluência · Grupo', itens: ['Dupla: R$ 300', 'Trio: R$ 250', '4 pessoas: R$ 220', 'Dupla em 1 aula por semana: R$ 200', 'Aula experimental: grátis'] },
+        { titulo: 'Fale Sem Medo', texto: 'Só conversação. Para quem já sabe o básico e quer destravar a fala, com temas livres e correção na hora.', itens: ['Conversa do começo ao fim da aula', 'Temas que você escolhe: trabalho, viagem, séries', 'Correção na hora, sem constrangimento', 'A Yara para treinar entre as aulas', 'Sem trilha e sem material: o foco é falar', 'Aula experimental grátis'] },
+        { titulo: 'Fale Sem Medo · Individual', itens: ['1 aula por semana: R$ 220', '2 aulas por semana: R$ 320 (o mais escolhido)', '3 aulas por semana: R$ 450', 'Aula experimental: grátis'] },
+        { titulo: 'Fale Sem Medo · Grupo', itens: ['Dupla: R$ 240', 'Trio: R$ 200', '4 pessoas: R$ 180', 'Dupla em 1 aula por semana: R$ 160', 'Aula experimental: grátis'] },
+        { titulo: 'Como é o individual', itens: ['A aula inteira é sua: você fala o tempo todo', 'Horário combinado com você', 'Faltou? 1 reposição grátis no fim de semana', 'Remarcar em outro horário: avise com 24 horas', 'Falta sem aviso ou a partir da 2ª no mês: aula avulsa de R$ 50'] },
+        { titulo: 'Como é a aula em grupo', itens: ['Turma pequena: de 2 a 4 pessoas, todas no mesmo nível', 'Horário fixo: combinado com a turma', 'Vocês conversam entre si: não só com o professor', 'Mais barato por pessoa: com menos tempo de fala para cada um do que no individual', 'A Yara continua só sua: para treinar entre as aulas', 'Faltou? A aula da turma acontece. 1 vez por mês você tem 30 minutos de reposição grátis no fim de semana', 'As outras faltas: aula avulsa de R$ 50'] },
         { titulo: 'Empresa', texto: 'Por hora da turma, com nota fiscal. Valor a definir.' },
     ] },
     contratos: { titulo: 'Contratos', blocos: [
         { titulo: 'Fidelidade', itens: ['1º mês sem fidelidade', 'Depois, ciclos de 6 meses', 'Cancelar no meio do ciclo: multa de 1 mensalidade (exceto força maior comprovada)'] },
-        { titulo: 'Faltas e reposição', itens: ['Falta: 1 reposição grátis no fim de semana', 'Remarcar em outro horário: avisar com 24 horas', 'Falta sem aviso ou a partir da 2ª no mês: aula avulsa de R$ 50'] },
+        { titulo: 'Faltas e reposição', itens: ['Individual: 1 reposição grátis no fim de semana', 'Grupo: 1 vez por mês, 30 minutos de reposição grátis no fim de semana', 'Remarcar em outro horário: avisar com 24 horas', 'Falta sem aviso ou além da reposição: aula avulsa de R$ 50'] },
         { titulo: 'Pagamento', itens: ['Todo dia 5, por Pix; cartão com a taxa da maquininha', 'Atraso de mais de 5 dias: multa de 2% + juros de 1% ao mês', 'Reajuste só na renovação, com 30 dias de aviso'] },
         { titulo: 'Outros', itens: ['Férias de 1 mês só depois dos 6 meses (ciclo estende 1 mês)', 'Aula cancelada pelo professor: reposição ou devolução proporcional', 'Uso de imagem: termo separado, opcional e revogável', 'O texto final passa por um advogado'] },
     ] },
@@ -1368,21 +1442,110 @@ function progressoQueSoSobe(antes, depois) {
         const faltam = antes[k].filter(v => !tem.has(JSON.stringify(v)));
         if (faltam.length) saida[k] = [...atual, ...faltam].slice(0, 5000);
     }
-    // A sequência (🔥) entra como PAR: streakDays vale junto com o dia em que
-    // foi contado (12/dez/2026). Um aparelho atrasado ou uma aba aberta há
-    // dias mandava streakDays 0 e uma data velha, e o servidor aceitava: o
-    // celular lia 0 enquanto o computador mostrava 3. Fica o par com o dia de
-    // prática mais recente; no mesmo dia, o maior número. Quem lê recalcula
-    // pela data (resolverStreak), então uma sequência quebrada não volta.
-    const dia = v => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
-    const diaAntes = dia(antes.lastPracticeDate), diaDepois = dia(saida.lastPracticeDate);
+    mesclarSequencia(antes, saida);
+    const passos = juntarPassosDaTrilha(antes.passoTrilha, saida.passoTrilha, saida.completedMinis);
+    if (passos) saida.passoTrilha = passos;
+    return saida;
+}
+
+// ── A sequência (🔥) entre aparelhos: as mesmas regras do _mesclarSequencia do
+// store.js (21/dez/2026). `antes` é o que está salvo, `saida` o que chegou (já
+// com as listas que só crescem). Muda `saida`.
+//  - streakDays + lastPracticeDate são um PAR (12/dez/2026): fica o do dia mais
+//    novo; no mesmo dia, o maior. Um dia seguido de outro já salvo (ou só com
+//    dias de 🧊/recuperados no meio) soma: o 1 veio de quem não sabia do dia antes.
+//    Quem lê recalcula pela data (resolverStreak), então sequência quebrada não volta;
+//  - 🧊: ids ganhos por UNIÃO, os 'leg-' da migração por INTERSEÇÃO (um aparelho
+//    atrasado não devolve freeze antigo já gasto), dias cobertos por UNIÃO, e o
+//    saldo (streakFreezes) é recontado: o número mandado pelo navegador não vale;
+//  - recorde pelo MAIOR; missão de recuperação: a mesma junta o progresso e fica
+//    concluída se um lado concluiu; ids diferentes, fica a da perda mais nova.
+const DIA_ISO = /^\d{4}-\d{2}-\d{2}$/;
+const diaOuVazio = v => (typeof v === 'string' && DIA_ISO.test(v) ? v : '');
+function diasEntreBR(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000); }
+function diaMais(n, base) { return new Date(Date.parse(base + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10); }
+
+function mesclarFreezeIds(a, b) {
+    if (!Array.isArray(b)) return Array.isArray(a) ? a : undefined;
+    if (!Array.isArray(a)) return b;
+    const leg = x => String(x).startsWith('leg-');
+    const la = a.filter(leg), lb = b.filter(leg);
+    const legs = (la.includes('leg-0') && lb.includes('leg-0')) ? la.filter(x => lb.includes(x)) : [...la, ...lb];
+    return [...new Set([...legs, ...a.filter(x => !leg(x)), ...b.filter(x => !leg(x))])]
+        .filter(v => typeof v === 'string').sort().slice(0, 1000);
+}
+
+function saldoDeFreezes(d) {
+    if (!d || !Array.isArray(d.freezeIds)) return Math.max(0, Number(d && d.streakFreezes) || 0);
+    const usados = new Set((Array.isArray(d.freezeUsos) ? d.freezeUsos : []).map(u => String(u).split('|')[1]));
+    return new Set(d.freezeIds.filter(id => typeof id === 'string' && id !== 'leg-0' && !usados.has(id))).size;
+}
+
+function perdidoValido(p) {
+    return !!(p && typeof p === 'object' && DIA_ISO.test(String(p.fim || '')) && DIA_ISO.test(String(p.ate || '')) && Number(p.valor) >= 1);
+}
+function mesclarPerdido(a, b) {
+    if (!perdidoValido(b)) return perdidoValido(a) ? a : null;
+    if (!perdidoValido(a) || a.fim < b.fim) return b;
+    if (a.fim > b.fim) return a;
+    const prog = [...new Set([...(Array.isArray(a.progresso) ? a.progresso : []), ...(Array.isArray(b.progresso) ? b.progresso : [])])]
+        .filter(v => typeof v === 'string').sort().slice(0, 20);
+    return { ...a, valor: Math.max(Number(a.valor) || 0, Number(b.valor) || 0), progresso: prog, concluida: !!(a.concluida || b.concluida) };
+}
+
+function mesclarSequencia(antes, saida) {
+    const uniao = (x, y, max) => [...new Set([...(Array.isArray(x) ? x : []), ...(Array.isArray(y) ? y : [])])]
+        .filter(v => typeof v === 'string').sort().slice(-max);
+    const ids = mesclarFreezeIds(antes.freezeIds, saida.freezeIds);
+    if (ids) saida.freezeIds = ids;
+    for (const [k, max] of [['freezeUsos', 1000], ['diasRecuperados', 400], ['recuperacoes', 200]]) {
+        if (Array.isArray(antes[k]) || Array.isArray(saida[k])) saida[k] = uniao(antes[k], saida[k], max);
+    }
+    const melhor = Math.max(Number(antes.melhorSequencia) || 0, Number(saida.melhorSequencia) || 0);
+    if (melhor > 0) saida.melhorSequencia = Math.min(100000, melhor);
+    const perdido = mesclarPerdido(antes.streakPerdido, saida.streakPerdido);
+    if (perdido || 'streakPerdido' in saida) saida.streakPerdido = perdido;
+    if (Array.isArray(saida.freezeIds)) saida.streakFreezes = saldoDeFreezes(saida);
+
+    const ponte = new Set([...(saida.freezeUsos || []).map(u => String(u).split('|')[0]), ...(saida.diasRecuperados || [])]);
+    const seguidos = (a, b) => {
+        const n = diasEntreBR(a, b);
+        if (!(n >= 1 && n <= 15)) return false;
+        for (let i = 1; i < n; i++) if (!ponte.has(diaMais(i, a))) return false;
+        return true;
+    };
+    const diaAntes = diaOuVazio(antes.lastPracticeDate), diaDepois = diaOuVazio(saida.lastPracticeDate);
     const nAntes = Math.max(0, Number(antes.streakDays) || 0), nDepois = Math.max(0, Number(saida.streakDays) || 0);
     if (diaAntes > diaDepois || (diaAntes === diaDepois && nAntes > nDepois)) {
         saida.streakDays = nAntes;
         saida.lastPracticeDate = diaAntes;
+        if (diaDepois && nDepois > 0 && seguidos(diaDepois, diaAntes)) saida.streakDays = Math.max(nAntes, nDepois + 1);
+    } else if (diaAntes && diaAntes < diaDepois && nAntes > 0 && seguidos(diaAntes, diaDepois)) {
+        saida.streakDays = Math.max(nDepois, nAntes + 1);
     }
-    if (dia(antes.streakCoveredThrough) > dia(saida.streakCoveredThrough)) saida.streakCoveredThrough = antes.streakCoveredThrough;
+    if (diaOuVazio(antes.streakCoveredThrough) > diaOuVazio(saida.streakCoveredThrough)) saida.streakCoveredThrough = antes.streakCoveredThrough;
     return saida;
+}
+
+// O passo dentro de cada dia da Trilha (21/dez/2026): { "5_2": { p, em } }.
+// "O último vale" deixava o aparelho atrasado voltar o aluno ao passo 1; aqui
+// fica o mais recente (em) de cada dia, o dia já feito sai (o completedMinis
+// já diz que acabou) e sobram no máximo os 60 mais recentes.
+function juntarPassosDaTrilha(antes, depois, minis) {
+    const obj = v => v && typeof v === 'object' && !Array.isArray(v);
+    if (!obj(antes) && !obj(depois)) return null;
+    const feitos = new Set((Array.isArray(minis) ? minis : []).map(String));
+    const todos = {};
+    for (const fonte of [antes, depois]) {
+        if (!obj(fonte)) continue;
+        for (const [k, v] of Object.entries(fonte)) {
+            if (!/^(?:[a-z]{2}:)?\d{1,5}_[1-4]$/.test(k) || feitos.has(k) || !obj(v)) continue;
+            const p = Number(v.p), em = Math.max(0, Number(v.em) || 0);
+            if (!Number.isInteger(p) || p < 0 || p > 9) continue;
+            if (!todos[k] || em > todos[k].em) todos[k] = { p, em };
+        }
+    }
+    return Object.fromEntries(Object.entries(todos).sort((a, b) => b[1].em - a[1].em).slice(0, 60));
 }
 
 // Resumo de um aluno para o painel: só números e datas, nada do que ele escreveu
@@ -1767,6 +1930,7 @@ function resumoDoAluno(a, st, prof, today) {
         level: p.english_level || null,
         xp,
         streakDays,
+        melhorSequencia: Math.max(Number(d.melhorSequencia) || 0, streakDays),
         lastPractice: praticou || null,
         daysSincePractice,
         hasPush: Boolean(d.pushSub && d.pushSub.endpoint),
@@ -1777,7 +1941,7 @@ function resumoDoAluno(a, st, prof, today) {
 
 // A sequência que ainda dá para salvar HOJE, pelas regras do store.js
 // (resolverStreak): viva se a última prática (ou o dia coberto por freeze) foi
-// ontem; com um dia de falta, só se houver 🧊 para cobri-lo. O servidor não
+// ontem; com N dias de falta, só se houver N 🧊 para cobri-los. O servidor não
 // recalcula a sequência: o streakDays salvo é o do último dia em que o aluno
 // abriu o app. Devolve 0 quando ela já acabou.
 function sequenciaParaSalvarHoje(d, hoje) {
@@ -1789,7 +1953,7 @@ function sequenciaParaSalvarHoje(d, hoje) {
     if (!ancora) return 0;
     const gap = Math.round((Date.parse(hoje + 'T12:00:00Z') - Date.parse(ancora + 'T12:00:00Z')) / 86400000);
     if (gap <= 1) return dias;
-    if (gap === 2 && (Number(d.streakFreezes) || 0) > 0) return dias;
+    if (gap - 1 <= saldoDeFreezes(d)) return dias;
     return 0;
 }
 
@@ -3869,6 +4033,10 @@ module.exports = async (req, res) => {
             // Determine the new plan based on event type
             let newPlan = null;
             let expiresAt = null;
+            // Cancelar a assinatura só desliga a renovação: o aluno já pagou até o
+            // vencimento e fica com o plano até lá (o getUserPlan corta sozinho).
+            // Reembolso e chargeback, sim, tiram o acesso na hora.
+            const soCancelou = event.includes('cancel');
             if (event.includes('approved') || event.includes('paid') || event.includes('renewed')) {
                 newPlan = planFromKiwifyProduct({ productId, productName });
                 if (!newPlan) {
@@ -3877,10 +4045,9 @@ module.exports = async (req, res) => {
                     });
                     res.status(400).end('unknown product'); return;
                 }
-                // Set expiry: +35 days monthly buffer, +400 days annual buffer (loose; refreshed on renewal)
-                const isAnnual = isAnnualSubscription(payload);
-                expiresAt = new Date(Date.now() + (isAnnual ? 400 : 35) * 24 * 60 * 60 * 1000).toISOString();
-            } else if (event.includes('canceled') || event.includes('expired') || event.includes('refunded') || event.includes('chargeback')) {
+                // Set expiry: +35 days monthly, +190 semestral, +400 annual (loose; refreshed on renewal)
+                expiresAt = new Date(Date.now() + diasDaAssinatura(payload) * 24 * 60 * 60 * 1000).toISOString();
+            } else if (soCancelou || event.includes('expired') || event.includes('refunded') || event.includes('chargeback')) {
                 newPlan = 'free';
                 expiresAt = null;
             } else {
@@ -3940,6 +4107,15 @@ module.exports = async (req, res) => {
                 console.error('[kiwify-webhook] failed to resolve userId');
                 res.status(500).end('user resolution failed');
                 return;
+            }
+
+            if (soCancelou) {
+                const atual = (await sb(`/user_profiles?id=eq.${encodeURIComponent(userId)}&select=plan,plan_expires_at`))?.[0];
+                const pagoAte = atual?.plan_expires_at ? new Date(atual.plan_expires_at) : null;
+                if ((atual?.plan === 'pro' || atual?.plan === 'super') && pagoAte && pagoAte > new Date()) {
+                    newPlan = atual.plan;
+                    expiresAt = atual.plan_expires_at;
+                }
             }
 
             // Upsert user_profiles row with plan
@@ -5225,6 +5401,19 @@ module.exports = async (req, res) => {
         return;
     }
 
+    // GET /api/live — a live da turma (todo sábado, 17h, no Google Meet). O
+    // link só sai para quem está no Super; os outros recebem o horário e
+    // bloqueado:true (o cartão da conta mostra "Disponível no Super").
+    if (req.method === 'GET' && url === '/api/live') {
+        const identity = await requireAppUser(req, res);
+        const plano = await getUserPlan(identity.appUserId);
+        const base = { dia: LIVE_DIA, hora: LIVE_HORA, plano };
+        if (plano !== 'super') { res.status(200).json({ ...base, bloqueado: true }); return; }
+        const live = await lerLive();
+        res.status(200).json({ ...base, bloqueado: false, link: live.link || null });
+        return;
+    }
+
     // POST /api/lembrancas/apagar {id} | {tudo:true} — o aluno apaga o que quiser.
     if (req.method === 'POST' && url === '/api/lembrancas/apagar') {
         assertCsrf(req);
@@ -5319,10 +5508,9 @@ module.exports = async (req, res) => {
         const _rl = await checkRateLimit(req, 'track', null);
         if (!_rl.ok) { rateLimitedResponse(res, _rl); return; }
         const body = await readBody(req);
-        const event = String(body.event || '');
+        const event = body && typeof body.event === 'string' ? body.event : '';
         if (!TRACK_EVENTS.has(event)) { res.status(400).json({ error: 'invalid_event' }); return; }
-        const lessonIdRaw = body.meta && body.meta.lessonId != null ? String(body.meta.lessonId) : '';
-        const lessonId = /^[A-Za-z0-9_.-]{1,40}$/.test(lessonIdRaw) ? lessonIdRaw : '';
+        const lessonId = recorteDoEvento(body.meta);
         const day = new Date().toISOString().slice(0, 10);
         const analyticsId = `__analytics_${day}`;
         try {
@@ -7728,6 +7916,29 @@ Rules:
         return;
     }
 
+    // GET /api/admin/live → { link, atualizado }; POST {link} grava ('' apaga).
+    if (req.method === 'GET' && url === '/api/admin/live') {
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        res.status(200).json({ ...(await lerLive()), dia: LIVE_DIA, hora: LIVE_HORA });
+        return;
+    }
+    if (req.method === 'POST' && url === '/api/admin/live') {
+        assertCsrf(req);
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const body = (await readBody(req)) || {};
+        const link = String(body.link || '').trim();
+        if (link && !linkDeLiveValido(link)) { res.status(400).json({ error: 'link_invalido' }); return; }
+        const data = { link, atualizado: new Date().toISOString() };
+        await writeSecurityAudit(req, 'admin.live.update', 'configuration', 'live');
+        await sb('/user_state', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify({ user_id: LIVE_ID, data, updated_at: data.atualizado }),
+        });
+        res.status(200).json({ ok: true, ...data });
+        return;
+    }
+
     // POST /api/admin/notas {aluno, texto} → anota; /api/admin/notas/apagar {aluno, id} → apaga.
     if (req.method === 'POST' && (url === '/api/admin/notas' || url === '/api/admin/notas/apagar')) {
         assertCsrf(req);
@@ -9095,11 +9306,18 @@ Rules:
 // Pure helpers, exposed for tests only (tests/security.test.js and others).
 module.exports._modeloChat = modeloChat;
 module.exports._internos = {
+    TRACK_EVENTS, recorteDoEvento,
     corpoElevenLabs, vozElevenLabs,
     caminhoInterno, textoLivreParaPrompt, listaParaPrompt, limparCorpoIa, senhaVazada, rateLimitedResponse,
     buscarJsonExterno, checkRateLimit, icsDaAgenda, falaDoWhisper,
 };
+// For tests: as regras de junção do POST /api/db (tests/trilha-memoria.*).
+module.exports._sincronia = { progressoQueSoSobe, sanitizeStoredJson };
 // For tests: the teacher panel's pure helpers (tests/professor.test.js).
 module.exports._professor = { deltaAtividade, resumoAluno, novoCodigoTurma };
 // For tests: the free voice-call trial (tests/realtime-voice.test.js).
 module.exports._vozTeste = { liberarTesteDeVoz, estadoTesteDeVoz, VOZ_TESTE_MIN };
+// For tests: the "only grows" rule of POST /api/db (tests/cursos-memoria.spec.js fakes the server with it).
+module.exports._progresso = { progressoQueSoSobe, LISTAS_QUE_SO_CRESCEM };
+// For tests: the 🔥 merge between devices (tests/streak-recuperar.test.js).
+module.exports._sequencia = { progressoQueSoSobe, mesclarSequencia, saldoDeFreezes, sequenciaParaSalvarHoje };
