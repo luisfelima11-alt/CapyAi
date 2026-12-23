@@ -297,3 +297,34 @@ test('store: os passos antigos do aparelho (capyGuidedStep_…) entram na conta 
   // Hora 0: qualquer passo que a conta já tenha vale mais que o do aparelho.
   assert.equal(Store.state.passoTrilha['4_1'].em, 0);
 });
+
+test('store: aba antiga da Ana, a Bia entra noutra aba, e nada da Ana sobe para a Bia (22/dez)', async () => {
+  const loja = new Map(), nuvem = { estados: {} };
+  const ana = ANA, bia = BIA;
+  const sAna = { usuario: ana };
+  loja.set('capySession', JSON.stringify(ana));
+  const abaAna = abrirPagina({ loja, nuvem, sessao: sAna });
+  await esperar();
+  abaAna.addXP(500);
+  abaAna.completeMini(5, 1);
+  await esperar();
+  // A Bia entra noutra aba do mesmo navegador: o cookie e o cache passam a ser dela.
+  sAna.usuario = bia;
+  loja.set('capySession', JSON.stringify(bia));
+  const abaBia = abrirPagina({ loja, nuvem, sessao: sAna });
+  await esperar();
+  abaBia.addXP(10);
+  await esperar();
+  // A aba da Ana, ainda aberta, salva (e volta a ficar visível).
+  abaAna.addXP(5);
+  await esperar();
+  await abaAna.mergeFromServer();
+  await esperar();
+  const naBia = nuvem.estados[BIA.id];
+  assert.ok(!(naBia.completedMinis || []).includes('5_1'), 'o dia da Ana não vai para a Bia');
+  assert.ok(naBia.xp < 100, 'o XP da Ana não vai para a Bia: ' + naBia.xp);
+  assert.ok(nuvem.estados[ANA.id].completedMinis.includes('5_1'), 'a Ana não perde nada');
+  assert.ok(nuvem.estados[ANA.id].xp >= 500);
+  const aparelho = JSON.parse(loja.get('capyYaraState'));
+  assert.ok(!aparelho.completedMinis.includes('5_1'), 'o estado do aparelho é o da Bia');
+});
