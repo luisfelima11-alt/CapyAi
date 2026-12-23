@@ -332,6 +332,18 @@ lê a produção). Dia é sempre o de Brasília (`capyHojeBR`).
 - Testes: `tests/streak-br.test.js`, `tests/sequencia-xp.test.js`, `tests/streak-recuperar.test.js` (todos no
   `test:security`; `TZ=Asia/Tokyo npm run test:streak`) e `tests/streak-vivo.spec.js`.
 
+## English for Diplomacy: 🔁 Past verbs, o treino de verbos no passado (aulas 5 a 8, 23/dez/2026)
+
+- As aulas 5 a 8 focam no passado. A seção `#tab-passado` (`treino-passado.js`) vem logo depois do Patterns e tem 4 etapas:
+  ouvir os verbos em grupos, escrever o passado, mudar a frase (negativa e pergunta) e relembrar 6 verbos de aulas anteriores.
+- **A conferência é exata** (a forma do verbo é o que se treina): só contração, maiúscula e pontuação não contam. O errado
+  volta no fim da fila, até 3 vezes, e a resposta certa aparece sempre.
+- **Dados:** bloco `passado` do `scripts/diplomacyNN-conteudo.json` (`grupos`, `transformar`). Os verbos que voltam saem
+  sozinhos das aulas anteriores (`verbosQueVoltam`, no `build-diplomacy-aula.mjs`), sem repetir. Aula sem `passado` não ganha a seção.
+- Depois do gerador, rode `gera-folha-aula.mjs` (ele põe o cartão do PDF na aula; a folha lista os pares de verbos).
+- **Classe nova do Tailwind num JS da raiz refaz o CSS das 340 páginas.** Prefira as que já existem no `assets/css/tw/`.
+- Testes: `tests/treino-passado.{test,spec}.js`.
+
 ## Extensão "Capy no YouTube" (Fase 1, 07/nov/2026)
 
 Pasta `extensao/` (Manifest V3, Chrome e Edge). Ela não vai para o site: está no `.vercelignore`.
