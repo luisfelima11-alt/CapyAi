@@ -1,5 +1,38 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-19 — `POST /api/track` respondendo 400 (3 seguidos ao abrir a home)
+
+**Sintoma (produção, 18–19/dez):** muitos `POST /api/track 400` no log da Vercel, de alunos de verdade,
+vários em sequência no carregamento da página. Nada aparecia para o aluno (o `capyTrack` é fogo e esquece),
+mas as contagens desses eventos nunca chegavam ao `__analytics_<dia>`.
+
+**Causa raiz:** o servidor só aceita eventos do `TRACK_EVENTS` (`api/index.js`) e responde
+`400 invalid_event` para o resto. Sete eventos foram criados nas páginas sem entrar na lista:
+- `feed_card_view` e `feed_card_action` (`assets/js/pages/home-feed.js`, home em feed de 09/dez). O
+  `feed_card_view` dispara uma vez por cartão que aparece na tela: os "3 seguidos" ao abrir a home;
+- `notebook_word_saved` (`components.js`) e `notebook_review_done` (`smart-notebook.js`), 01/dez;
+- `preparacao_iniciada` e `preparacao_concluida` (`preparacao-pagina.js`), 09/nov;
+- `apresentacao_whatsapp` (`assets/js/pages/apresentacao.js`), 08/dez.
+
+Nenhum teste comparava o que o navegador manda com o que o servidor aceita. De quebra, `{"event":{"toString":1}}`
+derrubava a rota com 500 (`String()` de um objeto sem `toString`).
+
+**Correção:** os 7 entraram no `TRACK_EVENTS`. O recorte por evento (`byLesson`) agora sai de
+`recorteDoEvento(meta)`: `lessonId` ou, nos eventos sem lição, `card` (cartão do feed) ou `aula` (preparação),
+sempre um id curto (`/^[A-Za-z0-9_.-]{1,40}$/`), nunca texto livre. O `event` só vale se for string.
+A lista continua fechada: nome desconhecido, com espaço, em maiúsculas, `__proto__`/`constructor` = 400.
+Nenhum arquivo do navegador mudou (sem troca de `?v=`).
+
+**Como pegar isso de novo:**
+```bash
+node --test tests/track.test.js   # lê todo capyTrack('x')/medir('x')/rastrear('x') das páginas e exige x no TRACK_EVENTS
+```
+
+**Regra:** evento novo no `capyTrack` entra no `TRACK_EVENTS` no mesmo commit. Atalho novo que repassa para o
+`capyTrack` (como `medir` ou `rastrear`) entra no regex `CHAMADA` do `tests/track.test.js`.
+
+---
+
 ## 2026-12-21 — 🔥: o 🧊 punia quem sumia, o saldo brigava entre aparelhos e um 12 antigo ressuscitava
 
 Quatro defeitos da sequência, achados juntos (proposta do foguinho, 19/dez). **Antes de mexer na sequência:**

@@ -354,9 +354,29 @@ const TRACK_EVENTS = new Set([
     'home_ligar', 'home_super', 'home_chat', 'home_curso', 'home_plano',
     // Explorar por objetivo (16/dez/2026): qual objetivo, sorteio e qual recurso o aluno abre.
     'explorar_objetivo', 'explorar_sorteio', 'explorar_abrir',
+    // Eventos que as páginas já mandavam e o servidor recusava com 400 (achado em
+    // 19/dez/2026 nos logs: 3 feed_card_view seguidos ao abrir a home). Evento novo
+    // no navegador entra aqui no mesmo commit; tests/track.test.js confere.
+    'feed_card_view', 'feed_card_action',                 // home em feed (09/dez)
+    'notebook_word_saved', 'notebook_review_done',        // Smart Notebook (01/dez)
+    'preparacao_iniciada', 'preparacao_concluida',        // preparacao.html (09/nov)
+    'apresentacao_whatsapp',                              // /apresentacao (08/dez)
     // Missão de recuperação do 🔥 (21/dez/2026): oferecida e concluída.
     'streak_recuperacao_oferecida', 'streak_recuperacao_concluida',
 ]);
+
+// Recorte opcional de cada evento (byLesson): o id da lição ou, nos eventos que
+// não têm lição, o cartão do feed ou a aula da preparação. Um só campo, e só
+// um id curto (nunca texto do aluno).
+function recorteDoEvento(meta) {
+    if (!meta || typeof meta !== 'object') return '';
+    for (const k of ['lessonId', 'card', 'aula']) {
+        if (meta[k] == null) continue;
+        const v = String(meta[k]);
+        return /^[A-Za-z0-9_.-]{1,40}$/.test(v) ? v : '';
+    }
+    return '';
+}
 
 async function getUserPlan(userId) {
     if (!userId) return 'free';
@@ -5368,10 +5388,9 @@ module.exports = async (req, res) => {
         const _rl = await checkRateLimit(req, 'track', null);
         if (!_rl.ok) { rateLimitedResponse(res, _rl); return; }
         const body = await readBody(req);
-        const event = String(body.event || '');
+        const event = body && typeof body.event === 'string' ? body.event : '';
         if (!TRACK_EVENTS.has(event)) { res.status(400).json({ error: 'invalid_event' }); return; }
-        const lessonIdRaw = body.meta && body.meta.lessonId != null ? String(body.meta.lessonId) : '';
-        const lessonId = /^[A-Za-z0-9_.-]{1,40}$/.test(lessonIdRaw) ? lessonIdRaw : '';
+        const lessonId = recorteDoEvento(body.meta);
         const day = new Date().toISOString().slice(0, 10);
         const analyticsId = `__analytics_${day}`;
         try {
@@ -9166,6 +9185,7 @@ Rules:
 
 // Pure helpers, exposed for tests only (tests/security.test.js and others).
 module.exports._internos = {
+    TRACK_EVENTS, recorteDoEvento,
     corpoElevenLabs, vozElevenLabs,
     caminhoInterno, textoLivreParaPrompt, listaParaPrompt, limparCorpoIa, senhaVazada, rateLimitedResponse,
     buscarJsonExterno, checkRateLimit, icsDaAgenda, falaDoWhisper,
