@@ -1,5 +1,33 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-21 — Trilha, Speed (Dia 2): uma aspa no vocabulário travava os 4 botões
+
+**Sintoma:** na lição 96, quando a carta do Speed era "Knock-knock joke", nenhum dos 4 botões respondia: o
+relógio zerava e a palavra contava como perdida, mesmo para quem tocou na certa. No console, `pageerror:
+Invalid or unexpected token`. No Typing da 98, o "Ouvir" do enunciado `Vou (forma informal de "going to")` não
+falava nada.
+
+**Causa raiz:** `renderSpeed()` e `renderTyping()` (`lessons.html`) punham o texto da lição dentro do atributo:
+`onclick="answerSpeed(this,true,'${safeEn}','${safePt}')"` e `onclick="speakWord('${safePrompt}',…)"`, escapando
+só o apóstrofo. A tradução `Piada de "toc-toc"` tem aspas duplas, que fecham o `onclick="…"` no meio; uma barra
+invertida também quebraria a string do JS.
+
+**Correção:** os dois jogos montam os botões sem texto no `onclick` (`data-correct`, `data-ouvir`) e ligam um
+`addEventListener` logo depois do `innerHTML`, com `card.en`/`card.pt`/`prompt` vindos da variável, não do HTML.
+O enunciado do Typing passou a sair com `exEsc`. No conteúdo, as lições 81–108 usam aspas curvas (“ ”), e
+`tests/trilha-conteudo-81-108.test.js` falha se voltar uma aspa reta como citação.
+
+**Como pegar isso de novo (5 s):** `grep -n "onclick=\"[^\"]*'\${" lessons.html` lista todo `onclick` que ainda recebe
+texto por `${…}` entre aspas simples (Revisão, Vocab, Build, Speak, Expressions, Patterns e Scramble ainda fazem
+isso; o `buildCheck` do Build quebra com as frases da lição 109, que têm aspas retas). O teste de verdade: `tests/aspas-licao.spec.js` (Speed da 96 e Typing da 98 com um item que tem `"`,
+`'` e `\`).
+
+**Por que aconteceu:** escapar à mão um tipo de aspa dá a impressão de resolver; o atributo HTML usa a outra.
+Texto em `onclick` precisa de escape para HTML **e** para JS ao mesmo tempo, e o jeito simples é não pôr texto ali
+(regra de segurança do CLAUDE.md: listeners com índice ou `data-*`).
+
+---
+
 ## 2026-12-21 — Typing PT → EN: "Perdoar" → "forgive" dava errado (lição 71, Dia 2)
 
 **Sintoma:** no Typing (Dia 2 das lições 53, 56, 59... e a aba Typing de todas), o cartão "Perdoar"

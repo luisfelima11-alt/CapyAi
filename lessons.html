@@ -464,9 +464,9 @@
 <script src="capy-skins.js?v=skins2"></script>
 <script src="auth-secure.js?v=sexp1"></script>
 <script src="memory.js?v=mem2"></script>
-<script src="store.js?v=st9mt1"></script>
+<script src="store.js?v=j2312"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="components.js?v=treno1"></script>
+<script src="components.js?v=j2312"></script>
 <script src="celebration.js?v=cel3"></script>
 <script src="yara-widget.js?v=yw13"></script>
 <script>
@@ -503,7 +503,7 @@ async function garantirLicao(id) {
   const custom = (window.Store && Store.state && Store.state.customLessons || []).find(l => l.id === id);
   if (custom) { LICOES_CARREGADAS.set(id, custom); return custom; }
   try {
-    const r = await fetch('data/lessons/' + id + '.json?v=t5180');
+    const r = await fetch('data/lessons/' + id + '.json?v=t2312');
     if (!r.ok) return null;
     const licao = await r.json();
     LICOES_CARREGADAS.set(id, licao);
@@ -3352,7 +3352,6 @@ function renderTyping() {
   const card = vocab[typeIdx];
   const isEnToPt = typeMode === 'en-to-pt';
   const prompt = isEnToPt ? card.en : card.pt;
-  const safePrompt = prompt.replace(/'/g, "\\'");
   const promptLang = isEnToPt ? CUR_TTS_LANG : 'pt-BR';
   const langCode = _lessonLanguage().toUpperCase();
   const answerLang = isEnToPt ? 'PT' : langCode;
@@ -3370,12 +3369,12 @@ function renderTyping() {
 
       <div class="rounded-2xl p-6 text-center mb-3 bg-white/5" style="box-shadow:inset 0 1px 0 rgba(255,255,255,.12)">
         <p class="exa-eyebrow !text-sky-300 mb-2">Digite em ${answerLang}</p>
-        <p class="font-headline text-2xl sm:text-3xl font-black text-white mb-3 leading-snug">${prompt}</p>
+        <p class="font-headline text-2xl sm:text-3xl font-black text-white mb-3 leading-snug">${exEsc(prompt)}</p>
         <div class="flex items-center justify-center gap-2 flex-wrap">
-          <button type="button" onclick="speakWord('${safePrompt}','${promptLang}')" class="exa-audio-pill">
+          <button type="button" data-ouvir="1" class="exa-audio-pill">
             <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1;">volume_up</span> Ouvir
           </button>
-          <button type="button" onclick="speakWord('${safePrompt}','${promptLang}',0.72)" class="exa-audio-pill">
+          <button type="button" data-ouvir="0.72" class="exa-audio-pill">
             🐢 Devagar
           </button>
         </div>
@@ -3398,6 +3397,10 @@ function renderTyping() {
       <p class="text-center text-xs font-extrabold text-emerald-300 mt-3">✓ ${typeScore} corretas · 💡 <span id="type-hint-count" role="status">${typeHintLabel()}</span></p>
     </div>
   `;
+  // O texto vai pelo listener, nunca dentro do onclick="…": uma aspa reta no
+  // vocabulário fechava o atributo e o botão morria (BUGS-APRENDIDOS, 21/dez/2026).
+  document.querySelectorAll('#typing-card [data-ouvir]').forEach(b =>
+    b.addEventListener('click', () => speakWord(prompt, promptLang, b.dataset.ouvir === '1' ? undefined : Number(b.dataset.ouvir))));
   if (!typeChecked) setTimeout(() => document.getElementById('type-input')?.focus(), 100);
 }
 // Formatação decorativa e alternativas do material não fazem parte da resposta.
@@ -3545,9 +3548,8 @@ function renderSpeed() {
   const others = shuffle(vocab.filter((_,i) => i !== speedIdx)).slice(0,3);
   const opts   = shuffle([card, ...others]);
   const pctBar = Math.round(((speedIdx + 1) / vocab.length) * 100);
-  const safeEn = card.en.replace(/'/g, "\\'");
-  const safePt = card.pt.replace(/'/g, "\\'");
-  document.getElementById('panel-speed').innerHTML = `
+  const painel = document.getElementById('panel-speed');
+  painel.innerHTML = `
     <div id="speed-card" class="exa">
       <div class="exa-topo">
         <span>⚡ ${speedIdx+1} / ${vocab.length}</span>
@@ -3569,7 +3571,7 @@ function renderSpeed() {
           <span id="speed-secs" class="absolute inset-0 flex items-center justify-center font-black text-2xl text-white">6</span>
         </div>
         <p class="font-headline text-3xl font-black text-white leading-tight">${exEsc(card.en)}</p>
-        <button type="button" onclick="speakWord('${safeEn}','${CUR_TTS_LANG}')" class="exa-audio-pill mt-3" aria-label="Ouvir palavra">
+        <button type="button" data-ouvir class="exa-audio-pill mt-3" aria-label="Ouvir palavra">
           <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1;">volume_up</span> Ouvir
         </button>
       </div>
@@ -3578,8 +3580,7 @@ function renderSpeed() {
         ${opts.map(o => {
           const isCorrect = o.en === card.en;
           return `<button type="button" class="choice-btn exa-op"
-                          data-correct="${isCorrect}"
-                          onclick="answerSpeed(this,${isCorrect},'${safeEn}','${safePt}')">
+                          data-correct="${isCorrect}">
                     ${exEsc(o.pt)}
                   </button>`;
         }).join('')}
@@ -3587,6 +3588,11 @@ function renderSpeed() {
       <div id="speed-fb" class="hidden"></div>
     </div>
   `;
+  // Texto pelo listener, nunca dentro do onclick="…": "Piada de "toc-toc"" (lição 96)
+  // fechava o atributo e nenhum dos 4 botões respondia (BUGS-APRENDIDOS, 21/dez/2026).
+  painel.querySelector('[data-ouvir]').addEventListener('click', () => speakWord(card.en, CUR_TTS_LANG));
+  painel.querySelectorAll('#speed-opts .choice-btn').forEach(b =>
+    b.addEventListener('click', () => answerSpeed(b, b.dataset.correct === 'true', card.en, card.pt)));
   startSpeedTimer(card.en, card.pt);
 }
 function startSpeedTimer(en, pt) {
