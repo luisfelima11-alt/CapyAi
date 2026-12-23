@@ -1,5 +1,33 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-21 — Reading Room, Story Time, jogos novos e Holidays voltaram para a voz do navegador
+
+**Sintoma:** o `tests/voz-capy.test.js` vermelho desde 16/dez, e ninguém viu. Na prática: a Reading Room e
+a Story Time ilustradas tocavam o áudio por um `new Audio()` criado **depois** do `fetch('/api/tts')` (mudo
+no iPhone, que só toca o elemento liberado no toque); 8 jogos de 16/dez (Hot Potato, Impostor, Mímica, Quem sou
+eu, Sem dizer, Stop, Jogo da velha, Trivia Show) falavam pelo `CapyTTS` antigo (outro endereço no CDN:
+`&lang=en`, crédito da ElevenLabs gasto de novo para a mesma frase, e o cache `capy-tts-v1` com a voz de antes
+de 12/dez); o Capy Noel Gift Rush e as 3 aulas do Holidays só tinham a voz robótica do navegador, e o Holidays
+nem carregava o `vocab-focus.js` (sem tela cheia e sem "Ouvir todas as palavras").
+
+**Causa raiz:** páginas reescritas ou criadas fora do caminho de 14/dez (`voz-capy.js` / `CapyVoz.falar`)
+copiaram o player de áudio de outra página, e o CI não roda `node --test tests/*.test.js` inteiro, então o
+teste que denunciava isso ficou vermelho por dias.
+
+**Correção:** `speakNeural`/`speakNeuralClip` da Reading Room e da Story Time chamam `CapyVoz.falar` (e
+`stopSpeech` chama `CapyVoz.parar`); os 9 jogos e o `holidays-lesson.js` falam primeiro pela `CapyVoz`; o
+Holidays carrega `voz-capy.js` e `vocab-focus.js`. O `voz-capy.js` ganhou o alemão (`de-DE`, que a Reading
+Room e a Story Time oferecem e o `/api/tts` já falava): `vc2` → `vc3`, `hol1` → `hol2`.
+
+**Como pegar isso de novo (5 s):**
+`node --test tests/voz-capy.test.js` e
+`grep -ln "new Audio(" reading_room.html story_time.html *_game.html` (página de estudo não cria `Audio` depois de um `await`).
+
+**Por que aconteceu:** página nova que fala em inglês tem que usar `CapyVoz.falar` (ou o `tts-en.js` nas aulas),
+nunca um player próprio. E rode a suíte `node --test tests/*.test.js` inteira antes do PR, não só o `test:security`.
+
+---
+
 ## 2026-12-19 — Cursos: "0 de 24 aulas concluídas" depois de fazer várias aulas
 
 **Sintoma:** o aluno fazia aulas de um curso (Agro, Business, Intermediário...) no tablet, abria o curso no

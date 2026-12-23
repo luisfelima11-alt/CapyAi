@@ -166,6 +166,7 @@
 <script src="store.js?v=st9"></script>
 <script src="streak-overlay.js?v=land1"></script>
 <script src="components.js?v=j1912"></script>
+<script src="voz-capy.js?v=vc3"></script>
 <script src="celebration.js?v=cel3"></script>
 <script>
 const BOARDS = {
@@ -473,6 +474,7 @@ function closeQuestionModal() {
 function speakModalQ() {
   if (!modalCtx) return;
   const text = modalCtx.item.s || modalCtx.item.q;
+  if (window.CapyVoz) { CapyVoz.falar(text); return; }
   if (window.CapyTTS && typeof window.CapyTTS.speak === 'function') window.CapyTTS.speak(text, 'en');
   else if ('speechSynthesis' in window) {
     try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; window.speechSynthesis.speak(u); } catch (_) {}

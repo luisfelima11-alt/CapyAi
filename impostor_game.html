@@ -226,6 +226,7 @@
 <script src="store.js?v=st9"></script>
 <script src="streak-overlay.js?v=land1"></script>
 <script src="components.js?v=j1912"></script>
+<script src="voz-capy.js?v=vc3"></script>
 <script src="celebration.js?v=cel3"></script>
 <script>
 const WORD_PAIRS = [
@@ -478,6 +479,7 @@ function speakSecretWord() {
   const isImp = impostorIds.has(p.id);
   const w = isImp ? currentPair.spy : currentPair.main;
   if (!w) return;
+  if (window.CapyVoz) { CapyVoz.falar(w); return; }
   if (window.CapyTTS && typeof window.CapyTTS.speak === 'function') window.CapyTTS.speak(w, 'en');
   else if ('speechSynthesis' in window) {
     try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(w); u.lang = 'en-US'; window.speechSynthesis.speak(u); } catch (_) {}

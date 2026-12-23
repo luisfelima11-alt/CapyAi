@@ -511,6 +511,7 @@
 <script src="store.js?v=st9"></script>
 <script src="streak-overlay.js?v=land1"></script>
 <script src="components.js?v=j1912"></script>
+<script src="voz-capy.js?v=vc3"></script>
 <script src="celebration.js?v=cel3"></script>
 <script src="assets/js/pages/hot-potato-phrases.js?v=hp1"></script>
 <script>
@@ -954,6 +955,7 @@ function playExplosion() {
 
 function speakEnglish(text) {
   if (!text) return;
+  if (window.CapyVoz) { CapyVoz.falar(text); return; }
   if (window.CapyTTS && typeof window.CapyTTS.speak === 'function') {
     window.CapyTTS.speak(text, 'en');
   } else if ('speechSynthesis' in window) {
