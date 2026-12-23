@@ -36,7 +36,11 @@ test('catálogo: lista cursos reais, sem nenhuma Trilha, com aulas ordenadas e i
   const cursos = json(helpers().catalogoAulasParticulares());
   assert.equal(cursos.length, 13);
   assert.ok(cursos.every(c => c.aulas.length && !c.id.startsWith('trilha')));
-  assert.equal(cursos.find(c => c.id === 'diplomacy_aula').aulas.length, 3);
+  // O curso cresce: compara com o contexto das aulas, não com um número fixo.
+  const ctx = require('../api/aulas-contexto.json');
+  const naDiplomacy = Object.keys(ctx).filter(k => /^diplomacy_aula_\d+$/.test(k)).length;
+  assert.ok(naDiplomacy >= 3);
+  assert.equal(cursos.find(c => c.id === 'diplomacy_aula').aulas.length, naDiplomacy);
   assert.equal(cursos.find(c => c.id === 'agro_aula').aulas.at(-1).id, 'agro_aula_24');
   assert.equal(cursos.find(c => c.id === 'fr_aula').aulas[0].lang, 'fr');
 });
