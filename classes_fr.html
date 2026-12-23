@@ -43,7 +43,7 @@
 <script src="analytics.js?v=ga1" defer></script>
 <link rel="stylesheet" href="assets/css/pages/course-review.css?v=crv1">
 <!-- tailwind-config: {"config":{"theme":{"extend":{"colors":{"navy":"#001f3f"},"fontFamily":{"sans":["Plus Jakarta Sans","sans-serif"]}}}},"plugins":[]} -->
-<link rel="stylesheet" href="/assets/css/tw/site.css?v=758053b833" data-tw/>
+<link rel="stylesheet" href="/assets/css/tw/site.css?v=4f2c215b08" data-tw/>
 </head>
 <body class="bg-gradient-to-br from-slate-50 via-white to-blue-50/40 min-h-screen">
 
@@ -204,9 +204,9 @@
 
 <script src="capy-skins.js?v=skins2"></script>
 <script src="auth-secure.js?v=sexp1"></script>
-<script src="store.js?v=st9"></script>
+<script src="store.js?v=j2312"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="components.js?v=j1912"></script>
+<script src="components.js?v=j2312"></script>
 <script src="tts-fr.js?v=fr2"></script>
 <script src="preparacao-core.js?v=prep3"></script>
 <script src="preparacao-atalho.js?v=prep3"></script>
@@ -236,13 +236,16 @@ function getFrCompleted() {
   try { return JSON.parse(localStorage.getItem(FR_KEY) || '[]'); } catch(e) { return []; }
 }
 
-const completed = getFrCompleted();
+// As aulas feitas vêm da conta e do aparelho juntos (Store.cursoAulasFeitas, 21/dez/2026).
+function desenharCurso() {
+const completed = (typeof Store !== 'undefined' && Store.cursoAulasFeitas) ? Store.cursoAulasFeitas('fr') : getFrCompleted();
 const total = LESSONS.length;
 const doneCount = completed.filter(n => LESSONS.some(l => l.n === n)).length;
 document.getElementById('progress-bar').style.width = `${Math.round(doneCount/total*100)}%`;
 document.getElementById('progress-label').textContent = `${doneCount} de ${total} aulas concluídas`;
 
 const grid = document.getElementById('lessons-grid');
+grid.innerHTML = '';
 
 // Todas as aulas de todos os cursos sao gratis (decisao do Luis, 01/nov/2026).
 
@@ -280,6 +283,10 @@ LESSONS.forEach((l, i) => {
 
   grid.appendChild(card);
 });
+}
+desenharCurso();
+// Aula feita em outro aparelho chega com o merge do servidor: o hub se redesenha.
+if (typeof Store !== 'undefined' && Store.cursoHubAoMudar) Store.cursoHubAoMudar('fr', desenharCurso);
 
 // ── Paywall modal ───────────────────────────────────────────────────────────
 function showPaywall(lesson) {
@@ -306,7 +313,7 @@ function showPaywall(lesson) {
           </a>
           <a href="https://pay.kiwify.com.br/lIBOlgZ" target="_blank"
              class="block w-full text-center bg-gradient-to-r from-teal-500 to-teal-400 text-white font-black py-3 rounded-2xl shadow hover:scale-[1.02] active:scale-95 transition-all text-sm">
-            🚀 Ou Super · R$97/mês (com voz da Yara)
+            🚀 Ou Super · R$127/mês (com voz da Yara)
           </a>
           <a href="landing.html#pricing"
              class="block w-full text-center text-slate-500 font-bold py-2 hover:text-navy transition-colors text-sm">

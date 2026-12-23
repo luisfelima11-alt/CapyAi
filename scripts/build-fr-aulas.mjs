@@ -430,12 +430,12 @@ ${patternCardsHtml}
 
 <script src="capy-skins.js?v=skins2"></script>
 <script src="auth-secure.js?v=sexp1"></script>
-<script src="store.js?v=st9"></script>
+<script src="store.js?v=j2312"></script>
 <script src="streak-overlay.js?v=land1"></script>
-<script src="components.js?v=j1912"></script>
+<script src="components.js?v=j2312"></script>
 <script>window.YARA_WIDGET={lang:'fr',lessonTitle:${JSON.stringify(l.title)},lessonNum:${l.num}};</script>
 <script src="tts-fr.js?v=fr2"></script>
-<script src="yara-widget.js?v=yw13"></script>
+<script src="yara-widget.js?v=yw14"></script>
 <script src="vocab-focus.js?v=vf3"></script>
 <script src="listening-lab.js?v=som3"></script>
 <script src="self-study.js?v=ss4"></script>

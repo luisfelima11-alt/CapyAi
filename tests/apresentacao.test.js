@@ -75,3 +75,22 @@ test('a página existe, fica fora da busca, usa a rota curta e não escreve HTML
   assert.match(js, /wa\.me\/' \+ WHATSAPP/);
   assert.doesNotMatch((html + js).replace(/<[^>]+>/g, ' '), /gram[aá]tica|grammar/i);
 });
+
+test('preços em dois planos (20/dez): o padrão da página é o mesmo do admin, com Individual e Grupo de cada plano', async () => {
+  const js = fs.readFileSync(path.join(ROOT, 'assets/js/pages/apresentacao.js'), 'utf8');
+  const ini = js.indexOf('const PADRAO = ') + 'const PADRAO = '.length;
+  const fim = js.indexOf('\n  // "Como funciona"');
+  const padraoJs = vm.runInNewContext('(' + js.slice(ini, fim).trim().replace(/;$/, '') + ')');
+  const { paginas } = JSON.parse((await harness([]).get('/api/apresentacao')).body);
+  const servidor = JSON.parse(JSON.stringify(paginas.precos.blocos));
+  assert.deepEqual(JSON.parse(JSON.stringify(padraoJs.precos.blocos)), servidor);
+  const titulos = servidor.map(b => b.titulo);
+  for (const t of ['Do Zero à Fluência', 'Do Zero à Fluência · Individual', 'Do Zero à Fluência · Grupo', 'Fale Sem Medo', 'Fale Sem Medo · Individual', 'Fale Sem Medo · Grupo', 'Como é o individual', 'Como é a aula em grupo']) {
+    assert.ok(titulos.includes(t), t);
+  }
+  const itens = t => servidor.find(b => b.titulo === t).itens.join(' | ');
+  assert.match(itens('Fale Sem Medo · Individual'), /R\$ 220.*R\$ 320 \(o mais escolhido\).*R\$ 450/);
+  assert.match(itens('Fale Sem Medo · Grupo'), /Dupla: R\$ 240.*Trio: R\$ 200.*4 pessoas: R\$ 180.*R\$ 160/);
+  assert.match(itens('Como é a aula em grupo'), /30 minutos de reposição grátis/);
+  assert.match(itens('Como é a aula em grupo'), /aula avulsa de R\$ 50/);
+});
