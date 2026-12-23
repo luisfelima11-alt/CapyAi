@@ -291,6 +291,8 @@ function updateFlashcard() {
         placeholder.style.display = '';
     };
     if (imgEl && placeholder) {
+        // As nossas fotos aparecem inteiras: no computador o corte escondia o objeto.
+        imgEl.classList.toggle('fc-foto-inteira', String(card.image || '').startsWith('assets/'));
         imgEl.onload = imgEl.onerror = null;
         imgEl.removeAttribute('src');
         fallback();
@@ -307,6 +309,7 @@ function updateFlashcard() {
     const icone = document.getElementById('card-icon');
     icone.classList.toggle('material-symbols-outlined', !card.aiEmoji);
     icone.textContent = card.aiEmoji || card.icon || 'style';
+    icone.hidden = Boolean(card.image);   // com foto na frente, o emoji só confunde
     const palavra = document.getElementById('card-word');
     palavra.textContent = card.word;
     palavra.lang = deck.lang || 'en';

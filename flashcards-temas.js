@@ -365,7 +365,15 @@
     },
   };
 
-  const FOTOS = [];
+  // Geradas no Higgsfield em 23/dez/2026. Lápis e tesoura saíram com defeito e ficaram no emoji.
+  const FOTOS = [
+    'house-abajur', 'house-cadeira', 'house-cama', 'house-comoda', 'house-cortina', 'house-escrivaninha',
+    'house-espelho', 'house-estante', 'house-fogao', 'house-geladeira', 'house-guarda-roupa',
+    'house-mesa-de-cabeceira', 'house-mesa', 'house-sofa', 'house-tapete', 'house-travesseiro', 'school-apontador',
+    'school-borracha', 'school-caderno', 'school-calculadora', 'school-caneta', 'school-cola', 'school-dicionario',
+    'school-estojo', 'school-grampeador', 'school-livro', 'school-marca-texto', 'school-mochila', 'school-quadro',
+    'school-regua',
+  ];
 
   const LINGUAS = [
     { id: 'en', nome: 'Inglês', bandeira: '🇺🇸' }, { id: 'fr', nome: 'Francês', bandeira: '🇫🇷' },
