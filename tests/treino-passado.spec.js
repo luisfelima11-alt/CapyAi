@@ -1,5 +1,5 @@
 // "🔁 Past verbs" no navegador: as quatro etapas do começo ao fim, no celular.
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('playwright/test');
 const AULA = '/diplomacy_aula_05.html';
 
 async function abrir(page) {
