@@ -1,5 +1,22 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-23 — Flashcards: foto que não era da palavra, e "Já sei" na revisão não valia
+
+**Sintoma:** "Angry" mostrava um abajur, "Ear" uma van, "Foot" um livro; 12 das 61 fotos davam 404 (caíam no
+ícone). Uma palavra marcada como difícil nunca saía da lista: "Já sei" na revisão não fazia nada no baralho.
+Traduzir um cartão gastava um uso de IA do aluno.
+
+**Causa raiz:** os endereços do Unsplash foram escritos sem ninguém olhar a foto. A chave da nota era montada com o
+baralho **aberto** (`review_food:Bread`), não com o de origem do cartão. O cartão não tinha tradução.
+
+**Correção:** cada cartão carrega a chave dele (`card.k`), a tradução e uma frase; foto só onde mostra a palavra, senão
+emoji. Os 5 temas em 5 línguas moram em `flashcards-temas.js`.
+
+**Como pegar isso de novo:** `tests/flashcards-temas.test.js` (cartão completo, frase com a palavra, foto que existe) e
+`node --test tests/flashcards-layout.e2e.js`. Foto nova de fora: abra e olhe antes de colar o endereço.
+
+---
+
 ## 2026-12-22 — Trilha: aspas, barra invertida ou "<" no conteúdo travavam botões de quase todos os exercícios
 
 **Sintoma:** com uma aspa reta no texto da lição, botões paravam de responder, com `pageerror: Invalid or

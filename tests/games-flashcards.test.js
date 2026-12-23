@@ -83,7 +83,7 @@ test('pavilion search provides a recoverable empty state', () => {
 test('flashcards include expanded decks and personal review controls', () => {
   const data = read('flashcards.js');
   const page = read('2_Flashcard_Journey_Expedition_Edition.html');
-  for (const id of ['travel', 'school', 'conversation']) assert.match(data, new RegExp(`\\b${id}: \\{`));
+  for (const id of ['travel', 'classroom', 'conversation']) assert.match(data, new RegExp(`\\b${id}: \\[`));
   assert.match(data, /function rateCard\(status\)/);
   // Desde 11/dez o botão passa a si mesmo (this): a revisão cresce dele até a carta.
   assert.match(data, /function reviewLearningCards\(source\)/);
