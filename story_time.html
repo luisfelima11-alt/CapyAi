@@ -598,7 +598,6 @@ const WORD_BANKS_BY_LANG = {
 };
 
 const HISTORY_KEY = 'capyStoryTimeSaved_v1';
-const TTS_CACHE_NAME = 'capy-story-tts-v1';
 
 let selectedLang     = 'en';
 let activeTrack      = 'starter';
@@ -608,8 +607,6 @@ let selectedStyle    = 'realistic everyday adult scene';
 let storyData        = null;
 let showTranslations = false;
 let audioCancelled   = false;
-let currentAudioEl   = null;
-let currentObjUrl    = null;
 let activePlayToken  = 0;
 let currentPopWord   = '';
 
@@ -1055,122 +1052,18 @@ function clearHighlights() {
 function stopSpeech() {
   audioCancelled = true;
   activePlayToken++;
-  if (currentAudioEl) {
-    try { currentAudioEl.onended = null; currentAudioEl.onerror = null; currentAudioEl.pause(); } catch (_) {}
-    currentAudioEl = null;
-  }
-  if (currentObjUrl) {
-    try { URL.revokeObjectURL(currentObjUrl); } catch (_) {}
-    currentObjUrl = null;
-  }
-  if (window.CapyAudio && typeof window.CapyAudio.stop === 'function') {
-    try { window.CapyAudio.stop(); } catch (_) {}
-  }
-  if ('speechSynthesis' in window) {
-    try { window.speechSynthesis.cancel(); } catch (_) {}
-  }
+  if (window.CapyVoz) CapyVoz.parar();
   clearHighlights();
   document.getElementById('btn-stop-read').classList.add('hidden');
 }
 
-function updateProviderBadge(provider) {
-  const pill = document.getElementById('tts-provider-pill');
-  if (!pill) return;
-  if (provider === 'elevenlabs') {
-    pill.textContent = '🎙️ Voz ElevenLabs';
-    pill.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/35 text-violet-200';
-  } else if (provider === 'openai') {
-    pill.textContent = '🎙️ Voz Neural IA';
-    pill.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-200';
-  }
-}
-
-async function fetchNeuralAudioBlob(text, langCode, speed = 1.0) {
-  const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 480);
-  if (!clean) throw new Error('empty');
-  const cacheKey = `/__capy-story-tts/${langCode}/${encodeURIComponent(clean.toLowerCase())}`;
-
-  if (window.caches) {
-    try {
-      const cache = await caches.open(TTS_CACHE_NAME);
-      const hit = await cache.match(cacheKey);
-      if (hit) {
-        const prov = hit.headers.get('X-TTS-Provider');
-        if (prov) updateProviderBadge(prov);
-        return await hit.blob();
-      }
-      const url = `/api/tts?text=${encodeURIComponent(clean)}&voice=nova&lang=${encodeURIComponent(langCode)}`;
-      const resp = await fetch(url);
-      if (!resp.ok) throw new Error('tts_' + resp.status);
-      const prov = resp.headers.get('X-TTS-Provider') || 'openai';
-      updateProviderBadge(prov);
-      const blob = await resp.blob();
-      if (blob && blob.size > 400) {
-        try {
-          await cache.put(cacheKey, new Response(blob.slice(0), {
-            headers: { 'Content-Type': 'audio/mpeg', 'X-TTS-Provider': prov }
-          }));
-        } catch (_) {}
-      }
-      return blob;
-    } catch (_) {}
-  }
-
-  const url = `/api/tts?text=${encodeURIComponent(clean)}&voice=nova&lang=${encodeURIComponent(langCode)}`;
-  const resp = await fetch(url);
-  if (!resp.ok) throw new Error('tts_' + resp.status);
-  const prov = resp.headers.get('X-TTS-Provider') || 'openai';
-  updateProviderBadge(prov);
-  return await resp.blob();
-}
-
-function playBrowserFallback(text, langCode, rate) {
-  return new Promise(resolve => {
-    if (!('speechSynthesis' in window) || !text) { resolve(); return; }
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = getLangMeta(langCode).bcp47;
-      u.rate = rate;
-      u.onend = () => resolve();
-      u.onerror = () => resolve();
-      window.speechSynthesis.speak(u);
-    } catch (_) { resolve(); }
-  });
-}
-
+// A voz sai do CapyVoz (voz-capy.js): o mesmo /api/tts, mas tocado pelo CapyAudio
+// (o elemento que o primeiro toque libera no iPhone), com a voz do navegador de reserva.
+// Um `new Audio()` criado depois do fetch ficava mudo no iPhone (BUGS-APRENDIDOS, 19/dez).
 async function speakNeuralClip(text, langCode, speed = 1.0, token = null) {
   const myToken = token === null ? (++activePlayToken) : token;
-  if (token === null) {
-    if (currentAudioEl) { try { currentAudioEl.pause(); } catch (_) {} currentAudioEl = null; }
-    if (currentObjUrl) { try { URL.revokeObjectURL(currentObjUrl); } catch (_) {} currentObjUrl = null; }
-    if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
-  }
-
-  try {
-    const blob = await fetchNeuralAudioBlob(text, langCode, speed);
-    if (myToken !== activePlayToken) return;
-    const objUrl = URL.createObjectURL(blob);
-    currentObjUrl = objUrl;
-
-    await new Promise(resolve => {
-      const audio = new Audio(objUrl);
-      audio.playbackRate = speed < 0.9 ? 0.78 : 1.0;
-      currentAudioEl = audio;
-      const cleanup = () => {
-        if (currentObjUrl === objUrl) { URL.revokeObjectURL(objUrl); currentObjUrl = null; }
-        if (currentAudioEl === audio) currentAudioEl = null;
-        resolve();
-      };
-      audio.onended = cleanup;
-      audio.onerror = cleanup;
-      const p = audio.play();
-      if (p && typeof p.catch === 'function') p.catch(cleanup);
-    });
-  } catch (_) {
-    if (myToken !== activePlayToken) return;
-    await playBrowserFallback(text, langCode, speed < 0.9 ? 0.78 : 0.94);
-  }
+  if (myToken !== activePlayToken || !text || !window.CapyVoz) return;
+  await CapyVoz.falar(text, { lang: langCode, rate: speed < 0.9 ? 0.7 : 0.94 });
 }
 
 async function speakSingle(idx, text, speed = 1.0) {
@@ -1360,5 +1253,6 @@ renderSelectedTray();
 updateSavedCount();
 </script>
 <script src="celebration.js?v=cel3"></script>
+<script src="voz-capy.js?v=vc3"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
  * voz do navegador: jogos, alfabeto, pronúncia, leitura, histórias, lousa e provas (14/dez/2026).
  *
  *   CapyVoz.falar(texto, { lang, voice, rate, onend })  devolve uma Promise: true quando a fala
- *       terminou, false se foi interrompida. lang: 'en' (padrão), 'fr', 'tr', 'es', 'it', 'pt' ou
+ *       terminou, false se foi interrompida. lang: 'en' (padrão), 'fr', 'tr', 'es', 'it', 'de', 'pt' ou
  *       'en-US'/'fr-FR'... rate: a velocidade que a página pedia ao navegador (0.9 é o normal);
  *       abaixo de 0.85 o áudio toca mais devagar, como no "ouvir devagar" das provas.
  *   CapyVoz.parar()  para a fala.
@@ -78,7 +78,7 @@
 
   const CACHE = 'capy-tts-v1';
   const VOZES = ['alloy', 'echo', 'fable', 'onyx', 'nova', 'shimmer'];
-  const BCP47 = { en: 'en-US', fr: 'fr-FR', tr: 'tr-TR', es: 'es-ES', it: 'it-IT', pt: 'pt-BR' };
+  const BCP47 = { en: 'en-US', fr: 'fr-FR', tr: 'tr-TR', es: 'es-ES', it: 'it-IT', de: 'de-DE', pt: 'pt-BR' };
 
   function idioma(lang) {
     const l = String(lang || 'en').toLowerCase().slice(0, 2);

@@ -327,6 +327,7 @@
 <script src="streak-overlay.js?v=land1"></script>
 <script src="badge-toast.js?v=btfogo1"></script>
 <script src="levelup-overlay.js?v=yn2"></script>
+<script src="voz-capy.js?v=vc3"></script>
 <script>
 const WORDS = [
   // Natal & Presentes (22)
@@ -430,6 +431,7 @@ function jingleMiss() {
 }
 
 function speakWord(text) {
+  if (window.CapyVoz) { CapyVoz.falar(String(text || '').split('/')[0].trim(), { rate: 0.92 }); return; }
   if (!window.speechSynthesis) return;
   try {
     const clean = text.split('/')[0].trim();
