@@ -1192,7 +1192,8 @@ const CALENDARIO = typeof window.CapyAdminCalendario === 'function'
 
 // ── Aulas ao vivo: lançar a aula dada (admin-aulas.js, também carregado ANTES) ──
 const AULAS = typeof window.CapyAdminAulas === 'function'
-  ? window.CapyAdminAulas({ el, icone, api, postar, toast, montar, carregando, mostrarErro, aindaEm, carregar, esquecer, hojeISO, dataCurta, primeiroNome, calendario: CALENDARIO })
+  ? window.CapyAdminAulas({ el, icone, api, postar, toast, montar, carregando, mostrarErro, aindaEm, carregar, esquecer, hojeISO, dataCurta, primeiroNome, calendario: CALENDARIO,
+    voz: typeof window.CapyAdminAulaVoz === 'function' ? window.CapyAdminAulaVoz({ el, icone, postar }) : null })
   : null;
 if (AULAS) { Object.assign(TITULOS, AULAS.titulos); Object.assign(TELAS, AULAS.telas); }
 
