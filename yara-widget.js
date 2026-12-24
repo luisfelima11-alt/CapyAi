@@ -587,9 +587,11 @@
         if (erro === 'plano_sem_voz' && info.teste === 'confirmar_email') {
           addAviso('Para a ligação grátis de 3 minutos, confirme seu e-mail. Leva um minuto.', { href: 'account.html#confirmar-email', texto: 'Confirmar meu e-mail' });
         } else if (erro === 'plano_sem_voz') {
-          addAviso('Sua ligação de teste grátis já foi usada. Ligar sem limite faz parte do plano Super.', { href: 'account.html', texto: 'Ver planos' });
+          addAviso('Sua ligação de teste grátis já foi usada. O plano Super inclui minutos mensais de ligação.', { href: 'account.html', texto: 'Ver planos' });
         } else if (erro === 'cota_de_voz') {
           addAviso('Você já usou os minutos de ligação deste mês. Eles renovam no dia 1º.');
+        } else if (erro === 'plano_indisponivel' || erro === 'teste_de_voz_indisponivel') {
+          addAviso('Não consegui conferir seu acesso à ligação agora. Tente de novo em instantes.');
         } else if (info && info.status === 401) {
           addAviso('Entre na sua conta para ligar para a Yara.', { href: '4_Login_Capy_Yara_Welcomes_You.html', texto: 'Entrar' });
         } else {
@@ -602,7 +604,7 @@
         vivas.clear();
         if (dados) registrarUso(dados.uso, dados.duracaoMs);
         const porque = { silencio: 'A ligação caiu depois de 3 minutos em silêncio.', tempo: 'A ligação chegou ao limite de 15 minutos.',
-          teste: 'Acabaram seus 3 minutos grátis — ligar sem limite faz parte do plano Super.', cota: 'Acabaram seus minutos de voz deste mês.' }[motivo];
+          teste: 'Acabaram seus 3 minutos grátis — o Super inclui minutos mensais de ligação.', cota: 'Acabaram seus minutos de voz deste mês.' }[motivo];
         addAviso((porque ? porque + ' ' : '') + 'Ligação encerrada. Se quiser, continue por escrito — eu lembro do que conversamos.');
         controles();
         estadoEl.textContent = '';

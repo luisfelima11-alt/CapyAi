@@ -20,6 +20,7 @@ async function preparar(page, { logada = true, words = [], local = null } = {}) 
     if (!sessionStorage.getItem('__nbIniciado')) {
       sessionStorage.setItem('__nbIniciado', '1');
       localStorage.clear();
+      sessionStorage.setItem('capyNatalPopupSeen', '1'); // o clear() apaga o "não mostrar hoje" do pop-up de Natal
       if (logada) localStorage.setItem('capySession', JSON.stringify(a));
       if (local) localStorage.setItem('capyNotebookLocal', JSON.stringify(local));
     }

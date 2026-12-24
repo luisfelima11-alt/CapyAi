@@ -1267,8 +1267,10 @@ const chamada = CapyChamada({
   aoErro(msg, info) {
     if (info && info.erro === 'plano_sem_voz' && info.teste === 'confirmar_email') avisoConfirmarEmail();
     else avisar((info && info.erro === 'plano_sem_voz')
-      ? 'Sua ligação de teste grátis já foi usada. Ligar sem limite faz parte do plano Super.'
-      : msg, true); controles(); },
+      ? 'Sua ligação de teste grátis já foi usada. O plano Super inclui minutos mensais de ligação.'
+      : (info && (info.erro === 'plano_indisponivel' || info.erro === 'teste_de_voz_indisponivel'))
+        ? 'Não consegui conferir seu acesso à ligação agora. Tente de novo em instantes.'
+        : msg, true); controles(); },
   aoDesligar(motivo, dados) {
     registrarUso(dados.uso, dados.duracaoMs);
     if (dados && dados.duracaoMs > 30000) { try { localStorage.setItem('capyConversaDia', new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })); } catch (e) {} }
@@ -1277,7 +1279,7 @@ const chamada = CapyChamada({
     $('cron').textContent = '';
     if (motivo === 'silencio') avisar('Encerrei depois de 3 minutos de silêncio.');
     else if (motivo === 'tempo') avisar('Encerrei no limite de 15 minutos.');
-    else if (motivo === 'teste') avisar('Acabaram seus 3 minutos grátis. Para ligar sem limite, conheça o plano Super.');
+    else if (motivo === 'teste') avisar('Acabaram seus 3 minutos grátis. O plano Super inclui minutos mensais de ligação.');
     else if (motivo === 'cota') avisar('Acabaram seus minutos de voz deste mês. Eles renovam no dia 1º.');
   },
 });
