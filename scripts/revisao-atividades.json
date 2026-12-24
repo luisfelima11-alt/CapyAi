@@ -1,5 +1,20 @@
 {
   "_leia": "Atividades novas da Revisão das aulas (course_review.html), por aula. Regra do Luis (12/dez/2026): toda aula nova vem com atividades novas de revisão. ouvir: o aluno ouve 'en' e escolhe; a primeira opção é a certa (a página embaralha) e a frase ouvida aparece escrita depois. montar: o aluno toca nas palavras na ordem certa. Depois de editar: npm run aulas:contexto.",
+  "agro_aula_25": {
+    "ouvir": [
+      { "en": "Her horse is Estrela.", "opts": ["O cavalo dela é o Estrela.", "O cavalo dele é o Estrela.", "O cavalo deles é o Estrela."] },
+      { "en": "His wife works in our office.", "opts": ["A esposa dele trabalha no nosso escritório.", "A esposa dela trabalha no nosso escritório.", "A esposa dele trabalha no escritório deles."] },
+      { "en": "Their farm is very big.", "opts": ["A fazenda deles é muito grande.", "A nossa fazenda é muito grande.", "Lá a fazenda é muito grande."] },
+      { "en": "Welcome to our farm!", "opts": ["Bem-vindo à nossa fazenda!", "Bem-vindo à fazenda deles!", "Bem-vindo à sua fazenda!"] },
+      { "en": "Ana and her husband.", "opts": ["A Ana e o marido dela.", "A Ana e o marido dele.", "A Ana e o nosso marido."] },
+      { "en": "Their dogs are Rex and Bob.", "opts": ["Os cachorros deles são o Rex e o Bob.", "Os cachorros dela são o Rex e o Bob.", "Lá estão o Rex e o Bob."] }
+    ],
+    "montar": [
+      { "s": "Ana and her horse are in the pasture." },
+      { "s": "His truck is red." },
+      { "s": "They're our neighbors." }
+    ]
+  },
   "agro_aula_26": {
     "ouvir": [
       { "en": "three thousand bags", "opts": ["3.000 sacas", "300 sacas", "30.000 sacas"] },
