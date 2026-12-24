@@ -1033,6 +1033,16 @@ Fica numa linha só do admin, `user_state.__admin_particulares` (sem SQL). Rotas
   normal devolve `{}`, e gravar por cima apagaria todos.
 - Testes: `tests/admin-calendario.{test,spec}.js`.
 
+### Lançar aula por voz (24/dez/2026)
+
+- No "Lançar aula", o botão **Falar como foi a aula** grava até 2 min (`admin-aula-voz.js`), transcreve
+  (`/api/transcribe` com `uso: 'admin'`, sem o limite de aluno) e o `POST /api/admin/aulas/ditado` organiza a fala nos campos.
+- **A voz nunca lança sozinha:** preenche o formulário, diz o que falta conferir, e o professor toca em "Lançar aula".
+  Na dúvida ela pergunta (duas Anas, tema com várias lições). "Faltou" oferece marcar a falta no calendário.
+- Os nomes dos alunos não vão no prompt: a IA devolve o nome falado e o servidor acha o aluno (`acharAluno`). O que volta
+  passa por `ditadoLimpo` (data real e não futura, notas de 1 a 5, sem a palavra proibida: o aluno lê esses textos).
+- Testes: `tests/admin-aula-voz.{test,spec}.js` (microfone e IA de mentira).
+
 ## Design System
 
 **Liquid Glass "Meia-noite" (09/dez/2026):** menus em vidro escuro em todo o site e a home em feed.
