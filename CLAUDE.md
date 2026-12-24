@@ -1011,7 +1011,27 @@ Na ficha do aluno (admin → Alunos), o botão "Marcar particular" grava o plano
 o dia do pagamento. A lista de Alunos tem o filtro **Particulares**, e a linha de cada um mostra esses dados.
 Fica numa linha só do admin, `user_state.__admin_particulares` (sem SQL). Rotas: `POST /api/admin/particular
 {aluno, ativo, plano, valor, diaPagamento}` (admin + CSRF); `/api/admin/students` e `/api/admin/aluno` trazem
-`particular`. O aluno nunca vê. Teste: `tests/admin-novo.test.js`.
+`particular`. O aluno nunca vê o plano nem o valor. Teste: `tests/admin-novo.test.js`.
+
+### Calendário das aulas particulares (24/dez/2026)
+
+- Na ficha do aluno particular: **quantas aulas faltam no mês** (bem grande), os dias pintados e a escolha de quantas aulas
+  por mês. Um toque no dia: aula dada → faltou → limpa. Em #aulas, o resumo do mês com todos. Tela: `admin-calendario.js`.
+- **A conta é do servidor** (`contarMes`, `api/index.js`): o mês vai do dia 1º ao último; aula dada e falta sem aviso usam uma
+  aula; a aula lançada (`aulas_ao_vivo`) pinta o dia sozinha e manda na marca do toque.
+- **O total** fica em `particular.aulas` (`[{de:'AAAA-MM', n}]`): mudar vale do mês escolhido em diante. Sem escolha, sai do
+  texto do plano ("2x por semana" = 8). As marcas ficam em `user_state.__calendario_<aluno>` (sem SQL).
+- Rotas (admin + CSRF): `GET /api/admin/calendario?mes=&aluno=`, `POST /api/admin/calendario {aluno, dia, marca}` e
+  `POST /api/admin/calendario/total {aluno, total, mes}`.
+- O aluno vê o mês dele na conta (`GET /api/aulas` → `calendario`), sem plano nem valor, e não marca nada.
+  O cartão só aparece depois da primeira aula marcada ou lançada.
+- **Visão geral** (#aulas): aulas dadas e reais recebidos no mês, o botão "pago" de cada aluno e a tabela do ano.
+  "Faturei" = mensalidades marcadas como pagas (escolha do Luis). Ficam em `user_state.__admin_particulares_pagos`, com o valor
+  do dia em que foi marcado: mudar a mensalidade ou o aluno sair não muda o passado. É separado da receita da aba Dinheiro.
+  Rotas: `GET /api/admin/particulares/ano?ano=` e `POST /api/admin/particulares/pago {aluno, mes, pago}`.
+- Quem regrava a lista de particulares lê com `lerParticulares({ paraGravar: true })`: com o banco fora do ar, a leitura
+  normal devolve `{}`, e gravar por cima apagaria todos.
+- Testes: `tests/admin-calendario.{test,spec}.js`.
 
 ## Design System
 

@@ -1,5 +1,17 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-24 — Alunos particulares: uma falha do banco podia apagar a lista inteira (achado antes de acontecer)
+
+**Causa raiz:** `sb()` devolve `null` quando a leitura falha, e `lerParticulares` transformava isso em `{}`. O
+`POST /api/admin/particular` lia, somava um aluno e regravava a lista toda: com a leitura falhando, sobrava só ele.
+
+**Correção:** quem vai regravar lê com `lerParticulares({ paraGravar: true })`, que responde 503 em vez de `{}`.
+
+**Como pegar isso de novo:** `tests/admin-calendario.test.js` ("com o banco fora do ar nada é regravado"). Leitura que
+vira gravação da linha inteira nunca pode tratar falha como "vazio".
+
+---
+
 ## 2026-12-23 — Lembrete diário: o Resend recusava alguns e-mails com 429
 
 **Sintoma:** `[send-reminders] Resend 429 Too many requests` nos erros da Vercel, 7 vezes de 14 a 22/dez. Cada um era

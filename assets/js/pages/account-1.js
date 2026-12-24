@@ -414,13 +414,55 @@ function montarAulas(aulas) {
   }
 }
 
+// ── Meu calendário de aulas (24/dez/2026) ──────────────────────────────────
+// Só para o aluno particular: o mês com as aulas feitas e quantas faltam. Quem
+// marca é o professor, no admin; aqui é só para ver. Classes .cal-* no account-1.css.
+function montarCalendario(c) {
+  const ancora = document.getElementById('sobre-mim-card');
+  if (!ancora || !ancora.parentNode || !c || !/^\d{4}-\d{2}$/.test(c.mes || '')) return;
+  let card = document.getElementById('calendario-aulas');
+  if (!card) {
+    card = document.createElement('div');
+    card.id = 'calendario-aulas';
+    card.className = 'bg-white rounded-3xl border-2 border-slate-100 p-6 md:p-7 mb-5';
+    ancora.parentNode.insertBefore(card, document.getElementById('aulas-professor') || ancora);
+  }
+  card.textContent = '';
+  const add = (pai, tag, classe, texto) => {
+    const n = document.createElement(tag);
+    if (classe) n.className = classe;
+    if (texto != null) n.textContent = texto;
+    pai.appendChild(n);
+    return n;
+  };
+  const [ano, mes] = c.mes.split('-').map(Number);
+  const nomeMes = new Date(Date.UTC(ano, mes - 1, 1)).toLocaleDateString('pt-BR', { month: 'long', timeZone: 'UTC' });
+  add(card, 'p', 'text-slate-500 text-xs font-black uppercase tracking-widest', 'Minhas aulas de ' + nomeMes);
+  const topo = add(card, 'div', 'cal-topo');
+  add(topo, 'strong', c.faltam ? 'cal-numero' : 'cal-numero cal-numero--fechado', c.faltam || c.extras ? String(c.faltam || '+' + c.extras) : '✓');
+  const tx = add(topo, 'div');
+  add(tx, 'p', 'text-sm font-black text-slate-600', c.faltam ? (c.faltam === 1 ? 'aula falta este mês' : 'aulas faltam este mês') : c.extras ? (c.extras === 1 ? 'aula além do combinado' : 'aulas além do combinado') : 'Todas as aulas do mês feitas!');
+  add(tx, 'p', 'text-xs text-slate-400 leading-relaxed mb-2', `${c.dadas} de ${c.total} feita${c.dadas === 1 ? '' : 's'}${c.faltas ? ` · ${c.faltas} falta${c.faltas === 1 ? '' : 's'}` : ''}`);
+  const grade = add(card, 'div', 'cal-grade');
+  for (const s of ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']) add(grade, 'span', 'cal-semana', s).setAttribute('aria-hidden', 'true');
+  for (let i = new Date(Date.UTC(ano, mes - 1, 1)).getUTCDay(); i > 0; i--) add(grade, 'span');
+  const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
+  for (let n = 1; n <= ultimo; n++) {
+    const d = c.dias && c.dias[`${c.mes}-${String(n).padStart(2, '0')}`];
+    const falta = d && d.marca === 'falta';
+    const dia = add(grade, 'span', 'cal-dia' + (d ? (falta ? ' cal-dia--falta' : ' cal-dia--dada') : ''), String(n));
+    if (d) { dia.setAttribute('role', 'img'); dia.setAttribute('aria-label', `Dia ${n}: ${falta ? 'você faltou' : 'aula feita'}`); dia.dataset.sinal = falta ? '✕' : '✓'; }
+  }
+  add(card, 'p', 'text-xs text-slate-400 leading-relaxed mt-4', 'Verde: aula feita.' + (c.faltas ? ' Vermelho: falta sem aviso, que conta como aula usada.' : '') + ' Algo diferente do que você lembra? Fale com o professor Luis.');
+}
+
 (function carregarAulas() {
   let session = null;
   try { session = JSON.parse(localStorage.getItem('capySession') || 'null'); } catch (e) {}
   if (!session || !session.id || session.id === 'guest') return;
   fetch('/api/aulas', { credentials: 'same-origin' })
     .then(r => (r.ok ? r.json() : null))
-    .then(d => { if (d && Array.isArray(d.aulas)) montarAulas(d.aulas); })
+    .then(d => { if (d && Array.isArray(d.aulas)) montarAulas(d.aulas); if (d && d.calendario) montarCalendario(d.calendario); })
     .catch(() => { /* sem as aulas na tela: o resto da conta segue */ });
 })();
 

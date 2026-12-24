@@ -743,7 +743,7 @@ async function telaAluno(id) {
           el('span', { class: 'nota-meta', text: [ROTULOS.tipoFato[m.tipo] || m.tipo, dataCurta(m.em), m.canal === 'texto' ? 'chat' : 'ligação'].filter(Boolean).join(' · ') })))))
         : el('p', { class: 'vazio', text: 'A Yara ainda não anotou nada das conversas.' })));
 
-  montar(S, voltarParaAlunos(), cabecalho, acoes, painel, AULAS ? AULAS.cartaoAulas(a) : null, progresso, sabe, cartaoNotas(a.id, f.notas || []));
+  montar(S, voltarParaAlunos(), cabecalho, acoes, painel, CALENDARIO && f.particular ? CALENDARIO.cartaoCalendario(a) : null, AULAS ? AULAS.cartaoAulas(a) : null, progresso, sabe, cartaoNotas(a.id, f.notas || []));
 }
 
 const voltarParaAlunos = () => el('a', { class: 'voltar', href: '#alunos' }, icone('voltar', 20), 'Alunos');
@@ -853,7 +853,7 @@ function painelParticular(a, atual) {
   } }) : null;
   return el('div', { class: 'painel' },
     el('strong', { text: 'Aluno particular' }),
-    el('p', { class: 'vazio', text: 'Quem faz aula particular com você. Aparece no filtro "Particulares" da lista de alunos. O aluno não vê.' }),
+    el('p', { class: 'vazio', text: 'Quem faz aula particular com você. Aparece no filtro "Particulares" da lista de alunos. O aluno não vê o plano nem o valor; ele vê o calendário das aulas do mês.' }),
     el('div', { class: 'campo' }, el('label', { for: 'part-plano', text: 'Plano das aulas' }), plano),
     el('div', { class: 'linha-campos' },
       el('div', { class: 'campo' }, el('label', { for: 'part-valor', text: 'Valor por mês (R$)' }), valor),
@@ -1185,9 +1185,14 @@ const VENDAS = typeof window.CapyAdminVendas === 'function'
   : null;
 if (VENDAS) { Object.assign(TITULOS, VENDAS.titulos); Object.assign(TELAS, VENDAS.telas); }
 
+// ── Calendário das particulares (admin-calendario.js, também carregado ANTES) ──
+const CALENDARIO = typeof window.CapyAdminCalendario === 'function'
+  ? window.CapyAdminCalendario({ el, icone, api, postar, toast, esquecer, hojeISO, reais })
+  : null;
+
 // ── Aulas ao vivo: lançar a aula dada (admin-aulas.js, também carregado ANTES) ──
 const AULAS = typeof window.CapyAdminAulas === 'function'
-  ? window.CapyAdminAulas({ el, icone, api, postar, toast, montar, carregando, mostrarErro, aindaEm, carregar, esquecer, hojeISO, dataCurta, primeiroNome })
+  ? window.CapyAdminAulas({ el, icone, api, postar, toast, montar, carregando, mostrarErro, aindaEm, carregar, esquecer, hojeISO, dataCurta, primeiroNome, calendario: CALENDARIO })
   : null;
 if (AULAS) { Object.assign(TITULOS, AULAS.titulos); Object.assign(TELAS, AULAS.telas); }
 
