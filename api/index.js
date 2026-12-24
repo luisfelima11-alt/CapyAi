@@ -1143,6 +1143,117 @@ function aulaPublica(r) {
     };
 }
 
+// ── Calendário das aulas particulares (24/dez/2026) ──────────────────────────
+// Cada aluno particular tem um total de aulas por mês. O mês vai do dia 1º ao
+// último. Conta como usada a aula dada e a falta sem aviso; a desmarcada não se
+// marca. O dia fica feito por uma aula lançada (aulas_ao_vivo) ou pelo toque do
+// professor no calendário (linha `__calendario_<aluno>` do user_state, sem SQL).
+const CAL_MES = /^\d{4}-(0[1-9]|1[0-2])$/;
+const CAL_MARCAS = ['dada', 'falta'];
+
+// Os totais combinados: [{ de: 'AAAA-MM', n }]. Mudar o total vale do mês
+// escolhido em diante, e os meses de antes continuam com a conta de antes.
+function totaisLimpos(lista) {
+    return (Array.isArray(lista) ? lista : [])
+        .filter(t => t && (t.de === '0000-01' || CAL_MES.test(t.de)) && Number.isInteger(t.n) && t.n >= 1 && t.n <= 60)
+        .map(t => ({ de: t.de, n: t.n })).sort((a, b) => (a.de < b.de ? -1 : 1)).slice(-60);
+}
+// Sem total escolhido, vale o texto do plano ("2x por semana" = 8); sem ele, 8.
+function totalPadrao(plano) {
+    const m = /(\d+)\s*x/i.exec(String(plano || ''));
+    const n = m ? Number(m[1]) : 2;
+    return (n >= 1 && n <= 7 ? n : 2) * 4;
+}
+function totalDoMes(particular, mes) {
+    const t = totaisLimpos(particular && particular.aulas).filter(x => x.de <= mes).pop();
+    return t ? t.n : totalPadrao(particular && particular.plano);
+}
+function comTotalNovo(particular, n, mes) {
+    const antes = totaisLimpos(particular.aulas);
+    if (!antes.length) antes.push({ de: '0000-01', n: totalPadrao(particular.plano) });
+    return { ...particular, aulas: totaisLimpos(antes.filter(t => t.de < mes).concat({ de: mes, n })) };
+}
+function marcasLimpas(dias) {
+    const limpo = {};
+    for (const [dia, m] of Object.entries(dias && typeof dias === 'object' ? dias : {})) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dia) && CAL_MARCAS.includes(m)) limpo[dia] = m;
+    }
+    return limpo;
+}
+// A conta do mês: a aula lançada manda no dia (duas lançadas = duas aulas).
+function contarMes({ mes, total, marcas, aulas }) {
+    const dias = {};
+    for (const [dia, m] of Object.entries(marcasLimpas(marcas))) if (dia.startsWith(mes + '-')) dias[dia] = { marca: m, lancadas: 0 };
+    for (const a of aulas || []) {
+        const dia = String(a.data || '').slice(0, 10);
+        if (!dia.startsWith(mes + '-')) continue;
+        if (!dias[dia]) dias[dia] = { marca: 'dada', lancadas: 0 };
+        dias[dia].marca = 'dada';
+        dias[dia].lancadas++;
+    }
+    let dadas = 0, faltas = 0;
+    for (const d of Object.values(dias)) { if (d.marca === 'falta') faltas++; else dadas += Math.max(1, d.lancadas); }
+    return { mes, total, dadas, faltas, faltam: Math.max(0, total - dadas - faltas), extras: Math.max(0, dadas + faltas - total), dias };
+}
+function limitesDoMes(mes) {
+    const [a, m] = mes.split('-').map(Number);
+    return { de: `${mes}-01`, ate: new Date(Date.UTC(a, m, 1)).toISOString().slice(0, 10) };
+}
+// O calendário de vários alunos de uma vez: { id: contarMes(...) }.
+async function calendariosDoMes(particulares, ids, mes) {
+    if (!ids.length) return {};
+    const { de, ate } = limitesDoMes(mes);
+    const lista = ids.map(encodeURIComponent);
+    const [linhas, aulas] = await Promise.all([
+        sb(`/user_state?user_id=in.(${lista.map(i => '__calendario_' + i).join(',')})&select=user_id,data`),
+        sb(`/aulas_ao_vivo?aluno_id=in.(${lista.join(',')})&data=gte.${de}&data=lt.${ate}&select=aluno_id,data&limit=2000`),
+    ]);
+    if (!Array.isArray(linhas) || !Array.isArray(aulas)) throw new HttpError(503, 'indisponivel', 'Calendário indisponível.');
+    const marcas = new Map(linhas.map(l => [String(l.user_id).slice('__calendario_'.length), l.data && l.data.dias]));
+    return Object.fromEntries(ids.map(id => [id, {
+        ...contarMes({ mes, total: totalDoMes(particulares[id], mes), marcas: marcas.get(id), aulas: aulas.filter(a => a.aluno_id === id) }),
+        comecou: Object.keys(marcasLimpas(marcas.get(id))).length > 0,
+    }]));
+}
+// Pagamentos dos particulares: { 'AAAA-MM': { <aluno>: { valor, nome, em } } }.
+// O valor e o nome ficam gravados no mês: mudar a mensalidade, ou o aluno sair,
+// não muda o que já foi recebido.
+const PAGOS_LINHA = '__admin_particulares_pagos';
+function pagosLimpos(meses) {
+    const limpo = {};
+    for (const [mes, alunos] of Object.entries(meses && typeof meses === 'object' ? meses : {})) {
+        if (!CAL_MES.test(mes)) continue;
+        for (const [id, p] of Object.entries(alunos && typeof alunos === 'object' ? alunos : {})) {
+            const valor = Number(p && p.valor);
+            if (!/^[A-Za-z0-9_-]{1,80}$/.test(id) || !(valor > 0 && valor <= 100000)) continue;
+            (limpo[mes] = limpo[mes] || {})[id] = { valor: Math.round(valor * 100) / 100, nome: String(p.nome || '').slice(0, 120), em: String(p.em || '').slice(0, 10) };
+        }
+    }
+    return limpo;
+}
+async function lerPagos() {
+    const linhas = await sb(`/user_state?user_id=eq.${PAGOS_LINHA}&select=data`);
+    if (!Array.isArray(linhas)) throw new HttpError(503, 'indisponivel', 'Pagamentos indisponíveis.');
+    return pagosLimpos(linhas[0] && linhas[0].data && linhas[0].data.meses);
+}
+const somaReais = lista => Math.round(lista.reduce((s, v) => s + v, 0) * 100) / 100;
+// Os 12 meses do ano: aulas dadas, faltas e quanto foi recebido.
+function resumoDoAno({ ano, marcas, aulas, pagos }) {
+    const meses = [];
+    for (let m = 1; m <= 12; m++) {
+        const mes = `${ano}-${String(m).padStart(2, '0')}`;
+        let dadas = 0, faltas = 0;
+        for (const [id, dias] of Object.entries(marcas)) {
+            const c = contarMes({ mes, total: 1, marcas: dias, aulas: aulas.filter(a => a.aluno_id === id) });
+            dadas += c.dadas;
+            faltas += c.faltas;
+        }
+        meses.push({ mes, dadas, faltas, recebido: somaReais(Object.values(pagos[mes] || {}).map(p => p.valor)) });
+    }
+    return { ano, meses, dadas: meses.reduce((s, m) => s + m.dadas, 0), recebido: somaReais(meses.map(m => m.recebido)) };
+}
+// ── fim do calendário das particulares ───────────────────────────────────────
+
 // Grava a lição como feita na linha user_state do aluno. Compara o updated_at
 // antes de gravar: se o aluno salvou no meio, lê de novo e soma outra vez.
 async function marcarLicaoFeita(alunoId, lang, id) {
@@ -4913,11 +5024,15 @@ module.exports = async (req, res) => {
             valor: Number.isFinite(valor) && valor >= 0 && valor <= 100000 ? Math.round(valor * 100) / 100 : null,
             diaPagamento: Number.isInteger(dia) && dia >= 1 && dia <= 31 ? dia : null,
             desde: typeof v.desde === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.desde) ? v.desde : null,
+            ...(totaisLimpos(v.aulas).length ? { aulas: totaisLimpos(v.aulas) } : {}),
         };
     }
-    async function lerParticulares() {
+    // paraGravar: quem vai regravar a lista não pode ler {} quando o banco falha,
+    // senão a gravação seguinte apagaria todos os particulares.
+    async function lerParticulares({ paraGravar = false } = {}) {
         try {
             const linhas = await sb(`/user_state?user_id=eq.${PARTICULARES_LINHA}&select=data`);
+            if (!Array.isArray(linhas)) throw new HttpError(503, 'indisponivel', 'Lista de particulares indisponível.');
             const mapa = linhas && linhas[0] && linhas[0].data && linhas[0].data.alunos;
             const limpo = {};
             if (mapa && typeof mapa === 'object') {
@@ -4928,7 +5043,7 @@ module.exports = async (req, res) => {
                 }
             }
             return limpo;
-        } catch (e) { return {}; }
+        } catch (e) { if (paraGravar) throw e; return {}; }
     }
     async function gravarParticulares(alunos) {
         await sb('/user_state', {
@@ -5327,7 +5442,17 @@ module.exports = async (req, res) => {
     if (req.method === 'GET' && url === '/api/aulas') {
         const identity = await requireAppUser(req, res);
         const linhas = await sb(`/aulas_ao_vivo?aluno_id=eq.${encodeURIComponent(identity.appUserId)}&select=*&order=data.desc,hora.desc&limit=100`);
-        res.status(200).json({ aulas: Array.isArray(linhas) ? linhas.map(aulaPublica) : [] });
+        // Aluno particular: o calendário do mês, com quantas aulas já teve e quantas
+        // faltam. Só a conta das aulas: o plano e o valor continuam só no admin.
+        const particulares = await lerParticulares();
+        let calendario = null;
+        if (Object.hasOwn(particulares, identity.appUserId)) {
+            const mes = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 7);
+            calendario = await calendariosDoMes(particulares, [identity.appUserId], mes).then(c => c[identity.appUserId], () => null);
+            // Antes da primeira marca o aluno veria "faltam 8 aulas" sem ser verdade.
+            if (calendario && !calendario.comecou && !(Array.isArray(linhas) && linhas.length)) calendario = null;
+        }
+        res.status(200).json({ aulas: Array.isArray(linhas) ? linhas.map(aulaPublica) : [], calendario });
         return;
     }
 
@@ -7831,18 +7956,146 @@ Rules:
         if (!/^[A-Za-z0-9_-]{1,80}$/.test(aluno)) { res.status(400).json({ error: 'aluno_invalido' }); return; }
         const conta = await sb(`/accounts?id=eq.${encodeURIComponent(aluno)}&select=id&limit=1`);
         if (!Array.isArray(conta) || !conta.length) { res.status(404).json({ error: 'aluno_nao_encontrado' }); return; }
-        const alunos = await lerParticulares();
+        const alunos = await lerParticulares({ paraGravar: true });
         if (body.ativo === false) {
             delete alunos[aluno];
         } else {
             const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
-            const p = particularLimpo({ ...body, desde: (alunos[aluno] && alunos[aluno].desde) || hoje });
+            const p = particularLimpo({ ...body, desde: (alunos[aluno] && alunos[aluno].desde) || hoje, aulas: alunos[aluno] && alunos[aluno].aulas });
             if (body.valor !== undefined && body.valor !== '' && body.valor !== null && p.valor === null) { res.status(400).json({ error: 'valor_invalido' }); return; }
             if (body.diaPagamento !== undefined && body.diaPagamento !== '' && body.diaPagamento !== null && p.diaPagamento === null) { res.status(400).json({ error: 'dia_invalido' }); return; }
             alunos[aluno] = p;
         }
         await gravarParticulares(alunos);
         res.status(200).json({ ok: true, particular: alunos[aluno] || null });
+        return;
+    }
+
+    // ── Calendário das particulares (24/dez/2026) ──────────────────────────
+    // GET /api/admin/calendario?mes=AAAA-MM&aluno= → quantas aulas cada particular
+    // já teve no mês e quantas faltam (todos, ou só um aluno).
+    if (req.method === 'GET' && url === '/api/admin/calendario') {
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const q = new URL(req.url, 'http://localhost').searchParams;
+        const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+        const mes = String(q.get('mes') || hoje.slice(0, 7));
+        const aluno = String(q.get('aluno') || '');
+        if (!CAL_MES.test(mes)) { res.status(400).json({ error: 'mes_invalido' }); return; }
+        if (aluno && !AULA_ALUNO.test(aluno)) { res.status(400).json({ error: 'aluno_invalido' }); return; }
+        const particulares = await lerParticulares({ paraGravar: true });
+        const ids = Object.keys(particulares).filter(id => !aluno || id === aluno);
+        const [pagos, contas, cal] = await Promise.all([
+            lerPagos(),
+            ids.length ? sb(`/accounts?id=in.(${ids.map(encodeURIComponent).join(',')})&select=id,name,email`) : [],
+            calendariosDoMes(particulares, ids, mes),
+        ]);
+        const nomes = new Map((Array.isArray(contas) ? contas : []).map(c => [c.id, c.name || c.email || c.id]));
+        const doMes = pagos[mes] || {};
+        const alunos = ids.filter(id => nomes.has(id)).map(id => {
+            const p = particulares[id];
+            return { id, nome: nomes.get(id), ...cal[id], mensalidade: p.valor, diaPagamento: p.diaPagamento, pago: doMes[id] ? doMes[id].valor : null,
+                // Antes de virar particular o mês não está em aberto (mas dá para marcar).
+                emAberto: !doMes[id] && p.valor > 0 && (!p.desde || mes >= p.desde.slice(0, 7)) };
+        });
+        // Quem pagou e não é mais particular continua na conta do mês.
+        const outros = aluno ? [] : Object.entries(doMes).filter(([id]) => !particulares[id] || !nomes.has(id)).map(([, p]) => ({ nome: p.nome || 'Ex-aluno', pago: p.valor }));
+        res.status(200).json({ mes, hoje, alunos, outros,
+            recebido: somaReais(Object.values(doMes).map(p => p.valor)),
+            aReceber: somaReais(alunos.filter(a => a.emAberto).map(a => a.mensalidade)) });
+        return;
+    }
+
+    // GET /api/admin/particulares/ano?ano=AAAA → aulas dadas e reais recebidos em cada mês.
+    if (req.method === 'GET' && url === '/api/admin/particulares/ano') {
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const ano = String(new URL(req.url, 'http://localhost').searchParams.get('ano') || new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 4));
+        if (!/^20\d{2}$/.test(ano)) { res.status(400).json({ error: 'ano_invalido' }); return; }
+        const [particulares, pagos, linhas] = await Promise.all([
+            lerParticulares({ paraGravar: true }), lerPagos(),
+            sb('/user_state?user_id=like.__calendario_*&select=user_id,data&limit=1000'),
+        ]);
+        if (!Array.isArray(linhas)) { res.status(503).json({ error: 'indisponivel' }); return; }
+        const marcas = {};
+        for (const id of [...Object.keys(particulares), ...Object.values(pagos).flatMap(m => Object.keys(m))]) marcas[id] = {};
+        for (const l of linhas) marcas[String(l.user_id).slice('__calendario_'.length)] = (l.data && l.data.dias) || {};
+        // Em páginas: o banco devolve no máximo 1000 linhas por vez.
+        const aulas = [];
+        for (let i = 0; i < 20; i++) {
+            const parte = await sb(`/aulas_ao_vivo?data=gte.${ano}-01-01&data=lte.${ano}-12-31&select=aluno_id,data&order=data.asc,id.asc&limit=1000&offset=${i * 1000}`);
+            if (!Array.isArray(parte)) { res.status(503).json({ error: 'indisponivel' }); return; }
+            aulas.push(...parte);
+            if (parte.length < 1000) break;
+        }
+        res.status(200).json(resumoDoAno({ ano, marcas, aulas, pagos }));
+        return;
+    }
+
+    // POST /api/admin/particulares/pago {aluno, mes, pago} → marca (ou desmarca) a mensalidade do mês.
+    if (req.method === 'POST' && url === '/api/admin/particulares/pago') {
+        assertCsrf(req);
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const body = (await readBody(req)) || {};
+        const aluno = String(body.aluno || ''), mes = String(body.mes || '');
+        if (!AULA_ALUNO.test(aluno)) { res.status(400).json({ error: 'aluno_invalido' }); return; }
+        if (!CAL_MES.test(mes)) { res.status(400).json({ error: 'mes_invalido' }); return; }
+        const [particulares, pagos] = await Promise.all([lerParticulares({ paraGravar: true }), lerPagos()]);
+        const doMes = { ...(pagos[mes] || {}) };
+        if (body.pago === false) {
+            delete doMes[aluno];
+        } else {
+            const p = particulares[aluno];
+            if (!p) { res.status(400).json({ error: 'nao_particular' }); return; }
+            if (!(p.valor > 0)) { res.status(400).json({ error: 'sem_valor' }); return; }
+            const conta = await sb(`/accounts?id=eq.${encodeURIComponent(aluno)}&select=id,name,email`);
+            doMes[aluno] = { valor: p.valor, nome: (Array.isArray(conta) && conta[0] && (conta[0].name || conta[0].email)) || '', em: new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) };
+        }
+        await sb('/user_state', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify({ user_id: PAGOS_LINHA, data: { meses: { ...pagos, [mes]: doMes } }, updated_at: new Date().toISOString() }),
+        });
+        res.status(200).json({ ok: true, pago: doMes[aluno] ? doMes[aluno].valor : null });
+        return;
+    }
+
+    // POST /api/admin/calendario {aluno, dia, marca: 'dada' | 'falta' | null} → pinta (ou limpa) o dia.
+    // POST /api/admin/calendario/total {aluno, total, mes} → aulas por mês, desse mês em diante.
+    if (req.method === 'POST' && (url === '/api/admin/calendario' || url === '/api/admin/calendario/total')) {
+        assertCsrf(req);
+        if (!(await isAdminReq(req, res))) { res.status(401).json({ error: 'unauthorized' }); return; }
+        const body = (await readBody(req)) || {};
+        const aluno = String(body.aluno || '');
+        if (!AULA_ALUNO.test(aluno)) { res.status(400).json({ error: 'aluno_invalido' }); return; }
+        const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+        const particulares = await lerParticulares({ paraGravar: true });
+        if (!particulares[aluno]) { res.status(400).json({ error: 'nao_particular' }); return; }
+        let mes;
+        if (url === '/api/admin/calendario/total') {
+            mes = String(body.mes || hoje.slice(0, 7));
+            const total = Number(body.total);
+            if (!CAL_MES.test(mes)) { res.status(400).json({ error: 'mes_invalido' }); return; }
+            if (!Number.isInteger(total) || total < 1 || total > 60) { res.status(400).json({ error: 'total_invalido' }); return; }
+            particulares[aluno] = comTotalNovo(particulares[aluno], total, mes);
+            await gravarParticulares(particulares);
+        } else {
+            const dia = String(body.dia || '');
+            const real = /^\d{4}-\d{2}-\d{2}$/.test(dia) && !Number.isNaN(Date.parse(dia + 'T12:00:00Z')) && new Date(dia + 'T12:00:00Z').toISOString().slice(0, 10) === dia;
+            if (!real) { res.status(400).json({ error: 'data_invalida' }); return; }
+            if (dia > hoje) { res.status(400).json({ error: 'dia_futuro' }); return; }
+            const marca = body.marca == null ? null : String(body.marca);
+            if (marca !== null && !CAL_MARCAS.includes(marca)) { res.status(400).json({ error: 'marca_invalida' }); return; }
+            const linhas = await sb(`/user_state?user_id=eq.${encodeURIComponent('__calendario_' + aluno)}&select=data`);
+            if (!Array.isArray(linhas)) { res.status(503).json({ error: 'indisponivel' }); return; }
+            const dias = marcasLimpas(linhas[0] && linhas[0].data && linhas[0].data.dias);
+            if (marca) dias[dia] = marca; else delete dias[dia];
+            await sb('/user_state', {
+                method: 'POST',
+                headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+                body: JSON.stringify({ user_id: `__calendario_${aluno}`, data: { dias }, updated_at: new Date().toISOString() }),
+            });
+            mes = dia.slice(0, 7);
+        }
+        res.status(200).json({ ok: true, calendario: (await calendariosDoMes(particulares, [aluno], mes))[aluno] });
         return;
     }
 

@@ -11,7 +11,9 @@
 'use strict';
 
 window.CapyAdminAulas = function CapyAdminAulas(f) {
-  const { el, icone, api, postar, toast, montar, carregando, mostrarErro, aindaEm, carregar, esquecer, hojeISO, dataCurta, primeiroNome } = f;
+  const { el, icone, api, postar, toast, montar, carregando, mostrarErro, aindaEm, carregar, esquecer, hojeISO, dataCurta, primeiroNome, calendario } = f;
+  // O calendário da ficha escuta isto para se redesenhar.
+  const avisarMudou = () => document.dispatchEvent(new CustomEvent('capy-aulas-mudaram'));
   const $ = id => document.getElementById(id);
 
   const NOTAS = [['speaking', 'Speaking'], ['listening', 'Listening'], ['vocabulario', 'Vocabulário'], ['pronuncia', 'Pronúncia'], ['estrutura', 'Estrutura das frases']];
@@ -184,7 +186,7 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
         const r = await carregar('aulas:' + aluno.id, '/api/admin/aulas?aluno=' + encodeURIComponent(aluno.id));
         lista.textContent = '';
         const aulas = (r.aulas || []).map(a => ({ ...a, aluno: aluno.id, nome: aluno.name }));
-        for (const a of aulas) lista.appendChild(itemAula(a, { aoMudar: () => { esquecer('aulas:' + aluno.id); desenhar(); } }));
+        for (const a of aulas) lista.appendChild(itemAula(a, { aoMudar: () => { esquecer('aulas:' + aluno.id); desenhar(); avisarMudou(); } }));
         vazio.textContent = r.tabela === false ? 'Falta rodar a migração das aulas no Supabase.' : aulas.length ? '' : 'Nenhuma aula lançada ainda. Use "Lançar aula" acima.';
         vazio.classList.toggle('hidden', !vazio.textContent);
       } catch (e) { if (e.message !== 'unauthorized') vazio.textContent = 'Não consegui carregar as aulas.'; }
@@ -239,8 +241,9 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
       el('div', { class: 'linha-campos' }, el('div', { class: 'campo' }, el('label', { for: 'aulas-filtro-aluno', text: 'Aluno' }), escolheAluno)),
       el('button', { type: 'button', class: 'botao botao--principal', style: 'align-self:flex-start', onclick: abrirForm }, icone('mais', 16), 'Lançar aula'),
       espacoForm,
+      calendario && !filtro.aluno ? calendario.cartaoResumo(filtro.mes) : null,
       el('div', { class: 'cartao' },
-        el('h2', { text: `${aulas.length} aula${aulas.length === 1 ? '' : 's'} em ${NOMES_MES[mes - 1]}` }),
+        el('h2', { text: `${aulas.length} aula${aulas.length === 1 ? ' lançada' : 's lançadas'} em ${NOMES_MES[mes - 1]}` }),
         aulas.length ? lista : el('p', { class: 'vazio', text: 'Nenhuma aula lançada neste mês.' })));
   }
 

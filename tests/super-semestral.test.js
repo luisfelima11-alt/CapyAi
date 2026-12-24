@@ -92,7 +92,7 @@ test('conta e widget: preço novo e cartão da live montado com textContent', ()
   for (const f of ['assets/js/pages/account-1.js', 'yara-widget.js', 'classes_fr.html']) {
     assert.ok(!/R\$97\//.test(ler(f)), f + ' ainda com R$97');
   }
-  assert.match(ler('account.html'), /account-1\.js\?v=live1/);
+  assert.match(ler('account.html'), /account-1\.js\?v=cal1/);
   const adm = ler('assets/js/pages/admin-v2.js');
   const cartao = adm.slice(adm.indexOf('function cartaoLive'), adm.indexOf('// ══ CONTEÚDO'));
   assert.ok(!/innerHTML/.test(cartao));
