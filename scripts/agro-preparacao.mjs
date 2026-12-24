@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════════
-// Preparação de aula — conteúdo escrito à mão para o Agro English (aulas 11 a 15 e 20 a 24)
+// Preparação de aula — conteúdo escrito à mão para o Agro English (aulas 11 a 15, 20 a 24 e 26)
 // ══════════════════════════════════════════════════════════════════════════════
 // O resto (diálogo, palavras, frases para repetir) sai dos dados da própria aula
 // (scripts/agroNN-dialogo.json e agroNN-conteudo.json). Aqui fica só o que a
@@ -176,5 +176,21 @@ export const AGRO_PREPARACAO = {
         explica: "Plano: am / is / are + going to + verbo. We're going to buy a new sprayer." },
     ],
     pergunta: { en: 'Can you tell me about your farm or your work?', pt: 'Você pode me contar sobre a sua fazenda ou o seu trabalho?', exemplo: 'Our farm has two hundred hectares. We grow soy and corn.' },
+  },
+  26: {
+    compreensao: [
+      { q: 'Quantas sacas o Luan tem para vender?', opts: ['Três mil', 'Trezentas', 'Trinta mil'] },
+      { q: 'Quanto custa a saca?', opts: ['Vinte e quatro dólares e cinquenta centavos', 'Catorze dólares e cinquenta centavos', 'Quarenta e dois dólares'] },
+      { q: 'Quando o Luan pode entregar a soja?', opts: ['No dia quinze de março', 'No dia cinco de maio', 'No dia primeiro de março'] },
+    ],
+    perceber: [
+      { trecho: 'three thousand bags', pergunta: 'O Luan diz quantas sacas tem. Como fica o thousand depois do three?',
+        opts: ['Sem -s: three thousand', 'Com -s: three thousands', 'Com of: three thousand of'],
+        explica: 'Depois de um número, hundred e thousand ficam sem -s: three thousand bags, two hundred cows.' },
+      { trecho: 'could you repeat that', pergunta: 'O Luan não entendeu um número. Como ele pede para o Jack repetir?',
+        opts: ['Could you repeat that, please?', 'You repeat that?', 'Repeat you that, please?'],
+        explica: 'Pedido educado: Could you + verbo. Com número, sempre vale conferir: Could you repeat that, please?' },
+    ],
+    pergunta: { en: 'How much is a bag of soy in your region?', pt: 'Quanto custa uma saca de soja na sua região?', exemplo: "It's about twenty-two dollars a bag." },
   },
 };
