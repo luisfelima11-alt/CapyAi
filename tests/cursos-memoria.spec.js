@@ -168,11 +168,11 @@ test('hub aberto antes de o servidor responder se redesenha com a aula do outro 
   const segurou = new Promise(r => { soltar = r; });
   await tablet.ctx.route('**/api/db?type=state', async route => { await segurou; return route.fallback(); });
   await tablet.page.goto('/classes_agro.html');
-  await expect(tablet.page.locator('#progress-label')).toHaveText(/^0 de 24/);
+  await expect(tablet.page.locator('#progress-label')).toHaveText(/^0 de \d+ aulas/);
   // Sem recarregar a página (o 19/dez recarregava uma vez por aba, e na 2ª vez nada).
   await tablet.page.evaluate(() => { window.__mesmaPagina = true; });
   soltar();
-  await expect(tablet.page.locator('#progress-label')).toHaveText(/^1 de 24/);
+  await expect(tablet.page.locator('#progress-label')).toHaveText(/^1 de \d+ aulas/);
   expect(await tablet.page.evaluate(() => window.__mesmaPagina === true)).toBe(true);
   await expect(tablet.page.locator('#curso-continuar')).toHaveText(/aula 1 →/);
   await tablet.ctx.close();
