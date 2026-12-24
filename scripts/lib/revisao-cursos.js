@@ -49,6 +49,10 @@ const custom = {
     prompt: 'Conte um dia em que algo deu errado: o que você estava fazendo e o que aconteceu no meio. Use when ou while.',
     model: 'Last Monday, I woke up late. I was driving when it began to rain. I lost my way, but it wasn’t so bad in the end.',
   },
+  diplomacy_aula_09: {
+    prompt: 'Conte, numa conversa, três coisas: como você chegou ao seu trabalho, um dia em que algo deu errado (I was …ing when…) e uma notícia desta semana.',
+    model: 'It’s a long story. I grew up in Recife and I began at an NGO. Last week, I was driving when my phone rang. According to the news, prices rose again.',
+  },
   diplomacy_aula_08: {
     prompt: 'Conte uma notícia desta semana: o que aconteceu, quem estava lá, o que disseram e de onde veio a informação.',
     model: 'Last week, twenty countries met in Lisbon. There were many journalists. According to the newspaper, they signed a plan and prices fell.',
