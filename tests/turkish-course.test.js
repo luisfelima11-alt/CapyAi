@@ -114,12 +114,17 @@ test('trail and runner expose Turkish without replacing English or French', () =
   assert.match(trail, /"lang": "tr"/);
   assert.match(trail, /"id": 32/);
   assert.match(runner, /'tr-TR'/);
-  assert.match(runner, /Store\.completeMini\(currentLesson\.id, miniNum, _lessonLanguage\(\)\)/);
+  // Desde 11/dez o runner conclui o dia por completeGuidedMini (que também marca o pulso do inglês).
+  assert.match(runner, /completeGuidedMini\(currentLesson\.id, miniNum, _lessonLanguage\(\)\)/);
+  assert.match(runner, /function completeGuidedMini\(id, day, language\) \{(?:(?!\n\})[\s\S])*Store\.completeMini\(id, day, language\)/);
   assert.match(runner, /startTurkishGame\(\)/);
   assert.match(runner, /function _nextLessonInCurrentLanguage\(\)/);
   assert.doesNotMatch(runner, /next\s*<=\s*24/);
   assert.doesNotMatch(runner, /nextLesson\s*<=\s*24/);
-  assert.match(trail, /YARA_WIDGET = \{ lang: currentTrailLang/);
+  // Desde 11/dez o mapa da Trilha não tem o chat flutuante (99fb0f3d, trilha-dias.spec.js);
+  // a Yara (chat e lousa) fica na lição.
+  assert.doesNotMatch(trail, /yara-widget\.js/);
+  assert.match(runner, /<script src="yara-widget\.js\?v=/);
 
   // O runner não carrega mais nenhum lessons_*_data.js: desde que as lições
   // saíram do HTML, ele busca o índice e a lição pedida em data/. Provar que o

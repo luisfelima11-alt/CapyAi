@@ -18,7 +18,7 @@
 
   // A mesma versao que a ai_chat.html e a entrevista.html carregam. Um teste
   // garante que as tres andam juntas.
-  const CORE_SRC = 'conversa-core.js?v=vt2';
+  const CORE_SRC = 'conversa-core.js?v=vtfogo1';
 
   // ── Em que aula estamos ──────────────────────────────────────────────────
   // Aula de curso: o proprio nome do arquivo. Trilha (lessons.html): a licao
@@ -89,7 +89,7 @@
           Converse com a Yara sobre qualquer aula, peça correções, exemplos e explicações em português. Disponível no plano <strong style="color:#f59e0b;">Pro</strong>.
         </p>
         <a href="https://pay.kiwify.com.br/7HYhJgk" target="_blank" rel="noopener" style="display:block;text-align:center;background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;font-weight:900;padding:14px;border-radius:16px;text-decoration:none;margin-bottom:8px;box-shadow:0 6px 24px rgba(249,115,22,.35);">⚡ Assinar Pro · R$47/mês</a>
-        <a href="https://pay.kiwify.com.br/lIBOlgZ" target="_blank" rel="noopener" style="display:block;text-align:center;background:linear-gradient(135deg,#14b8a6,#2dd4bf);color:#fff;font-weight:900;padding:12px;border-radius:16px;text-decoration:none;font-size:14px;">🚀 Ou Super · R$97/mês — com ligação por voz</a>
+        <a href="https://pay.kiwify.com.br/lIBOlgZ" target="_blank" rel="noopener" style="display:block;text-align:center;background:linear-gradient(135deg,#14b8a6,#2dd4bf);color:#fff;font-weight:900;padding:12px;border-radius:16px;text-decoration:none;font-size:14px;">🚀 Ou Super · R$127/mês — com ligação por voz</a>
         <p style="text-align:center;color:#94a3b8;font-size:11px;margin:12px 0 0;">Pagamento via Kiwify · Cartão ou Pix · Cancele quando quiser</p>
       </div>`;
     modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-fechar]')) modal.remove(); });

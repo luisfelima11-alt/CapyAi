@@ -40,11 +40,13 @@ const {chromium}=require('playwright');
    assert.equal(await page.locator('[data-lang='+lang+']').getAttribute('aria-pressed'),'true');
    assert.equal(await page.evaluate(()=>MINI_TRAIL.filter(m=>CHAPTERS.find(c=>c.id===m.chapter)?.lang===currentTrailLang).length),64);
    assert.equal(await page.evaluate(()=>document.querySelectorAll('[onclick*="startBoss"],[onclick*="openBoss"]').length),0);
-   assert.equal(await page.evaluate(()=>CapyYaraWidget.aula()),'trilha_'+start);
+   // O chat saiu do mapa de propósito (99fb0f3d); ele fica dentro da lição.
+   assert.equal(await page.evaluate(()=>typeof CapyYaraWidget),'undefined');
    await page.locator('#continue-btn').click();
    await page.waitForURL('**/lessons.html?lesson='+start+'&mini=1&guided=1');
    await page.waitForFunction(id=>typeof currentLesson!=='undefined'&&currentLesson?.id===id,start);
    assert.equal(await page.evaluate(()=>currentLesson.lang),lang);
+   assert.equal(await page.evaluate(()=>CapyYaraWidget.aula()),'trilha_'+start);
    assert.equal(await page.evaluate(()=>CUR_TTS_LANG),locale);
    await page.locator('#listen-opts button').first().waitFor();
    await page.locator('#listen-opts button[data-certa="1"]').click();
@@ -66,7 +68,7 @@ const {chromium}=require('playwright');
     assert(tile,'Sentence tile must exist: '+word);
     await page.locator('#'+tile).click();
    }
-   await page.locator('#panel-build button[onclick^="buildCheck"]').click();
+   await page.locator('#panel-build button[data-verificar]').click();
    assert.match(await page.locator('#build-feedback').innerText(),/Correto/);
    await page.evaluate(()=>{
     switchTool('speak',true);
@@ -121,10 +123,10 @@ const {chromium}=require('playwright');
    await page.evaluate(({start,lang})=>{
     for(let id=start;id<start+8;id++) for(let n=1;n<=4;n++) Store.completeMini(id,n,lang);
     localStorage.setItem('capyLastMini_'+lang,JSON.stringify({lessonId:start+7,miniNum:4}));
+    Store.state.passoTrilha={};   // os dias abertos acima, só para conferir o tamanho
     buildContinueCard();
    },{start,lang});
    assert.deepEqual(await page.evaluate(lang=>{const m=computeNextMini(lang);return[m.lessonId,m.miniNum];},lang),[start+8,1]);
-   assert.equal(await page.evaluate(()=>CapyYaraWidget.aula()),'trilha_'+(start+8));
    await page.locator('#continue-btn').click();
    await page.waitForURL('**/lessons.html?lesson='+(start+8)+'&mini=1&guided=1');
    await page.goto(origin+'/learn.html?lang='+lang);

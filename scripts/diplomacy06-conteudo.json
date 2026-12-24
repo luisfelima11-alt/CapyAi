@@ -1,0 +1,917 @@
+{
+  "aula": 6,
+  "sufixo": "diplomacy6",
+  "tetoPalavras": 12,
+  "personagens": {
+    "yara": "💼 Clara",
+    "client": "🎻 Andrei"
+  },
+  "seo": {
+    "titulo": "How I Got Here | Aula 6 de English for Diplomacy",
+    "descricao": "Conte a sua trajetória profissional em inglês, em ordem, com 12 verbos irregulares: began, became, chose, knew, took e outros. Aula 6 de English for Diplomacy da Capy English."
+  },
+  "hero": {
+    "badge": "Lesson 06 · English for Diplomacy",
+    "emoji": "🛤️",
+    "titulo1": "How I",
+    "titulo2": "Got Here",
+    "sub": "Como você chegou até aqui? Conte a sua história em ordem: onde cresceu, quando escolheu a profissão, onde começou e o que veio depois. É a resposta que toda entrevista e todo jantar de trabalho pede.",
+    "tags": [
+      "Verbos irregulares",
+      "Contar a sua carreira",
+      "A2"
+    ],
+    "flutuantes": [
+      "🛤️",
+      "🎓",
+      "🌍",
+      "💼"
+    ]
+  },
+  "dialogo": {
+    "h2": "How I Got Here",
+    "sub": "Na primeira escuta, descubra onde a Clara começou a carreira. Na segunda, coloque a história em ordem: cidade pequena, faculdade, primeiro trabalho, Bucareste.",
+    "achar": [
+      "How did you become…?",
+      "I grew up in…",
+      "I began at…",
+      "When did you choose…?"
+    ]
+  },
+  "expressoesSub": "Seis frases para contar a sua história em ordem. Ouça, repita e troque pelos seus dados.",
+  "vocab": [
+    {
+      "en": "career",
+      "pt": "carreira",
+      "ex": "I began my career at an NGO.",
+      "emoji": "📈",
+      "tema": "geral"
+    },
+    {
+      "en": "small town",
+      "pt": "cidade pequena",
+      "ex": "I grew up in a small town.",
+      "emoji": "🏘️",
+      "tema": "geral"
+    },
+    {
+      "en": "grow up",
+      "pt": "crescer",
+      "ex": "She grew up in Brazil.",
+      "emoji": "🌱",
+      "tema": "geral",
+      "verb": true,
+      "forms": "grow up · grew up · grown up"
+    },
+    {
+      "en": "become",
+      "pt": "virar, tornar-se",
+      "ex": "He became a diplomat in 2015.",
+      "emoji": "🦋",
+      "tema": "geral",
+      "verb": true,
+      "forms": "become · became · become"
+    },
+    {
+      "en": "choose",
+      "pt": "escolher",
+      "ex": "I chose International Relations.",
+      "emoji": "👉",
+      "tema": "geral",
+      "verb": true,
+      "forms": "choose · chose · chosen"
+    },
+    {
+      "en": "begin",
+      "pt": "começar",
+      "ex": "I began my first job in May.",
+      "emoji": "🏁",
+      "tema": "geral",
+      "verb": true,
+      "forms": "begin · began · begun"
+    },
+    {
+      "en": "at that time",
+      "pt": "naquela época",
+      "ex": "At that time, I spoke very little English.",
+      "emoji": "🕰️",
+      "tema": "geral"
+    },
+    {
+      "en": "at the beginning",
+      "pt": "no começo",
+      "ex": "It was hard at the beginning.",
+      "emoji": "🌅",
+      "tema": "geral"
+    },
+    {
+      "en": "NGO",
+      "pt": "ONG",
+      "ex": "She works at an NGO for children.",
+      "emoji": "🤲",
+      "tema": "area"
+    },
+    {
+      "en": "the United Nations",
+      "pt": "as Nações Unidas",
+      "ex": "He got a job at the United Nations.",
+      "emoji": "🌐",
+      "tema": "area"
+    },
+    {
+      "en": "internship",
+      "pt": "estágio",
+      "ex": "I did an internship at the embassy.",
+      "emoji": "📎",
+      "tema": "area"
+    },
+    {
+      "en": "scholarship",
+      "pt": "bolsa de estudos",
+      "ex": "She got a scholarship in France.",
+      "emoji": "🎓",
+      "tema": "area"
+    },
+    {
+      "en": "degree",
+      "pt": "diploma, graduação",
+      "ex": "I have a degree in Political Science.",
+      "emoji": "📜",
+      "tema": "area"
+    },
+    {
+      "en": "diplomat",
+      "pt": "diplomata",
+      "ex": "My uncle was a diplomat.",
+      "emoji": "🎖️",
+      "tema": "area"
+    }
+  ],
+  "expressoes": [
+    {
+      "expr": "How did you become…?",
+      "pt": "Como você virou…?",
+      "emoji": "🦋",
+      "usage": "Pergunte sobre a profissão de alguém.",
+      "example": "How did you become a diplomat?"
+    },
+    {
+      "expr": "I grew up in…",
+      "pt": "Cresci em…",
+      "emoji": "🌱",
+      "usage": "Comece a sua história pelo lugar.",
+      "example": "I grew up in a small town in Brazil."
+    },
+    {
+      "expr": "It’s a long story.",
+      "pt": "É uma longa história.",
+      "emoji": "📖",
+      "usage": "Ganhe um segundo antes de contar, com simpatia.",
+      "example": "How did I get here? It’s a long story."
+    },
+    {
+      "expr": "I began my career at…",
+      "pt": "Comecei a carreira em…",
+      "emoji": "🏁",
+      "usage": "Diga o seu primeiro trabalho na área.",
+      "example": "I began my career at an NGO."
+    },
+    {
+      "expr": "At that time, I…",
+      "pt": "Naquela época, eu…",
+      "emoji": "🕰️",
+      "usage": "Descreva como as coisas eram antes.",
+      "example": "At that time, I didn’t speak English."
+    },
+    {
+      "expr": "That’s how I got here.",
+      "pt": "Foi assim que cheguei aqui.",
+      "emoji": "🛤️",
+      "usage": "Feche a sua história com elegância.",
+      "example": "I came back in 2024. That’s how I got here."
+    }
+  ],
+  "gramatica": {
+    "titulo": "Patterns: contar a sua história em ordem",
+    "personagens": {
+      "CLARA": "a Brazilian woman (early thirties, light brown skin, shoulder-length wavy dark hair, navy blazer over a white blouse, small badge on a lanyard)",
+      "ANDREI": "a Romanian man (late thirties, light skin, short brown hair, neat beard, grey suit, light blue shirt)"
+    },
+    "cenaAbertura": "In an elegant reception hall with tall windows, {CLARA} and {ANDREI} shake hands and smile. Other guests talk in small groups in the background. No signs.",
+    "slides": [
+      {
+        "padrao": "I **began…** · I **became…**",
+        "cena": "{CLARA} stands by a tall window with a view of a classic European city with old buildings and a wide boulevard, smiling. No signs.",
+        "frases": [
+          {
+            "en": "I **began** my career in São Paulo.",
+            "pt": "Comecei a carreira em São Paulo."
+          },
+          {
+            "en": "She **became** a diplomat in 2015.",
+            "pt": "Ela virou diplomata em 2015."
+          },
+          {
+            "en": "I **chose** International Relations.",
+            "pt": "Escolhi Relações Internacionais."
+          },
+          {
+            "en": "He **took** a course in Geneva.",
+            "pt": "Ele fez um curso em Genebra."
+          },
+          {
+            "en": "I **came** to Bucharest in 2024.",
+            "pt": "Vim para Bucareste em 2024."
+          }
+        ]
+      },
+      {
+        "padrao": "**When I was…**, I **knew…**",
+        "cena": "{CLARA} works at a desk with a laptop and documents in a bright modern office, a small plant beside her. No text on the screen.",
+        "frases": [
+          {
+            "en": "**When I was** ten, I **knew** three languages.",
+            "pt": "Quando eu tinha dez anos, sabia três línguas."
+          },
+          {
+            "en": "**When I was** a student, I **took** the bus.",
+            "pt": "Quando eu era estudante, pegava ônibus."
+          },
+          {
+            "en": "**When she was** at university, she **spoke** little English.",
+            "pt": "Quando ela estava na faculdade, falava pouco inglês."
+          },
+          {
+            "en": "**When we were** in Paris, we **felt** at home.",
+            "pt": "Quando estávamos em Paris, nos sentíamos em casa."
+          },
+          {
+            "en": "**When he was** twenty, he **began** to travel.",
+            "pt": "Quando ele tinha vinte anos, começou a viajar."
+          }
+        ]
+      },
+      {
+        "padrao": "**First…** · **Then…** · **After that…**",
+        "cena": "{CLARA} remembers her graduation: she wears a graduation gown and cap and holds a diploma, smiling, on a university lawn. No text.",
+        "frases": [
+          {
+            "en": "**First**, I **got** a degree.",
+            "pt": "Primeiro, me formei."
+          },
+          {
+            "en": "**Then** I **did** an internship.",
+            "pt": "Depois fiz um estágio."
+          },
+          {
+            "en": "**After that**, I **became** an analyst.",
+            "pt": "Depois disso, virei analista."
+          },
+          {
+            "en": "**A year later**, I **flew** to Romania.",
+            "pt": "Um ano depois, fui de avião para a Romênia."
+          },
+          {
+            "en": "**In the end**, I **chose** Bucharest.",
+            "pt": "No fim, escolhi Bucareste."
+          }
+        ]
+      },
+      {
+        "padrao": "**How did you become…?** · **When did you choose…?**",
+        "cena": "{ANDREI} and {CLARA} sit at a meeting table with folders and coffee cups, the man explaining something with his hands. No text on papers.",
+        "frases": [
+          {
+            "en": "**How did you become** an analyst?",
+            "pt": "Como você virou analista?"
+          },
+          {
+            "en": "**When did you choose** this career?",
+            "pt": "Quando você escolheu esta carreira?"
+          },
+          {
+            "en": "**Where did you begin?**",
+            "pt": "Onde você começou?"
+          },
+          {
+            "en": "**Why did you come** to Bucharest?",
+            "pt": "Por que você veio para Bucareste?"
+          },
+          {
+            "en": "**Who told you** about the job?",
+            "pt": "Quem falou da vaga para você?"
+          }
+        ]
+      }
+    ],
+    "revisao": [
+      {
+        "padrao": 0,
+        "en": "My sister **became** a teacher.",
+        "pt": "Minha irmã virou professora."
+      },
+      {
+        "padrao": 1,
+        "en": "**When I was** a child, I **spoke** only Portuguese.",
+        "pt": "Quando eu era criança, só falava português."
+      },
+      {
+        "padrao": 2,
+        "en": "**After that**, he **grew** a small business.",
+        "pt": "Depois disso, ele fez crescer um pequeno negócio."
+      },
+      {
+        "padrao": 3,
+        "en": "**How did you know** the answer?",
+        "pt": "Como você sabia a resposta?"
+      }
+    ],
+    "cenaRevisao": "{CLARA} and {ANDREI} sit at a small café table near an old concert hall with columns and a round dome, holding coffee cups and laughing. No signs."
+  },
+  "conversation": [
+    {
+      "q": "Where did you grow up? What was it like?",
+      "starters": [
+        "I grew up in…",
+        "It was…"
+      ],
+      "words": [
+        "a small town",
+        "a big city",
+        "quiet"
+      ]
+    },
+    {
+      "q": "How did you choose your career? Conte quem ajudou ou o que fez você decidir.",
+      "starters": [
+        "I chose… because…",
+        "A teacher told me…"
+      ],
+      "words": [
+        "chose",
+        "told",
+        "felt"
+      ]
+    },
+    {
+      "q": "What was your first job? Where did you begin?",
+      "starters": [
+        "I began at…",
+        "I was a…"
+      ],
+      "words": [
+        "an internship",
+        "an office",
+        "a shop"
+      ]
+    },
+    {
+      "q": "When you were a student, what did you do every day? Comece com When I was…",
+      "starters": [
+        "When I was a student, I…",
+        "At that time, I…"
+      ],
+      "words": [
+        "took the bus",
+        "read",
+        "spoke"
+      ]
+    },
+    {
+      "q": "Tell me about a hard moment at the beginning. How did you feel?",
+      "starters": [
+        "At the beginning, I didn’t know…",
+        "I felt…"
+      ],
+      "words": [
+        "nervous",
+        "lost",
+        "happy"
+      ]
+    },
+    {
+      "q": "Troque os papéis. Entreviste o colega: How did you become…? When did you…? Why did you…?",
+      "starters": [
+        "How did you become…?",
+        "Why did you choose…?"
+      ],
+      "words": [
+        "ask",
+        "listen",
+        "react"
+      ]
+    },
+    {
+      "q": "O colega disse “I begun in 2015 and becomed a teacher.” Diga a frase certa, com calma.",
+      "starters": [
+        "You mean: I began…",
+        "…and became a teacher."
+      ],
+      "words": [
+        "began",
+        "became"
+      ]
+    },
+    {
+      "q": "Agora, a sua história em 60 segundos: onde cresceu, o que estudou, onde começou, como chegou aqui.",
+      "starters": [
+        "I grew up in…",
+        "Then I…",
+        "After that, I…",
+        "That’s how I got here."
+      ],
+      "words": [
+        "grew",
+        "chose",
+        "began",
+        "became"
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": "Where did Clara grow up?",
+      "opts": [
+        "In Bucharest.",
+        "In Geneva.",
+        "In a small town.",
+        "In São Paulo."
+      ],
+      "a": "In a small town.",
+      "rule": "Clara diz: I grew up in a small town."
+    },
+    {
+      "q": "Who told her about the United Nations?",
+      "opts": [
+        "Her mother.",
+        "Andrei.",
+        "A diplomat.",
+        "A teacher."
+      ],
+      "a": "A teacher.",
+      "rule": "A teacher told me about the United Nations."
+    },
+    {
+      "q": "Where did she begin her career?",
+      "opts": [
+        "At an NGO.",
+        "At the embassy.",
+        "At a university.",
+        "At the United Nations."
+      ],
+      "a": "At an NGO.",
+      "rule": "I began at an NGO in São Paulo."
+    },
+    {
+      "q": "How was her English at that time?",
+      "opts": [
+        "She wrote very well.",
+        "She understood a lot but spoke little.",
+        "She spoke very well.",
+        "She didn’t understand anything."
+      ],
+      "a": "She understood a lot but spoke little.",
+      "rule": "I understood a lot, but I spoke very little."
+    },
+    {
+      "q": "What did she do on her first day?",
+      "opts": [
+        "She met the ambassador.",
+        "She flew home.",
+        "She took the wrong bus.",
+        "She lost her badge."
+      ],
+      "a": "She took the wrong bus.",
+      "rule": "I took the wrong bus! But I learned fast."
+    },
+    {
+      "q": "Escolha a frase certa.",
+      "opts": [
+        "She became a diplomat.",
+        "She did became a diplomat.",
+        "She become a diplomat in 2015.",
+        "She becomed a diplomat."
+      ],
+      "a": "She became a diplomat.",
+      "rule": "become vira became no passado."
+    },
+    {
+      "q": "Você quer saber quando a pessoa escolheu a carreira. O que você pergunta?",
+      "opts": [
+        "When did you choose this career?",
+        "When did you chose this career?",
+        "When you chose this career?",
+        "When do you chose this career?"
+      ],
+      "a": "When did you choose this career?",
+      "rule": "Did + verbo na forma básica: did you choose?"
+    },
+    {
+      "q": "Qual ordem conta a história certa?",
+      "opts": [
+        "In the end… First… Then…",
+        "First… Then… After that…",
+        "After that… First… Then…",
+        "Then… After that… First…"
+      ],
+      "a": "First… Then… After that…",
+      "rule": "First abre, Then continua, After that vem em seguida."
+    }
+  ],
+  "verbsQuiz": [
+    {
+      "q": "I ___ up in a small town. (cresci)",
+      "ans": "grew"
+    },
+    {
+      "q": "She ___ a diplomat in 2015. (virou)",
+      "ans": "became"
+    },
+    {
+      "q": "I ___ my career at an NGO. (comecei)",
+      "ans": "began"
+    },
+    {
+      "q": "He ___ this job for the travel. (escolheu)",
+      "ans": "chose"
+    },
+    {
+      "q": "I didn’t ___ anyone there. (conhecia)",
+      "ans": "know"
+    },
+    {
+      "q": "When did you ___ to Bucharest? (veio)",
+      "ans": "come"
+    }
+  ],
+  "speak": [
+    "<b>How did you become</b> a policy analyst?",
+    "I <b>grew up</b> in a small town.",
+    "A teacher <b>told</b> me about it.",
+    "I <b>began</b> at an NGO in São Paulo.",
+    "I <b>understood</b> a lot, but I <b>spoke</b> little.",
+    "I <b>didn’t know</b> anyone.",
+    "<b>After that</b>, I <b>became</b> an analyst.",
+    "<b>That’s how I got here.</b>"
+  ],
+  "traducao": [
+    {
+      "pt": "Cresci numa cidade pequena.",
+      "en": "I grew up in a small town.",
+      "aceitas": [
+        "I grew up in a little town."
+      ]
+    },
+    {
+      "pt": "Como você virou diplomata?",
+      "en": "How did you become a diplomat?",
+      "aceitas": []
+    },
+    {
+      "pt": "Comecei a carreira numa ONG.",
+      "en": "I began my career at an NGO.",
+      "aceitas": [
+        "I started my career at an NGO.",
+        "I began my career in an NGO."
+      ]
+    },
+    {
+      "pt": "Eu não conhecia ninguém.",
+      "en": "I didn’t know anyone.",
+      "aceitas": [
+        "I did not know anyone.",
+        "I didn’t know anybody."
+      ]
+    },
+    {
+      "pt": "Ela escolheu esta carreira.",
+      "en": "She chose this career.",
+      "aceitas": []
+    },
+    {
+      "pt": "Depois disso, virei analista.",
+      "en": "After that, I became an analyst.",
+      "aceitas": [
+        "After this, I became an analyst."
+      ]
+    }
+  ],
+  "lacunas": {
+    "titulo": "How Clara got here",
+    "texto": "Clara [[grew]] up in a small town in Brazil. When she was at school, a teacher [[told]] her about the United Nations, and she [[chose]] International Relations. She [[began]] her career at an NGO in São Paulo. At that time, she understood English but she [[spoke]] very little. In 2023, she [[took]] a short course in Bucharest. She flew home, but she came back a year later. She didn’t [[know]] anyone at the beginning. Now she is a policy analyst.",
+    "extras": [
+      "becomed",
+      "knowed"
+    ]
+  },
+  "passado": {
+    "grupos": [
+      {
+        "titulo": "Viram -a-",
+        "verbos": [
+          {
+            "base": "begin",
+            "passado": "began",
+            "pt": "começar",
+            "ex": "The meeting began at nine.",
+            "exPt": "A reunião começou às nove."
+          },
+          {
+            "base": "become",
+            "passado": "became",
+            "pt": "virar, tornar-se",
+            "ex": "He became a minister.",
+            "exPt": "Ele virou ministro."
+          },
+          {
+            "base": "come",
+            "passado": "came",
+            "pt": "vir",
+            "ex": "They came by train.",
+            "exPt": "Eles vieram de trem."
+          }
+        ]
+      },
+      {
+        "titulo": "Viram -o-",
+        "verbos": [
+          {
+            "base": "choose",
+            "passado": "chose",
+            "pt": "escolher",
+            "ex": "I chose the blue one.",
+            "exPt": "Escolhi o azul."
+          },
+          {
+            "base": "speak",
+            "passado": "spoke",
+            "pt": "falar",
+            "ex": "She spoke to the press.",
+            "exPt": "Ela falou com a imprensa."
+          },
+          {
+            "base": "tell",
+            "passado": "told",
+            "pt": "contar, dizer a",
+            "ex": "He told me the truth.",
+            "exPt": "Ele me contou a verdade."
+          }
+        ]
+      },
+      {
+        "titulo": "Viram -ew",
+        "verbos": [
+          {
+            "base": "know",
+            "passado": "knew",
+            "pt": "saber, conhecer",
+            "ex": "I knew the answer.",
+            "exPt": "Eu sabia a resposta."
+          },
+          {
+            "base": "grow",
+            "passado": "grew",
+            "pt": "crescer",
+            "ex": "The team grew last year.",
+            "exPt": "A equipe cresceu no ano passado."
+          },
+          {
+            "base": "fly",
+            "passado": "flew",
+            "pt": "voar, ir de avião",
+            "ex": "We flew to Vienna.",
+            "exPt": "Fomos de avião para Viena."
+          }
+        ]
+      },
+      {
+        "titulo": "Três para decorar",
+        "verbos": [
+          {
+            "base": "take",
+            "passado": "took",
+            "pt": "pegar, levar",
+            "ex": "I took the early train.",
+            "exPt": "Peguei o trem mais cedo."
+          },
+          {
+            "base": "understand",
+            "passado": "understood",
+            "pt": "entender",
+            "ex": "She understood everything.",
+            "exPt": "Ela entendeu tudo."
+          },
+          {
+            "base": "feel",
+            "passado": "felt",
+            "pt": "sentir",
+            "ex": "I felt at home.",
+            "exPt": "Eu me senti em casa."
+          }
+        ]
+      }
+    ],
+    "transformar": [
+      {
+        "frase": "She chose this career.",
+        "pt": "Ela escolheu esta carreira.",
+        "negativa": [
+          "She didn’t choose this career."
+        ],
+        "pergunta": [
+          "Did she choose this career?"
+        ]
+      },
+      {
+        "frase": "He became a diplomat.",
+        "pt": "Ele virou diplomata.",
+        "negativa": [
+          "He didn’t become a diplomat."
+        ],
+        "pergunta": [
+          "Did he become a diplomat?"
+        ]
+      },
+      {
+        "frase": "They knew the answer.",
+        "pt": "Eles sabiam a resposta.",
+        "negativa": [
+          "They didn’t know the answer."
+        ],
+        "pergunta": [
+          "Did they know the answer?"
+        ]
+      },
+      {
+        "frase": "You took the wrong bus.",
+        "pt": "Você pegou o ônibus errado.",
+        "negativa": [
+          "You didn’t take the wrong bus."
+        ],
+        "pergunta": [
+          "Did you take the wrong bus?"
+        ]
+      },
+      {
+        "frase": "It was hard at the beginning.",
+        "pt": "Foi difícil no começo.",
+        "negativa": [
+          "It wasn’t hard at the beginning."
+        ],
+        "pergunta": [
+          "Was it hard at the beginning?"
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "ordem": {
+      "s": "I began my career at an NGO in Brazil",
+      "w": [
+        "I",
+        "began",
+        "my",
+        "career",
+        "at",
+        "an",
+        "NGO",
+        "in",
+        "Brazil"
+      ]
+    },
+    "pares": [
+      {
+        "l": "career",
+        "r": "carreira"
+      },
+      {
+        "l": "scholarship",
+        "r": "bolsa de estudos"
+      },
+      {
+        "l": "internship",
+        "r": "estágio"
+      },
+      {
+        "l": "degree",
+        "r": "diploma"
+      },
+      {
+        "l": "NGO",
+        "r": "ONG"
+      }
+    ],
+    "erro": {
+      "enunciado": "Corrija a frase: <em>“When did you became an analyst?”</em>",
+      "aceitas": [
+        "when did you become an analyst"
+      ],
+      "dica": "Com did, o verbo fica na forma básica: become."
+    },
+    "completar": [
+      {
+        "f": "I ___ up in a small town.",
+        "r": [
+          "grew"
+        ],
+        "dica": "cresci"
+      },
+      {
+        "f": "She ___ International Relations.",
+        "r": [
+          "chose"
+        ],
+        "dica": "escolheu"
+      },
+      {
+        "f": "I didn’t ___ English at that time.",
+        "r": [
+          "speak"
+        ],
+        "dica": "falava (depois de didn’t)"
+      },
+      {
+        "f": "How did you ___ a diplomat?",
+        "r": [
+          "become"
+        ],
+        "dica": "virou"
+      }
+    ],
+    "compreensao": [
+      {
+        "q": "Where did she begin her career?",
+        "opts": [
+          "At an NGO.",
+          "At the embassy.",
+          "At a university.",
+          "At the United Nations."
+        ],
+        "a": "At an NGO."
+      },
+      {
+        "q": "How was her English at that time?",
+        "opts": [
+          "She wrote very well.",
+          "She understood a lot but spoke little.",
+          "She spoke very well.",
+          "She didn’t understand anything."
+        ],
+        "a": "She understood a lot but spoke little."
+      }
+    ],
+    "voz": [
+      "I grew up in a small town in Brazil.",
+      "I understood a lot, but I spoke very little."
+    ],
+    "livre": {
+      "pedido": "Em voz alta: conte em 60 segundos como você chegou até o seu trabalho de hoje. Use First, Then e After that, e pelo menos 5 verbos irregulares. Depois conte de novo sem ler. Para enviar por escrito, deixe só as pistas que usou.",
+      "exemplo": "Grew up: Recife. Chose: Law, 2010. Began: small office. Became: manager, 2018."
+    },
+    "escrita": {
+      "titulo": "Como cheguei até aqui, em 6 frases",
+      "dica": "Escreva 6 frases em ordem: onde cresceu, o que escolheu estudar, onde começou, algo difícil no começo, o que veio depois e onde está hoje.",
+      "exemplo": "I grew up in a small town.\nI chose Law because my uncle was a lawyer.\nI began my career at a small office.\nAt the beginning, I didn’t know anyone.\nAfter that, I became a manager.\nThat’s how I got here."
+    }
+  },
+  "preparacao": {
+    "aquecimento": "Pense em três datas da sua vida profissional. O que aconteceu em cada uma? Escolha um verbo em inglês para cada data.",
+    "exemplo": "2010: chose. 2014: began. 2018: became. Now say it: In 2014, I began my first job."
+  },
+  "patternArt": "diplomacy01",
+  "speakingLab": {
+    "title": "Speaking Lab · A sua história",
+    "intro": "A história é sua: use os seus dados de verdade. Conte em ordem, com First, Then e After that. Quem escuta faz perguntas com did.",
+    "rounds": [
+      {
+        "label": "1 · Corrente de verbos · 5 min",
+        "text": "Um colega diz o verbo (choose). O outro diz o passado e uma frase: chose. I chose this school. Verbos: begin, become, come, choose, speak, tell, know, grow, fly, take, understand, feel. Na segunda rodada, mais rápido."
+      },
+      {
+        "label": "2 · Descubra a carreira · 7 min",
+        "text": "Quem tem o cartão é a pessoa do cartão. O colega descobre a história toda com perguntas: Where did you grow up? What did you choose? Where did you begin? Depois troquem.",
+        "cards": [
+          {
+            "label": "Só para a pessoa 1",
+            "text": "Grew up in a village. Chose Law. Began at a bank. Took a course in Vienna. Became a diplomat."
+          },
+          {
+            "label": "Só para a pessoa 2",
+            "text": "Grew up by the sea. Chose Journalism. Began at a radio station. Flew to Brussels. Became a press officer."
+          }
+        ]
+      },
+      {
+        "label": "3 · A minha história em 60 segundos · 8 min",
+        "text": "Conte a sua trajetória real. Na segunda rodada, o colega interrompe com uma pergunta surpresa.",
+        "cards": [
+          {
+            "label": "Só para quem faz a pergunta surpresa",
+            "text": "Sorry, why did you choose that? And how did you feel on your first day?"
+          }
+        ]
+      }
+    ],
+    "outro": "Meta da rodada final: 5 verbos irregulares certos, First / Then / After that e o fecho That’s how I got here."
+  }
+}

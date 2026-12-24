@@ -1,0 +1,143 @@
+{
+  "aula": 8,
+  "curso": "diplomacy",
+  "titulo": "Talking About the News",
+  "cena": "De manhã, no escritório, Andrei já leu dois jornais e Clara ainda não viu nada. Ela pergunta tudo sobre a notícia do dia: um acordo comercial assinado na noite anterior.",
+  "gramatica": "Falar de uma notícia: What happened? Who led the talks? (sem did); There was / There were; According to…, they said…; Prices rose / fell.",
+  "papeis": {
+    "yara": "Clara (brasileira, analista de políticas)",
+    "client": "Andrei (romeno, Ministério das Relações Exteriores)"
+  },
+  "vozes": {
+    "yara": "nova",
+    "client": "onyx"
+  },
+  "audio": "elevenlabs",
+  "imagem": {
+    "arquivo": "assets/img/diplomacy02-dialogue.jpg",
+    "alt": "Andrei conta a Clara a notícia do dia, numa mesa de reunião em Bucareste.",
+    "prompt": "Reusa a imagem da Aula 2. Para uma nova: Talking About the News, Clara and Andrei talking at a bright Bucharest office table. Warm flat editorial illustration, no text."
+  },
+  "linhas": [
+    {
+      "who": "client",
+      "en": "Morning, Clara! Did you read the news?",
+      "pt": "Bom dia, Clara! Você leu as notícias?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Not yet. What happened?",
+      "pt": "Ainda não. O que aconteceu?",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Two countries signed a trade agreement last night.",
+      "pt": "Dois países assinaram um acordo comercial ontem à noite.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Really? Who led the talks?",
+      "pt": "Sério? Quem conduziu as negociações?",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "The United Nations did. It took eleven months.",
+      "pt": "As Nações Unidas. Levou onze meses.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Where did they hold the meetings?",
+      "pt": "Onde eles fizeram as reuniões?",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "They held them in Geneva.",
+      "pt": "Fizeram em Genebra.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Were there any protests?",
+      "pt": "Houve protestos?",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Yes, there were. Farmers fought for better prices.",
+      "pt": "Houve. Agricultores lutaram por preços melhores.",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "How many people were there?",
+      "pt": "Quantas pessoas estavam lá?",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "According to the newspaper, about two thousand.",
+      "pt": "Segundo o jornal, umas duas mil.",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "What did the ministers say?",
+      "pt": "O que os ministros disseram?",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "They said it was a good day for both sides.",
+      "pt": "Disseram que foi um bom dia para os dois lados.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Did they shake hands?",
+      "pt": "Eles apertaram as mãos?",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Of course! They shook hands for the cameras.",
+      "pt": "Claro! Apertaram as mãos para as câmeras.",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "And what happened to prices?",
+      "pt": "E o que aconteceu com os preços?",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Fuel prices rose, but food prices fell.",
+      "pt": "O combustível subiu, mas a comida caiu de preço.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Where did you read all that?",
+      "pt": "Onde você leu tudo isso?",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "I read two newspapers on the train.",
+      "pt": "Li dois jornais no trem.",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Interesting! Send me the link, please.",
+      "pt": "Interessante! Me manda o link, por favor.",
+      "extra": false
+    }
+  ]
+}

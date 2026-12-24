@@ -11,7 +11,9 @@
 'use strict';
 
 window.CapyAdminAulas = function CapyAdminAulas(f) {
-  const { el, icone, api, postar, toast, montar, carregando, mostrarErro, aindaEm, carregar, esquecer, hojeISO, dataCurta, primeiroNome } = f;
+  const { el, icone, api, postar, toast, montar, carregando, mostrarErro, aindaEm, carregar, esquecer, hojeISO, dataCurta, primeiroNome, calendario, voz } = f;
+  // O calendário da ficha escuta isto para se redesenhar.
+  const avisarMudou = () => document.dispatchEvent(new CustomEvent('capy-aulas-mudaram'));
   const $ = id => document.getElementById(id);
 
   const NOTAS = [['speaking', 'Speaking'], ['listening', 'Listening'], ['vocabulario', 'Vocabulário'], ['pronuncia', 'Pronúncia'], ['estrutura', 'Estrutura das frases']];
@@ -76,6 +78,7 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
 
     // As 5 notas: botões de estrela (tocar de novo na mesma nota tira a nota).
     const notas = Object.assign({}, ed ? ed.notas : {});
+    const pintarNotas = [];
     const linhasNotas = NOTAS.map(([chave, rotulo]) => {
       const botoes = [1, 2, 3, 4, 5].map(n => el('button', {
         type: 'button', class: 'estrela', 'aria-label': `${rotulo}: ${n} de 5`,
@@ -86,6 +89,7 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
         b.classList.toggle('estrela--ligada', ligada);
         b.setAttribute('aria-pressed', String(i + 1 === notas[chave]));
       });
+      pintarNotas.push(pintar);
       pintar();
       return el('div', { class: 'estrelas-linha' },
         el('span', { class: 'estrelas-linha__rotulo', text: rotulo }),
@@ -95,6 +99,49 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
     const dificuldades = el('textarea', { id: id('dif'), rows: '3', maxlength: '1000', placeholder: 'Ex.: travou no past simple; não entendeu o áudio rápido' });
     const melhorar = el('textarea', { id: id('mel'), rows: '3', maxlength: '1000', placeholder: 'Ex.: treinar o listening da lição 20 duas vezes na semana' });
     if (ed) { dificuldades.value = ed.dificuldades || ''; melhorar.value = ed.melhorar || ''; }
+
+    // Por voz: o que o professor falou preenche os campos; ele confere e lança.
+    const avisoVoz = el('div', { class: 'voz__aviso' });
+    function preencher(d) {
+      const falta = [];
+      avisoVoz.textContent = '';
+      if (campoAluno) {
+        const achados = (d.alunos || []).filter(a => (alunos || []).some(b => b.id === a.id));
+        campoAluno.value = achados.length === 1 ? achados[0].id : '';
+        if (achados.length > 1) {
+          avisoVoz.appendChild(el('div', { class: 'painel__acoes' }, el('span', { text: `Qual ${d.nomeFalado}?` }),
+            achados.map(a => el('button', { type: 'button', class: 'botao botao--pequeno', text: a.nome, onclick: ev => { campoAluno.value = a.id; ev.target.parentNode.remove(); } }))));
+        }
+        if (!campoAluno.value) falta.push('o aluno');
+      }
+      if (d.data) campoData.value = d.data;
+      if (d.hora) campoHora.value = d.hora; else falta.push('a hora');
+      const palavras = String(d.tema || '').toLowerCase().split(/[^a-z0-9]+/).filter(p => p.length > 2);
+      const doTema = palavras.length ? todas.filter(l => palavras.every(p => l.titulo.toLowerCase().includes(p))) : [];
+      escolhida = todas.find(l => l.lang === 'en' && l.id === d.licao) || (doTema.length === 1 ? doTema[0] : null);
+      busca.value = escolhida ? String(escolhida.id) : doTema.length ? palavras.join(' ') : '';
+      desenharLista();
+      // Tema com várias lições: a busca do campo é por texto seguido, então mostro as achadas aqui.
+      if (!escolhida && doTema.length) { lista.textContent = ''; for (const l of doTema.slice(0, 80)) lista.appendChild(el('option', { value: chaveLicao(l), text: rotuloLicao(l) })); }
+      atualizarEscolhida();
+      if (!escolhida) falta.push(d.tema ? `a lição (você falou de “${d.tema}”)` : 'a lição');
+      for (const [k] of NOTAS) notas[k] = (d.notas && d.notas[k]) || 0;
+      pintarNotas.forEach(p => p());
+      dificuldades.value = d.dificuldades || '';
+      melhorar.value = d.melhorar || '';
+      if (d.faltou) {
+        const dia = campoData.value;
+        avisoVoz.appendChild(el('div', { class: 'painel__acoes' }, el('span', { text: 'Você disse que o aluno faltou. Falta não se lança como aula:' }),
+          el('button', { type: 'button', class: 'botao botao--pequeno', text: `Marcar falta em ${dataCurta(dia)}`, onclick: async ev => {
+            const b = ev.target, quem = alunoFixo || (campoAluno && campoAluno.value);
+            if (!quem) { toast('Escolha o aluno primeiro.', 'erro'); campoAluno.focus(); return; }
+            b.disabled = true;
+            try { await postar('/api/admin/calendario', { aluno: quem, dia, marca: 'falta' }); b.parentNode.replaceChildren(`✓ Falta marcada em ${dataCurta(dia)}.`); avisarMudou(); }
+            catch (e) { b.disabled = false; if (e.message !== 'unauthorized') toast(e.message === 'nao_particular' ? 'Esse aluno não está marcado como particular.' : 'Não consegui marcar a falta.', 'erro'); }
+          } })));
+      }
+      return falta.length ? `Preenchi o que você falou. Falta conferir: ${falta.join(', ')}.` : 'Preenchi tudo. Confira e toque em "Lançar aula".';
+    }
 
     const salvar = el('button', { type: 'submit', class: 'botao botao--principal', text: ed ? 'Salvar correção' : 'Lançar aula' });
     const form = el('form', { class: 'painel', onsubmit: async ev => {
@@ -125,6 +172,7 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
       } finally { salvar.disabled = false; }
     } },
       el('strong', { text: ed ? 'Corrigir aula' : 'Lançar aula' }),
+      voz && !ed ? voz.caixa({ aoPreencher: preencher }) : null, avisoVoz,
       campoAluno ? el('div', { class: 'campo' }, el('label', { for: id('aluno'), text: 'Aluno' }), campoAluno) : null,
       el('div', { class: 'linha-campos' },
         el('div', { class: 'campo' }, el('label', { for: id('data'), text: 'Dia' }), campoData),
@@ -184,7 +232,7 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
         const r = await carregar('aulas:' + aluno.id, '/api/admin/aulas?aluno=' + encodeURIComponent(aluno.id));
         lista.textContent = '';
         const aulas = (r.aulas || []).map(a => ({ ...a, aluno: aluno.id, nome: aluno.name }));
-        for (const a of aulas) lista.appendChild(itemAula(a, { aoMudar: () => { esquecer('aulas:' + aluno.id); desenhar(); } }));
+        for (const a of aulas) lista.appendChild(itemAula(a, { aoMudar: () => { esquecer('aulas:' + aluno.id); desenhar(); avisarMudou(); } }));
         vazio.textContent = r.tabela === false ? 'Falta rodar a migração das aulas no Supabase.' : aulas.length ? '' : 'Nenhuma aula lançada ainda. Use "Lançar aula" acima.';
         vazio.classList.toggle('hidden', !vazio.textContent);
       } catch (e) { if (e.message !== 'unauthorized') vazio.textContent = 'Não consegui carregar as aulas.'; }
@@ -239,8 +287,9 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
       el('div', { class: 'linha-campos' }, el('div', { class: 'campo' }, el('label', { for: 'aulas-filtro-aluno', text: 'Aluno' }), escolheAluno)),
       el('button', { type: 'button', class: 'botao botao--principal', style: 'align-self:flex-start', onclick: abrirForm }, icone('mais', 16), 'Lançar aula'),
       espacoForm,
+      calendario && !filtro.aluno ? calendario.cartaoResumo(filtro.mes) : null,
       el('div', { class: 'cartao' },
-        el('h2', { text: `${aulas.length} aula${aulas.length === 1 ? '' : 's'} em ${NOMES_MES[mes - 1]}` }),
+        el('h2', { text: `${aulas.length} aula${aulas.length === 1 ? ' lançada' : 's lançadas'} em ${NOMES_MES[mes - 1]}` }),
         aulas.length ? lista : el('p', { class: 'vazio', text: 'Nenhuma aula lançada neste mês.' })));
   }
 

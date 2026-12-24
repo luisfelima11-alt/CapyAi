@@ -1,0 +1,920 @@
+{
+  "aula": 8,
+  "sufixo": "diplomacy8",
+  "tetoPalavras": 12,
+  "personagens": {
+    "yara": "💼 Clara",
+    "client": "🎻 Andrei"
+  },
+  "seo": {
+    "titulo": "Talking About the News | Aula 8 de English for Diplomacy",
+    "descricao": "Comente notícias em inglês: What happened? Who won? There were protests. Treine rose, fell, held, led e outros. Aula 8 de English for Diplomacy da Capy English."
+  },
+  "hero": {
+    "badge": "Lesson 08 · English for Diplomacy",
+    "emoji": "📰",
+    "titulo1": "Talking About",
+    "titulo2": "the News",
+    "sub": "Comente uma notícia em inglês: o que aconteceu, quem estava lá, o que disseram e quais números mudaram. É a aula que junta tudo o que você treinou no passado desde a Aula 2.",
+    "tags": [
+      "Verbos irregulares",
+      "Assuntos internacionais",
+      "A2+ → B1"
+    ],
+    "flutuantes": [
+      "📰",
+      "🌐",
+      "🤝",
+      "📈"
+    ]
+  },
+  "dialogo": {
+    "h2": "Talking About the News",
+    "sub": "Andrei conta a notícia do dia. Na primeira escuta, descubra o que os dois países assinaram. Na segunda, anote o que subiu e o que caiu.",
+    "achar": [
+      "What happened?",
+      "Who led…?",
+      "They held… in Geneva",
+      "prices rose / fell"
+    ]
+  },
+  "expressoesSub": "Seis frases para comentar uma notícia. Ouça, repita e troque um detalhe.",
+  "vocab": [
+    {
+      "en": "news",
+      "pt": "notícias",
+      "ex": "Did you read the news?",
+      "emoji": "📰",
+      "tema": "geral"
+    },
+    {
+      "en": "happen",
+      "pt": "acontecer",
+      "ex": "What happened last night?",
+      "emoji": "❗",
+      "tema": "geral",
+      "verb": true,
+      "forms": "happen · happened · happened"
+    },
+    {
+      "en": "price",
+      "pt": "preço",
+      "ex": "Food prices fell in May.",
+      "emoji": "🏷️",
+      "tema": "geral"
+    },
+    {
+      "en": "rise",
+      "pt": "subir, aumentar",
+      "ex": "Fuel prices rose again.",
+      "emoji": "📈",
+      "tema": "geral",
+      "verb": true,
+      "forms": "rise · rose · risen"
+    },
+    {
+      "en": "fall",
+      "pt": "cair, diminuir",
+      "ex": "The number of tourists fell.",
+      "emoji": "📉",
+      "tema": "geral",
+      "verb": true,
+      "forms": "fall · fell · fallen"
+    },
+    {
+      "en": "both sides",
+      "pt": "os dois lados",
+      "ex": "It was a good day for both sides.",
+      "emoji": "⚖️",
+      "tema": "geral"
+    },
+    {
+      "en": "according to",
+      "pt": "segundo, de acordo com",
+      "ex": "According to the report, sales rose.",
+      "emoji": "🗞️",
+      "tema": "geral"
+    },
+    {
+      "en": "trade agreement",
+      "pt": "acordo comercial",
+      "ex": "They signed a trade agreement.",
+      "emoji": "📝",
+      "tema": "area"
+    },
+    {
+      "en": "talks",
+      "pt": "negociações",
+      "ex": "The talks took eleven months.",
+      "emoji": "🗣️",
+      "tema": "area"
+    },
+    {
+      "en": "minister",
+      "pt": "ministro, ministra",
+      "ex": "The minister gave an interview.",
+      "emoji": "🎖️",
+      "tema": "area"
+    },
+    {
+      "en": "election",
+      "pt": "eleição",
+      "ex": "She won the election.",
+      "emoji": "🗳️",
+      "tema": "area"
+    },
+    {
+      "en": "protest",
+      "pt": "protesto",
+      "ex": "There were protests in the capital.",
+      "emoji": "📣",
+      "tema": "area"
+    },
+    {
+      "en": "sign",
+      "pt": "assinar",
+      "ex": "They signed the agreement last night.",
+      "emoji": "🖊️",
+      "tema": "area",
+      "verb": true,
+      "forms": "sign · signed · signed"
+    },
+    {
+      "en": "shake hands",
+      "pt": "apertar as mãos",
+      "ex": "The ministers shook hands.",
+      "emoji": "🤝",
+      "tema": "area",
+      "verb": true,
+      "forms": "shake · shook · shaken"
+    }
+  ],
+  "expressoes": [
+    {
+      "expr": "Did you read the news?",
+      "pt": "Você leu as notícias?",
+      "emoji": "📰",
+      "usage": "Puxe assunto de manhã, no trabalho.",
+      "example": "Did you read the news? They signed the agreement."
+    },
+    {
+      "expr": "What happened?",
+      "pt": "O que aconteceu?",
+      "emoji": "❗",
+      "usage": "Peça a notícia. Aqui não entra did.",
+      "example": "What happened? I didn’t read the news."
+    },
+    {
+      "expr": "According to…",
+      "pt": "Segundo…",
+      "emoji": "🗞️",
+      "usage": "Diga de onde veio a informação.",
+      "example": "According to the newspaper, prices rose."
+    },
+    {
+      "expr": "There were…",
+      "pt": "Havia… / Houve…",
+      "emoji": "📣",
+      "usage": "Conte o que ou quem estava lá.",
+      "example": "There were two thousand people in the square."
+    },
+    {
+      "expr": "It took eleven months.",
+      "pt": "Levou onze meses.",
+      "emoji": "📅",
+      "usage": "Diga quanto tempo algo durou.",
+      "example": "The talks were difficult. It took eleven months."
+    },
+    {
+      "expr": "I read that…",
+      "pt": "Li que…",
+      "emoji": "👀",
+      "usage": "Comente algo que você leu. Aqui read soa “réd”.",
+      "example": "I read that food prices fell last month."
+    }
+  ],
+  "gramatica": {
+    "titulo": "Patterns: comentar uma notícia",
+    "personagens": {
+      "CLARA": "a Brazilian woman (early thirties, light brown skin, shoulder-length wavy dark hair, navy blazer over a white blouse, small badge on a lanyard)",
+      "ANDREI": "a Romanian man (late thirties, light skin, short brown hair, neat beard, grey suit, light blue shirt)"
+    },
+    "cenaAbertura": "In an elegant reception hall with tall windows, {CLARA} and {ANDREI} shake hands and smile. Other guests talk in small groups in the background. No signs.",
+    "slides": [
+      {
+        "padrao": "Prices **rose**. · Food prices **fell**.",
+        "cena": "{CLARA} stands by a tall window with a view of a classic European city with old buildings and a wide boulevard, smiling. No signs.",
+        "frases": [
+          {
+            "en": "Fuel prices **rose** last month.",
+            "pt": "O preço do combustível subiu no mês passado."
+          },
+          {
+            "en": "Food prices **fell** in May.",
+            "pt": "O preço da comida caiu em maio."
+          },
+          {
+            "en": "She **won** the election.",
+            "pt": "Ela ganhou a eleição."
+          },
+          {
+            "en": "They **held** the talks in Geneva.",
+            "pt": "Eles fizeram as negociações em Genebra."
+          },
+          {
+            "en": "The ministers **shook** hands.",
+            "pt": "Os ministros apertaram as mãos."
+          }
+        ]
+      },
+      {
+        "padrao": "**What happened?** · **Who led** the talks?",
+        "cena": "{CLARA} works at a desk with a laptop and documents in a bright modern office, a small plant beside her. No text on the screen.",
+        "frases": [
+          {
+            "en": "**What happened** last night?",
+            "pt": "O que aconteceu ontem à noite?"
+          },
+          {
+            "en": "**Who led** the talks?",
+            "pt": "Quem conduziu as negociações?"
+          },
+          {
+            "en": "**Who won** the election?",
+            "pt": "Quem ganhou a eleição?"
+          },
+          {
+            "en": "**How many people came** to the event?",
+            "pt": "Quantas pessoas vieram ao evento?"
+          },
+          {
+            "en": "**Who won?** (not: Who did win?)",
+            "pt": "Quem ganhou? (e não: Who did win?)"
+          }
+        ]
+      },
+      {
+        "padrao": "**There was…** · **There were…**",
+        "cena": "{CLARA} remembers her graduation: she wears a graduation gown and cap and holds a diploma, smiling, on a university lawn. No text.",
+        "frases": [
+          {
+            "en": "**There was** a protest in the capital.",
+            "pt": "Houve um protesto na capital."
+          },
+          {
+            "en": "**There were** two thousand people.",
+            "pt": "Havia duas mil pessoas."
+          },
+          {
+            "en": "**There wasn’t** an agreement.",
+            "pt": "Não houve acordo."
+          },
+          {
+            "en": "**Were there** any journalists? Yes, **there were**.",
+            "pt": "Havia jornalistas? Sim, havia."
+          },
+          {
+            "en": "**Was there** a problem? No, **there wasn’t**.",
+            "pt": "Houve algum problema? Não, não houve."
+          }
+        ]
+      },
+      {
+        "padrao": "**According to…**, they **said…**",
+        "cena": "{ANDREI} and {CLARA} sit at a meeting table with folders and coffee cups, the man explaining something with his hands. No text on papers.",
+        "frases": [
+          {
+            "en": "**According to** the newspaper, prices **rose**.",
+            "pt": "Segundo o jornal, os preços subiram."
+          },
+          {
+            "en": "The minister **said** it was a good day.",
+            "pt": "O ministro disse que foi um bom dia."
+          },
+          {
+            "en": "**I read that** they **met** in Vienna.",
+            "pt": "Li que eles se encontraram em Viena."
+          },
+          {
+            "en": "**According to** the report, it **cost** too much.",
+            "pt": "Segundo o relatório, custou caro demais."
+          },
+          {
+            "en": "She **said** the talks **went** well.",
+            "pt": "Ela disse que as negociações foram bem."
+          }
+        ]
+      }
+    ],
+    "revisao": [
+      {
+        "padrao": 0,
+        "en": "The company **sold** two buildings.",
+        "pt": "A empresa vendeu dois prédios."
+      },
+      {
+        "padrao": 1,
+        "en": "**Who wrote** this article?",
+        "pt": "Quem escreveu este artigo?"
+      },
+      {
+        "padrao": 2,
+        "en": "**There were** many questions after the speech.",
+        "pt": "Houve muitas perguntas depois do discurso."
+      },
+      {
+        "padrao": 3,
+        "en": "**According to** her, the news **spread** fast.",
+        "pt": "Segundo ela, a notícia se espalhou rápido."
+      }
+    ],
+    "cenaRevisao": "{CLARA} and {ANDREI} sit at a small café table near an old concert hall with columns and a round dome, holding coffee cups and laughing. No signs."
+  },
+  "conversation": [
+    {
+      "q": "Did you read the news this week? What happened?",
+      "starters": [
+        "I read that…",
+        "According to…"
+      ],
+      "words": [
+        "prices",
+        "an election",
+        "an agreement"
+      ]
+    },
+    {
+      "q": "Who won the last election in your country? Were you surprised?",
+      "starters": [
+        "… won.",
+        "I was / I wasn’t surprised."
+      ],
+      "words": [
+        "won",
+        "lost",
+        "surprised"
+      ]
+    },
+    {
+      "q": "What prices rose this year in your city? What prices fell?",
+      "starters": [
+        "The price of… rose.",
+        "… prices fell."
+      ],
+      "words": [
+        "coffee",
+        "rent",
+        "fuel"
+      ]
+    },
+    {
+      "q": "Tell me about a big event you remember. Who was there? How many people were there?",
+      "starters": [
+        "There were…",
+        "I remember…"
+      ],
+      "words": [
+        "people",
+        "music",
+        "journalists"
+      ]
+    },
+    {
+      "q": "Conte uma notícia boa. Diga de onde veio a informação.",
+      "starters": [
+        "According to…, …",
+        "I read that…"
+      ],
+      "words": [
+        "found",
+        "won",
+        "built"
+      ]
+    },
+    {
+      "q": "Troque os papéis. O colega leu a notícia e você não. Descubra tudo: What happened? Who…? Where did…? How many…?",
+      "starters": [
+        "What happened?",
+        "Who led…?",
+        "Where did they…?"
+      ],
+      "words": [
+        "ask",
+        "listen",
+        "react"
+      ]
+    },
+    {
+      "q": "O colega disse “Who did win? There was many people.” Diga as frases certas, com calma.",
+      "starters": [
+        "You mean: Who won?",
+        "There were many people."
+      ],
+      "words": [
+        "won",
+        "were"
+      ]
+    },
+    {
+      "q": "Agora, seja o jornalista: 60 segundos com uma notícia real. O que houve, quem estava lá, o que disseram e os números.",
+      "starters": [
+        "Last night, …",
+        "There were…",
+        "According to…, they said…"
+      ],
+      "words": [
+        "held",
+        "rose",
+        "fell",
+        "said"
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What did the two countries sign?",
+      "opts": [
+        "A trade agreement.",
+        "A report.",
+        "An invitation.",
+        "A new budget."
+      ],
+      "a": "A trade agreement.",
+      "rule": "Two countries signed a trade agreement last night."
+    },
+    {
+      "q": "Who led the talks?",
+      "opts": [
+        "Andrei.",
+        "The United Nations.",
+        "The farmers.",
+        "The journalists."
+      ],
+      "a": "The United Nations.",
+      "rule": "Clara pergunta Who led the talks? e Andrei diz: The United Nations did."
+    },
+    {
+      "q": "Where did they hold the meetings?",
+      "opts": [
+        "In Bucharest.",
+        "In Vienna.",
+        "In Geneva.",
+        "In Brussels."
+      ],
+      "a": "In Geneva.",
+      "rule": "They held them in Geneva."
+    },
+    {
+      "q": "What did the ministers say?",
+      "opts": [
+        "It was a long day.",
+        "It was too expensive.",
+        "There was no agreement.",
+        "It was a good day for both sides."
+      ],
+      "a": "It was a good day for both sides.",
+      "rule": "They said it was a good day for both sides."
+    },
+    {
+      "q": "What happened to food prices?",
+      "opts": [
+        "They fell.",
+        "They rose.",
+        "They doubled.",
+        "Nothing happened."
+      ],
+      "a": "They fell.",
+      "rule": "Fuel prices rose, but food prices fell."
+    },
+    {
+      "q": "Escolha a pergunta certa.",
+      "opts": [
+        "Who winned the election?",
+        "Who did win the election?",
+        "Who won the election?",
+        "Who did won the election?"
+      ],
+      "a": "Who won the election?",
+      "rule": "Quando a pergunta é sobre quem fez, não entra did: Who won?"
+    },
+    {
+      "q": "“___ two thousand people in the square.” Qual completa a frase?",
+      "opts": [
+        "There did",
+        "They were have",
+        "There were",
+        "There was"
+      ],
+      "a": "There were",
+      "rule": "people é plural: There were."
+    },
+    {
+      "q": "Você quer dizer de onde veio a informação. Como começa?",
+      "opts": [
+        "According the newspaper,",
+        "According of the newspaper,",
+        "Accord to the newspaper,",
+        "According to the newspaper,"
+      ],
+      "a": "According to the newspaper,",
+      "rule": "According to + a fonte."
+    }
+  ],
+  "verbsQuiz": [
+    {
+      "q": "Fuel prices ___. (subiram)",
+      "ans": "rose"
+    },
+    {
+      "q": "She ___ the election. (ganhou)",
+      "ans": "won"
+    },
+    {
+      "q": "They ___ the talks in Geneva. (fizeram)",
+      "ans": "held"
+    },
+    {
+      "q": "Food prices ___ in May. (caíram)",
+      "ans": "fell"
+    },
+    {
+      "q": "There ___ two thousand people. (havia)",
+      "ans": "were"
+    },
+    {
+      "q": "Who ___ the talks? (conduziu)",
+      "ans": "led"
+    }
+  ],
+  "speak": [
+    "<b>Did you read</b> the news?",
+    "<b>What happened</b> last night?",
+    "They <b>signed</b> a trade agreement.",
+    "<b>Who led</b> the talks?",
+    "They <b>held</b> the talks in Geneva.",
+    "<b>There were</b> two thousand people.",
+    "<b>According to</b> the newspaper, prices <b>rose</b>.",
+    "They <b>said</b> it was a good day."
+  ],
+  "traducao": [
+    {
+      "pt": "O que aconteceu ontem à noite?",
+      "en": "What happened last night?",
+      "aceitas": []
+    },
+    {
+      "pt": "Quem ganhou a eleição?",
+      "en": "Who won the election?",
+      "aceitas": []
+    },
+    {
+      "pt": "Os preços subiram.",
+      "en": "Prices rose.",
+      "aceitas": [
+        "The prices rose.",
+        "Prices went up.",
+        "The prices went up."
+      ]
+    },
+    {
+      "pt": "Havia duas mil pessoas.",
+      "en": "There were two thousand people.",
+      "aceitas": [
+        "There were 2000 people.",
+        "There were 2,000 people."
+      ]
+    },
+    {
+      "pt": "Eles assinaram um acordo comercial.",
+      "en": "They signed a trade agreement.",
+      "aceitas": []
+    },
+    {
+      "pt": "Segundo o jornal, os preços caíram.",
+      "en": "According to the newspaper, prices fell.",
+      "aceitas": [
+        "According to the newspaper, the prices fell.",
+        "According to the paper, prices fell."
+      ]
+    }
+  ],
+  "lacunas": {
+    "titulo": "The news of the day",
+    "texto": "Two countries signed a trade agreement last night. The United Nations [[led]] the talks and [[held]] the meetings in Geneva. It [[took]] eleven months. There [[were]] protests too, because farmers [[fought]] for better prices. After the meeting, the ministers [[shook]] hands and said it was a good day for both sides. According to the newspaper, fuel prices [[rose]] this morning, but food prices [[fell]]. Andrei read all this on the train.",
+    "extras": [
+      "rised",
+      "holded"
+    ]
+  },
+  "passado": {
+    "grupos": [
+      {
+        "titulo": "Não mudam",
+        "verbos": [
+          {
+            "base": "cost",
+            "passado": "cost",
+            "pt": "custar",
+            "ex": "It cost two million.",
+            "exPt": "Custou dois milhões."
+          },
+          {
+            "base": "hit",
+            "passado": "hit",
+            "pt": "atingir, bater",
+            "ex": "The storm hit the coast.",
+            "exPt": "A tempestade atingiu a costa."
+          },
+          {
+            "base": "spread",
+            "passado": "spread",
+            "pt": "espalhar(-se)",
+            "ex": "The news spread fast.",
+            "exPt": "A notícia se espalhou rápido."
+          }
+        ]
+      },
+      {
+        "titulo": "Viram -o-",
+        "verbos": [
+          {
+            "base": "win",
+            "passado": "won",
+            "pt": "ganhar (soa “uân”)",
+            "ex": "Our team won the game.",
+            "exPt": "Nosso time ganhou o jogo."
+          },
+          {
+            "base": "sell",
+            "passado": "sold",
+            "pt": "vender",
+            "ex": "They sold the building.",
+            "exPt": "Eles venderam o prédio."
+          },
+          {
+            "base": "rise",
+            "passado": "rose",
+            "pt": "subir",
+            "ex": "The number rose again.",
+            "exPt": "O número subiu de novo."
+          }
+        ]
+      },
+      {
+        "titulo": "Viram -e- curto",
+        "verbos": [
+          {
+            "base": "lead",
+            "passado": "led",
+            "pt": "liderar, conduzir",
+            "ex": "She led the meeting.",
+            "exPt": "Ela conduziu a reunião."
+          },
+          {
+            "base": "hold",
+            "passado": "held",
+            "pt": "segurar, realizar",
+            "ex": "We held a small event.",
+            "exPt": "Fizemos um pequeno evento."
+          },
+          {
+            "base": "meet",
+            "passado": "met",
+            "pt": "encontrar, reunir-se",
+            "ex": "They met in Paris.",
+            "exPt": "Eles se encontraram em Paris."
+          },
+          {
+            "base": "fall",
+            "passado": "fell",
+            "pt": "cair",
+            "ex": "Sales fell last year.",
+            "exPt": "As vendas caíram no ano passado."
+          }
+        ]
+      },
+      {
+        "titulo": "Dois para decorar",
+        "verbos": [
+          {
+            "base": "shake",
+            "passado": "shook",
+            "pt": "apertar (a mão), sacudir",
+            "ex": "The leaders shook hands.",
+            "exPt": "Os líderes apertaram as mãos."
+          },
+          {
+            "base": "fight",
+            "passado": "fought",
+            "pt": "lutar",
+            "ex": "They fought for peace.",
+            "exPt": "Eles lutaram pela paz."
+          }
+        ]
+      }
+    ],
+    "transformar": [
+      {
+        "frase": "Prices rose.",
+        "pt": "Os preços subiram.",
+        "negativa": [
+          "Prices didn’t rise."
+        ],
+        "pergunta": [
+          "Did prices rise?"
+        ]
+      },
+      {
+        "frase": "She won the election.",
+        "pt": "Ela ganhou a eleição.",
+        "negativa": [
+          "She didn’t win the election."
+        ],
+        "pergunta": [
+          "Did she win the election?"
+        ]
+      },
+      {
+        "frase": "They held the talks in Geneva.",
+        "pt": "Eles fizeram as negociações em Genebra.",
+        "negativa": [
+          "They didn’t hold the talks in Geneva."
+        ],
+        "pergunta": [
+          "Did they hold the talks in Geneva?"
+        ]
+      },
+      {
+        "frase": "The ministers met on Monday.",
+        "pt": "Os ministros se reuniram na segunda.",
+        "negativa": [
+          "The ministers didn’t meet on Monday."
+        ],
+        "pergunta": [
+          "Did the ministers meet on Monday?"
+        ]
+      },
+      {
+        "frase": "There were protests.",
+        "pt": "Houve protestos.",
+        "negativa": [
+          "There weren’t protests.",
+          "There weren’t any protests."
+        ],
+        "pergunta": [
+          "Were there protests?",
+          "Were there any protests?"
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "ordem": {
+      "s": "There were two thousand people in the capital",
+      "w": [
+        "There",
+        "were",
+        "two",
+        "thousand",
+        "people",
+        "in",
+        "the",
+        "capital"
+      ]
+    },
+    "pares": [
+      {
+        "l": "trade agreement",
+        "r": "acordo comercial"
+      },
+      {
+        "l": "election",
+        "r": "eleição"
+      },
+      {
+        "l": "news",
+        "r": "notícias"
+      },
+      {
+        "l": "both sides",
+        "r": "os dois lados"
+      },
+      {
+        "l": "according to",
+        "r": "segundo"
+      }
+    ],
+    "erro": {
+      "enunciado": "Corrija a frase: <em>“Who did won the election?”</em>",
+      "aceitas": [
+        "who won the election"
+      ],
+      "dica": "Pergunta sobre quem fez não leva did: Who won?"
+    },
+    "completar": [
+      {
+        "f": "Fuel prices ___ last month.",
+        "r": [
+          "rose"
+        ],
+        "dica": "subiram"
+      },
+      {
+        "f": "There ___ two thousand people.",
+        "r": [
+          "were"
+        ],
+        "dica": "havia"
+      },
+      {
+        "f": "Who ___ the election?",
+        "r": [
+          "won"
+        ],
+        "dica": "ganhou"
+      },
+      {
+        "f": "Where did they ___ the talks?",
+        "r": [
+          "hold"
+        ],
+        "dica": "fizeram (depois de did)"
+      }
+    ],
+    "compreensao": [
+      {
+        "q": "Who led the talks?",
+        "opts": [
+          "Andrei.",
+          "The United Nations.",
+          "The farmers.",
+          "The journalists."
+        ],
+        "a": "The United Nations."
+      },
+      {
+        "q": "What happened to food prices?",
+        "opts": [
+          "They fell.",
+          "They rose.",
+          "They doubled.",
+          "Nothing happened."
+        ],
+        "a": "They fell."
+      }
+    ],
+    "voz": [
+      "According to the newspaper, fuel prices rose.",
+      "They said it was a good day for both sides."
+    ],
+    "livre": {
+      "pedido": "Em voz alta: conte em 60 segundos uma notícia real desta semana. Diga o que aconteceu, quem estava lá, o que disseram e de onde veio a informação. Depois conte de novo sem ler. Para enviar por escrito, deixe só as pistas que usou.",
+      "exemplo": "What: new agreement. Where: Lisbon. Who: 20 ministers. Said: a good step. Source: BBC."
+    },
+    "escrita": {
+      "titulo": "Uma notícia em 6 frases",
+      "dica": "Escreva 6 frases sobre uma notícia real: o que aconteceu, onde, quem estava lá (There were…), o que disseram, um número que subiu ou caiu e de onde veio a informação.",
+      "exemplo": "Last week, ten countries held a meeting in Lisbon.\nThere were about two hundred journalists.\nThe ministers talked about energy.\nThey said it was a good first step.\nAccording to the newspaper, fuel prices fell.\nI thought it was good news."
+    }
+  },
+  "preparacao": {
+    "aquecimento": "Pense numa notícia desta semana. O que aconteceu? Tente dizer em inglês em uma frase só, com um verbo no passado.",
+    "exemplo": "They signed an agreement. Prices rose. She won. Now say it: Last week, prices rose."
+  },
+  "patternArt": "diplomacy01",
+  "speakingLab": {
+    "title": "Speaking Lab · A notícia do dia",
+    "intro": "Conte, pergunte e diga de onde veio a informação. Use os verbos irregulares das aulas 5 a 8. Se não souber um detalhe, diga I didn’t read that part.",
+    "rounds": [
+      {
+        "label": "1 · Corrente de verbos · 5 min",
+        "text": "Um colega diz o verbo (rise). O outro diz o passado e uma frase: rose. Prices rose. Verbos: cost, hit, spread, win, sell, rise, lead, hold, meet, shake, fight, fall. Na segunda rodada, mais rápido."
+      },
+      {
+        "label": "2 · Entrevista coletiva · 7 min",
+        "text": "Um colega é o porta-voz e lê o cartão em segredo. O outro é jornalista e descobre tudo: What happened? Who led…? How many…? Depois troquem.",
+        "cards": [
+          {
+            "label": "Só para o porta-voz 1",
+            "text": "Yesterday · Lisbon · 20 countries met · talked about water · signed a plan · 300 journalists · no protests."
+          },
+          {
+            "label": "Só para o porta-voz 2",
+            "text": "Last Sunday · an election · 60% voted · a woman won · her first speech: ten minutes · fuel prices fell the next day."
+          }
+        ]
+      },
+      {
+        "label": "3 · Jornal de 60 segundos · 8 min",
+        "text": "Apresente uma notícia real, como na TV. Na segunda rodada, o colega faz uma pergunta ao vivo.",
+        "cards": [
+          {
+            "label": "Só para quem faz a pergunta",
+            "text": "Thank you. And what did people say about it? Were there any protests?"
+          }
+        ]
+      }
+    ],
+    "outro": "Meta da rodada final: 5 verbos irregulares certos, 1 frase com There was ou There were e 1 fonte com According to…"
+  }
+}

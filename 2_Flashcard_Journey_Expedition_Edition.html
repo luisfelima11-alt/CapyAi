@@ -43,7 +43,7 @@
     </script>
     <style>
     </style>
-<link rel="stylesheet" href="assets/css/flashcards-liquid.css?v=4"/>
+<link rel="stylesheet" href="assets/css/flashcards-liquid.css?v=6"/>
 <link rel="icon" href="/favicon.ico" sizes="any"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
@@ -64,7 +64,7 @@
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
 <script src="analytics.js?v=ga1" defer></script>
 <!-- tailwind-config: {"config":{"darkMode":"class","theme":{"extend":{"colors":{"primary":"#001f3f","secondary":"#ec4899","tertiary":"#10b981","surface":"#001f3f","on-surface":"#ffffff","surface-container":"#002a54","background":"#001f3f"},"fontFamily":{"headline":["Plus Jakarta Sans"],"body":["Be Vietnam Pro"],"label":["Lexend"]},"borderRadius":{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"}}}},"plugins":["container-queries","forms"]} -->
-<link rel="stylesheet" href="/assets/css/tw/site-285e49e7.css?v=893d75893b" data-tw/>
+<link rel="stylesheet" href="/assets/css/tw/site-285e49e7.css?v=6d3f7f2a45" data-tw/>
 </head>
 <body class="fc-page bg-primary font-body text-white selection:bg-secondary/30 overflow-x-hidden min-h-screen">
 <!-- Component Placeholders -->
@@ -89,6 +89,7 @@
           <button class="fc-button" id="fc-next" type="button" aria-label="Próximos baralhos" aria-controls="deck-picker"><span class="material-symbols-outlined fc-icon" aria-hidden="true">chevron_right</span></button>
         </div>
       </div>
+      <div id="fc-langs" class="fc-langs" role="group" aria-label="Língua dos cartões"></div>
       <p class="fc-deck-help">Deslize ou use as setas para escolher.</p>
       <div id="deck-picker" class="fc-deck-picker" role="group" aria-label="Baralhos de vocabulário"></div>
     </section>
@@ -97,6 +98,7 @@
       <div class="fc-progress">
         <div><p class="fc-eyebrow">Estudo</p><h2 id="deck-label">Cartões de vocabulário</h2></div>
         <span id="progress-text" aria-live="polite">1 / 10 cartões</span>
+        <button type="button" id="fc-abrir-cheia" class="fc-button fc-abrir-cheia"><span class="material-symbols-outlined fc-icon" aria-hidden="true">fullscreen</span> Tela cheia</button>
       </div>
       <div class="fc-progress-track" aria-hidden="true">
         <div id="progress-bar-fill" class="h-full w-[10%] transition-all duration-500"></div>
@@ -120,8 +122,9 @@
             <span id="card-icon" class="material-symbols-outlined fc-word-icon" aria-hidden="true">eco</span>
             <p id="card-word">Apple</p>
             <p id="card-pron">/ˈæp.əl/</p>
+            <button type="button" id="card-example" class="fc-example" onclick="event.stopPropagation(); speakWord(this.querySelector('span:last-child').textContent)"><span class="material-symbols-outlined fc-icon" aria-hidden="true">volume_up</span><span></span></button>
             <div class="fc-card-tools">
-              <button type="button" onclick="event.stopPropagation(); speakWord(document.getElementById('card-word').innerText)" class="fc-button fc-button-primary"><span class="material-symbols-outlined fc-icon" aria-hidden="true">volume_up</span> Ouvir</button>
+              <button type="button" onclick="event.stopPropagation(); speakWord(document.getElementById('card-word').textContent)" class="fc-button fc-button-primary"><span class="material-symbols-outlined fc-icon" aria-hidden="true">volume_up</span> Ouvir</button>
               <button type="button" onclick="event.stopPropagation(); translateWord()" class="fc-button"><span class="material-symbols-outlined fc-icon" aria-hidden="true">translate</span> Traduzir</button>
             </div>
             <p class="fc-audio-status" id="fc-audio-status" role="status"></p>
@@ -178,13 +181,14 @@
 
 <script src="capy-skins.js?v=skins2"></script>
 <script src="auth-secure.js?v=sexp1"></script>
-    <script src="store.js?v=st9"></script>
+    <script src="store.js?v=j2312"></script>
 <script src="streak-overlay.js?v=land1"></script>
 <script src="levelup-overlay.js?v=yn2"></script>
-<script src="badge-toast.js?v=bt4"></script>
-<script src="flashcards.js?v=fc5"></script>
-<script src="components.js?v=j1912"></script>
-<script src="voz-capy.js?v=vc2"></script>
+<script src="badge-toast.js?v=btfogo1"></script>
+<script src="flashcards-temas.js?v=ft1"></script>
+<script src="flashcards.js?v=fc7"></script>
+<script src="components.js?v=j2312"></script>
+<script src="voz-capy.js?v=vc3"></script>
 <script>
     const flashcard = document.getElementById('card-container');
     const flipButton = document.getElementById('fc-flip-button');
@@ -244,6 +248,14 @@
         const retry = document.getElementById('fc-translate-retry');
         retry.hidden = true;
         bubble.classList.remove('hidden');
+        // A tradução mora no cartão: não chama a IA nem gasta uso do aluno.
+        const carta = getActiveDeck().cards[currentCardIndex];
+        if (carta && carta.pt) {
+            bubble.dataset.state = 'success';
+            result.textContent = carta.pt;
+            example.textContent = carta.ptFrase || '';
+            return;
+        }
         bubble.dataset.state = 'loading';
         result.textContent = 'Traduzindo…';
         example.textContent = '';

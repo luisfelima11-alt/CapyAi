@@ -21,7 +21,7 @@
         word_wizard:    { icon: 'spellcheck',               color: '#8b5cf6', label: 'Word Wizard',     msg: 'You spelled every word right! ✏️' },
         number_wizard:  { icon: '123',                      color: '#3b82f6', label: 'Number Wizard',   msg: 'You know your numbers! 🔢' },
         story_teller:   { icon: 'menu_book',                color: '#f43f5e', label: 'Story Teller',    msg: 'Yara loved your story adventure! 📖' },
-        week_warrior:   { icon: 'local_fire_department',    color: '#f97316', label: 'Week Warrior',    msg: '7 days in a row! Amazing! 🔥' },
+        week_warrior:   { icon: 'local_fire_department',    color: '#f97316', label: 'Guerreiro da Semana', msg: '7 dias seguidos! Incrível! 🔥' },
         body_champ:     { icon: 'directions_run',           color: '#06b6d4', label: 'Body Champ',      msg: 'You know every body part! 💪' },
         food_explorer:  { icon: 'restaurant',               color: '#f97316', label: 'Food Explorer',   msg: 'You know all the yummy words! 🍕' },
         emotion_star:   { icon: 'sentiment_very_satisfied', color: '#8b5cf6', label: 'Emotion Star',    msg: 'You can name every feeling! 😊' },
@@ -138,20 +138,32 @@
     });
 
     // Listen for streak milestone events
+    // Em português (21/dez/2026) e por textContent: o texto vem do store.js.
     document.addEventListener('streakMilestone', e => {
-        const { days, msg } = e.detail;
+        const days = Number(e.detail && e.detail.days) || 0;
+        const msg = String((e.detail && e.detail.msg) || '');
         const toast = document.createElement('div');
         toast.className = 'badge-toast';
-        toast.innerHTML = `
-            <div style="width:44px;height:44px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid rgba(249,115,22,0.6);animation:badge-icon-pop 0.5s cubic-bezier(0.175,0.885,0.32,1.275) 0.15s both;">
-                <img src="yara-avatar.png?v=5" alt="Yara" style="width:100%;height:100%;object-fit:cover;"/>
-            </div>
-            <div class="badge-toast-text">
-                <span class="badge-toast-title" style="color:#fb923c;">🔥 ${days}-Day Streak!</span>
-                <span class="badge-toast-name" style="color:#fb923c;">${days} Days in a Row!</span>
-                <span class="badge-toast-msg">${msg.replace(/[🔥🏅🏆👑]/g,'').trim()}</span>
-            </div>
-            <span class="badge-toast-sparkle">🔥</span>`;
+        const foto = document.createElement('div');
+        foto.style.cssText = 'width:44px;height:44px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid rgba(249,115,22,0.6);animation:badge-icon-pop 0.5s cubic-bezier(0.175,0.885,0.32,1.275) 0.15s both;';
+        const img = document.createElement('img');
+        img.src = 'yara-avatar.png?v=5'; img.alt = 'Yara';
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+        foto.appendChild(img);
+        const texto = document.createElement('div');
+        texto.className = 'badge-toast-text';
+        const linha = (classe, t, cor) => {
+            const sp = document.createElement('span');
+            sp.className = classe; sp.textContent = t;
+            if (cor) sp.style.color = cor;
+            texto.appendChild(sp);
+        };
+        linha('badge-toast-title', `🔥 Sequência de ${days} dias!`, '#fb923c');
+        linha('badge-toast-name', `${days} dias seguidos!`, '#fb923c');
+        linha('badge-toast-msg', msg.replace(/[🔥🏅🏆👑]/gu, '').trim());
+        const brilho = document.createElement('span');
+        brilho.className = 'badge-toast-sparkle'; brilho.textContent = '🔥';
+        toast.append(foto, texto, brilho);
         container.appendChild(toast);
         setTimeout(() => { toast.classList.add('dismissing'); setTimeout(() => toast.remove(), 380); }, 4000);
         toast.addEventListener('click', () => { toast.classList.add('dismissing'); setTimeout(() => toast.remove(), 380); });

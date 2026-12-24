@@ -286,6 +286,64 @@ e o idioma (`lang`, de `YARA_WIDGET.lang`).
 - **2ª fase (ideias, não feito):** IA que completa cada palavra, jogos "Meu caderno", Story Time com as
   palavras, painel do professor, medalhas.
 
+## Aulas de curso feitas: na conta, com dono (19 e 21/dez/2026)
+
+- A conta guarda `cursosConcluidos` ("agro:5", "starter:43" = `aula_43.html`) por união (cliente e
+  `LISTAS_QUE_SO_CRESCEM` do servidor) e `cursoUltimaAula`. As listas do aparelho (`capyAgroCompleted`...,
+  `CAPY_CURSOS` no `store.js`) se completam com a conta ao abrir qualquer página e depois do merge.
+- **A aula fica feita** quando a entrega do Homework vale (`capyLicaoEntregue`, do `components.js`: o botão
+  `submit…()` desabilitou), ou a lista do curso ganhou a aula, ou todas as seções foram contadas.
+  Aula nova não precisa de nada além do botão de entrega que já é regra.
+- **Hub novo de curso:** conte por `Store.cursoAulasFeitas('<curso>')`, nunca pela chave do `localStorage`, e
+  desenhe numa função registrada em `Store.cursoHubAoMudar('<curso>', desenhar)` (redesenha com o merge, outra
+  aba e o "voltar" do Safari). Curso novo: entrada em `CAPY_CURSOS` (o prefixo do arquivo).
+- **Dono:** `capyCursosDono` (aparelho) e `state.cursosDono`. Outra conta no aparelho: as listas da anterior vão
+  para `capyCursosDe_<id>` e voltam quando ela entrar; visitante que entra leva as dele.
+- Testes: `tests/cursos-progresso.test.js`, `tests/cursos-memoria.test.js` e `tests/cursos-memoria.spec.js`.
+
+---
+
+## 🔥 Sequência: 🧊 justo, foguinho vivo e recuperação (21/dez/2026)
+
+Leia antes a entrada de 21/dez no `BUGS-APRENDIDOS.md` e tire a foto (`node scripts/foto-streaks.mjs`, só a mestre:
+lê a produção). Dia é sempre o de Brasília (`capyHojeBR`).
+
+- **Pratica** = qualquer XP (`addXP` → `activateStreak`), um dia da trilha, uma mensagem respondida no `ai_chat.html`
+  ou uma ligação de 30 s+ (`conversa-core.js`). O `activateStreak` conta o dia uma vez só.
+- **🧊:** N freezes cobrem N dias de falta que já passaram (nunca hoje), abrindo o site ou não, e só se cobrirem o
+  buraco inteiro. Preço e teto não mudaram (80 🫐, 2 no bolso, compra na `learn.html`). Livro-caixa que sincroniza:
+  `freezeIds` (compra = id `f-…`; `leg-0`/`leg-N` da migração, por interseção) e `freezeUsos` ("dia|id"). O
+  `streakFreezes` é derivado (ids sem uso): nunca some ou subtraia dele na mão.
+- **Missão de recuperação** (constantes em `Store.SEQ`): perdeu uma sequência de **2+ dias**, por **48 h** (os dois
+  dias de Brasília depois do dia que faltou, `ate` = fim + 3) aparecem "Recupere seus N dias 🔥" na home
+  (`#home-recuperar`) e na folha do 🔥. **2 dias da trilha** (mini-lições novas, `completeMini`) no prazo → a
+  sequência vira `N + dias estudados desde a perda` (MAIOR, nunca soma: concluir em dois aparelhos dá o mesmo) e o
+  buraco vai para `diasRecuperados` ("↺ recuperado" na semana). **Uma por vez**, e no máximo uma recuperação
+  **a cada 30 dias** (contados da última concluída, `recuperacoes`). Eventos `streak_recuperacao_oferecida/concluida`
+  (estão no `TRACK_EVENTS`).
+- **Entre aparelhos** (`_mesclarSequencia` no store = `mesclarSequencia` no servidor, mesmas regras): `streakDays`
+  e `lastPracticeDate` em par (dia mais novo vence; empate, o maior; dia seguido de um já salvo soma), listas por
+  união, `melhorSequencia` pelo maior, `streakPerdido` igual junta o progresso e fica concluído se um lado concluiu.
+  `reset: true` zera tudo. Campo novo da sequência entra nos dois lados e em `tests/streak-recuperar.test.js`.
+- **Na tela:** a pílula `#nav-streak-pill` (components.js, `window.CapyFogo`) fica cinza até a 1ª prática do dia e
+  acende com a bolha "🔥 6 → 7" (evento `streakIncrementado`; sem movimento com `prefers-reduced-motion`). Tocar abre
+  a folha: dias, recorde (`melhorSequencia`, só cresce), 🧊 e a missão. Só `textContent` e estilo pelo DOM (vale nas
+  páginas de CSP rígida). Os dados vêm de `Store.resumoSequencia()`. Marcos (3/7/14/30) em português.
+- Testes: `tests/streak-br.test.js`, `tests/sequencia-xp.test.js`, `tests/streak-recuperar.test.js` (todos no
+  `test:security`; `TZ=Asia/Tokyo npm run test:streak`) e `tests/streak-vivo.spec.js`.
+
+## English for Diplomacy: 🔁 Past verbs, o treino de verbos no passado (aulas 5 a 8, 23/dez/2026)
+
+- As aulas 5 a 8 focam no passado. A seção `#tab-passado` (`treino-passado.js`) vem logo depois do Patterns e tem 4 etapas:
+  ouvir os verbos em grupos, escrever o passado, mudar a frase (negativa e pergunta) e relembrar 6 verbos de aulas anteriores.
+- **A conferência é exata** (a forma do verbo é o que se treina): só contração, maiúscula e pontuação não contam. O errado
+  volta no fim da fila, até 3 vezes, e a resposta certa aparece sempre.
+- **Dados:** bloco `passado` do `scripts/diplomacyNN-conteudo.json` (`grupos`, `transformar`). Os verbos que voltam saem
+  sozinhos das aulas anteriores (`verbosQueVoltam`, no `build-diplomacy-aula.mjs`), sem repetir. Aula sem `passado` não ganha a seção.
+- Depois do gerador, rode `gera-folha-aula.mjs` (ele põe o cartão do PDF na aula; a folha lista os pares de verbos).
+- **Classe nova do Tailwind num JS da raiz refaz o CSS das 340 páginas.** Prefira as que já existem no `assets/css/tw/`.
+- Testes: `tests/treino-passado.{test,spec}.js`.
+
 ## Extensão "Capy no YouTube" (Fase 1, 07/nov/2026)
 
 Pasta `extensao/` (Manifest V3, Chrome e Edge). Ela não vai para o site: está no `.vercelignore`.
@@ -326,6 +384,22 @@ O pacote da loja sai com `npm run extensao:zip` → `dist/capy-no-youtube-<vers�
   - `npm run test:extensao` (API, service worker, legendas);
   - `tests/extensao.spec.js`: a extensão de verdade num Chromium com uma página falsa do
     YouTube. Nenhum pedido sai para a internet.
+
+## Flashcards: temas em 5 línguas (23/dez/2026)
+
+- `flashcards-temas.js` guarda os 5 temas (comida, móveis, escola, esportes, clima) em inglês, francês, espanhol,
+  italiano e turco. `CONCEITOS` tem o emoji, o português e a frase em português, uma vez para todas as línguas;
+  `PALAVRAS[lingua][tema]` segue a **mesma ordem**. Tema ou língua nova: só dados aqui.
+- Os outros baralhos (`EM_INGLES`, em `flashcards.js`) são só em inglês. Todo cartão tem tradução e frase: "Traduzir"
+  não chama a IA. Só os baralhos com IA ainda chamam.
+- Pronúncia escrita só em inglês. Voz por `CapyVoz.falar(texto, { lang })`.
+- A nota e o favorito usam a chave do cartão (`card.k` = `<baralho>:<palavra>`, com `fr_food` fora do inglês), também na
+  revisão e na sessão rápida.
+- Foto própria: `assets/img/flash/<tema>-<id>.webp` (até 80 KB, a mesma para as 5 línguas) e o nome em `FOTOS`.
+- A língua: `?lang=`, depois `capyFlashLang`, depois a da trilha.
+- **Tela cheia** (botão ao lado do contador): só o cartão, numa camada por cima de tudo. O próprio `#card-container` vai
+  para a camada e volta ao fechar; não faça uma cópia dele. O iPhone não tem a API de tela cheia, então a camada cobre
+  sozinha. Setas, arrastar e Esc funcionam.
 
 ## Jogo novo? Registre no game-celebra.js
 
@@ -460,14 +534,28 @@ Tailwind classes to them, rebuild it (`npm run build:security-assets`, or only i
 
 ### State Management (`store.js`)
 
-Global state in `localStorage` key `capyYaraState_{userId}`:
-- `xp`, `badges[]`, `completedLessons[]`, `completedMinis[]`
+Global state in `localStorage` key `capyYaraState` (the device's owner is `capyYaraStateDono`; each account's copy
+is `capyYaraState_{userId}`):
+- `xp`, `badges[]`, `completedLessons[]`, `completedMinis[]`, `passoTrilha{}`
 - `planType`: `'free'` | `'pro'` | `'super'` — a UI hint synced from `/api/me`; the server enforces plans
 - `starBerries`, `streakDays`, `aiUsageToday`
 
 Key methods: `Store.addXP(n)`, `Store.completeLesson(id)`, `Store.completeMini(lessonId, miniNum)`, `Store.consumeAI()`.
 
 Fires DOM events: `stateChanged`, `levelUp`, `badgeUnlocked`, `streakMilestone`.
+
+**Memória da Trilha (21/dez/2026):**
+- O passo dentro do dia mora na conta: `passoTrilha {"<chave do completedMinis>": {p, em}}`.
+  - Use `Store.passoDaTrilha` / `guardarPassoTrilha` / `ultimoDiaDaTrilha`, nunca o `capyGuidedStep_…` cru: ele
+    é só um cache do aparelho, lido apenas para refazer um dia já feito.
+  - Fica o mais recente de cada dia, no `_mesclar` e no servidor (`juntarPassosDaTrilha`). O dia feito sai.
+  - O passo é gravado quando a atividade termina, não só no "Continue".
+  - O `lessons.html` espera o merge (`Store.aguardarServidor`) antes de escolher o passo.
+- Outra conta no mesmo aparelho troca o estado inteiro (`_donoGarantir`). O `save()` não posta nem copia estado de
+  outro dono.
+- Nenhuma página escreve `capyYaraState` à mão: a tela de login e o cadastro deixaram de fazer isso, porque
+  apagavam dias feitos.
+- Testes: `tests/trilha-memoria.test.js` (no `test:security`) e `tests/trilha-memoria.spec.js`.
 
 ### Auth and sessions (`auth-secure.js` + `/api/auth/*`)
 
@@ -546,7 +634,7 @@ The lyrics proxies (`ROTAS_SEM_IA`) have their own limit and never spend a guest
 
 ### Lesson Architecture
 
-Trail defined in `learn.html` (`TRAIL` array, 24 lessons, 4 chapters). Each lesson has 4 mini-lessons × 6 steps (Listen, Quiz, Game, Build, Speak, Chat). Progress key: `localStorage.capyGuidedStep_{lessonId}_m{miniNum}`.
+Trail defined in `learn.html` (`TRAIL` array, 24 lessons, 4 chapters). Each lesson has 4 mini-lessons × 6 steps (Listen, Quiz, Game, Build, Speak, Chat). Progress: days in `completedMinis`, the step inside a day in `Store.state.passoTrilha` (see "Memória da Trilha").
 
 ### Aula Pages (`aula_XX.html`)
 
@@ -923,7 +1011,37 @@ Na ficha do aluno (admin → Alunos), o botão "Marcar particular" grava o plano
 o dia do pagamento. A lista de Alunos tem o filtro **Particulares**, e a linha de cada um mostra esses dados.
 Fica numa linha só do admin, `user_state.__admin_particulares` (sem SQL). Rotas: `POST /api/admin/particular
 {aluno, ativo, plano, valor, diaPagamento}` (admin + CSRF); `/api/admin/students` e `/api/admin/aluno` trazem
-`particular`. O aluno nunca vê. Teste: `tests/admin-novo.test.js`.
+`particular`. O aluno nunca vê o plano nem o valor. Teste: `tests/admin-novo.test.js`.
+
+### Calendário das aulas particulares (24/dez/2026)
+
+- Na ficha do aluno particular: **quantas aulas faltam no mês** (bem grande), os dias pintados e a escolha de quantas aulas
+  por mês. Um toque no dia: aula dada → faltou → limpa. Em #aulas, o resumo do mês com todos. Tela: `admin-calendario.js`.
+- **A conta é do servidor** (`contarMes`, `api/index.js`): o mês vai do dia 1º ao último; aula dada e falta sem aviso usam uma
+  aula; a aula lançada (`aulas_ao_vivo`) pinta o dia sozinha e manda na marca do toque.
+- **O total** fica em `particular.aulas` (`[{de:'AAAA-MM', n}]`): mudar vale do mês escolhido em diante. Sem escolha, sai do
+  texto do plano ("2x por semana" = 8). As marcas ficam em `user_state.__calendario_<aluno>` (sem SQL).
+- Rotas (admin + CSRF): `GET /api/admin/calendario?mes=&aluno=`, `POST /api/admin/calendario {aluno, dia, marca}` e
+  `POST /api/admin/calendario/total {aluno, total, mes}`.
+- O aluno vê o mês dele na conta (`GET /api/aulas` → `calendario`), sem plano nem valor, e não marca nada.
+  O cartão só aparece depois da primeira aula marcada ou lançada.
+- **Visão geral** (#aulas): aulas dadas e reais recebidos no mês, o botão "pago" de cada aluno e a tabela do ano.
+  "Faturei" = mensalidades marcadas como pagas (escolha do Luis). Ficam em `user_state.__admin_particulares_pagos`, com o valor
+  do dia em que foi marcado: mudar a mensalidade ou o aluno sair não muda o passado. É separado da receita da aba Dinheiro.
+  Rotas: `GET /api/admin/particulares/ano?ano=` e `POST /api/admin/particulares/pago {aluno, mes, pago}`.
+- Quem regrava a lista de particulares lê com `lerParticulares({ paraGravar: true })`: com o banco fora do ar, a leitura
+  normal devolve `{}`, e gravar por cima apagaria todos.
+- Testes: `tests/admin-calendario.{test,spec}.js`.
+
+### Lançar aula por voz (24/dez/2026)
+
+- No "Lançar aula", o botão **Falar como foi a aula** grava até 2 min (`admin-aula-voz.js`), transcreve
+  (`/api/transcribe` com `uso: 'admin'`, sem o limite de aluno) e o `POST /api/admin/aulas/ditado` organiza a fala nos campos.
+- **A voz nunca lança sozinha:** preenche o formulário, diz o que falta conferir, e o professor toca em "Lançar aula".
+  Na dúvida ela pergunta (duas Anas, tema com várias lições). "Faltou" oferece marcar a falta no calendário.
+- Os nomes dos alunos não vão no prompt: a IA devolve o nome falado e o servidor acha o aluno (`acharAluno`). O que volta
+  passa por `ditadoLimpo` (data real e não futura, notas de 1 a 5, sem a palavra proibida: o aluno lê esses textos).
+- Testes: `tests/admin-aula-voz.{test,spec}.js` (microfone e IA de mentira).
 
 ## Design System
 

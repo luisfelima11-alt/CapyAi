@@ -133,11 +133,14 @@ const Components = {
                      texto — "local_fire_department" tem ~160px e jogava a barra 21px
                      para fora da tela em 320px. -->
                 <div class="flex items-center gap-2 sm:gap-2.5 flex-shrink-0">
-                    <!-- Streak compact pill -->
-                    <div class="flex items-center gap-1.5 bg-orange-50 dark:bg-orange-500/10 border border-orange-100 dark:border-orange-500/20 px-2.5 sm:px-3 py-1.5 rounded-full">
-                        <span class="material-symbols-outlined text-orange-500 text-base" style="font-variation-settings:'FILL' 1;font-size:16px;display:inline-block;width:16px;overflow:hidden;white-space:nowrap;flex-shrink:0">local_fire_department</span>
-                        <span id="nav-streak" class="font-black text-xs text-orange-500">${streakDays}</span>
-                    </div>
+                    <!-- 🔥 vivo (21/dez/2026): apagado até a 1ª prática do dia; tocar abre
+                         a sequência (CapyFogo, no fim deste arquivo). -->
+                    <button type="button" id="nav-streak-pill" aria-haspopup="dialog" aria-label="Sua sequência: ${Number(streakDays) || 0} dias"
+                            class="flex items-center gap-1.5 bg-orange-50 dark:bg-orange-500/10 border border-orange-100 dark:border-orange-500/20 px-2.5 sm:px-3 py-1.5 rounded-full cursor-pointer"
+>
+                        <span id="nav-streak-icone" class="material-symbols-outlined text-orange-500 text-base" style="font-variation-settings:'FILL' 1;font-size:16px;display:inline-block;width:16px;overflow:hidden;white-space:nowrap;flex-shrink:0">local_fire_department</span>
+                        <span id="nav-streak" class="font-black text-xs text-orange-500">${Number(streakDays) || 0}</span>
+                    </button>
                     <!-- XP + Level pill -->
                     <div id="nav-xp-pill" class="hidden sm:flex items-center gap-1.5 bg-amber-50 dark:bg-yellow-500/10 border border-amber-100 dark:border-yellow-400/20 px-3 py-1.5 rounded-full cursor-pointer hover:bg-amber-100 transition-colors" data-capy-href="progress.html">
                         <span class="material-symbols-outlined text-amber-500 dark:text-yellow-400" style="font-variation-settings:'FILL' 1;font-size:14px;display:inline-block;width:14px;overflow:hidden;white-space:nowrap;flex-shrink:0">star</span>
@@ -522,6 +525,7 @@ const Components = {
             xpEl.textContent  = `${xp} XP`;
             if (berriesEl) berriesEl.textContent = berries.toString();
             if (streakEl) streakEl.textContent = (Store.state.streakDays || 0).toString();
+            if (window.CapyFogo) window.CapyFogo.pintar();
         } catch (e) { /* Store not available */ }
     },
 
@@ -927,6 +931,10 @@ const Components = {
             setTimeout(() => {
                 if (enviada || !btn.disabled) return;   // the lesson refused it: nothing to send
                 enviada = true;
+                // A entrega vale: a aula do curso está feita (o store.js marca
+                // em cursosConcluidos, que vai para a conta). É o único sinal
+                // comum a todos os moldes de aula (21/dez/2026).
+                try { document.dispatchEvent(new CustomEvent('capyLicaoEntregue', { detail: { lessonId: licaoId } })); } catch (e) { /* segue */ }
                 enviar(btn, { lessonId: licaoId, lessonTitle: titulo, answers: respostas(), xp });
             }, 0);
         }, true);
@@ -2560,7 +2568,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const load = () => {
         if (/\/(?:6_home_forest_expedition|landing)\.html$/i.test(p) || p === '/') {
             const intro = document.createElement('script');
-            intro.src = 'assets/js/seasonal/natal-home-intro.js?v=nh1';
+            intro.src = 'assets/js/seasonal/natal-home-intro.js?v=nh2';
             intro.defer = true;
             document.head.appendChild(intro);
         }
@@ -2674,4 +2682,176 @@ document.addEventListener('DOMContentLoaded', () => {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aoCarregar, { once: true });
     else aoCarregar();
     window.CapyAvisoSessao = { mostrar, esconder, linkEntrar, DESTINOS_LOGIN };
+})();
+
+// ── 🔥 vivo (21/dez/2026) ─────────────────────────────────────────────────────
+// A pílula 🔥 do topo fica apagada até a primeira prática do dia e acende com
+// "🔥 6 → 7" (evento `streakIncrementado` do store.js). Tocar nela abre a folha
+// da sequência: dias, recorde, 🧊 e a missão de recuperação quando houver.
+// Tudo por textContent e style do DOM (CSSOM): funciona nas páginas de CSP
+// estrita, que não aceitam <style> nem script inline.
+(function () {
+    'use strict';
+    const FOLHA = 'capy-fogo-folha';
+    const reduzMovimento = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+    const resumo = () => {
+        try { if (window.Store && typeof Store.resumoSequencia === 'function') return Store.resumoSequencia(); } catch (e) {}
+        return null;
+    };
+    const dias = n => `${n} ${n === 1 ? 'dia' : 'dias'}`;
+    const escuro = () => document.documentElement.classList.contains('dark');
+
+    function pintar() {
+        const pill = document.getElementById('nav-streak-pill');
+        if (!pill) return;
+        const r = resumo();
+        if (!r) return;
+        if (!pill.dataset.fogo) {
+            pill.dataset.fogo = '1';
+            pill.addEventListener('click', () => abrir(pill));
+        }
+        const acesa = !!r.praticouHoje;
+        pill.style.transition = reduzMovimento() ? 'none' : 'opacity .3s, filter .3s';
+        pill.dataset.aceso = acesa ? '1' : '0';
+        pill.style.opacity = acesa ? '1' : '0.55';
+        pill.style.filter = acesa ? 'none' : 'grayscale(1)';
+        pill.setAttribute('aria-label', `Sua sequência: ${dias(r.dias)}. ${acesa ? 'Hoje já está garantido.' : 'Hoje você ainda não estudou.'}`);
+    }
+
+    function festa(de, para) {
+        pintar();
+        const pill = document.getElementById('nav-streak-pill');
+        if (!pill || !document.body) return;
+        const antiga = document.getElementById('nav-fogo-bolha');
+        if (antiga) antiga.remove();
+        const bolha = document.createElement('div');
+        bolha.id = 'nav-fogo-bolha';
+        bolha.setAttribute('role', 'status');
+        bolha.textContent = `🔥 ${de} → ${para}`;
+        Object.assign(bolha.style, {
+            position: 'fixed', zIndex: '99984', top: '0px', left: '0px', background: '#f97316', color: '#fff',
+            fontWeight: '900', fontSize: '14px', lineHeight: '1', padding: '8px 14px', borderRadius: '9999px',
+            boxShadow: '0 8px 22px rgba(249,115,22,.4)', pointerEvents: 'none', whiteSpace: 'nowrap',
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
+        });
+        document.body.appendChild(bolha);
+        const p = pill.getBoundingClientRect(), b = bolha.getBoundingClientRect();
+        const largura = document.documentElement.clientWidth || window.innerWidth;
+        bolha.style.top = `${Math.round(p.bottom + 8)}px`;
+        bolha.style.left = `${Math.round(Math.max(8, Math.min(largura - b.width - 8, p.left + p.width / 2 - b.width / 2)))}px`;
+        if (!reduzMovimento() && typeof pill.animate === 'function') {
+            pill.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 650, easing: 'ease-out' });
+            bolha.animate([{ opacity: 0, transform: 'translateY(-8px) scale(.9)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }], { duration: 300, easing: 'ease-out', fill: 'both' });
+        }
+        setTimeout(() => bolha.remove(), 2400);
+    }
+
+    function el(tag, estilo, texto) {
+        const e = document.createElement(tag);
+        if (estilo) Object.assign(e.style, estilo);
+        if (texto != null) e.textContent = texto;
+        return e;
+    }
+
+    function prazo(rec) {
+        if (rec.diasRestantes <= 0) return 'até hoje, 23h59';
+        if (rec.diasRestantes === 1) return 'até amanhã, 23h59';
+        const [, m, d] = String(rec.ate).split('-');
+        return `até ${d}/${m}, 23h59`;
+    }
+
+    function cartaoRecuperar(rec, cores) {
+        const box = el('div', { marginTop: '16px', padding: '14px', borderRadius: '1.25rem', background: cores.destaque, color: cores.texto });
+        box.id = 'capy-fogo-recuperar';
+        box.appendChild(el('b', { display: 'block', fontSize: '16px', fontWeight: '900' }, `Recupere seus ${dias(rec.valor)} 🔥`));
+        box.appendChild(el('p', { margin: '6px 0 0', fontSize: '13px', lineHeight: '1.4' },
+            `Faça ${rec.meta} dias da trilha ${prazo(rec)} e a sua sequência volta.`));
+        const barra = el('div', { marginTop: '10px', height: '8px', borderRadius: '9999px', background: 'rgba(249,115,22,.2)', overflow: 'hidden' });
+        barra.appendChild(el('div', { height: '100%', width: `${Math.round((rec.feitos / rec.meta) * 100)}%`, background: '#f97316', borderRadius: '9999px' }));
+        box.appendChild(barra);
+        box.appendChild(el('p', { margin: '6px 0 0', fontSize: '12px', fontWeight: '800' }, `${rec.feitos} de ${rec.meta} dias da trilha`));
+        const ir = el('a', { display: 'inline-block', marginTop: '10px', background: '#f97316', color: '#fff', fontWeight: '900',
+            fontSize: '14px', padding: '10px 18px', borderRadius: '9999px', textDecoration: 'none' }, 'Fazer a trilha agora');
+        ir.href = 'learn.html';
+        box.appendChild(ir);
+        return box;
+    }
+
+    let voltarPara = null;
+    function fechar() {
+        const f = document.getElementById(FOLHA);
+        if (f) f.remove();
+        document.removeEventListener('keydown', teclas, true);
+        if (voltarPara && voltarPara.focus) { try { voltarPara.focus(); } catch (e) {} }
+        voltarPara = null;
+    }
+    function teclas(e) { if (e.key === 'Escape') { e.preventDefault(); fechar(); } }
+
+    function abrir(origem) {
+        const r = resumo();
+        if (!r || !document.body) return;
+        fechar();
+        voltarPara = origem || document.activeElement;
+        const cores = escuro()
+            ? { fundo: '#0f172a', texto: '#f8fafc', sub: '#cbd5e1', caixa: '#1e293b', destaque: '#431407' }
+            : { fundo: '#ffffff', texto: '#001f3f', sub: '#475569', caixa: '#f1f5f9', destaque: '#fff7ed' };
+        const fundo = el('div', { position: 'fixed', inset: '0', zIndex: '99986', background: 'rgba(0,31,63,.5)', display: 'flex',
+            alignItems: 'flex-end', justifyContent: 'center', padding: '16px', boxSizing: 'border-box' });
+        fundo.id = FOLHA;
+        fundo.addEventListener('click', e => { if (e.target === fundo) fechar(); });
+        const folha = el('div', { width: '100%', maxWidth: '380px', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', boxSizing: 'border-box',
+            background: cores.fundo, color: cores.texto, borderRadius: '1.5rem', padding: '20px', position: 'relative',
+            boxShadow: '0 20px 50px rgba(0,0,0,.3)', fontFamily: "'Plus Jakarta Sans', sans-serif" });
+        folha.setAttribute('role', 'dialog');
+        folha.setAttribute('aria-modal', 'true');
+        folha.setAttribute('aria-labelledby', 'capy-fogo-titulo');
+
+        const x = el('button', { position: 'absolute', top: '12px', right: '12px', width: '36px', height: '36px', borderRadius: '9999px',
+            border: '0', background: cores.caixa, color: cores.texto, fontSize: '16px', fontWeight: '900', cursor: 'pointer' }, '✕');
+        x.type = 'button';
+        x.setAttribute('aria-label', 'Fechar');
+        x.addEventListener('click', fechar);
+
+        const titulo = el('h2', { margin: '0 44px 0 0', fontSize: '22px', fontWeight: '900', lineHeight: '1.2',
+            filter: r.praticouHoje ? 'none' : 'grayscale(1)' }, `🔥 ${dias(r.dias)} seguidos`);
+        titulo.id = 'capy-fogo-titulo';
+        const sub = el('p', { margin: '6px 0 0', fontSize: '14px', color: cores.sub },
+            r.praticouHoje ? 'Hoje já está garantido. Até amanhã!' : 'Estude hoje para acender o 🔥.');
+
+        const grade = el('div', { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '16px' });
+        const quadro = (rotulo, valor, id) => {
+            const q = el('div', { background: cores.caixa, borderRadius: '1rem', padding: '12px', minWidth: '0' });
+            q.appendChild(el('small', { display: 'block', fontSize: '12px', fontWeight: '800', color: cores.sub }, rotulo));
+            const v = el('b', { display: 'block', fontSize: '18px', fontWeight: '900', marginTop: '2px' }, valor);
+            v.id = id;
+            q.appendChild(v);
+            return q;
+        };
+        grade.appendChild(quadro('🏆 Recorde', dias(r.melhor), 'capy-fogo-recorde'));
+        grade.appendChild(quadro('🧊 Proteções', `${r.freezes} de ${r.freezeMax}`, 'capy-fogo-gelo'));
+
+        const gelo = el('p', { margin: '12px 0 0', fontSize: '13px', lineHeight: '1.4', color: cores.sub },
+            'Cada 🧊 cobre um dia sem estudo, mesmo que você nem abra o site. ');
+        if (r.freezes < r.freezeMax) {
+            const comprar = el('a', { color: '#0891b2', fontWeight: '800' }, 'Comprar 🧊 na Trilha (80 🫐)');
+            comprar.href = 'learn.html';
+            gelo.appendChild(comprar);
+        }
+
+        folha.append(x, titulo, sub);
+        if (r.recuperacao) folha.appendChild(cartaoRecuperar(r.recuperacao, cores));
+        folha.append(grade, gelo);
+        fundo.appendChild(folha);
+        document.body.appendChild(fundo);
+        document.addEventListener('keydown', teclas, true);
+        x.focus();
+    }
+
+    document.addEventListener('streakIncrementado', e => {
+        const d = e.detail || {};
+        if (Number.isFinite(d.de) && Number.isFinite(d.para) && d.para !== d.de) festa(d.de, d.para);
+        else pintar();
+    });
+    document.addEventListener('stateChanged', pintar);
+    window.CapyFogo = { pintar, abrir, fechar, festa };
 })();
