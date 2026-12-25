@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta http-equiv="Pragma" content="no-cache"/>
+<meta http-equiv="Expires" content="0"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Let’s Catch Up! | Aula 9 de English for Diplomacy</title>
+<meta name="description" content="Aula de conversação que revisa as aulas 6, 7 e 8: conte a sua trajetória, um dia que deu errado e uma notícia. Listening só em áudio e conversa com o Andrei."/>
+<link rel="canonical" href="https://www.capyenglish.com.br/diplomacy_aula_09.html"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet"/>
+<style>
+*{font-family:'Plus Jakarta Sans',sans-serif}
+@keyframes floatEmoji{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-12px) rotate(5deg)}}
+.float-emoji{animation:floatEmoji 3s ease-in-out infinite}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .35s ease both}
+.prog-dot{width:10px;height:10px;border-radius:50%;transition:all .3s;display:inline-block}
+.rota-trilho{height:4px;background:#e2e8f0}
+.rota-preenche{height:100%;background:linear-gradient(90deg,#059669,#16a34a);transition:width .4s cubic-bezier(.4,0,.2,1)}
+.rota-item{display:flex;align-items:center;gap:.75rem;width:100%;padding:.7rem .9rem;border-radius:.85rem;text-align:left;transition:background .15s}
+.rota-item:hover{background:#f0fdf4}
+.rota-item[aria-current="true"]{background:#ecfdf5;box-shadow:inset 0 0 0 2px #6ee7b7}
+.rota-num{width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.7rem;flex-shrink:0}
+/* Aula de conversação (aula-conversa.js) */
+.cv-som{flex-shrink:0;min-width:2.25rem;height:2.25rem;padding:0 .6rem;border-radius:999px;background:#ecfdf5;color:#047857;font-weight:900;font-size:.85rem;transition:transform .15s}
+.cv-som:active{transform:scale(.94)}
+.cv-tag{display:inline-block;font-size:.65rem;font-weight:900;letter-spacing:.04em;text-transform:uppercase;padding:.2rem .55rem;border-radius:999px;background:#e0e7ff;color:#1e3a8a;margin-left:.25rem}
+.cv-chip{display:inline-block;padding:.35rem .75rem;border-radius:999px;background:#f1f5f9;color:#0f172a;font-size:.85rem}
+.cv-chip-btn{font-weight:700;color:#1e3a8a;background:#eef2ff;transition:transform .12s}
+.cv-chip-btn:active{transform:scale(.96)}
+.cv-input{border:2px solid #e2e8f0;border-radius:1rem;padding:.7rem 1rem;font-size:1rem;outline:none;background:#fff;min-width:9rem}
+.cv-input:focus{border-color:#34d399}
+.cv-fb{border-radius:1rem;padding:.9rem 1rem;margin-top:.75rem}
+.cv-fb-ok{background:#ecfdf5;color:#065f46}
+.cv-fb-no{background:#fff7ed;color:#7c2d12}
+.cv-op{width:100%;text-align:left;padding:.8rem 1rem;border-radius:1rem;border:2px solid #e2e8f0;background:#fff;font-weight:700;color:#001f3f;transition:border-color .15s,transform .1s}
+.cv-op:not(:disabled):hover{border-color:#6ee7b7}
+.cv-op:not(:disabled):active{transform:scale(.98)}
+.cv-op:disabled{cursor:default}
+.cv-op-ok{border-color:#10b981;background:#ecfdf5}
+.cv-op-ok::before{content:'✓ ';color:#047857}
+.cv-op-no{border-color:#ba1a1a;background:#fef2f2}
+.cv-op-no::before{content:'✗ ';color:#ba1a1a}
+.cv-q{padding:1rem 0;border-top:1px solid #f1f5f9}
+.cv-parte{padding:1rem;border-radius:1.5rem;background:#f8fafc;margin-bottom:1rem}
+.cv-ctrl{position:sticky;top:76px;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.6rem .8rem;border-radius:1.5rem;background:rgba(255,255,255,.95);box-shadow:0 2px 10px rgba(0,31,63,.08);margin-bottom:1.25rem}
+.cv-placar{text-align:center;padding:1.25rem;border-radius:1.5rem;background:linear-gradient(135deg,#ecfdf5,#eef2ff);color:#001f3f}
+.cv-mark{background:#fef3c7;color:#001f3f;border-radius:.3rem;padding:0 .15rem;font-weight:700}
+.cv-w-ok{color:#047857;font-weight:700}
+.cv-w-falta{color:#ba1a1a;font-weight:800;text-decoration:underline}
+.cv-reconte{padding:1rem;border-radius:1rem;background:#eef2ff}
+.cv-ans{min-height:3.5rem;display:flex;flex-wrap:wrap;gap:.5rem;padding:.75rem;border-radius:1rem;background:#f8fafc;border:2px dashed #cbd5e1;margin-bottom:.75rem;align-items:center}
+.cv-bank{display:flex;flex-wrap:wrap;gap:.5rem}
+.cv-tile{padding:.6rem .9rem;border-radius:.9rem;background:#fff;border:2px solid #e2e8f0;font-weight:700;color:#001f3f;box-shadow:0 2px 0 #e2e8f0;transition:transform .1s}
+.cv-tile:active{transform:translateY(2px);box-shadow:none}
+.cv-tile-on{background:#ecfdf5;border-color:#6ee7b7}
+.cv-tile-erro{background:#fef2f2;border-color:#ba1a1a;text-decoration:line-through}
+.cv-chat{display:flex;flex-direction:column;gap:.6rem}
+.cv-bolha{max-width:88%;border-radius:1.25rem;padding:.8rem 1rem;animation:fadeIn .3s ease both}
+.cv-bolha-a{align-self:flex-start;background:#001f3f;color:#fff}
+.cv-bolha-a .cv-som{background:rgba(255,255,255,.15);color:#fff}
+.cv-bolha-eu{align-self:flex-end;background:#ecfdf5;color:#064e3b}
+.cv-link{font-size:.75rem;font-weight:800;text-decoration:underline;opacity:.8}
+.cv-modelo{margin-top:.75rem;padding:1rem;border-radius:1rem;background:#f8fafc}
+.cv-carta{text-align:center;padding:.8rem .4rem;border-radius:1rem;background:#f8fafc;border:2px solid #e2e8f0}
+@keyframes cvSobe{0%{opacity:0;transform:translate(-50%,10px)}20%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+.cv-xp{position:fixed;left:50%;bottom:110px;z-index:80;background:#10b981;color:#fff;font-weight:900;padding:.6rem 1.2rem;border-radius:999px;box-shadow:0 8px 24px rgba(16,185,129,.35);animation:cvSobe 1.6s ease both;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.fade-in,.cv-bolha,.cv-xp,.float-emoji{animation:none}}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png?v=cap1"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=cap1"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="Capy Yara English"/>
+<meta property="og:locale" content="pt_BR"/>
+<meta property="og:url" content="https://www.capyenglish.com.br/diplomacy_aula_09.html"/>
+<meta property="og:title" content="Let’s Catch Up! | Aula 9 de English for Diplomacy"/>
+<meta property="og:description" content="Aula de conversação que revisa as aulas 6, 7 e 8: conte a sua trajetória, um dia que deu errado e uma notícia. Listening só em áudio e conversa com o Andrei."/>
+<meta property="og:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content="A Yara, capivara professora, ao lado da frase Aprenda inglês conversando."/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Let’s Catch Up! | Aula 9 de English for Diplomacy"/>
+<meta name="twitter:description" content="Aula de conversação que revisa as aulas 6, 7 e 8: conte a sua trajetória, um dia que deu errado e uma notícia. Listening só em áudio e conversa com o Andrei."/>
+<meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
+<script src="analytics.js?v=ga1" defer></script>
+<!-- tailwind-config: {"config":{"theme":{"extend":{"colors":{"navy":"#001f3f"},"fontFamily":{"sans":["Plus Jakarta Sans","sans-serif"]}}}},"plugins":[]} -->
+<link rel="stylesheet" href="/assets/css/tw/site.css?v=4f2c215b08" data-tw/>
+</head>
+<body class="bg-slate-50 min-h-screen">
+<div id="top-nav-placeholder"></div>
+<div id="side-nav-placeholder"></div>
+<main class="md:pl-24 pb-32 md:pb-10">
+
+<!-- HERO -->
+<div class="relative overflow-hidden bg-gradient-to-br from-navy via-emerald-950 to-green-900 text-white">
+  <div class="absolute inset-0 pointer-events-none select-none">
+    <span class="absolute text-5xl float-emoji opacity-20" style="top:10%;left:3%;animation-delay:0s">☕</span>
+    <span class="absolute text-4xl float-emoji opacity-20" style="top:60%;left:7%;animation-delay:.7s">🛤️</span>
+    <span class="absolute text-5xl float-emoji opacity-15" style="top:20%;left:15%;animation-delay:1.3s">🌧️</span>
+    <span class="absolute text-4xl float-emoji opacity-20" style="top:70%;left:22%;animation-delay:.4s">📰</span>
+    <span class="absolute text-5xl float-emoji opacity-20" style="top:5%;right:22%;animation-delay:.9s">☕</span>
+    <span class="absolute text-4xl float-emoji opacity-15" style="top:55%;right:15%;animation-delay:1.6s">🛤️</span>
+    <span class="absolute text-5xl float-emoji opacity-20" style="top:30%;right:5%;animation-delay:.2s">🌧️</span>
+    <span class="absolute text-4xl float-emoji opacity-20" style="top:75%;right:28%;animation-delay:1s">📰</span>
+  </div>
+  <div class="relative max-w-5xl mx-auto px-6 py-12">
+    <div class="flex items-center gap-3 flex-wrap mb-5">
+      <a href="classes_diplomacy.html" class="inline-flex items-center gap-1 text-white/60 hover:text-white text-sm font-bold transition-colors">← English for Diplomacy</a>
+    </div>
+    <div class="inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/30 rounded-full px-4 py-1 text-sm font-black text-emerald-300 mb-3">Lesson 09 · English for Diplomacy · Conversation</div>
+    <h1 class="text-4xl md:text-5xl font-black mb-2 leading-tight">☕ Let’s<br><span class="text-emerald-300">Catch Up!</span></h1>
+    <p class="text-white/60 text-base mb-5 max-w-lg">Uma aula só de conversa para juntar as aulas 6, 7 e 8: a sua trajetória, o dia em que tudo deu errado e a notícia da semana. Você ouve, monta, corrige e conversa com o Andrei.</p>
+    <div class="flex flex-wrap gap-2 mb-6">
+      <span class="bg-white/10 border border-white/20 rounded-full px-3 py-1 text-sm font-bold">Conversação</span>
+      <span class="bg-white/10 border border-white/20 rounded-full px-3 py-1 text-sm font-bold">Revisão das aulas 6–8</span>
+      <span class="bg-white/10 border border-white/20 rounded-full px-3 py-1 text-sm font-bold">A2+ → B1</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="flex gap-1.5 w-40" id="section-dots"></div>
+      <span class="text-white/40 text-xs" id="section-label">0 / 8 etapas feitas</span>
+    </div>
+  </div>
+</div>
+
+<!-- BARRA DO PERCURSO -->
+<div class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-100 shadow-sm">
+  <div class="rota-trilho"><div class="rota-preenche" id="rota-preenche" style="width:0%"></div></div>
+  <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center gap-3">
+    <button id="rota-indice-btn" type="button" onclick="toggleIndice()" class="flex items-center gap-1.5 text-slate-500 hover:text-emerald-600 font-black text-xs px-2 py-1.5 rounded-lg hover:bg-emerald-50 transition-colors" aria-expanded="false" aria-controls="rota-indice">
+      <span class="material-symbols-outlined text-lg" style="display:inline-block;width:1em;overflow:hidden;white-space:nowrap;flex-shrink:0">menu</span> Índice
+    </button>
+    <div class="flex-1 min-w-0">
+      <p class="font-black text-navy text-sm truncate" id="rota-titulo">🔁 Remember?</p>
+      <p class="text-[11px] text-slate-400 font-bold" id="rota-passo">Passo 1 de 8</p>
+    </div>
+    <button type="button" onclick="passoAnterior()" id="rota-voltar" class="w-9 h-9 rounded-xl border-2 border-slate-200 text-slate-400 hover:border-emerald-300 hover:text-emerald-600 flex items-center justify-center transition-colors disabled:opacity-30" aria-label="Seção anterior">
+      <span class="material-symbols-outlined text-lg" style="display:inline-block;width:1em;overflow:hidden;white-space:nowrap;flex-shrink:0">chevron_left</span>
+    </button>
+    <button type="button" onclick="proximoPasso()" id="rota-avancar" class="w-9 h-9 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 text-white flex items-center justify-center hover:scale-105 transition-transform disabled:opacity-30" aria-label="Próxima seção">
+      <span class="material-symbols-outlined text-lg" style="display:inline-block;width:1em;overflow:hidden;white-space:nowrap;flex-shrink:0">chevron_right</span>
+    </button>
+  </div>
+  <div id="rota-indice" class="hidden border-t border-slate-100 bg-white">
+    <div class="max-w-5xl mx-auto px-3 py-2 grid sm:grid-cols-2 gap-1" id="rota-indice-lista"></div>
+  </div>
+</div>
+
+<div class="max-w-5xl mx-auto px-4 md:px-6 py-8">
+<noscript><p class="text-center text-slate-500">Esta aula precisa do JavaScript ligado.</p></noscript>
+<div id="tab-recap" class="tab-content fade-in"></div>
+<div id="tab-sprint" class="tab-content fade-in hidden"></div>
+<div id="tab-listening" class="tab-content fade-in hidden"></div>
+<div id="tab-cena" class="tab-content fade-in hidden"></div>
+<div id="tab-detetive" class="tab-content fade-in hidden"></div>
+<div id="tab-escolha" class="tab-content fade-in hidden"></div>
+<div id="tab-conversa" class="tab-content fade-in hidden"></div>
+<div id="tab-homework" class="tab-content fade-in hidden">
+  <div id="hw-conteudo"></div>
+  <button type="button" id="hw-entregar" onclick="submitHomeworkConversa(this)" class="mt-2 w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black py-4 rounded-2xl hover:scale-105 transition-all shadow-sm text-base disabled:opacity-40">✓ Entregar a lição +75 XP</button>
+  <p id="hw-aviso" class="text-sm text-red-700 font-bold mt-2 text-center"></p>
+  <div id="hw-feito" class="hidden mt-4 bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5 text-center"></div>
+</div>
+</div>
+</main>
+<div id="mobile-nav-placeholder"></div>
+
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+<script src="store.js?v=j2312"></script>
+<script src="streak-overlay.js?v=land1"></script>
+<script src="components.js?v=j2312"></script>
+<script>
+Components.mount('top-nav-placeholder', Components.renderTopNav('classes'));
+Components.mount('side-nav-placeholder', Components.renderSideNav('classes'));
+Components.mount('mobile-nav-placeholder', Components.renderMobileNav('classes'));
+</script>
+<script>window.YARA_WIDGET={lang:'en',lessonTitle:"Let’s Catch Up!",lessonNum:9,course:"diplomacy"};</script>
+<script src="yara-widget.js?v=yw14"></script>
+<script src="voz-capy.js?v=vc3"></script>
+<!-- Dados da aula. Os nomes VOCAB_DATA, EXPR_DATA, PADROES_DATA e PASSADO_DATA são os que a folha em PDF lê;
+     LISTEN_FALAS e CONV_TURNOS alimentam o material da Yara (api/aulas-contexto.json). -->
+<script>
+const VOCAB_DATA=[{"en":"career","pt":"carreira","ex":"I began my career at an NGO."},{"en":"grow up","pt":"crescer","ex":"I grew up in a small town."},{"en":"at that time","pt":"naquela época","ex":"At that time, I spoke little English."},{"en":"go wrong","pt":"dar errado","ex":"Everything went wrong today."},{"en":"badge","pt":"crachá","ex":"I lost my badge on the bus."},{"en":"in the end","pt":"no fim","ex":"In the end, the meeting went well."},{"en":"according to","pt":"segundo","ex":"According to the news, prices fell."},{"en":"trade agreement","pt":"acordo comercial","ex":"They signed a trade agreement."},{"en":"talks","pt":"negociações","ex":"The talks took nine months."},{"en":"both sides","pt":"os dois lados","ex":"It was a good day for both sides."}];
+const EXPR_DATA=[{"expr":"It’s a long story.","pt":"É uma longa história."},{"expr":"That’s how I got here.","pt":"Foi assim que cheguei aqui."},{"expr":"What happened?","pt":"O que aconteceu?"},{"expr":"That was lucky!","pt":"Que sorte!"},{"expr":"It wasn’t so bad in the end.","pt":"Não foi tão ruim no fim."},{"expr":"According to…","pt":"Segundo…"},{"expr":"There were…","pt":"Havia… / Houve…"},{"expr":"Did you read the news?","pt":"Você leu as notícias?"}];
+const PADROES_DATA=[{"titulo":"Contar a sua história em ordem","certo":["I grew up in a small town.","At that time, I spoke very little English.","Then I began my career at an NGO.","That’s how I got here."]},{"titulo":"A cena (was …ing) e o que aconteceu no meio","certo":["I was getting off the bus when I lost my badge.","It broke while she was speaking.","It was raining when I arrived.","It wasn’t so bad in the end."]},{"titulo":"Comentar uma notícia","certo":["Did you read the news?","Who led the talks?","According to the newspaper, prices rose.","There were two thousand people."]}];
+const LISTEN_FALAS=[{"who":"clara","en":"Good morning, everyone, and welcome to your first day!"},{"who":"clara","en":"My name is Clara. I’m a policy analyst."},{"who":"clara","en":"Let me tell you how I got here."},{"who":"clara","en":"I grew up in a small town in Brazil."},{"who":"clara","en":"At first, I wanted to be a doctor."},{"who":"clara","en":"Then, in 2012, a teacher told me about the United Nations, and I chose International Relations."},{"who":"clara","en":"I began my career at an NGO in São Paulo."},{"who":"clara","en":"At that time, I spoke very little English."},{"who":"clara","en":"I came to Bucharest in 2024."},{"who":"clara","en":"My first week here was not easy."},{"who":"clara","en":"On Monday, I had a big meeting at the ministry."},{"who":"clara","en":"I was walking to the metro when it started to rain."},{"who":"clara","en":"I was running to the station when my phone fell and broke!"},{"who":"clara","en":"I didn’t have the address of the meeting."},{"who":"clara","en":"So I asked a woman for help."},{"who":"clara","en":"She was very kind, and she walked with me."},{"who":"clara","en":"I arrived twenty minutes late, but in the end, the meeting went well."},{"who":"clara","en":"Now, some news from this week."},{"who":"clara","en":"According to the newspaper, two countries signed a trade agreement on Tuesday."},{"who":"clara","en":"The talks took nine months."},{"who":"clara","en":"After the agreement, food prices fell by five percent."},{"who":"clara","en":"But fuel prices rose by ten percent."},{"who":"clara","en":"There were protests in the capital, but the ministers said it was a good day for both sides."},{"who":"clara","en":"Read the news every morning. It’s part of the job! Good luck!"}];
+const CONV_TURNOS=[{"q":"So, you’re new here! How did you get into international work?"},{"q":"And how was your first week? Did anything go wrong?"},{"q":"Oh no! And what happened on the way to work?"},{"q":"Ha! I hope it wasn’t so bad in the end. Did you read the news this morning?"},{"q":"Really? And what happened to prices after the agreement?"},{"q":"You know, I like your stories! Now tell me everything in four sentences: one thing about your career, one bad moment and one piece of news."}];
+window.CONVERSA={"aula":9,"curso":"diplomacy","familia":"diplomacy_aula","hub":"classes_diplomacy.html","hubNome":"English for Diplomacy","chaveCurso":"capyDiplomacyCompleted","revisa":[6,7,8],"vozes":{"clara":"nova","andrei":"onyx"},"seo":{"titulo":"Let’s Catch Up! | Aula 9 de English for Diplomacy","descricao":"Aula de conversação que revisa as aulas 6, 7 e 8: conte a sua trajetória, um dia que deu errado e uma notícia. Listening só em áudio e conversa com o Andrei."},"hero":{"badge":"Lesson 09 · English for Diplomacy · Conversation","emoji":"☕","titulo1":"Let’s","titulo2":"Catch Up!","sub":"Uma aula só de conversa para juntar as aulas 6, 7 e 8: a sua trajetória, o dia em que tudo deu errado e a notícia da semana. Você ouve, monta, corrige e conversa com o Andrei.","tags":["Conversação","Revisão das aulas 6–8","A2+ → B1"],"flutuantes":["☕","🛤️","🌧️","📰"]},"recap":{"sub":"Antes de conversar, relembre os três padrões. Toque no 🔊 e repita cada frase em voz alta.","padroes":[{"aula":6,"emoji":"🛤️","titulo":"Contar a sua história em ordem","exemplos":["I grew up in a small town.","At that time, I spoke very little English.","Then I began my career at an NGO.","That’s how I got here."]},{"aula":7,"emoji":"🌧️","titulo":"A cena (was …ing) e o que aconteceu no meio","exemplos":["I was getting off the bus when I lost my badge.","It broke while she was speaking.","It was raining when I arrived.","It wasn’t so bad in the end."]},{"aula":8,"emoji":"📰","titulo":"Comentar uma notícia","exemplos":["Did you read the news?","Who led the talks?","According to the newspaper, prices rose.","There were two thousand people."]}]},"vocab":[{"en":"career","pt":"carreira","ex":"I began my career at an NGO.","aula":6},{"en":"grow up","pt":"crescer","ex":"I grew up in a small town.","aula":6},{"en":"at that time","pt":"naquela época","ex":"At that time, I spoke little English.","aula":6},{"en":"go wrong","pt":"dar errado","ex":"Everything went wrong today.","aula":7},{"en":"badge","pt":"crachá","ex":"I lost my badge on the bus.","aula":7},{"en":"in the end","pt":"no fim","ex":"In the end, the meeting went well.","aula":7},{"en":"according to","pt":"segundo","ex":"According to the news, prices fell.","aula":8},{"en":"trade agreement","pt":"acordo comercial","ex":"They signed a trade agreement.","aula":8},{"en":"talks","pt":"negociações","ex":"The talks took nine months.","aula":8},{"en":"both sides","pt":"os dois lados","ex":"It was a good day for both sides.","aula":8}],"expressoes":[{"expr":"It’s a long story.","pt":"É uma longa história.","aula":6},{"expr":"That’s how I got here.","pt":"Foi assim que cheguei aqui.","aula":6},{"expr":"What happened?","pt":"O que aconteceu?","aula":7},{"expr":"That was lucky!","pt":"Que sorte!","aula":7},{"expr":"It wasn’t so bad in the end.","pt":"Não foi tão ruim no fim.","aula":7},{"expr":"According to…","pt":"Segundo…","aula":8},{"expr":"There were…","pt":"Havia… / Houve…","aula":8},{"expr":"Did you read the news?","pt":"Você leu as notícias?","aula":8}],"sprint":{"sub":"Você ouve o verbo e escreve (ou fala) o passado. São verbos das três aulas, misturados. Os que você errar voltam no fim da rodada.","verbos":[{"base":"begin","passado":"began","pt":"começar","ex":"I began my career at an NGO.","aula":6},{"base":"rise","passado":"rose","pt":"subir","ex":"Fuel prices rose by ten percent.","aula":8},{"base":"lose","passado":"lost","pt":"perder","ex":"I lost my badge on the bus.","aula":7},{"base":"choose","passado":"chose","pt":"escolher","ex":"I chose International Relations.","aula":6},{"base":"meet","passado":"met","pt":"encontrar, conhecer","ex":"I met the ambassador at the summit.","aula":8},{"base":"break","passado":"broke","pt":"quebrar","ex":"The projector broke.","aula":7},{"base":"tell","passado":"told","pt":"contar, dizer a","ex":"A teacher told me about the UN.","aula":6},{"base":"hold","passado":"held","pt":"realizar (um evento)","ex":"They held the talks in Geneva.","aula":8},{"base":"wake","passado":"woke","pt":"acordar","ex":"I woke up late.","aula":7},{"base":"become","passado":"became","pt":"virar, tornar-se","ex":"After that, I became an analyst.","aula":6},{"base":"win","passado":"won","pt":"ganhar","ex":"Who won the election?","aula":8},{"base":"ring","passado":"rang","pt":"tocar (telefone)","ex":"My phone rang during the speech.","aula":7}]},"listening":{"situacao":"A Clara fala com um grupo de pessoas no escritório, em Bucareste. Ouça e descubra quem são essas pessoas e sobre o que ela fala.","previsao":"Leia as perguntas antes de tocar o áudio: assim você ouve procurando a resposta.","palavras":[{"en":"ministry","pt":"ministério"},{"en":"station","pt":"estação"},{"en":"percent","pt":"por cento"},{"en":"trade agreement","pt":"acordo comercial"},{"en":"protests","pt":"protestos"}],"partes":[{"titulo":"Part 1 · How I got here","frases":[{"en":"Good morning, everyone, and welcome to your first day!"},{"en":"My name is Clara. I’m a policy analyst."},{"en":"Let me tell you how I got here."},{"en":"I grew up in a small town in Brazil."},{"en":"At first, I wanted to be a doctor."},{"en":"Then, in 2012, a teacher told me about the United Nations, and I chose International Relations.","tts":"Then, in twenty twelve, a teacher told me about the United Nations, and I chose International Relations."},{"en":"I began my career at an NGO in São Paulo."},{"en":"At that time, I spoke very little English."},{"en":"I came to Bucharest in 2024.","tts":"I came to Bucharest in twenty twenty-four."}]},{"titulo":"Part 2 · What went wrong","frases":[{"en":"My first week here was not easy."},{"en":"On Monday, I had a big meeting at the ministry."},{"en":"I was walking to the metro when it started to rain."},{"en":"I was running to the station when my phone fell and broke!"},{"en":"I didn’t have the address of the meeting."},{"en":"So I asked a woman for help."},{"en":"She was very kind, and she walked with me."},{"en":"I arrived twenty minutes late, but in the end, the meeting went well."}]},{"titulo":"Part 3 · The news","frases":[{"en":"Now, some news from this week."},{"en":"According to the newspaper, two countries signed a trade agreement on Tuesday."},{"en":"The talks took nine months."},{"en":"After the agreement, food prices fell by five percent."},{"en":"But fuel prices rose by ten percent."},{"en":"There were protests in the capital, but the ministers said it was a good day for both sides."},{"en":"Read the news every morning. It’s part of the job! Good luck!"}]}],"etapas":[{"titulo":"1ª escuta · a ideia geral","instrucao":"Ouça o áudio inteiro uma vez e responda às duas perguntas.","tocar":"tudo","perguntas":[{"q":"Who is Clara talking to?","pt":"Com quem a Clara está falando?","opts":["journalists at a news event","people on their first day at work","guests at the ambassador’s party"],"ans":1,"prova":[0,0]},{"q":"What does Clara talk about?","pt":"Sobre o que a Clara fala?","opts":["her career, a bad day and the news","her family, her town and food","her career, a holiday and an election"],"ans":0,"prova":[0,2]}]},{"titulo":"2ª escuta · os detalhes, parte por parte","instrucao":"Agora ouça cada parte. Leia as perguntas antes de tocar: você vai ouvir procurando a resposta.","tocar":"partes","perguntas":[{"parte":0,"q":"What did Clara want to be at first?","pt":"O que a Clara queria ser no começo?","opts":["a teacher","a doctor","a policy analyst"],"ans":1,"prova":[0,4]},{"parte":0,"q":"Where did Clara begin her career?","pt":"Onde a Clara começou a carreira?","opts":["at the United Nations","at the ministry","at an NGO in São Paulo"],"ans":2,"prova":[0,6]},{"parte":1,"q":"What was Clara doing when her phone fell?","pt":"O que a Clara estava fazendo quando o celular caiu?","opts":["waiting for the bus","running to the station","walking to the metro"],"ans":1,"prova":[1,3]},{"parte":2,"q":"What happened to food prices?","pt":"O que aconteceu com o preço da comida?","opts":["They fell by five percent.","They rose by ten percent.","They fell by nine percent."],"ans":0,"prova":[2,3]},{"parte":2,"q":"How long did the talks take?","pt":"Quanto tempo duraram as negociações?","opts":["five months","nine months","ten months"],"ans":1,"prova":[2,2]}]},{"titulo":"3ª escuta · verdadeiro ou falso","instrucao":"Ouça tudo de novo. Agora a resposta não está numa palavra só: pense no que a Clara quis dizer.","tocar":"tudo","perguntas":[{"q":"True or false: Clara’s bad day had a happy ending.","pt":"O dia ruim da Clara terminou bem.","opts":["True","False"],"ans":0,"prova":[1,7]},{"q":"True or false: Everybody was happy with the trade agreement.","pt":"Todo mundo ficou feliz com o acordo comercial.","opts":["True","False"],"ans":1,"prova":[2,5]}]}],"ditado":{"parte":1,"frase":3},"destaques":["grew up","At first","told","chose","began","At that time","came","was walking","when","was running","fell","broke","in the end","According to","signed","took","rose","There were","both sides"]},"cena":{"sub":"Monte a frase ligando a cena (was …ing) ao que aconteceu no meio, com when ou while. Cuidado: tem um pedaço com erro na caixa.","itens":[{"pecas":["I was getting off the bus","when","I lost my badge."],"erradas":["I was lose my badge."],"pt":"Eu estava descendo do ônibus quando perdi o crachá."},{"pecas":["The projector broke","while","the ambassador was speaking."],"erradas":["the ambassador was speak."],"pt":"O projetor quebrou enquanto o embaixador falava."},{"pecas":["I was driving to work","when","my phone rang."],"erradas":["my phone ringed."],"pt":"Eu estava dirigindo para o trabalho quando o telefone tocou."},{"pecas":["It was raining","when","the ministers arrived."],"erradas":["It was rain"],"pt":"Estava chovendo quando os ministros chegaram."},{"pecas":["They were signing the agreement","when","the protest began."],"erradas":["the protest beginned."],"pt":"Eles estavam assinando o acordo quando o protesto começou."}]},"detetive":{"sub":"Cada frase tem um erro que brasileiro comete muito. Toque no pedaço errado e depois escolha a correção.","itens":[{"partes":["Who","did win","the election?"],"erro":1,"opts":["won","did won","winned"],"ans":0,"certa":"Who won the election?","porque":"Pergunta sobre quem fez a ação não leva did: Who won? Who led?","aula":8},{"partes":["Food prices","rised","by five percent."],"erro":1,"opts":["raised","rose","rised up"],"ans":1,"certa":"Food prices rose by five percent.","porque":"rise é irregular: rise → rose. Os preços sobem sozinhos: rose.","aula":8},{"partes":["I","was lose","my badge on the bus."],"erro":1,"opts":["lost","was losed","losing"],"ans":0,"certa":"I lost my badge on the bus.","porque":"O que aconteceu de repente vai no passado simples: lost. O was …ing fica para a cena.","aula":7},{"partes":["There","had","two thousand people."],"erro":1,"opts":["was","have","were"],"ans":2,"certa":"There were two thousand people.","porque":"“Tinha / havia” gente é There were (no plural), nunca There had.","aula":8},{"partes":["There","was","many journalists at the summit."],"erro":1,"opts":["were","had","have"],"ans":0,"certa":"There were many journalists at the summit.","porque":"Com plural (many journalists), é There were. There was fica para uma coisa só.","aula":8},{"partes":["In 2012, I","choosed","International Relations."],"erro":1,"opts":["chose","chosen","choosen"],"ans":0,"certa":"In 2012, I chose International Relations.","porque":"choose é irregular: choose → chose.","aula":6},{"partes":["It","was rain","when I lost my badge."],"erro":1,"opts":["was raining","is raining","rain"],"ans":0,"certa":"It was raining when I lost my badge.","porque":"A cena de fundo, que já estava acontecendo, é was + verbo com -ing: was raining.","aula":7},{"partes":["What","did happen","at the meeting?"],"erro":1,"opts":["happened","did happened","was happen"],"ans":0,"certa":"What happened at the meeting?","porque":"What happened? não leva did: a pergunta é sobre o que aconteceu.","aula":7}]},"escolha":{"sub":"Leia a situação e escolha o que você diria. As frases vêm das aulas 6, 7 e 8, misturadas. Depois, ouça e repita.","itens":[{"pt":"O Andrei conta que acharam o crachá dele no ônibus.","opts":["That’s how I got here.","That was lucky!","According to the newspaper…"],"ans":1,"aula":7},{"pt":"Você quer dizer de onde veio a informação da notícia.","opts":["According to the BBC, …","It’s a long story.","Next time, I’ll…"],"ans":0,"aula":8},{"pt":"Você acabou de contar a sua trajetória e quer fechar a história.","opts":["Everything went wrong!","Did you read the news?","That’s how I got here."],"ans":2,"aula":6},{"pt":"Perguntam da sua carreira, e ela é complicada de resumir.","opts":["It’s a long story.","That was lucky!","There were protests."],"ans":0,"aula":6},{"pt":"Você quer puxar o assunto da notícia do dia.","opts":["How did you become a diplomat?","Did you read the news?","It wasn’t so bad in the end."],"ans":1,"aula":8},{"pt":"Deu tudo errado, mas no fim não foi tão ruim.","opts":["I read that…","It wasn’t so bad in the end.","I grew up in…"],"ans":1,"aula":7},{"pt":"Você quer saber como o colega virou diplomata.","opts":["How did you become a diplomat?","What happened?","Who led the talks?"],"ans":0,"aula":6},{"pt":"Você quer contar quantas pessoas estavam no protesto.","opts":["At that time, I…","There were two thousand people.","I was …ing when…"],"ans":1,"aula":8},{"pt":"Você quer perguntar ao colega quem ele encontrou ontem.","opts":["Who did you meet yesterday?","Who met you yesterday?","Who you met yesterday?"],"ans":0,"aula":8}]},"conversa":{"sub":"O Andrei puxa conversa no café do ministério. Ouça a pergunta e responda falando (🎙️) ou digitando. Use os pedaços de apoio e, depois, compare com a resposta-modelo.","fechamento":"Great talk! See you at the meeting.","turnos":[{"q":"So, you’re new here! How did you get into international work?","pt":"Então você é novo(a) aqui! Como você entrou no trabalho internacional?","apoio":["It’s a long story.","I grew up in…","At that time, I…","I began my career at…"],"busca":"passado6","dica":"Conte em ordem, no passado: grew up, chose, began, became.","modelo":"It’s a long story! I grew up in Curitiba. At that time, I worked at a bank. Then I began my career at an NGO, and I became an analyst."},{"q":"And how was your first week? Did anything go wrong?","pt":"E como foi a sua primeira semana? Alguma coisa deu errado?","apoio":["Everything went wrong!","I woke up late.","I lost…","I forgot…"],"busca":"passado7","dica":"Use um verbo do dia ruim: woke up, lost, forgot, broke.","modelo":"Everything went wrong on Monday! I woke up late and I forgot my badge at home."},{"q":"Oh no! And what happened on the way to work?","pt":"Ah, não! E o que aconteceu no caminho para o trabalho?","apoio":["I was …ing when…","It was raining.","while…"],"busca":"cena","dica":"Monte a cena: I was …ing when…","modelo":"I was getting off the bus when I remembered my badge. It was raining, so I ran to the ministry."},{"q":"Ha! I hope it wasn’t so bad in the end. Did you read the news this morning?","pt":"Ha! Espero que não tenha sido tão ruim no fim. Você leu as notícias hoje de manhã?","apoio":["I read that…","According to…","There were…"],"busca":"noticia","dica":"Conte a notícia com According to… ou I read that…","modelo":"Yes, I did. According to the newspaper, the two countries signed a trade agreement. There were protests in the capital."},{"q":"Really? And what happened to prices after the agreement?","pt":"É mesmo? E o que aconteceu com os preços depois do acordo?","apoio":["Prices rose…","Prices fell…","It took … months."],"busca":"numeros","dica":"Use rose ou fell com um número.","modelo":"Food prices fell by five percent, but fuel prices rose by ten percent. The talks took nine months."},{"q":"You know, I like your stories! Now tell me everything in four sentences: one thing about your career, one bad moment and one piece of news.","pt":"Gostei das suas histórias! Agora me conte tudo em quatro frases: uma coisa da sua carreira, um momento ruim e uma notícia.","apoio":["That’s how I got here.","I was …ing when…","According to…"],"busca":"tudo","dica":"Junte as três aulas: um verbo no passado, I was …ing when… e According to…","modelo":"I began my career at an NGO, and that’s how I got here. Last Monday, I was running to the metro when my phone broke. According to the news, fuel prices rose by ten percent. It wasn’t so bad in the end!"}]},"homework":{"sub":"Hora de produzir sozinho. Sorteie os cartões e escreva a sua notícia. Depois, conte ao professor a sua semana. O professor recebe as suas respostas.","cartoes":{"fato":["an election","a trade agreement","a big conference","a storm","a new minister","a football final"],"numero":["2,000 people","nine months","five percent","ten countries","three days","1 million dollars"],"verbo":["won","signed","rose","fell","led","held","met","hit"]},"checklist":["According to…","There were / There was…","um verbo irregular no passado","I was …ing when… (ou while)"],"noticiaMin":30,"semanaPrompt":"Conte ao professor a sua semana em 4 a 6 frases: uma coisa da sua trajetória, algo que deu errado (I was …ing when…) e uma notícia que você leu.","semanaMin":25}};
+</script>
+<script>window.PASSADO_DATA={"grupos":[{"titulo":"Aula 6","verbos":[{"base":"begin","passado":"began","pt":"começar","ex":"I began my career at an NGO."},{"base":"choose","passado":"chose","pt":"escolher","ex":"I chose International Relations."},{"base":"tell","passado":"told","pt":"contar, dizer a","ex":"A teacher told me about the UN."},{"base":"become","passado":"became","pt":"virar, tornar-se","ex":"After that, I became an analyst."}]},{"titulo":"Aula 7","verbos":[{"base":"lose","passado":"lost","pt":"perder","ex":"I lost my badge on the bus."},{"base":"break","passado":"broke","pt":"quebrar","ex":"The projector broke."},{"base":"wake","passado":"woke","pt":"acordar","ex":"I woke up late."},{"base":"ring","passado":"rang","pt":"tocar (telefone)","ex":"My phone rang during the speech."}]},{"titulo":"Aula 8","verbos":[{"base":"rise","passado":"rose","pt":"subir","ex":"Fuel prices rose by ten percent."},{"base":"meet","passado":"met","pt":"encontrar, conhecer","ex":"I met the ambassador at the summit."},{"base":"hold","passado":"held","pt":"realizar (um evento)","ex":"They held the talks in Geneva."},{"base":"win","passado":"won","pt":"ganhar","ex":"Who won the election?"}]}]};</script>
+<script>
+// Entrega do Homework: o aula-conversa.js confere os textos; se a entrega vale, o botão
+// desabilita e o components.js (autoEnviarLicaoDeCasa) manda as respostas ao professor.
+function submitHomeworkConversa(btn) {
+  if (!window.__capyConversaEntregar || !window.__capyConversaEntregar(btn)) return;
+  btn.disabled = true;
+}
+</script>
+<script src="aula-conversa.js?v=cv1"></script>
+<script src="tela-cheia.js?v=tc1"></script>
+<script src="folha-da-aula.js?v=fa1" data-pdf="assets/pdf/diplomacy_aula_09-folha.pdf"></script>
+</body>
+</html>
