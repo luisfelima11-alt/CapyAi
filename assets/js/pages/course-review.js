@@ -88,8 +88,113 @@
   const chunks = element(recallBox, 'ul', '', 'cr-chunks');
   for (const chunk of lesson.chunks) element(chunks, 'li', chunk).lang = course.lang;
 
+  // Atividades novas de revisão (regra do Luis, 12/dez/2026): ouvir e escolher, montar a frase.
+  let passo = 2;
+  const shuffle = list => {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  };
+  // A voz da Yara vem do /api/tts (ElevenLabs no servidor). O <audio> nasce dentro do toque,
+  // sem await antes do play(), para tocar no iPhone; se falhar, cai na voz do navegador.
+  function falarTexto(value) {
+    const fallback = () => {
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+        status.textContent = 'O áudio não está disponível neste aparelho.';
+        return;
+      }
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(value);
+      u.lang = lang; u.rate = .9;
+      speechSynthesis.speak(u);
+    };
+    try {
+      const audio = new Audio('/api/tts?text=' + encodeURIComponent(value) + '&voice=nova&lang=' + encodeURIComponent(course.lang));
+      audio.onerror = fallback;
+      const p = audio.play();
+      if (p && p.catch) p.catch(fallback);
+    } catch { fallback(); }
+  }
+
+  const atividades = lesson.atividades;
+  if (atividades && atividades.ouvir && atividades.ouvir.length) {
+    const box = element(sheet, 'section', '', 'cr-block');
+    element(box, 'h3', passo++ + '. Ouça e escolha');
+    element(box, 'p', 'Toque em ouvir, sem ler, e escolha o que você ouviu. Depois a frase aparece escrita.');
+    const list = element(box, 'ol', '', 'cra-list');
+    let certas = 0, feitas = 0;
+    const placar = element(box, 'p', '', 'cra-score');
+    atividades.ouvir.forEach(item => {
+      const li = element(list, 'li', '', 'cra-item');
+      const ouvir = element(li, 'button', '🔊 Ouvir', 'cr-button cr-button-quiet');
+      ouvir.type = 'button';
+      ouvir.addEventListener('click', () => falarTexto(item.en));
+      const opts = element(li, 'div', '', 'cra-opts');
+      const fb = element(li, 'p', '', 'cra-fb');
+      fb.setAttribute('aria-live', 'polite');
+      const certa = item.opts[0];
+      const botoes = shuffle(item.opts).map(op => {
+        const b = element(opts, 'button', op, 'cra-opt');
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          botoes.forEach(x => { x.disabled = true; if (x.textContent === certa) x.classList.add('cra-ok'); });
+          const ok = op === certa;
+          if (!ok) b.classList.add('cra-err');
+          fb.textContent = (ok ? '✅ Isso! Você ouviu: ' : '💡 Quase. Você ouviu: ') + item.en + ' (' + certa + ')';
+          fb.lang = course.lang;
+          feitas++; if (ok) certas++;
+          if (feitas === atividades.ouvir.length) placar.textContent = 'Você acertou ' + certas + ' de ' + feitas + '.';
+        });
+        return b;
+      });
+    });
+  }
+
+  if (atividades && atividades.montar && atividades.montar.length) {
+    const box = element(sheet, 'section', '', 'cr-block');
+    element(box, 'h3', passo++ + '. Monte a frase');
+    element(box, 'p', 'Toque nas palavras na ordem certa. Tocou errado? Toque de novo na palavra para devolver.');
+    atividades.montar.forEach(frase => {
+      const palavras = frase.split(' ');
+      const item = element(box, 'div', '', 'cra-build');
+      const resposta = element(item, 'div', '', 'cra-ans');
+      resposta.lang = course.lang;
+      const banco = element(item, 'div', '', 'cra-bank');
+      banco.lang = course.lang;
+      const fb = element(item, 'p', '', 'cra-fb');
+      fb.setAttribute('aria-live', 'polite');
+      let tentativas = 0;
+      const mover = b => {
+        (b.parentNode === banco ? resposta : banco).append(b);
+        fb.textContent = '';
+      };
+      shuffle(palavras.map((w, i) => ({ w, i }))).forEach(({ w }) => {
+        const b = element(banco, 'button', w, 'cra-tile');
+        b.type = 'button';
+        b.addEventListener('click', () => mover(b));
+      });
+      const acoes = element(item, 'div', '', 'cr-actions');
+      const conferir = element(acoes, 'button', 'Conferir', 'cr-button');
+      conferir.type = 'button';
+      conferir.addEventListener('click', () => {
+        const montada = [...resposta.children].map(b => b.textContent).join(' ');
+        if (montada === frase) {
+          fb.textContent = '✨ Correto! ' + frase;
+          item.querySelectorAll('.cra-tile').forEach(b => { b.disabled = true; });
+          conferir.disabled = true;
+          return;
+        }
+        tentativas++;
+        fb.textContent = tentativas >= 3 ? '💡 A frase é: ' + frase : '🔄 Tente novamente!';
+      });
+      const ouvir = element(acoes, 'button', '🔊 Ouvir', 'cr-button cr-button-quiet');
+      ouvir.type = 'button';
+      ouvir.addEventListener('click', () => falarTexto(frase));
+    });
+  }
+
   const apply = element(sheet, 'section', '', 'cr-block');
-  element(apply, 'h3', '2. Responda em voz alta');
+  element(apply, 'h3', passo++ + '. Responda em voz alta');
   element(apply, 'p', lesson.prompt);
   const model = element(apply, 'details', '', 'cr-reveal');
   element(model, 'summary', 'Ver uma resposta de exemplo');
@@ -97,7 +202,7 @@
   addAudio(model, lesson.model);
 
   const repeat = element(sheet, 'section', '', 'cr-block');
-  element(repeat, 'h3', '3. Faça do seu jeito');
+  element(repeat, 'h3', passo++ + '. Faça do seu jeito');
   element(repeat, 'p', 'Diga a resposta de novo trocando um detalhe por algo seu. Tente falar sem olhar.');
   const toggle = element(repeat, 'button', completed.includes(lesson.n) ? 'Revisão concluída ✓' : 'Marcar como revisada', 'cr-button');
   toggle.type = 'button';
