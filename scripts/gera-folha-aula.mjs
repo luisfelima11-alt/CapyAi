@@ -139,6 +139,10 @@ function lerAula(arquivo) {
     const passado = (html.match(/window\.PASSADO_DATA=([\s\S]*?);<\/script>/) || [])[1];
     const verbos = passado ? JSON.parse(passado).grupos.flatMap(g => g.verbos).map(v => ({ base: v.base, passado: v.passado })) : [];
     if (!vocab.length) return lerAulaDeConversa(html, { familia, numero, titulo });
+    // Aula de conversação de revisão (aula-conversa.js, 24/dez/2026): os padrões das aulas
+    // revisadas vêm prontos em PADROES_DATA ({titulo, certo[]}), sem seção Patterns.
+    const padroes = lerArray(html, 'PADROES_DATA').map(p => ({ titulo: p.titulo, certo: p.certo || [], errado: [] }));
+    if (padroes.length) return { familia, numero, titulo, vocab, verbos, frases, padroes };
     return { familia, numero, titulo, vocab, verbos, frases, secao: secaoPadroes(html) };
 }
 
