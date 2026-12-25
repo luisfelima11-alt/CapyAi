@@ -2,32 +2,191 @@
   "_leia": "Atividades novas da Revisão das aulas (course_review.html), por aula. Regra do Luis (12/dez/2026): toda aula nova vem com atividades novas de revisão. ouvir: o aluno ouve 'en' e escolhe; a primeira opção é a certa (a página embaralha) e a frase ouvida aparece escrita depois. montar: o aluno toca nas palavras na ordem certa. Depois de editar: npm run aulas:contexto.",
   "agro_aula_25": {
     "ouvir": [
-      { "en": "Her horse is Estrela.", "opts": ["O cavalo dela é o Estrela.", "O cavalo dele é o Estrela.", "O cavalo deles é o Estrela."] },
-      { "en": "His wife works in our office.", "opts": ["A esposa dele trabalha no nosso escritório.", "A esposa dela trabalha no nosso escritório.", "A esposa dele trabalha no escritório deles."] },
-      { "en": "Their farm is very big.", "opts": ["A fazenda deles é muito grande.", "A nossa fazenda é muito grande.", "Lá a fazenda é muito grande."] },
-      { "en": "Welcome to our farm!", "opts": ["Bem-vindo à nossa fazenda!", "Bem-vindo à fazenda deles!", "Bem-vindo à sua fazenda!"] },
-      { "en": "Ana and her husband.", "opts": ["A Ana e o marido dela.", "A Ana e o marido dele.", "A Ana e o nosso marido."] },
-      { "en": "Their dogs are Rex and Bob.", "opts": ["Os cachorros deles são o Rex e o Bob.", "Os cachorros dela são o Rex e o Bob.", "Lá estão o Rex e o Bob."] }
+      {
+        "en": "Her horse is Estrela.",
+        "opts": [
+          "O cavalo dela é o Estrela.",
+          "O cavalo dele é o Estrela.",
+          "O cavalo deles é o Estrela."
+        ]
+      },
+      {
+        "en": "His wife works in our office.",
+        "opts": [
+          "A esposa dele trabalha no nosso escritório.",
+          "A esposa dela trabalha no nosso escritório.",
+          "A esposa dele trabalha no escritório deles."
+        ]
+      },
+      {
+        "en": "Their farm is very big.",
+        "opts": [
+          "A fazenda deles é muito grande.",
+          "A nossa fazenda é muito grande.",
+          "Lá a fazenda é muito grande."
+        ]
+      },
+      {
+        "en": "Welcome to our farm!",
+        "opts": [
+          "Bem-vindo à nossa fazenda!",
+          "Bem-vindo à fazenda deles!",
+          "Bem-vindo à sua fazenda!"
+        ]
+      },
+      {
+        "en": "Ana and her husband.",
+        "opts": [
+          "A Ana e o marido dela.",
+          "A Ana e o marido dele.",
+          "A Ana e o nosso marido."
+        ]
+      },
+      {
+        "en": "Their dogs are Rex and Bob.",
+        "opts": [
+          "Os cachorros deles são o Rex e o Bob.",
+          "Os cachorros dela são o Rex e o Bob.",
+          "Lá estão o Rex e o Bob."
+        ]
+      }
     ],
     "montar": [
-      { "s": "Ana and her horse are in the pasture." },
-      { "s": "His truck is red." },
-      { "s": "They're our neighbors." }
+      {
+        "s": "Ana and her horse are in the pasture."
+      },
+      {
+        "s": "His truck is red."
+      },
+      {
+        "s": "They're our neighbors."
+      }
     ]
   },
   "agro_aula_26": {
     "ouvir": [
-      { "en": "three thousand bags", "opts": ["3.000 sacas", "300 sacas", "30.000 sacas"] },
-      { "en": "twenty-four dollars and fifty cents", "opts": ["US$ 24,50", "US$ 42,50", "US$ 24,15"] },
-      { "en": "fourteen percent", "opts": ["14%", "40%", "4%"] },
-      { "en": "March fifteenth", "opts": ["15 de março", "5 de março", "15 de maio"] },
-      { "en": "one hundred and eighty tons", "opts": ["180 toneladas", "118 toneladas", "800 toneladas"] },
-      { "en": "sixty-two point five", "opts": ["62,5", "6,25", "625"] }
+      {
+        "en": "three thousand bags",
+        "opts": [
+          "3.000 sacas",
+          "300 sacas",
+          "30.000 sacas"
+        ]
+      },
+      {
+        "en": "twenty-four dollars and fifty cents",
+        "opts": [
+          "US$ 24,50",
+          "US$ 42,50",
+          "US$ 24,15"
+        ]
+      },
+      {
+        "en": "fourteen percent",
+        "opts": [
+          "14%",
+          "40%",
+          "4%"
+        ]
+      },
+      {
+        "en": "March fifteenth",
+        "opts": [
+          "15 de março",
+          "5 de março",
+          "15 de maio"
+        ]
+      },
+      {
+        "en": "one hundred and eighty tons",
+        "opts": [
+          "180 toneladas",
+          "118 toneladas",
+          "800 toneladas"
+        ]
+      },
+      {
+        "en": "sixty-two point five",
+        "opts": [
+          "62,5",
+          "6,25",
+          "625"
+        ]
+      }
     ],
     "montar": [
-      { "s": "How much is it per bag?" },
-      { "s": "We have three thousand bags." },
-      { "s": "Could you repeat that, please?" }
+      {
+        "s": "How much is it per bag?"
+      },
+      {
+        "s": "We have three thousand bags."
+      },
+      {
+        "s": "Could you repeat that, please?"
+      }
+    ]
+  },
+  "agro_aula_27": {
+    "ouvir": [
+      {
+        "en": "There are about two hundred cows.",
+        "opts": [
+          "Tem mais ou menos duzentas vacas.",
+          "Tem mais ou menos vinte vacas.",
+          "Lá estão duas vacas."
+        ]
+      },
+      {
+        "en": "Last year, we harvested a lot of soy.",
+        "opts": [
+          "No ano passado, colhemos muita soja.",
+          "No ano que vem, vamos colher muita soja.",
+          "Todo ano colhemos muita soja."
+        ]
+      },
+      {
+        "en": "Carlos and his wife work on our farm.",
+        "opts": [
+          "O Carlos e a esposa dele trabalham na nossa fazenda.",
+          "O Carlos e a esposa dela trabalham na nossa fazenda.",
+          "O Carlos e a esposa trabalham na fazenda deles."
+        ]
+      },
+      {
+        "en": "The yield is sixty-two point five bags.",
+        "opts": [
+          "A produtividade é de 62,5 sacas.",
+          "A produtividade é de 6,25 sacas.",
+          "A produtividade é de 625 sacas."
+        ]
+      },
+      {
+        "en": "The truck arrives on April first.",
+        "opts": [
+          "O caminhão chega no dia 1º de abril.",
+          "O caminhão chega no dia 3 de abril.",
+          "O caminhão chega no dia 1º de agosto."
+        ]
+      },
+      {
+        "en": "Would you like to have lunch with us?",
+        "opts": [
+          "Você gostaria de almoçar com a gente?",
+          "Você gosta de almoço?",
+          "Você almoçou com a gente?"
+        ]
+      }
+    ],
+    "montar": [
+      {
+        "s": "Next season, we're going to buy a new sprayer."
+      },
+      {
+        "s": "Is that her truck?"
+      },
+      {
+        "s": "Sorry, could you repeat that, please?"
+      }
     ]
   }
 }

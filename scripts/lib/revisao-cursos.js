@@ -49,6 +49,10 @@ const custom = {
     prompt: 'Conte um dia em que algo deu errado: o que você estava fazendo e o que aconteceu no meio. Use when ou while.',
     model: 'Last Monday, I woke up late. I was driving when it began to rain. I lost my way, but it wasn’t so bad in the end.',
   },
+  agro_aula_27: {
+    prompt: 'Numa chamada com um comprador, apresente a sua fazenda (tamanho, o que plantam, quem trabalha lá) e venda a safra com números: sacas, preço e data.',
+    model: 'Welcome to our farm! It has six hundred hectares and there are two hundred cows. Ana is our vet. We have three thousand bags at twenty-four dollars and fifty cents a bag.',
+  },
   diplomacy_aula_09: {
     prompt: 'Conte, numa conversa, três coisas: como você chegou ao seu trabalho, um dia em que algo deu errado (I was …ing when…) e uma notícia desta semana.',
     model: 'It’s a long story. I grew up in Recife and I began at an NGO. Last week, I was driving when my phone rang. According to the news, prices rose again.',

@@ -33,16 +33,15 @@
   const VOZ_CLARA = (D.vozes && D.vozes.clara) || 'nova';
   const VOZ_ANDREI = (D.vozes && D.vozes.andrei) || 'onyx';
 
-  const ROTA = [
-    { id: 'recap', rotulo: '🔁 Remember?' },
-    { id: 'sprint', rotulo: '⚡ Verb Sprint' },
-    { id: 'listening', rotulo: '🎧 Listening' },
-    { id: 'cena', rotulo: '🧩 Build the scene' },
-    { id: 'detetive', rotulo: '🔍 Error detective' },
-    { id: 'escolha', rotulo: '🎯 What would you say?' },
-    { id: 'conversa', rotulo: '☕ Coffee with Andrei' },
-    { id: 'homework', rotulo: '📝 Homework' },
-  ];
+  // Os rótulos podem vir do JSON (D.rotulos), para cada curso dar o nome dele às etapas.
+  // Sem eles, ficam os da primeira aula do molde (Diplomacy 9).
+  const ROT = Object.assign({
+    recap: '🔁 Remember?', sprint: '⚡ Verb Sprint', listening: '🎧 Listening', cena: '🧩 Build the scene',
+    detetive: '🔍 Error detective', escolha: '🎯 What would you say?', conversa: '☕ Coffee with Andrei', homework: '📝 Homework',
+  }, D.rotulos || {});
+  const ROTA = ['recap', 'sprint', 'listening', 'cena', 'detetive', 'escolha', 'conversa', 'homework'].map(id => ({ id, rotulo: ROT[id] }));
+  const PARCEIRO = Object.assign({ nome: 'Andrei', emoji: '🎻' }, (D.conversa && D.conversa.parceiro) || {});
+  const aulasTexto = () => D.revisa.join(', ').replace(/, (\d+)$/, ' e $1');
 
   // ── Utilidades ────────────────────────────────────────────────────────────
   function el(tag, cls, txt) {
@@ -254,7 +253,7 @@
 
   // ── 1. Remember? ──────────────────────────────────────────────────────────
   function montarRecap(sec) {
-    cabecalho(sec, '🔁 Remember?', D.recap.sub);
+    cabecalho(sec, ROT.recap, D.recap.sub);
     const g = el('div', 'grid md:grid-cols-3 gap-4');
     D.recap.padroes.forEach(p => {
       const c = el('div', 'bg-white rounded-3xl p-5 shadow-sm');
@@ -277,9 +276,13 @@
     sec.appendChild(w);
   }
 
-  // ── 2. Verb Sprint ────────────────────────────────────────────────────────
+  // ── 2. Sprint ─────────────────────────────────────────────────────────────
+  // Dois jeitos: D.sprint.verbos (base → passado, Diplomacy) ou D.sprint.itens, genérico:
+  // {som, mostra?, pede, ans, aceitas?, ex, aula}. Sem "mostra", o aluno só ouve (bom para
+  // números). A conferência do genérico ignora espaço, vírgula e ponto ("3,000" = "3000").
   function montarSprint(sec) {
-    cabecalho(sec, '⚡ Verb Sprint', D.sprint.sub);
+    if (D.sprint.itens) { montarSprintItens(sec); return; }
+    cabecalho(sec, ROT.sprint, D.sprint.sub);
     const card = el('div', CARD + ' text-center');
     sec.appendChild(card);
     let fila = embaralhar(D.sprint.verbos.map(v => ({ v, volta: false })));
@@ -345,18 +348,93 @@
     let começou = false;
     const iniciar = el('div', CARD + ' text-center');
     iniciar.appendChild(el('p', 'text-5xl mb-2', '⚡'));
-    iniciar.appendChild(el('p', 'font-black text-navy', total + ' verbos das aulas ' + D.revisa.join(', ').replace(/, (\d+)$/, ' e $1')));
+    iniciar.appendChild(el('p', 'font-black text-navy', total + ' verbos das aulas ' + aulasTexto()));
     iniciar.appendChild(el('p', 'text-sm text-slate-500 mb-4', 'Responda de memória, sem olhar as aulas.'));
     iniciar.appendChild(botao('Começar', B_PRIM, () => { if (começou) return; começou = true; iniciar.remove(); card.classList.remove('hidden'); mostra(); falar(fila[0].v.base, VOZ_CLARA, 0.9); }));
     card.classList.add('hidden');
     sec.insertBefore(iniciar, card);
   }
 
+  function montarSprintItens(sec) {
+    const S = D.sprint;
+    cabecalho(sec, ROT.sprint, S.sub);
+    const card = el('div', CARD + ' text-center hidden');
+    const itens = S.itens;
+    let fila = embaralhar(itens.map((it, i) => ({ it, i, volta: false })));
+    let primeira = 0;
+    const errados = new Set();
+    const compacto = s => norm(s).replace(/ /g, '');
+    const certo = (it, v) => [it.ans, ...(it.aceitas || [])].some(a => compacto(a) === compacto(v));
+    function mostra() {
+      card.textContent = '';
+      if (!fila.length) {
+        placar(card, primeira, itens.length, 'acertos de primeira');
+        if (errados.size) {
+          card.appendChild(el('p', 'text-sm text-slate-500 mt-4', 'Revise estes, que voltaram na rodada:'));
+          const l = el('div', 'flex flex-wrap justify-center gap-2 mt-2');
+          itens.filter((x, i) => errados.has(i)).forEach(x => l.appendChild(el('span', 'cv-chip', x.som + ' → ' + x.ans)));
+          card.appendChild(l);
+        } else card.appendChild(el('p', 'text-sm text-emerald-700 font-bold mt-3', '🏆 Todos de primeira!'));
+        fracos.verbos = itens.filter((x, i) => errados.has(i)).map(x => x.som + ' → ' + x.ans);
+        marcar('sprint');
+        card.appendChild(botaoContinuar());
+        return;
+      }
+      const { it, i, volta } = fila[0];
+      card.appendChild(el('p', 'text-xs font-black text-slate-400 uppercase tracking-wider', volta ? 'Voltou para treinar' : 'Restam ' + fila.length));
+      const topo = el('div', 'flex items-center justify-center gap-3 mt-3 mb-3');
+      topo.appendChild(botaoSom(it.som, VOZ_CLARA, it.mostra ? '🔊' : '🔊 Ouvir de novo'));
+      if (it.mostra) topo.appendChild(el('span', 'text-2xl font-black text-navy', it.mostra));
+      card.appendChild(topo);
+      card.appendChild(el('p', 'text-sm text-slate-500 mb-4', it.pede));
+      const linha = el('div', 'flex flex-wrap items-center justify-center gap-2');
+      const inp = el('input', 'cv-input text-center');
+      inp.type = 'text'; inp.autocomplete = 'off'; inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('spellcheck', 'false');
+      inp.setAttribute('aria-label', it.pede);
+      if (S.placeholder) inp.placeholder = S.placeholder;
+      linha.appendChild(inp);
+      const conf = botao('Conferir', B_PRIM);
+      linha.appendChild(conf);
+      card.appendChild(linha);
+      const fb = el('div', 'mt-4');
+      card.appendChild(fb);
+      function conferir() {
+        if (conf.disabled) return;
+        if (!inp.value.trim()) { inp.focus(); return; }
+        conf.disabled = true; inp.disabled = true;
+        const ok = certo(it, inp.value);
+        if (ok && !volta) primeira++;
+        if (!ok) { errados.add(i); fila.push({ it, i, volta: true }); }
+        const ouviu = el('p', 'text-sm mt-1');
+        ouviu.appendChild(el('b', '', 'Você ouviu: '));
+        ouviu.appendChild(document.createTextNode('“' + it.som + '”'));
+        const ex = el('p', 'text-sm mt-2 flex items-center justify-center gap-2');
+        ex.appendChild(botaoSom(it.ex, VOZ_CLARA));
+        ex.appendChild(el('span', '', it.ex));
+        fb.appendChild(caixaFeedback(ok, ok ? '✅ Isso! ' + it.ans : '💡 Quase. A resposta é: ' + it.ans, [ouviu, ex, el('p', 'text-xs mt-1 opacity-75', 'Da Aula ' + it.aula + (ok ? '' : ' · ele volta no fim da rodada'))]));
+        const prox = botao('Próximo →', B_PRIM + ' mt-4', () => { fila.shift(); mostra(); if (fila.length) falar(fila[0].it.som, VOZ_CLARA, 0.9); });
+        fb.appendChild(prox);
+        prox.focus({ preventScroll: true });
+      }
+      conf.addEventListener('click', conferir);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') conferir(); });
+    }
+    const iniciar = el('div', CARD + ' text-center');
+    iniciar.appendChild(el('p', 'text-5xl mb-2', S.emoji || '⚡'));
+    iniciar.appendChild(el('p', 'font-black text-navy', itens.length + ' desafios rápidos das aulas ' + aulasTexto()));
+    iniciar.appendChild(el('p', 'text-sm text-slate-500 mb-4', 'Ligue o som. Responda de memória, sem olhar as aulas.'));
+    let começou = false;
+    iniciar.appendChild(botao('Começar', B_PRIM, () => { if (começou) return; começou = true; iniciar.remove(); card.classList.remove('hidden'); mostra(); falar(fila[0].it.som, VOZ_CLARA, 0.9); }));
+    sec.appendChild(iniciar);
+    sec.appendChild(card);
+  }
+
   // ── 3. Listening (só áudio) ───────────────────────────────────────────────
   function montarListening(sec) {
     const L = D.listening;
-    cabecalho(sec, '🎧 Listening: only audio', 'Você só ouve: o texto não aparece. Depois de cada resposta, a frase que tinha a resposta aparece escrita. A transcrição inteira fica para o fim.');
+    cabecalho(sec, ROT.listening + ': only audio', 'Você só ouve: o texto não aparece. Depois de cada resposta, a frase que tinha a resposta aparece escrita. A transcrição inteira fica para o fim.');
     const textoDe = f => f.tts || f.en;
+    const VOZ_L = L.voz || VOZ_CLARA;   // quem fala no áudio (L.voz no JSON)
 
     // Pré-escuta
     const pre = el('div', CARD);
@@ -365,7 +443,7 @@
     const pal = el('div', 'flex flex-wrap gap-2 mb-3');
     L.palavras.forEach(p => {
       const c = el('span', 'cv-chip inline-flex items-center gap-1');
-      c.appendChild(botaoSom(p.en, VOZ_CLARA));
+      c.appendChild(botaoSom(p.en, VOZ_L));
       c.appendChild(el('b', '', p.en));
       c.appendChild(el('span', 'text-slate-500', '· ' + p.pt));
       pal.appendChild(c);
@@ -392,7 +470,7 @@
     function tocar(quais, aoTocar) {
       escutas++; pintaContador();
       if (aoTocar) aoTocar();
-      return falarLista(quais, VOZ_CLARA);
+      return falarLista(quais, VOZ_L);
     }
 
     const etapasBox = el('div');
@@ -423,7 +501,7 @@
         if (!ok) bts[i].classList.add('cv-op-no');
         const frase = L.partes[q.prova[0]].frases[q.prova[1]];
         const ouvida = el('p', 'text-sm mt-2 flex items-start gap-2');
-        ouvida.appendChild(botaoSom(textoDe(frase), VOZ_CLARA));
+        ouvida.appendChild(botaoSom(textoDe(frase), VOZ_L));
         const t = el('span');
         t.appendChild(el('b', '', 'Você ouviu: '));
         t.appendChild(document.createTextNode('“' + frase.en + '”'));
@@ -465,7 +543,7 @@
 
     function transcricao() {
       const t = el('div', CARD + ' cv-transcricao');
-      t.appendChild(el('p', 'text-xs font-black text-slate-400 uppercase tracking-wider mb-3', '📜 Transcrição · em destaque, o que vem das aulas ' + D.revisa.join(', ').replace(/, (\d+)$/, ' e $1')));
+      t.appendChild(el('p', 'text-xs font-black text-slate-400 uppercase tracking-wider mb-3', '📜 Transcrição · em destaque, o que vem das aulas ' + aulasTexto()));
       const destaques = (L.destaques || []).slice().sort((a, b) => b.length - a.length);
       const re = destaques.length ? new RegExp('(' + destaques.map(d => d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'g') : null;
       L.partes.forEach(P => {
@@ -487,7 +565,7 @@
       c.appendChild(el('p', 'text-xs font-black text-emerald-600 uppercase tracking-wider mb-1', '✍️ Ditado'));
       c.appendChild(el('p', 'text-sm text-slate-500 mb-3', 'Ouça uma frase do áudio e escreva tudo o que entender. Pode ouvir até 3 vezes, e mais devagar.'));
       let vezes = 0;
-      const ouvir = botao('🔊 Ouvir a frase', B_PRIM + ' mb-3', () => { if (vezes >= 3) return; vezes++; pararVoz(); falar(f.tts || f.en, VOZ_CLARA, velocidade); if (vezes >= 3) { ouvir.disabled = true; ouvir.textContent = '🔊 Já ouviu 3×'; } });
+      const ouvir = botao('🔊 Ouvir a frase', B_PRIM + ' mb-3', () => { if (vezes >= 3) return; vezes++; pararVoz(); falar(f.tts || f.en, VOZ_L, velocidade); if (vezes >= 3) { ouvir.disabled = true; ouvir.textContent = '🔊 Já ouviu 3×'; } });
       c.appendChild(ouvir);
       const area = el('textarea', 'cv-input w-full');
       area.rows = 2; area.placeholder = 'Escreva o que ouviu…'; area.setAttribute('aria-label', 'O que você ouviu');
@@ -507,8 +585,9 @@
         const ok = r.pct >= 80;
         fb.appendChild(caixaFeedback(ok, ok ? '✅ Muito bem! Você pegou ' + r.pct + '% das palavras.' : '💡 Você pegou ' + r.pct + '% das palavras. A frase é:', [linha, el('p', 'text-xs mt-1 opacity-75', 'Em vermelho, as palavras que faltaram.')]));
         const reconte = el('div', 'cv-reconte mt-4');
-        reconte.appendChild(el('p', 'font-black text-navy', '🗣️ Agora reconte em voz alta o dia ruim da Clara, em 3 frases:'));
-        ['On Monday, Clara…', 'She was … when…', 'In the end…'].forEach(s => reconte.appendChild(el('p', 'text-sm text-slate-600', '• ' + s)));
+        const RC = L.reconte || { titulo: '🗣️ Agora reconte em voz alta o dia ruim da Clara, em 3 frases:', linhas: ['On Monday, Clara…', 'She was … when…', 'In the end…'] };
+        reconte.appendChild(el('p', 'font-black text-navy', RC.titulo));
+        RC.linhas.forEach(s => reconte.appendChild(el('p', 'text-sm text-slate-600', '• ' + s)));
         fb.appendChild(reconte);
         marcar('listening');
         fb.appendChild(botaoContinuar());
@@ -533,7 +612,7 @@
 
   // ── 4. Build the scene ────────────────────────────────────────────────────
   function montarCena(sec) {
-    cabecalho(sec, '🧩 Build the scene', D.cena.sub);
+    cabecalho(sec, ROT.cena, D.cena.sub);
     sequencia(sec, D.cena.itens, (it, palco, pronto) => {
       const alvo = it.pecas.join(' ');
       const c = el('div', CARD);
@@ -559,7 +638,8 @@
         if (!montada.length) return;
         fb.textContent = '';
         tentativas++;
-        const ok = norm(montada.join(' ')) === norm(alvo);
+        // it.alternativas: outras ordens que também são inglês certo ("next season" no fim).
+        const ok = [alvo, ...(it.alternativas || [])].some(x => norm(x) === norm(montada.join(' ')));
         const errada = montada.find(p => it.erradas.includes(p));
         if (ok || tentativas >= 2) {
           fechado = true; conf.disabled = true;
@@ -568,7 +648,7 @@
           ouvir.appendChild(el('span', 'font-bold', alvo));
           const linhas = [ouvir, el('p', 'text-sm mt-1', '🗣️ Agora fale a frase inteira em voz alta.')];
           if (!ok && errada) linhas.push(el('p', 'text-xs mt-1', 'O pedaço com erro era: “' + errada + '”.'));
-          fb.appendChild(caixaFeedback(ok, ok ? '✅ Isso! A cena e o que aconteceu no meio:' : '💡 Quase. A frase certa é:', linhas));
+          fb.appendChild(caixaFeedback(ok, ok ? (D.cena.okTitulo || '✅ Isso! A cena e o que aconteceu no meio:') : '💡 Quase. A frase certa é:', linhas));
           const mic = botaoMic(t => {
             const r = window.CapyFala ? CapyFala.acerto(alvo, t, 'en') : { pct: 0 };
             const linha = el('p', 'text-sm mt-2 font-bold ' + (r.pct >= 80 ? 'text-emerald-700' : 'text-slate-600'), (r.pct >= 80 ? '✅ ' : '💡 ') + 'Ouvi: “' + t + '” (' + r.pct + '% da frase)');
@@ -578,7 +658,7 @@
           falar(alvo, VOZ_CLARA, 0.9);
           pronto(ok && tentativas === 1);
         } else {
-          fb.appendChild(caixaFeedback(false, '🔄 Ainda não. Tente de novo.', [errada ? 'Dica: um dos pedaços que você usou tem erro.' : 'Dica: comece pela cena (o que estava acontecendo).']));
+          fb.appendChild(caixaFeedback(false, '🔄 Ainda não. Tente de novo.', [errada ? 'Dica: um dos pedaços que você usou tem erro.' : (D.cena.dica || 'Dica: comece pela cena (o que estava acontecendo).')]));
         }
       });
       c.appendChild(conf); c.appendChild(fb);
@@ -593,7 +673,7 @@
 
   // ── 5. Error detective ────────────────────────────────────────────────────
   function montarDetetive(sec) {
-    cabecalho(sec, '🔍 Error detective', D.detetive.sub);
+    cabecalho(sec, ROT.detetive, D.detetive.sub);
     const errados = [];
     sequencia(sec, D.detetive.itens, (it, palco, pronto) => {
       const c = el('div', CARD);
@@ -652,7 +732,7 @@
 
   // ── 6. What would you say? (as três aulas misturadas) ─────────────────────
   function montarEscolha(sec) {
-    cabecalho(sec, '🎯 What would you say?', D.escolha.sub);
+    cabecalho(sec, ROT.escolha, D.escolha.sub);
     sequencia(sec, embaralhar(D.escolha.itens), (it, palco, pronto) => {
       const c = el('div', CARD);
       c.appendChild(el('p', 'font-black text-navy text-lg mb-4', '🇧🇷 ' + it.pt));
@@ -688,10 +768,17 @@
   // O que cada turno procura na resposta: só para dar a dica certa. A conversa
   // nunca trava: toda resposta conta, e a resposta-modelo aparece sempre.
   const PASSADOS = {};
-  D.sprint.verbos.forEach(v => { PASSADOS[v.passado] = v.aula; });
+  (D.sprint.verbos || []).forEach(v => { PASSADOS[v.passado] = v.aula; });
   ['grew', 'came', 'spoke', 'knew', 'took', 'flew', 'understood', 'felt', 'forgot', 'found', 'fell', 'ran', 'drove', 'heard', 'made', 'sat',
     'met', 'held', 'sold', 'fought', 'shook', 'said', 'read', 'went', 'had', 'was', 'were', 'did', 'saw', 'got'].forEach(w => { if (!PASSADOS[w]) PASSADOS[w] = 0; });
-  function analisar(busca, txt) {
+  // Turno com "procura" ([{re, nome}], do JSON): diz quais peças das aulas a resposta usou.
+  function analisarProcura(procura, txt) {
+    const t = ' ' + String(txt || '').toLowerCase().replace(/[’']/g, "'") + ' ';
+    const achou = procura.filter(p => { try { return new RegExp(p.re, 'i').test(t); } catch (e) { return false; } }).map(p => p.nome);
+    return achou.length ? 'Você usou ' + achou.join(', ') : '';
+  }
+  function analisar(busca, txt, procura) {
+    if (procura) return analisarProcura(procura, txt);
     const t = ' ' + norm(txt) + ' ';
     const pal = t.trim().split(' ');
     const passados = [...new Set(pal.filter(w => Object.prototype.hasOwnProperty.call(PASSADOS, w) || (/ed$/.test(w) && w.length > 4)))];
@@ -710,7 +797,7 @@
     }
   }
   function montarConversa(sec) {
-    cabecalho(sec, '☕ Coffee with Andrei', D.conversa.sub);
+    cabecalho(sec, ROT.conversa, D.conversa.sub);
     const chat = el('div', 'cv-chat');
     sec.appendChild(chat);
     const area = el('div', CARD + ' mt-4');
@@ -718,7 +805,7 @@
     let k = 0;
     function bolha(quem, texto, pt) {
       const b = el('div', 'cv-bolha ' + (quem === 'andrei' ? 'cv-bolha-a' : 'cv-bolha-eu'));
-      b.appendChild(el('p', 'text-[11px] font-black uppercase tracking-wider opacity-60 mb-1', quem === 'andrei' ? '🎻 Andrei' : '🙋 Você'));
+      b.appendChild(el('p', 'text-[11px] font-black uppercase tracking-wider opacity-60 mb-1', quem === 'andrei' ? PARCEIRO.emoji + ' ' + PARCEIRO.nome : '🙋 Você'));
       b.appendChild(el('p', '', texto));
       if (quem === 'andrei') {
         const acoes = el('div', 'flex flex-wrap gap-2 mt-2');
@@ -738,7 +825,7 @@
       if (k >= D.conversa.turnos.length) {
         bolha('andrei', D.conversa.fechamento);
         falar(D.conversa.fechamento, VOZ_ANDREI, 0.9);
-        area.appendChild(el('p', 'font-black text-navy text-center text-lg', '🎉 Você conversou com o Andrei sobre as três aulas!'));
+        area.appendChild(el('p', 'font-black text-navy text-center text-lg', '🎉 Você conversou com o ' + PARCEIRO.nome + ' sobre as três aulas!'));
         marcar('conversa');
         area.appendChild(botaoContinuar('Ir para o Homework →'));
         return;
@@ -749,7 +836,7 @@
       area.appendChild(el('p', 'text-xs font-black text-slate-400 uppercase tracking-wider mb-2', 'Sua vez · ' + (k + 1) + ' de ' + D.conversa.turnos.length));
       const apoio = el('div', 'flex flex-wrap gap-2 mb-3');
       const txt = el('textarea', 'cv-input w-full');
-      txt.rows = 3; txt.placeholder = 'Responda em inglês, com 2 ou 3 frases…'; txt.setAttribute('aria-label', 'Sua resposta ao Andrei');
+      txt.rows = 3; txt.placeholder = 'Responda em inglês, com 2 ou 3 frases…'; txt.setAttribute('aria-label', 'Sua resposta ao ' + PARCEIRO.nome);
       T.apoio.forEach(a => apoio.appendChild(botao(a, 'cv-chip cv-chip-btn', () => {
         const base = a.replace(/…$/, ' ').replace(/ …/, ' ');
         txt.value = (txt.value.trim() ? txt.value.trim() + ' ' : '') + base;
@@ -764,8 +851,8 @@
         if (palavrasDe(v) < 3) { aviso.textContent = 'Escreva ou fale uma frase um pouco maior (3 palavras ou mais).'; txt.focus(); return; }
         bolha('eu', v);
         area.textContent = '';
-        const achado = analisar(T.busca, v);
-        const fb = caixaFeedback(!!achado, achado ? '✅ Boa! ' + achado + '.' : '💡 Resposta registrada.', [achado ? '' : 'Dica para a próxima: ' + T.dica]);
+        const achado = analisar(T.busca, v, T.procura);
+        const fb = caixaFeedback(!!achado, achado ? '✅ Boa! ' + achado + (/[.?!…]$/.test(achado) ? '' : '.') : '💡 Resposta registrada.', [achado ? '' : 'Dica para a próxima: ' + T.dica]);
         area.appendChild(fb);
         const modelo = el('div', 'hidden cv-modelo');
         const ml = el('p', 'text-sm flex items-start gap-2');
@@ -775,7 +862,7 @@
         modelo.appendChild(ml);
         const ver = botao('👀 Ver uma resposta-modelo', B_SEC + ' mt-3', () => { modelo.classList.remove('hidden'); ver.remove(); });
         area.appendChild(ver); area.appendChild(modelo);
-        const prox = botao(k + 1 < D.conversa.turnos.length ? 'Próxima pergunta do Andrei →' : 'Terminar a conversa →', B_PRIM + ' mt-4', () => { k++; turno(); });
+        const prox = botao(k + 1 < D.conversa.turnos.length ? 'Próxima pergunta do ' + PARCEIRO.nome + ' →' : 'Terminar a conversa →', B_PRIM + ' mt-4', () => { k++; turno(); });
         area.appendChild(el('div')).appendChild(prox);
       });
       if (mic) linha.appendChild(mic);
@@ -785,8 +872,8 @@
       area.appendChild(aviso);
     }
     const ini = el('div', CARD + ' text-center');
-    ini.appendChild(el('p', 'text-5xl mb-2', '☕'));
-    ini.appendChild(el('p', 'font-black text-navy', 'O Andrei vai fazer ' + D.conversa.turnos.length + ' perguntas.'));
+    ini.appendChild(el('p', 'text-5xl mb-2', PARCEIRO.icone || '☕'));
+    ini.appendChild(el('p', 'font-black text-navy', 'O ' + PARCEIRO.nome + ' vai fazer ' + D.conversa.turnos.length + ' perguntas.'));
     ini.appendChild(el('p', 'text-sm text-slate-500 mb-4', 'Ligue o som. Não existe resposta errada: o importante é falar.'));
     ini.appendChild(botao('Começar a conversa', B_PRIM, () => { ini.remove(); turno(); }));
     area.appendChild(ini);
@@ -797,28 +884,35 @@
     const H = D.homework;
     const alvo = document.getElementById('hw-conteudo') || sec;
     const topo = el('div', 'bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl p-6 mb-6 text-white');
-    topo.appendChild(el('h2', 'text-2xl font-black mb-1', '📋 Homework · Breaking News'));
+    topo.appendChild(el('h2', 'text-2xl font-black mb-1', H.titulo || '📋 Homework · Breaking News'));
+    // Textos das duas tarefas: do JSON (H.tarefa1/H.tarefa2) ou os da Diplomacy 9.
+    const T1 = Object.assign({ titulo: '1. Sua notícia', instrucao: 'Sorteie três cartões e escreva uma notícia de 4 a 6 frases com eles.',
+      placeholder: 'Last week, … According to …, there were … Then …', rotulo: 'Sua notícia' }, H.tarefa1 || {});
+    const T2 = Object.assign({ titulo: '2. A sua semana', placeholder: 'I grew up in… Last Monday, I was … when … I read that …', rotulo: 'A sua semana' }, H.tarefa2 || {});
+    // Cartões: lista [{emoji, rotulo, opcoes}] ou o objeto antigo {fato, numero, verbo}.
+    const CARTOES = Array.isArray(H.cartoes) ? H.cartoes
+      : [{ emoji: '📰', rotulo: 'fato', opcoes: H.cartoes.fato }, { emoji: '🔢', rotulo: 'número', opcoes: H.cartoes.numero }, { emoji: '🔁', rotulo: 'verbo', opcoes: H.cartoes.verbo }];
     topo.appendChild(el('p', 'text-white/80 text-sm', H.sub));
     alvo.appendChild(topo);
 
     const c1 = el('div', CARD);
-    c1.appendChild(el('p', 'font-black text-navy mb-1', '1. Sua notícia'));
-    c1.appendChild(el('p', 'text-sm text-slate-500 mb-3', 'Sorteie três cartões e escreva uma notícia de 4 a 6 frases com eles.'));
+    c1.appendChild(el('p', 'font-black text-navy mb-1', T1.titulo));
+    c1.appendChild(el('p', 'text-sm text-slate-500 mb-3', T1.instrucao));
     const cartas = el('div', 'grid grid-cols-3 gap-2 mb-3');
     const campoCartoes = el('input', 'cv-input w-full text-sm mb-3');
     campoCartoes.type = 'text'; campoCartoes.id = 'cartoes'; campoCartoes.readOnly = true;
     campoCartoes.setAttribute('aria-label', 'Os cartões sorteados');
     function sortear() {
       cartas.textContent = '';
-      const esc = { fato: embaralhar(H.cartoes.fato)[0], numero: embaralhar(H.cartoes.numero)[0], verbo: embaralhar(H.cartoes.verbo)[0] };
-      [['📰', 'fato', esc.fato], ['🔢', 'número', esc.numero], ['🔁', 'verbo', esc.verbo]].forEach(([e, r, v]) => {
+      const esc = CARTOES.map(k => [k.emoji, k.rotulo, embaralhar(k.opcoes)[0]]);
+      esc.forEach(([e, r, v]) => {
         const k = el('div', 'cv-carta');
         k.appendChild(el('p', 'text-2xl', e));
         k.appendChild(el('p', 'text-[10px] font-black uppercase tracking-wider text-slate-400', r));
         k.appendChild(el('p', 'font-black text-navy', v));
         cartas.appendChild(k);
       });
-      campoCartoes.value = 'Cartões: ' + esc.fato + ' · ' + esc.numero + ' · ' + esc.verbo;
+      campoCartoes.value = 'Cartões: ' + esc.map(x => x[2]).join(' · ');
     }
     sortear();
     c1.appendChild(cartas);
@@ -826,8 +920,8 @@
     c1.appendChild(campoCartoes);
     const noticia = el('textarea', 'cv-input w-full');
     noticia.id = 'noticia'; noticia.rows = 6;
-    noticia.placeholder = 'Last week, … According to …, there were … Then …';
-    noticia.setAttribute('aria-label', 'Sua notícia');
+    noticia.placeholder = T1.placeholder;
+    noticia.setAttribute('aria-label', T1.rotulo);
     c1.appendChild(noticia);
     const cont1 = el('p', 'text-xs text-slate-400 mt-1');
     c1.appendChild(cont1);
@@ -843,12 +937,12 @@
     alvo.appendChild(c1);
 
     const c2 = el('div', CARD);
-    c2.appendChild(el('p', 'font-black text-navy mb-1', '2. A sua semana'));
+    c2.appendChild(el('p', 'font-black text-navy mb-1', T2.titulo));
     c2.appendChild(el('p', 'text-sm text-slate-500 mb-3', H.semanaPrompt));
     const semana = el('textarea', 'cv-input w-full');
     semana.id = 'minha-semana'; semana.rows = 5;
-    semana.placeholder = 'I grew up in… Last Monday, I was … when … I read that …';
-    semana.setAttribute('aria-label', 'A sua semana');
+    semana.placeholder = T2.placeholder;
+    semana.setAttribute('aria-label', T2.rotulo);
     c2.appendChild(semana);
     const cont2 = el('p', 'text-xs text-slate-400 mt-1');
     c2.appendChild(cont2);
@@ -870,7 +964,7 @@
     window.__capyConversaEntregar = function (b) {
       const nN = palavrasDe(noticia.value), nS = palavrasDe(semana.value);
       if (nN < H.noticiaMin || nS < H.semanaMin) {
-        aviso.textContent = 'Falta pouco: a notícia precisa de ' + H.noticiaMin + ' palavras e a sua semana de ' + H.semanaMin + '.';
+        aviso.textContent = 'Falta pouco: a tarefa 1 precisa de ' + H.noticiaMin + ' palavras e a tarefa 2 de ' + H.semanaMin + '.';
         return false;
       }
       aviso.textContent = '';
@@ -885,7 +979,7 @@
       const aulas = [...new Set(fracos.detetive)];
       if (pontos.length || aulas.length) {
         feito.appendChild(el('p', 'text-sm font-black text-navy mt-3', '🎯 Seus pontos para revisar'));
-        if (pontos.length) feito.appendChild(el('p', 'text-sm text-slate-600', 'Verbos: ' + pontos.join(' · ')));
+        if (pontos.length) feito.appendChild(el('p', 'text-sm text-slate-600', (D.sprint.itens ? 'Do sprint: ' : 'Verbos: ') + pontos.join(' · ')));
         if (aulas.length) feito.appendChild(el('p', 'text-sm text-slate-600', 'Releia as frases da ' + aulas.map(n => 'Aula ' + n).join(' e da ')));
       }
       const links = el('div', 'flex flex-wrap justify-center gap-2 mt-4');

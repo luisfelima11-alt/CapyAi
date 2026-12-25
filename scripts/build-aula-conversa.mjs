@@ -57,7 +57,15 @@ D.detetive.itens.forEach((it, i) => {
   ok(montada === it.certa, `detetive ${i + 1}: "${montada}" ≠ "${it.certa}"`);
 });
 D.escolha.itens.forEach((it, i) => ok(it.ans >= 0 && it.ans < it.opts.length, `escolha ${i + 1}: resposta fora das opções`));
-ok(new Set(D.sprint.verbos.map(v => v.base)).size === D.sprint.verbos.length, 'sprint: verbo repetido');
+if (D.sprint.itens) {
+  // Sprint genérico (Agro 27): {som, mostra?, pede, ans, aceitas?, ex, aula}.
+  ok(D.sprint.itens.length >= 8, 'sprint com 8+ itens');
+  D.sprint.itens.forEach((it, i) => ok(it.som && it.pede && it.ans && it.ex && D.revisa.includes(it.aula), `sprint ${i + 1}: falta som, pede, ans, ex ou aula revisada`));
+  ok(new Set(D.sprint.itens.map(it => it.som)).size === D.sprint.itens.length, 'sprint: item repetido');
+} else ok(new Set(D.sprint.verbos.map(v => v.base)).size === D.sprint.verbos.length, 'sprint: verbo repetido');
+D.conversa.turnos.forEach((t, i) => (t.procura || []).forEach(p => { try { new RegExp(p.re, 'i'); } catch (e) { erros.push(`conversa ${i + 1}: regex inválida ${p.re}`); } }));
+// Toda frase-modelo da conversa tem que mostrar ao menos uma peça que o turno procura.
+D.conversa.turnos.forEach((t, i) => { if (t.procura) ok(t.procura.some(p => new RegExp(p.re, 'i').test(' ' + t.modelo.toLowerCase() + ' ')), `conversa ${i + 1}: o modelo não usa nada do que o turno procura`); });
 ok(D.conversa.turnos.length >= 4, 'conversa com 4+ turnos');
 if (erros.length) { console.error('✗ ' + slug + '\n  - ' + erros.join('\n  - ')); process.exit(1); }
 
@@ -73,9 +81,9 @@ const flutuantes = POS.map(([pos, atraso, op], i) => `    <span class="absolute 
 const VOCAB_DATA = D.vocab.map(v => ({ en: v.en, pt: v.pt, ex: v.ex }));
 const EXPR_DATA = D.expressoes.map(e => ({ expr: e.expr, pt: e.pt }));
 const PADROES_DATA = D.recap.padroes.map(p => ({ titulo: p.titulo, certo: p.exemplos }));
-const LISTEN_FALAS = L.partes.flatMap(p => p.frases).map(f => ({ who: 'clara', en: f.en }));
+const LISTEN_FALAS = L.partes.flatMap(p => p.frases).map(f => ({ who: L.quem || 'clara', en: f.en }));
 const CONV_TURNOS = D.conversa.turnos.map(t => ({ q: t.q }));
-const porAula = D.revisa.map(n => ({ titulo: 'Aula ' + n, verbos: D.sprint.verbos.filter(v => v.aula === n).map(v => ({ base: v.base, passado: v.passado, pt: v.pt, ex: v.ex })) }));
+const porAula = (D.sprint.verbos || []).length ? D.revisa.map(n => ({ titulo: 'Aula ' + n, verbos: D.sprint.verbos.filter(v => v.aula === n).map(v => ({ base: v.base, passado: v.passado, pt: v.pt, ex: v.ex })) })) : [];
 
 const html = `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -206,7 +214,7 @@ ${H.tags.map(t => `      <span class="bg-white/10 border border-white/20 rounded
       <span class="material-symbols-outlined text-lg" style="display:inline-block;width:1em;overflow:hidden;white-space:nowrap;flex-shrink:0">menu</span> Índice
     </button>
     <div class="flex-1 min-w-0">
-      <p class="font-black text-navy text-sm truncate" id="rota-titulo">🔁 Remember?</p>
+      <p class="font-black text-navy text-sm truncate" id="rota-titulo">${esc((D.rotulos && D.rotulos.recap) || '🔁 Remember?')}</p>
       <p class="text-[11px] text-slate-400 font-bold" id="rota-passo">Passo 1 de 8</p>
     </div>
     <button type="button" onclick="passoAnterior()" id="rota-voltar" class="w-9 h-9 rounded-xl border-2 border-slate-200 text-slate-400 hover:border-emerald-300 hover:text-emerald-600 flex items-center justify-center transition-colors disabled:opacity-30" aria-label="Seção anterior">
@@ -263,7 +271,7 @@ const LISTEN_FALAS=${jsonNoScript(LISTEN_FALAS)};
 const CONV_TURNOS=${jsonNoScript(CONV_TURNOS)};
 window.CONVERSA=${jsonNoScript(D)};
 </script>
-<script>window.PASSADO_DATA=${jsonNoScript({ grupos: porAula })};</script>
+${porAula.length ? `<script>window.PASSADO_DATA=${jsonNoScript({ grupos: porAula })};</script>` : ''}
 <script>
 // Entrega do Homework: o aula-conversa.js confere os textos; se a entrega vale, o botão
 // desabilita e o components.js (autoEnviarLicaoDeCasa) manda as respostas ao professor.
@@ -272,7 +280,7 @@ function submitHomeworkConversa(btn) {
   btn.disabled = true;
 }
 </script>
-<script src="aula-conversa.js?v=cv1"></script>
+<script src="aula-conversa.js?v=cv2"></script>
 <script src="tela-cheia.js?v=tc1"></script>
 <script src="folha-da-aula.js?v=fa1" data-pdf="assets/pdf/${slug}-folha.pdf"></script>
 </body>
