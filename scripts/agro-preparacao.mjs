@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════════════════════════════════════
-// Preparação de aula — conteúdo escrito à mão para o Agro English (aulas 11 a 15, 20 a 24 e 26)
+// Preparação de aula — conteúdo escrito à mão para o Agro English (aulas 11 a 15 e 20 a 26)
 // ══════════════════════════════════════════════════════════════════════════════
 // O resto (diálogo, palavras, frases para repetir) sai dos dados da própria aula
 // (scripts/agroNN-dialogo.json e agroNN-conteudo.json). Aqui fica só o que a
@@ -176,6 +176,22 @@ export const AGRO_PREPARACAO = {
         explica: "Plano: am / is / are + going to + verbo. We're going to buy a new sprayer." },
     ],
     pergunta: { en: 'Can you tell me about your farm or your work?', pt: 'Você pode me contar sobre a sua fazenda ou o seu trabalho?', exemplo: 'Our farm has two hundred hectares. We grow soy and corn.' },
+  },
+  25: {
+    compreensao: [
+      { q: 'Quem é o Carlos?', opts: ['O tratorista', 'O veterinário', 'O vizinho'] },
+      { q: 'Como se chama o cavalo da Ana?', opts: ['Estrela', 'Rex', 'Bob'] },
+      { q: 'De quem são as vacas que o Jack vê?', opts: ['Do Pedro e do Paulo', 'Do Luan', 'Da Ana'] },
+    ],
+    perceber: [
+      { trecho: 'Her horse is Estrela', pergunta: 'O Luan fala do cavalo da Ana. Por que ele diz her, e não his?',
+        opts: ['Porque a dona é a Ana, uma mulher', 'Porque o cavalo é fêmea', 'Porque her é para animais'],
+        explica: 'Quem decide é o dono, não a coisa: Ana and her horse, Carlos and his wife.' },
+      { trecho: 'Their farm is very big', pergunta: 'O Luan fala da fazenda do Pedro e do Paulo. Que palavra ele usa para "deles"?',
+        opts: ['Their', 'There', 'They'],
+        explica: 'Deles e delas = their: their farm, their dogs. There soa igual, mas quer dizer lá ou tem.' },
+    ],
+    pergunta: { en: 'Who works with you? Tell me about one person.', pt: 'Quem trabalha com você? Fale de uma pessoa.', exemplo: 'Carlos works with me. His truck is red.' },
   },
   26: {
     compreensao: [

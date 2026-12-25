@@ -14,7 +14,7 @@
 (function (raiz) {
     'use strict';
 
-    const VERSAO_DADOS = 'prep4';           // troque ao regenerar data/preparacao
+    const VERSAO_DADOS = 'prep5';           // troque ao regenerar data/preparacao
     const DIA = 86400000;
     // Revisão espaçada: errou → volta amanhã; acertou → 3, 7 e 14 dias; depois sai.
     const INTERVALOS = [1, 3, 7, 14];
