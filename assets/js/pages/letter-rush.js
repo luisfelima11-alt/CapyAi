@@ -1,11 +1,14 @@
-// Aperta a Letra! (25/dez/2026, pedido do Luis): sai uma categoria; na sua vez você diz
-// uma palavra em inglês, aperta a primeira letra dela e passa a vez antes do tempo acabar.
-// Letra usada não vale mais. Quem trava sai da rodada; quem sobra ganha uma estrela.
-//   Em grupo: 2 a 8 pessoas na mesma tela; a palavra é falada e o grupo decide se valeu.
-//   Contra a Yara: o aluno escreve a palavra, o jogo confere, e a Yara responde falando.
-// As regras são funções puras (LetterRush.puras), testadas em tests/letter-rush.test.js.
-// Palavras: letter-rush-words.js. Tudo com textContent. Só classes .lr-* (letter-rush.css):
-// classe do Tailwind aqui refaria o CSS de todas as páginas.
+// Aperta a Letra! (25/dez/2026; tela refeita em 26/dez, pedido do Luis): sai uma categoria;
+// na sua vez você diz uma palavra em inglês EM VOZ ALTA e aperta a primeira letra dela antes
+// do tempo acabar. Letra usada não vale mais. Quem trava sai da rodada; quem sobra ganha uma
+// estrela. Em grupo (2 a 8, na mesma tela) ou contra a Yara. Só toque: nada de teclado.
+//
+// O que a primeira versão ensinou (BUGS-APRENDIDOS.md, 26/dez):
+//  - a partida ocupa a tela toda e não rola; nada aparece ou some no meio do tabuleiro;
+//  - os botões das letras são os mesmos do começo ao fim da rodada: refazê-los a cada vez
+//    engolia o toque; toda letra sempre responde (joga, ou diz por que não);
+//  - a voz da Yara é buscada antes, e o tempo do aluno só corre quando ela termina de falar.
+// As regras são funções puras (LetterRush.puras). Só classes .lr-* (letter-rush.css).
 'use strict';
 
 const LetterRush = (function () {
@@ -66,33 +69,6 @@ const LetterRush = (function () {
     return !!a;
   }
 
-  // ── A palavra que o aluno escreve ───────────────────────────────────────
-  function distancia(a, b) {
-    const m = [...Array(b.length + 1).keys()];
-    for (let i = 1; i <= a.length; i++) {
-      let diag = m[0]; m[0] = i;
-      for (let j = 1; j <= b.length; j++) { const x = m[j]; m[j] = a[i - 1] === b[j - 1] ? diag : 1 + Math.min(diag, m[j], m[j - 1]); diag = x; }
-    }
-    return m[b.length];
-  }
-  const semArtigo = t => t.replace(/^(a|an|the|to|my) (?=\S)/, '');
-  const singular = t => [t, t.replace(/s$/, ''), t.replace(/es$/, ''), t.replace(/ies$/, 'y'), t + 's', t + 'es'];
-  // → { tipo: 'certa' | 'quase' | 'desconhecida' | 'vazia' | 'letra' | 'repetida', en, pt, letra }
-  function conferir(texto, categoria, p, ditas) {
-    const t = semArtigo(limpa(texto));
-    if (t.length < 2) return { tipo: 'vazia' };
-    const achar = teste => categoria.palavras.find(w => teste(limpa(w.en)));
-    let w = achar(x => singular(t).includes(x)), tipo = 'certa';
-    // Um deslize de digitação vale, com a grafia certa na tela.
-    if (!w && t.length >= 5) { w = achar(x => x[0] === t[0] && x.length >= 5 && distancia(t, x) === 1); tipo = 'quase'; }
-    const en = w ? w.en : t, letra = letraDe(en);
-    const base = { en, pt: w ? w.pt : '', letra };
-    if (ditas && ditas.has(limpa(en))) return { ...base, tipo: 'repetida' };
-    if (!p.letras.includes(letra)) return { ...base, tipo: 'letra', motivo: 'fora' };
-    if (p.usadas[letra]) return { ...base, tipo: 'letra', motivo: 'usada' };
-    return { ...base, tipo: w ? tipo : 'desconhecida' };
-  }
-
   // ── A vez da Yara ───────────────────────────────────────────────────────
   // Quanto mais letras gastas, maior a chance de ela travar.
   const NIVEIS = { calma: [0.08, 0.035], normal: [0.03, 0.018], fera: [0, 0.008] };
@@ -114,7 +90,13 @@ const LetterRush = (function () {
     return saida.sort(() => sorte() - 0.5).slice(0, max).sort((a, b) => (a.en < b.en ? -1 : 1));
   }
 
-  const puras = { limpa, letraDe, letrasDa, criarPartida, novaRodada, usarLetra, travou, desfazer, conferir, jogadaDaYara, sugestoes, vivos };
+  // Palavras que valiam com a letra apertada (a Yara mostra depois que você joga).
+  function comLetra(categoria, letra, ditas, max = 3, sorte = Math.random) {
+    return categoria.palavras.filter(w => letraDe(w.en) === letra && !ditas.has(limpa(w.en)))
+      .map(w => [sorte(), w]).sort((a, b) => a[0] - b[0]).slice(0, max).map(x => x[1]);
+  }
+
+  const puras = { limpa, letraDe, letrasDa, criarPartida, novaRodada, usarLetra, travou, desfazer, jogadaDaYara, sugestoes, comLetra, vivos };
   if (typeof document === 'undefined') return { puras };
 
   // ═══ Tela ═══════════════════════════════════════════════════════════════
@@ -133,29 +115,45 @@ const LetterRush = (function () {
   } catch (e) { /* primeira vez */ }
   const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(cfg)); } catch (e) { /* sem espaço */ } };
 
-  let p = null, cat = null, ditas = new Map(), baralho = [], jogando = false, pausado = false, resta = 0, ate = 0, quadro = 0, yaraEm = 0, vez = 0, apito = 0;
+  let p = null, cat = null, ditas = new Map(), jogadas = new Map(), baralho = [], jogando = false, pausado = false;
+  let resta = 0, ate = 0, relogio = 0, espera = 0, vez = 0, apito = 0, ultimoToque = { letra: '', em: 0 }, trava = 0;
 
   function mostrar(id) {
     for (const s of ['setup', 'jogo', 'fim']) $('lr-' + s).hidden = s !== id;
+    // Na partida a página não rola nem balança: só o tabuleiro existe.
+    document.documentElement.classList.toggle('lr-cheio', id === 'jogo');
     window.scrollTo(0, 0);
   }
-  function falar(t) { if (t && window.CapyVoz) window.CapyVoz.falar(t, { lang: 'en' }); }
 
-  // Sons curtos feitos na hora (sem arquivo).
+  // ── Som ───────────────────────────────────────────────────────────────────
+  // O iPhone só libera som a partir de um toque, e suspende de novo quando quer:
+  // cada toque na página acorda o áudio, e os bipes do relógio usam o mesmo contexto.
   let audio = null;
-  function bip(freq, dur = 0.07, vol = 0.06, tipo = 'sine') {
+  function acordarSom() {
     if (!cfg.som) return;
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-      if (audio.state === 'suspended') audio.resume();
-      const o = audio.createOscillator(), g = audio.createGain();
-      o.type = tipo; o.frequency.value = freq;
-      g.gain.setValueAtTime(vol, audio.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + dur);
-      o.connect(g).connect(audio.destination);
-      o.start(); o.stop(audio.currentTime + dur);
+      if (audio.state !== 'running') audio.resume().catch(() => {});
     } catch (e) { /* sem som */ }
   }
+  function bip(freq, dur = 0.07, vol = 0.06, tipo = 'sine') {
+    if (!cfg.som || !audio || audio.state !== 'running') return;
+    try {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+      o.type = tipo; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g).connect(audio.destination);
+      o.start(t); o.stop(t + dur);
+    } catch (e) { /* sem som */ }
+  }
+  // Busca antes e guarda no navegador: quando a Yara for falar, o áudio já está aqui.
+  function buscarVoz(t) {
+    if (!cfg.som) return Promise.resolve();
+    return fetch('/api/tts?text=' + encodeURIComponent(t) + '&voice=nova').then(r => r.blob()).catch(() => {});
+  }
+  function falar(t) { return t && window.CapyVoz ? window.CapyVoz.falar(t, { lang: 'en' }) : Promise.resolve(false); }
+  const depois = ms => new Promise(r => setTimeout(r, ms));
 
   // ── Montagem da partida ───────────────────────────────────────────────────
   function escolhas(id, chave, valores) {
@@ -171,9 +169,9 @@ const LetterRush = (function () {
     }));
   }
   function desenharSetup() {
-    escolhas('lr-modo', 'modo', [['grupo', '👥 Em grupo', '2 a 8 pessoas, na mesma tela'], ['yara', '🐾 Contra a Yara', 'Você escreve, ela responde']]);
-    escolhas('lr-seg', 'seg', [[10, '10 s'], [15, '15 s'], [20, '20 s'], [0, 'Sem tempo']]);
-    escolhas('lr-alvo', 'alvo', [[1, '1 estrela'], [2, '2 estrelas'], [3, '3 estrelas'], [5, '5 estrelas']]);
+    escolhas('lr-modo', 'modo', [['grupo', '👥 Em grupo', '2 a 8, na mesma tela'], ['yara', '🐾 Contra a Yara', 'Você e ela, uma vez cada']]);
+    escolhas('lr-seg', 'seg', [[10, '10 s'], [15, '15 s'], [20, '20 s'], [0, 'Livre']]);
+    escolhas('lr-alvo', 'alvo', [[1, '★ 1'], [2, '★ 2'], [3, '★ 3'], [5, '★ 5']]);
     escolhas('lr-nivel', 'nivel', [['calma', 'Calma'], ['normal', 'Normal'], ['fera', 'Fera']]);
     escolhas('lr-dificeis', 'dificeis', [[false, 'Letras comuns'], [true, 'Todas', 'com Q, U, V, X, Y e Z']]);
     $('lr-bloco-nomes').hidden = cfg.modo !== 'grupo';
@@ -196,7 +194,8 @@ const LetterRush = (function () {
     }));
     $('lr-mais').hidden = cfg.nomes.length >= 8;
     const todas = cfg.cats.length === CATS.length;
-    $('lr-cats-resumo').textContent = todas ? `Categorias: todas (${CATS.length}), sorteadas` : `Categorias: ${cfg.cats.length} de ${CATS.length}`;
+    const quais = todas ? 'todas as categorias' : cfg.cats.length === 1 ? CATS.find(c => c.id === cfg.cats[0]).pt.toLowerCase() : `${cfg.cats.length} categorias`;
+    $('lr-resumo').textContent = `Opções: ${cfg.seg ? `${cfg.seg} s` : 'sem tempo'} · ★ ${cfg.alvo} · ${quais}`;
     $('lr-cats').replaceChildren(...CATS.map(c => {
       const b = el('button', 'lr-cat', `${c.emoji} ${c.pt}`);
       b.type = 'button';
@@ -216,7 +215,6 @@ const LetterRush = (function () {
     const nomes = cfg.modo === 'yara' ? ['Você', 'Yara'] : cfg.nomes.map((n, i) => n.trim() || `Jogador ${i + 1}`);
     p = criarPartida({ nomes, alvo: cfg.alvo });
     baralho = [];
-    mostrar('jogo');
     prepararRodada();
   }
   function sortearCategoria() {
@@ -226,112 +224,135 @@ const LetterRush = (function () {
     }
     return baralho.pop();
   }
+  const quemJoga = () => p.jogadores[p.vez];
+  const daYara = () => cfg.modo === 'yara' && p.vez === 1;
+
   function prepararRodada(trocar) {
-    pararRelogio();
+    parar();
     cat = sortearCategoria();
     ditas = new Map();
-    if (trocar) p.abre = (p.abre + p.jogadores.length - 1) % p.jogadores.length, p.rodada--;
+    jogadas = new Map();
+    if (trocar) { p.abre = (p.abre + p.jogadores.length - 1) % p.jogadores.length; p.rodada--; }
     novaRodada(p, letrasDa(cat, cfg.dificeis));
     jogando = false;
-    $('lr-cat-en').textContent = cat.en;
-    $('lr-cat-pt').textContent = `${cat.emoji} ${cat.pt}`;
-    $('lr-entrada').hidden = true;
-    $('lr-acoes').hidden = true;
-    $('lr-inicio').hidden = false;
-    $('lr-comecar').textContent = `${p.jogadores[p.vez].nome === 'Você' ? 'Você começa' : `${p.jogadores[p.vez].nome} começa`} · Valendo!`;
-    aviso(cfg.modo === 'yara' ? 'Pense nas palavras. Quando tocar em Valendo, o tempo corre.' : 'Leiam a categoria. Quem começa toca em Valendo.');
-    $('lr-trocar').hidden = cfg.cats.length < 2;
+    pausado = false;
     resta = cfg.seg * 1000;
+    $('lr-cat').textContent = `${cat.emoji} ${cat.en}`;
+    $('lr-cat-pt').textContent = cat.pt;
+    $('lr-carta-emoji').textContent = cat.emoji;
+    $('lr-carta-en').textContent = cat.en;
+    $('lr-carta-pt').textContent = cat.pt;
+    $('lr-carta-dica').textContent = 'Na sua vez, diga em voz alta uma palavra em inglês desta categoria e aperte a primeira letra dela.';
+    $('lr-comecar').textContent = `Valendo! ${quemJoga().nome === 'Você' ? 'Você começa' : `${quemJoga().nome} começa`}`;
+    $('lr-trocar').hidden = cfg.cats.length < 2;
+    $('lr-desfazer').hidden = cfg.modo === 'yara';
+    montarLetras();
+    aviso('');
     pintar();
-    if (p.rodada > 1 || trocar) $('lr-comecar').focus({ preventScroll: true });
+    mostrar('jogo');
+    tampar('carta');
+    if (cfg.modo === 'yara') buscarVoz(cat.en);
+  }
+  // O que fica por cima do tabuleiro: a carta da categoria, a pausa ou nada.
+  function tampar(qual) {
+    $('lr-carta').hidden = qual !== 'carta';
+    $('lr-pausado').hidden = qual !== 'pausa';
+    $('lr-mesa').inert = !!qual;
+    const foco = qual === 'carta' ? 'lr-comecar' : qual === 'pausa' ? 'lr-continuar' : '';
+    if (foco) $(foco).focus({ preventScroll: true });
   }
   function valendo() {
+    if (jogando) return;
     jogando = true;
-    pausado = false;
-    $('lr-inicio').hidden = true;
-    $('lr-acoes').hidden = false;
-    aviso('');
+    tampar('');
     abrirVez();
   }
 
   // ── Uma vez ───────────────────────────────────────────────────────────────
-  const daYara = () => cfg.modo === 'yara' && p.vez === 1;
+  function parar() { vez++; clearTimeout(espera); pararRelogio(); }
   function abrirVez() {
-    vez++;
-    clearTimeout(yaraEm);
+    parar();
     resta = cfg.seg * 1000;
-    $('lr-entrada').hidden = cfg.modo !== 'yara' || daYara();
-    $('lr-duvida').hidden = true;
     pintar();
-    if (daYara()) { pararRelogio(); pensarYara(); return; }
-    if (cfg.modo === 'yara') { $('lr-palavra').value = ''; $('lr-palavra').focus({ preventScroll: true }); }
-    ligarRelogio();
+    if (daYara()) vezDaYara(); else ligarRelogio();
   }
-  function pensarYara() {
-    const minha = vez;
-    aviso('A Yara está pensando…', 'yara');
-    yaraEm = setTimeout(() => {
-      if (minha !== vez || pausado || !jogando) return;
-      const w = jogadaDaYara(cat, p, ditas, cfg.nivel);
-      if (!w) { aviso('Yara: “Hmm… não sei mais nenhuma!”', 'yara'); yaraEm = setTimeout(() => { if (minha === vez && jogando && !pausado) cair(); }, 1300); return; }
-      falar(w.en);
-      dizer(w, 'yara');
-      aviso(`Yara: ${w.en} · ${w.pt}`, 'yara');
-    }, 1100 + Math.random() * 1300);
-  }
-  function dizer(w, quem) {
-    ditas.set(limpa(w.en), { ...w, quem });
-    jogar(letraDe(w.en), w.en);
-  }
-  function jogar(letra, palavra) {
-    const r = usarLetra(p, letra, palavra);
-    if (!r) { bip(160, 0.12); return; }
-    bip(520, 0.09);
-    if (r.limpou) aviso('Tabuleiro completo! Todas as letras voltaram.');
-    else if (cfg.modo === 'grupo') aviso('');
-    abrirVez();
-    if (r.limpou) bip(780, 0.2);
-  }
-  function tocarLetra(letra) {
-    if (!jogando || pausado || daYara()) return;
-    if (cfg.modo === 'grupo') { jogar(letra); return; }
-    const inp = $('lr-palavra');
-    inp.value = letra.toLowerCase();
-    inp.focus({ preventScroll: true });
-  }
-  function enviarPalavra() {
-    if (!jogando || pausado || daYara()) return;
-    const inp = $('lr-palavra'), r = conferir(inp.value, cat, p, ditas);
-    const erro = t => { aviso(t, 'erro'); bip(160, 0.12); inp.focus({ preventScroll: true }); inp.select(); };
-    if (r.tipo === 'vazia') return erro('Escreva uma palavra em inglês.');
-    if (r.tipo === 'repetida') return erro(`“${r.en}” já foi dita. Pense em outra!`);
-    if (r.tipo === 'letra') return erro(r.motivo === 'usada' ? `A letra ${r.letra} já foi usada.` : `A letra ${r.letra} não está neste tabuleiro.`);
-    if (r.tipo === 'desconhecida') {
-      // O tempo para: a dúvida é do jogo, não do aluno.
-      pararRelogio();
-      $('lr-duvida').hidden = false;
-      $('lr-duvida-texto').textContent = `Não conheço “${r.en}”. É uma palavra em inglês de “${cat.pt}”?`;
-      $('lr-vale').onclick = () => { dizer({ en: r.en, pt: '' }, 'voce'); };
-      $('lr-nao-vale').onclick = () => { $('lr-duvida').hidden = true; ligarRelogio(); inp.focus({ preventScroll: true }); inp.select(); };
-      $('lr-vale').focus({ preventScroll: true });
+  async function vezDaYara() {
+    const minha = vez, segue = () => minha === vez && jogando && !pausado;
+    const w = jogadaDaYara(cat, p, ditas, cfg.nivel);
+    linhaYara('A Yara está pensando…');
+    // A palavra é escolhida já, e o áudio vem enquanto ela "pensa" (no máximo 3 s).
+    await Promise.all([depois(1200 + Math.random() * 900), w ? Promise.race([buscarVoz(w.en), depois(3000)]) : depois(900)]);
+    if (!segue()) return;
+    if (!w) {
+      linhaYara('“Hmm… não sei mais nenhuma!”');
+      await depois(1500);
+      if (segue()) cair();
       return;
     }
-    const texto = r.tipo === 'quase' ? `Quase: se escreve ${r.en} · ${r.pt}` : `Você: ${r.en} · ${r.pt}`;
-    dizer({ en: r.en, pt: r.pt }, 'voce');
-    if (jogando && daYara()) aviso(`${texto}. Agora a Yara…`);
+    const letra = letraDe(w.en);
+    ditas.set(limpa(w.en), w);
+    linhaYara(`${letra}: ${w.en} · ${w.pt}`, w.en);
+    const r = usarLetra(p, letra, w.en);
+    bip(440, 0.09);
+    parar();
+    resta = cfg.seg * 1000;
+    pintar();
+    if (r.limpou) aviso('Tabuleiro completo! As letras voltaram.');
+    piscar(letra);
+    // Você já pode apertar; o tempo só começa quando ela termina de falar.
+    const suaVez = vez;
+    await Promise.race([cfg.som ? falar(w.en) : depois(500), depois(3500)]);
+    if (suaVez === vez && jogando && !pausado) ligarRelogio();
+  }
+
+  // Toda letra responde sempre: joga, ou diz por que não.
+  function tocarLetra(letra) {
+    const agora = performance.now(), repetiu = ultimoToque.letra === letra && agora - ultimoToque.em < 600;
+    ultimoToque = { letra, em: agora };
+    if (!jogando || pausado) return;
+    if (daYara()) { recusar(letra, 'Espere a Yara jogar.'); return; }
+    if (p.usadas[letra]) { if (!repetiu) recusar(letra, `A letra ${letra} já foi usada.`); return; }
+    if (agora < trava) return;    // o tempo acabou neste instante: o toque era de quem saiu
+    const quem = quemJoga().nome, r = usarLetra(p, letra, quem);
+    if (!r) return;
+    bip(560, 0.09);
+    if (cfg.modo === 'yara') {
+      const boas = comLetra(cat, letra, ditas);
+      jogadas.set(letra + p.volta, boas);
+      linhaVoce(`${letra}: valia ${boas.map(w => w.en).join(', ')}`, boas.map(w => w.en).join(', '));
+    }
+    aviso(r.limpou ? 'Tabuleiro completo! As letras voltaram.' : '');
+    piscar(letra);
+    abrirVez();
+  }
+  function recusar(letra, texto) {
+    aviso(texto, 'erro');
+    bip(170, 0.1);
+    const b = botao(letra);
+    if (b) { b.classList.remove('lr-letra--nao'); void b.offsetWidth; b.classList.add('lr-letra--nao'); }
+  }
+  function piscar(letra) {
+    const b = botao(letra);
+    if (b) { b.classList.remove('lr-letra--foi'); void b.offsetWidth; b.classList.add('lr-letra--foi'); }
   }
   function cair() {
-    const quem = p.jogadores[p.vez].nome;
-    bip(110, 0.45, 0.12, 'sawtooth');
+    const quem = quemJoga().nome;
+    bip(120, 0.4, 0.1, 'sawtooth');
     const r = travou(p);
+    trava = performance.now() + 700;
     if (r.fim) { fimDaRodada(r, quem); return; }
-    aviso(`${quem} saiu desta rodada.`, 'erro');
     abrirVez();
+    aviso(`${quem} saiu desta rodada.`, 'erro');
+  }
+  function euTravei() {
+    // Dois toques rápidos não podem tirar também o próximo jogador.
+    if (!jogando || pausado || daYara() || performance.now() < trava) return;
+    cair();
   }
   function voltarJogada() {
-    if (!jogando || !desfazer(p)) return;
-    aviso(`Não valeu! ${p.jogadores[p.vez].nome} joga de novo.`);
+    if (!jogando || pausado || !desfazer(p)) return;
     abrirVez();
+    aviso(`Não valeu! ${quemJoga().nome} joga de novo.`);
   }
 
   // ── Relógio ───────────────────────────────────────────────────────────────
@@ -340,55 +361,83 @@ const LetterRush = (function () {
     if (!cfg.seg || !jogando || pausado) { pintarRelogio(); return; }
     ate = performance.now() + resta;
     apito = Math.ceil(resta / 1000);
-    const passo = () => {
+    relogio = setInterval(() => {
       resta = Math.max(0, ate - performance.now());
       pintarRelogio();
       const s = Math.ceil(resta / 1000);
       if (s < apito) { apito = s; if (s > 0 && s <= 5) bip(s <= 2 ? 880 : 660, 0.06, 0.05, 'square'); }
-      if (resta <= 0) { quadro = 0; cair(); return; }
-      quadro = requestAnimationFrame(passo);
-    };
-    quadro = requestAnimationFrame(passo);
+      if (resta <= 0) cair();
+    }, 100);
   }
-  function pararRelogio() { if (quadro) cancelAnimationFrame(quadro); quadro = 0; }
+  function pararRelogio() { clearInterval(relogio); relogio = 0; }
   function pintarRelogio() {
-    const r = $('lr-relogio');
-    r.style.setProperty('--resta', cfg.seg ? String(resta / (cfg.seg * 1000)) : '1');
-    r.classList.toggle('lr-relogio--fim', !!cfg.seg && jogando && resta <= 5000);
+    $('lr-barra').style.transform = `scaleX(${cfg.seg ? resta / (cfg.seg * 1000) : 1})`;
+    $('lr-tempo').classList.toggle('lr-tempo--fim', !!cfg.seg && jogando && resta <= 5000);
     $('lr-numero').textContent = cfg.seg ? String(Math.ceil(resta / 1000)) : '∞';
   }
   function pausar(sim) {
     if (!jogando || pausado === sim) return;
     pausado = sim;
-    $('lr-pausado').hidden = !sim;
-    $('lr-tabuleiro').inert = sim;
-    if (sim) { pararRelogio(); clearTimeout(yaraEm); $('lr-continuar').focus({ preventScroll: true }); }
-    else if (daYara()) pensarYara();
-    else if ($('lr-duvida').hidden) ligarRelogio();
+    if (sim) { parar(); if (window.CapyVoz) window.CapyVoz.parar(); tampar('pausa'); return; }
+    tampar('');
+    if (daYara()) vezDaYara(); else ligarRelogio();
   }
 
   // ── Pintura ───────────────────────────────────────────────────────────────
+  const botoes = new Map();
+  const botao = l => botoes.get(l);
+  // As letras nascem uma vez por rodada; depois só mudam de cor.
+  function montarLetras() {
+    botoes.clear();
+    $('lr-letras').replaceChildren(...p.letras.map(l => {
+      const b = el('button', 'lr-letra', l);
+      b.type = 'button';
+      // Vale no encostar do dedo: quem joga rápido escorrega, e o clique se perdia.
+      b.addEventListener('pointerdown', e => { if (e.button === 0) { acordarSom(); tocarLetra(l); } });
+      b.addEventListener('click', e => { if (e.detail === 0) tocarLetra(l); });   // teclado e leitor de tela
+      botoes.set(l, b);
+      return b;
+    }));
+    // Linhas que cabem: 5 por linha em pé, 7 ou mais com a tela larga.
+    $('lr-letras').style.setProperty('--n', String(p.letras.length));
+    const linhas = c => Math.ceil(p.letras.length / c);
+    $('lr-letras').style.setProperty('--linhas5', String(linhas(5)));
+    $('lr-letras').style.setProperty('--linhas7', String(linhas(7)));
+    $('lr-letras').style.setProperty('--linhas10', String(linhas(10)));
+    linhaVoce('');
+    linhaYara('');
+  }
   function aviso(t, tipo) { const a = $('lr-aviso'); a.textContent = t; a.className = 'lr-aviso' + (tipo ? ' lr-aviso--' + tipo : ''); }
+  function linha(id, quem, texto, ouvir) {
+    const n = $(id);
+    n.replaceChildren(el('strong', '', quem), el('span', '', texto || '—'));
+    const b = $(id + '-ouvir');
+    b.hidden = !ouvir;
+    b.onclick = () => falar(ouvir);
+    b.setAttribute('aria-label', ouvir ? `Ouvir: ${ouvir}` : 'Ouvir');
+  }
+  const linhaVoce = (t, ouvir) => linha('lr-voce', 'Você', t, ouvir);
+  const linhaYara = (t, ouvir) => linha('lr-yara', 'Yara', t, ouvir);
   function pintar() {
-    const j = p.jogadores[p.vez];
-    $('lr-vez').textContent = j.nome === 'Você' ? 'Sua vez' : `Vez de ${j.nome}`;
+    const j = quemJoga();
+    $('lr-vez').textContent = j.nome === 'Você' ? 'Sua vez!' : `Vez de ${j.nome}`;
     $('lr-placar').replaceChildren(...p.jogadores.map((x, i) => {
       const li = el('li', `lr-jogador${i === p.vez ? ' lr-jogador--vez' : ''}${x.fora ? ' lr-jogador--fora' : ''}`);
       li.append(el('span', '', x.nome), el('strong', '', `★ ${x.estrelas}`));
       li.setAttribute('aria-label', `${x.nome}: ${x.estrelas} de ${p.alvo} estrelas${x.fora ? ', fora desta rodada' : ''}`);
       return li;
     }));
-    $('lr-letras').replaceChildren(...p.letras.map(l => {
-      const b = el('button', 'lr-letra', l), usada = p.usadas[l];
-      b.type = 'button';
-      b.disabled = !!usada || !jogando || daYara();
-      if (usada) b.classList.add('lr-letra--usada');
+    const atual = $('lr-placar').children[p.vez];
+    if (atual) $('lr-placar').scrollLeft = atual.offsetLeft - 16;
+    for (const [l, b] of botoes) {
+      const usada = !!p.usadas[l];
+      b.classList.toggle('lr-letra--usada', usada);
+      b.setAttribute('aria-disabled', String(usada || daYara()));
       b.setAttribute('aria-label', usada ? `${l}, já usada` : l);
-      b.addEventListener('click', () => tocarLetra(l));
-      return b;
-    }));
-    $('lr-desfazer').disabled = cfg.modo === 'yara' || !p.antes.length;
-    $('lr-desfazer').hidden = cfg.modo === 'yara';
+    }
+    $('lr-letras').classList.toggle('lr-letras--espera', daYara());
+    $('lr-conversa').hidden = cfg.modo !== 'yara';
+    $('lr-desfazer').disabled = !p.antes.length;
     $('lr-travei').disabled = daYara();
     pintarRelogio();
   }
@@ -401,15 +450,13 @@ const LetterRush = (function () {
     b.setAttribute('aria-label', `Ouvir: ${w.en}`);
     b.addEventListener('click', () => falar(w.en));
     const d = el('div');
-    d.append(el('strong', '', w.en), el('span', '', w.pt || 'palavra sua'));
+    d.append(el('strong', '', w.en), el('span', '', w.pt));
     li.append(b, d);
     return li;
   }
   function lista(id, palavras) { $(id).hidden = !palavras.length; $(id).querySelector('ul').replaceChildren(...palavras.map(linhaPalavra)); }
   function fimDaRodada(r, quemCaiu) {
-    pararRelogio();
-    clearTimeout(yaraEm);
-    vez++;
+    parar();
     jogando = false;
     const euVenci = r.vencedor.nome === 'Você';
     bip(r.partida ? 784 : 659, 0.3, 0.08);
@@ -426,9 +473,9 @@ const LetterRush = (function () {
       return li;
     }));
     lista('lr-dava', sugestoes(cat, p, ditas));
-    lista('lr-ditas', [...ditas.values()].filter(w => w.pt || w.quem === 'voce'));
+    lista('lr-ditas', [...ditas.values()]);
     $('lr-seguir').textContent = r.partida ? 'Jogar outra partida' : 'Próxima rodada →';
-    $('lr-seguir').onclick = r.partida ? comecar : () => { mostrar('jogo'); prepararRodada(); };
+    $('lr-seguir').onclick = r.partida ? comecar : () => prepararRodada();
     mostrar('fim');
     $('lr-fim-titulo').focus({ preventScroll: true });
     if (r.partida) window.fimDaPartida({ venceu: euVenci, modo: cfg.modo });
@@ -443,17 +490,17 @@ const LetterRush = (function () {
     $('lr-comecar').addEventListener('click', valendo);
     $('lr-trocar').addEventListener('click', () => prepararRodada(true));
     $('lr-ouvir-cat').addEventListener('click', () => falar(cat.en));
-    $('lr-entrada').addEventListener('submit', e => { e.preventDefault(); enviarPalavra(); });
-    $('lr-travei').addEventListener('click', () => { if (jogando && !pausado && !daYara()) cair(); });
+    $('lr-travei').addEventListener('click', euTravei);
     $('lr-desfazer').addEventListener('click', voltarJogada);
     $('lr-pausa').addEventListener('click', () => pausar(true));
     $('lr-continuar').addEventListener('click', () => pausar(false));
-    const sair = () => { pararRelogio(); clearTimeout(yaraEm); vez++; jogando = false; pausado = false; $('lr-pausado').hidden = true; $('lr-tabuleiro').inert = false; desenharSetup(); mostrar('setup'); };
-    $('lr-config').addEventListener('click', sair);
-    $('lr-config2').addEventListener('click', sair);
+    const sair = () => { parar(); if (window.CapyVoz) window.CapyVoz.parar(); jogando = false; pausado = false; desenharSetup(); mostrar('setup'); };
+    for (const id of ['lr-sair', 'lr-sair2', 'lr-config2']) $(id).addEventListener('click', sair);
     const som = () => { $('lr-som').textContent = cfg.som ? 'Som: sim' : 'Som: não'; $('lr-som').setAttribute('aria-pressed', String(cfg.som)); };
-    $('lr-som').addEventListener('click', () => { cfg.som = !cfg.som; guardar(); som(); });
+    $('lr-som').addEventListener('click', () => { cfg.som = !cfg.som; guardar(); som(); acordarSom(); });
     som();
+    // Cada toque acorda o áudio (o iPhone suspende sozinho depois de um tempo parado).
+    for (const t of ['touchend', 'pointerup', 'click']) document.addEventListener(t, acordarSom, { capture: true, passive: true });
     // Saiu da aba no meio: pausa, para ninguém perder a vez por causa de uma mensagem.
     document.addEventListener('visibilitychange', () => { if (document.hidden) pausar(true); });
     // No computador, em grupo, o teclado também aperta a letra.
@@ -464,7 +511,7 @@ const LetterRush = (function () {
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
-  return { puras, _estado: () => ({ p, cat, ditas, jogando, pausado, cfg }) };
+  return { puras, _estado: () => ({ p, cat, ditas, jogando, pausado, cfg, resta }) };
 })();
 
 // Global de propósito: o game-celebra.js envolve esta função para a comemoração.

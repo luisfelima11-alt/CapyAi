@@ -415,11 +415,13 @@ O `flappy_yara` fica fora de propósito (a partida termina numa colisão seguida
 ## Aperta a Letra! (`letter_rush_game.html`, 25/dez/2026)
 
 Sai uma categoria; na sua vez, uma palavra em inglês, a primeira letra dela apertada, e a vez passa antes do tempo acabar.
-- **Em grupo** (2 a 8, na mesma tela): fala-se a palavra e o grupo decide; "Não valeu" volta a jogada. **Contra a Yara:** o
-  aluno escreve, o jogo confere (plural, artigo e um deslize valem) e a Yara responde falando. Sem IA nos dois modos.
+- **Só toque, sem teclado** (escolha do Luis, 26/dez): fala-se a palavra em voz alta e aperta-se a letra. **Em grupo** (2 a 8,
+  na mesma tela) o grupo decide e "Não valeu" volta a jogada. **Contra a Yara** o jogo confia no aluno, mostra o que valia com
+  aquela letra e ela responde falando. Sem IA nos dois modos.
+- A partida ocupa a tela toda e não rola. Os botões das letras duram a rodada inteira (nunca refaça a cada vez) e jogam no
+  `pointerdown`. A voz da Yara é buscada antes, e o tempo do aluno começa quando ela termina de falar.
 - Palavras em `assets/js/pages/letter-rush-words.js` (18 categorias, `inglês:tradução`). O tabuleiro só mostra letra que tem
-  palavra na categoria. Palavra que não está na lista para o relógio e pergunta ao aluno se vale.
-- Regras puras em `LetterRush.puras` (`letter-rush.js`); estilo próprio `.lr-*`, sem classe do Tailwind no JS.
+  palavra na categoria. Regras puras em `LetterRush.puras` (`letter-rush.js`); estilo `.lr-*`, sem classe do Tailwind no JS.
 - Testes: `tests/letter-rush.{test,spec}.js`. Só inglês por enquanto.
 
 ## Dev Server

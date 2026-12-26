@@ -1,4 +1,4 @@
-// Aperta a Letra! (25/dez/2026): regras da partida, conferência da palavra e o banco de palavras.
+// Aperta a Letra! (25/dez/2026): regras da partida, a vez da Yara e o banco de palavras.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -65,23 +65,11 @@ test('tabuleiro completo devolve as letras, e "não valeu" volta a jogada inteir
   assert.equal(J.desfazer(p), false);
 });
 
-test('conferir: plural, artigo e um deslize valem; repetida, letra usada e desconhecida avisam', () => {
-  const p = J.criarPartida({ nomes: ['Você', 'Yara'], alvo: 1 });
-  J.novaRodada(p, J.letrasDa(comida));
-  const c = (t, ditas) => J.conferir(t, comida, p, ditas);
-  assert.deepEqual([c('Apple').tipo, c('Apple').pt], ['certa', 'maçã']);
-  for (const t of ['an apple', 'apples', ' APPLE ', 'the strawberries', 'Ice-cream', 'potatoes']) assert.equal(c(t).tipo, 'certa', t);
-  assert.deepEqual([c('avocato').tipo, c('avocato').en], ['quase', 'avocado']);
-  assert.equal(c('apricot').tipo, 'desconhecida');
-  assert.equal(c('apricot').letra, 'A');
-  assert.equal(c('').tipo, 'vazia');
-  assert.equal(c('vinegar').motivo, 'fora', 'V não está nas letras comuns');
-  assert.equal(c('apple', new Map([['apple', 1]])).tipo, 'repetida');
-  J.usarLetra(p, 'A');
-  assert.equal(c('avocado').motivo, 'usada');
-  J.novaRodada(p, J.letrasDa(passado));
-  assert.equal(J.conferir('buyed', passado, p).tipo, 'desconhecida');
-  assert.equal(J.conferir('bought', passado, p).pt, 'comprou');
+test('com a letra apertada, o jogo mostra palavras dela que valiam', () => {
+  const ws = J.comLetra(comida, 'B', new Map([['bread', 1]]));
+  assert.equal(ws.length, 3);
+  assert.ok(ws.every(w => J.letraDe(w.en) === 'B' && w.en !== 'bread' && w.pt));
+  for (const c of CATS) for (const l of J.letrasDa(c, true)) assert.ok(J.comLetra(c, l, new Map()).length >= 1, `${c.id} ${l}`);
 });
 
 test('a Yara só diz palavra da categoria, com letra livre, sem repetir, e às vezes trava', () => {
@@ -113,6 +101,9 @@ test('página: no pavilhão, com comemoração, sem innerHTML e sem a palavra pr
   assert.match(js, /^function fimDaPartida\(/m, 'global, para o game-celebra envolver');
   assert.match(js, /Store\.completeActivity\('games'\)/);
   assert.doesNotMatch(js, /innerHTML/);
+  // Só toque: sem campo de texto na partida, o teclado do celular nunca abre no meio do jogo.
+  assert.doesNotMatch(html.slice(html.indexOf('id="lr-jogo"')), /<input|<textarea/);
+  assert.doesNotMatch(ler('assets/css/pages/letter-rush.css').slice(0, 9000), /position: sticky/);
   assert.doesNotMatch(html + js + JSON.stringify(CATS), /gram[aá]tica|grammar|tapple/i);
   for (const id of [...js.matchAll(/\$\('(lr-[a-z0-9-]+)'\)/g)].map(m => m[1])) assert.match(html, new RegExp(`id="${id}"`), id);
 });
