@@ -12,7 +12,7 @@ const ler = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(
 const API = ler('api/index.js');
 const recorte = (de, ate) => { const i = API.indexOf(de), j = API.indexOf(ate, i); assert.ok(i > 0 && j > i, `não achei ${de}`); return API.slice(i, j + ate.length); };
 const json = v => JSON.parse(JSON.stringify(v));
-const BASE = [recorte('function sanitizeStoredJson', '\n}\n'), recorte('const planoTexto', ';\n'), recorte('const AULA_NOTAS', ';\n'), recorte('function textoLivreParaPrompt', '\n}\n'),
+const BASE = [recorte('function sanitizeStoredJson', '\n}\n'), recorte('const planoTexto', ';\n'), recorte('const AULA_NOTAS', ';\n'), recorte('const CURSOS_DE_AULA', '];\n'), recorte('function textoLivreParaPrompt', '\n}\n'),
   recorte('function sanitizeAiOutput', '\n}\n'), recorte('const semAcentos = ', '// ── fim do lançar aula por voz')].join('\n');
 const HOJE = '2026-12-24';
 const c = vm.createContext({});
@@ -40,6 +40,9 @@ test('ditadoLimpo: data futura, antiga ou inventada sai; notas de 1 a 5; sem tag
   assert.doesNotMatch(d.dificuldades, /[<>]|gram[aá]tica/i);
   for (const data of ['2026-12-25', '2026-02-30', '2026-09-01', 'ontem', null]) assert.equal(ditadoLimpo({ data }, HOJE).data, null, String(data));
   for (const lixo of [null, [], 'x', 3]) assert.equal(ditadoLimpo(lixo, HOJE).licao, null);
+  assert.equal(ditadoLimpo({ curso: 'agro' }, HOJE).curso, 'agro');
+  assert.equal(ditadoLimpo({ curso: 'trilha' }, HOJE).curso, null);
+  assert.match(promptDoDitado('aula', HOJE), /agro = Agro English/);
   assert.equal(ditadoLimpo({ hora: '25:00', licao: 0 }, HOJE).hora, null);
   assert.match(promptDoDitado('aula', HOJE), /Hoje é quinta-feira, 2026-12-24/);
 });
