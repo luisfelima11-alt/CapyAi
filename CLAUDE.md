@@ -1045,6 +1045,15 @@ Fica numa linha só do admin, `user_state.__admin_particulares` (sem SQL). Rotas
   normal devolve `{}`, e gravar por cima apagaria todos.
 - Testes: `tests/admin-calendario.{test,spec}.js`.
 
+### Lançar aula: cursos, não a trilha (27/dez/2026)
+
+- O professor escolhe **o curso e a aula do curso** (`GET /api/admin/aulas/cursos`, montado de `api/aulas-contexto.json`: aula nova
+  entra sozinha). A Trilha Diária não aparece na lista. Curso novo: acrescente em `CURSOS_DE_AULA` (`api/index.js`).
+- O navegador manda só o id (`aula: 'agro_aula_12'`); número, título e idioma saem do catálogo. O id fica em `notas.aula` da
+  `aulas_ao_vivo` (sem SQL novo), e `aulaPublica` o separa das notas. Aula lançada antes disso aparece como "Trilha · Lição N".
+- Lançar marca a aula do curso como feita nas chaves do `store.js` (`somarAulaDeCurso`: `cursosConcluidos`, com o número do arquivo).
+- O formulário já abre no curso da última aula do aluno, com o botão "A próxima: Aula N".
+
 ### Lançar aula por voz (24/dez/2026)
 
 - No "Lançar aula", o botão **Falar como foi a aula** grava até 2 min (`admin-aula-voz.js`), transcreve

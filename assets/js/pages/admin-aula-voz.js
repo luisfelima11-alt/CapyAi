@@ -34,7 +34,7 @@ window.CapyAdminAulaVoz = function CapyAdminAulaVoz(f) {
     const ouvido = el('textarea', { rows: '3', maxlength: '2500', 'aria-label': 'O que você contou da aula' });
     const usar = el('button', { type: 'button', class: 'botao botao--pequeno', text: 'Preencher de novo', onclick: () => organizar() });
     const texto = el('div', { class: 'campo voz__texto', hidden: true }, ouvido, usar);
-    const estado = el('p', { class: 'nota-meta', role: 'status', text: 'Ex.: “Aula com a Ana ontem às sete da noite. Vimos a lição 20. Foi bem no speaking, mas travou em bought e went. Precisa treinar os verbos.”' });
+    const estado = el('p', { class: 'nota-meta', role: 'status', text: 'Ex.: “Aula com a Ana ontem às sete da noite. Fizemos a aula 12 do Business. Foi bem no speaking, mas travou em bought e went. Precisa treinar os verbos.”' });
     const rotulo = el('span', { text: 'Falar como foi a aula' });
     const botao = el('button', { type: 'button', class: 'botao botao--principal voz__botao', 'aria-pressed': 'false', onclick: () => (gravando ? parar() : comecar()) }, icone('mic', 20), rotulo);
     let gravando = null, relogio = 0;
@@ -55,7 +55,7 @@ window.CapyAdminAulaVoz = function CapyAdminAulaVoz(f) {
       };
       botao.classList.add('voz__botao--gravando');
       botao.setAttribute('aria-pressed', 'true');
-      estado.textContent = 'Gravando. Diga o aluno, o dia, a lição, como ele foi e o que treinar.';
+      estado.textContent = 'Gravando. Diga o aluno, o dia, o curso e a aula, como ele foi e o que treinar.';
       relogio = setInterval(pintar, 500);
       pintar();
     }
@@ -83,7 +83,7 @@ window.CapyAdminAulaVoz = function CapyAdminAulaVoz(f) {
       botao.disabled = true;
       usar.disabled = true;
       estado.textContent = 'Preenchendo a aula…';
-      try { pronto(aoPreencher(await postar('/api/admin/aulas/ditado', { texto: ouvido.value.trim() }))); usar.textContent = 'Preencher de novo'; }
+      try { pronto(await aoPreencher(await postar('/api/admin/aulas/ditado', { texto: ouvido.value.trim() }))); usar.textContent = 'Preencher de novo'; }
       catch (e) { if (e.message !== 'unauthorized') pronto('Não consegui preencher agora. O que você falou está aí em cima; tente "Preencher de novo".'); }
     }
     return el('div', { class: 'voz' }, botao, estado, texto);
