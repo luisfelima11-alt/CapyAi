@@ -114,8 +114,8 @@ test('Meus cursos, Continuar, busca sem acento e filtros', { timeout: 90_000 }, 
       await page.fill('#busca', 'trator');
       assert.deepEqual((await visiveis()).sort(), ['agro', 'gpstronic']);
       // Aulas do Starter também aparecem na busca.
-      await page.fill('#busca', 'passive');
-      assert.ok(await page.isVisible('#res-aulas [data-aula-busca="31"]'), 'acha a aula Passive Voice');
+      await page.fill('#busca', 'movies');
+      assert.ok(await page.isVisible('#res-aulas [data-aula-busca="32"]'), 'acha a aula Movies & TV Shows');
       await page.fill('#busca', 'xyzqw');
       assert.ok(await page.isVisible('#busca-vazia'));
       assert.match(await page.textContent('#busca-status'), /Nenhum resultado/);
@@ -138,4 +138,25 @@ test('Meus cursos, Continuar, busca sem acento e filtros', { timeout: 90_000 }, 
     await browser.close();
     srv.close();
   }
+});
+
+// Até 27/dez/2026 as aulas 29 a 32 do Starter tinham no hub o nome de outras aulas:
+// tocar em "Passive Voice" abria a de Present Perfect.
+test('o nome da aula no hub é o da aula que abre, em todos os cursos', () => {
+  const raiz = path.join(__dirname, '..');
+  const catalogo = require('../api/aulas-contexto.json');
+  const palavras = t => new Set(t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z]{3,}/g) || []);
+  let conferidas = 0;
+  for (const hub of fs.readdirSync(raiz).filter(f => /^classes.*\.html$/.test(f))) {
+    const html = fs.readFileSync(path.join(raiz, hub), 'utf8');
+    const pares = [...html.matchAll(/title:\s*(["'`])((?:\\.|(?!\1).)*)\1[^\n]*?href:\s*["']((?:[a-z]+_)?aula_\d+)\.html/g)].map(m => [m[2], m[3]])
+      .concat([...html.matchAll(/<li><a href="((?:[a-z]+_)?aula_\d+)\.html"[^>]*>([^<]+)<\/a>/g)].map(m => [m[2], m[1]]));
+    for (const [nome, aula] of pares) {
+      if (!catalogo[aula]) continue;   // aula anunciada, ainda sem página
+      const doHub = [...palavras(nome)], daAula = palavras(catalogo[aula].titulo);
+      assert.ok(doHub.filter(p => daAula.has(p)).length * 2 >= Math.min(doHub.length, daAula.size), `${hub}: "${nome}" abre ${aula}, que é "${catalogo[aula].titulo}"`);
+      conferidas++;
+    }
+  }
+  assert.ok(conferidas >= 88, `conferiu ${conferidas}`);
 });
