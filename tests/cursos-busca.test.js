@@ -160,3 +160,28 @@ test('o nome da aula no hub é o da aula que abre, em todos os cursos', () => {
   }
   assert.ok(conferidas >= 88, `conferiu ${conferidas}`);
 });
+
+// 27/dez/2026: o Starter ganhou as aulas 45 e 46. O total está escrito em vários lugares, e o
+// "Next" da última aula voltava para a 33 (aula_43.html).
+test('Starter: o total é o mesmo em todo lugar e o Prev/Next segue a ordem da lista', () => {
+  const ler = f => fs.readFileSync(path.join(RAIZ, f), 'utf8');
+  const lista = HTML.split('const LESSONS = [')[1].split('\n];')[0];
+  const aulas = [...lista.matchAll(/\{n:(\d+),.*?href:'(aula_\d+\.html)'/g)].map(m => ({ n: Number(m[1]), href: m[2] }));
+  const total = aulas.length;
+  assert.deepEqual(aulas.map(a => a.n), aulas.map((_, i) => i + 1));
+  assert.equal(fs.readdirSync(RAIZ).filter(f => /^aula_\d+\.html$/.test(f)).length, total, 'toda aula do Starter está na lista');
+  assert.match(HTML, new RegExp(`id: 'starter',[^\\n]*aulas: ${total} `));
+  assert.match(HTML, new RegExp(`do curso Inglês \\(${total}\\)`));
+  assert.match(ler('assets/js/pages/home.js'), new RegExp(`const TOTAL_AULAS = ${total};`));
+  assert.match(ler('assets/js/pages/home-feed.js'), new RegExp(`Do zero · ${total} aulas`));
+  assert.match(ler('assets/js/pages/account-1.js'), new RegExp(`${total} aulas de inglês`));
+  const erros = [];
+  aulas.forEach((a, i) => {
+    const html = ler(a.href);
+    for (const [seta, viz] of [['← Prev', aulas[i - 1]], ['Next →', aulas[i + 1]]]) {
+      const m = html.match(new RegExp(`<a[^>]*href="([^"]+)"[^>]*>\\s*${seta}`));
+      if (m && viz && m[1] !== viz.href) erros.push(`${a.href}: ${seta} abre ${m[1]}, e não ${viz.href}`);
+    }
+  });
+  assert.deepEqual(erros, []);
+});

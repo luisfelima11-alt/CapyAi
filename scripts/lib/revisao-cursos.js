@@ -61,6 +61,14 @@ const custom = {
     prompt: 'Conte uma notícia desta semana: o que aconteceu, quem estava lá, o que disseram e de onde veio a informação.',
     model: 'Last week, twenty countries met in Lisbon. There were many journalists. According to the newspaper, they signed a plan and prices fell.',
   },
+  aula_45: {
+    prompt: 'Apresente um prato ou um lugar da sua cidade: com o que é feito, quando foi feito ou construído e quem fez.',
+    model: 'Pão de queijo is made with cheese and eggs. It was created in Minas Gerais a long time ago. It’s sold all over Brazil.',
+  },
+  aula_46: {
+    prompt: 'Conte uma conversa desta semana: com quem você falou, o que a pessoa disse e o que ela perguntou.',
+    model: 'I talked to my sister last night. She said she was tired. She told me she had a new dog. She asked me if I was free on Sunday.',
+  },
   fr_aula_01: {
     prompt: 'Em francês, cumprimente a pessoa, apresente-se e pergunte o nome dela. Depois, diga de onde você é.',
     model: 'Bonjour ! Je m’appelle Camille. Comment vous appelez-vous ? Je viens du Brésil.',

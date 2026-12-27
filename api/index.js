@@ -1094,12 +1094,12 @@ const CURSOS_DE_AULA = [
     ['tr', 'Türkçe', 'trilha_tr'], ['es', 'Español', 'es_aula'], ['it', 'Italiano', 'it_aula'],
 ];
 // → [{ id, nome, aulas: [{ id, n, titulo, lang }] }]. `n` é o número que o aluno
-// vê: no Starter a aula_43 e a aula_44 são a 33 e a 34; o turco começa no 301.
+// vê: no Starter a aula_43 e a aula_44 são a 33 e a 34 (da 45 em diante o número é o do arquivo); o turco começa no 301.
 function cursosDeAula(catalogo) {
     return CURSOS_DE_AULA.map(([id, nome, familia]) => {
         const aulas = Object.keys(catalogo).filter(k => catalogo[k].familia === familia).map(k => {
             const arquivo = Number(k.slice(k.lastIndexOf('_') + 1));
-            const n = id === 'tr' ? arquivo - 300 : id !== 'starter' || arquivo < 33 ? arquivo : arquivo > 42 ? arquivo - 10 : arquivo + 2;
+            const n = id === 'tr' ? arquivo - 300 : id !== 'starter' || arquivo < 33 || arquivo > 44 ? arquivo : arquivo > 42 ? arquivo - 10 : arquivo + 2;
             return { id: k, n, titulo: String(catalogo[k].titulo || '').slice(0, 120), lang: catalogo[k].lang || 'en' };
         }).sort((a, b) => a.n - b.n);
         return { id, nome, aulas };
@@ -9152,7 +9152,7 @@ Student profile:
 - Next lesson in sequence: aula_${String(lesson).padStart(2,'0')}.html
 
 Activity types to mix:
-- "aula": structured lessons from the course (aula_01.html through aula_44.html in order)
+- "aula": structured lessons from the course (aula_01.html through aula_46.html in order)
 - "youtube": YouTube Lab sessions (youtube_lab.html) — suggest a YouTube search topic related to their interests
 - "music": Music Lab sessions (music_lab.html) — suggest a specific artist/song related to their interests
 - "review": Review of previous lesson concepts (link to the previous aula)

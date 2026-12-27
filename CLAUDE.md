@@ -650,12 +650,19 @@ Trail defined in `learn.html` (`TRAIL` array, 24 lessons, 4 chapters). Each less
 
 ### Aula Pages (`aula_XX.html`)
 
-The course has **44 lessons total**. The grid in `classes.html` displays them in logical order — file names and display numbers do not always match (see navigation chain below).
+The course has **46 lessons total**. The grid in `classes.html` displays them in logical order — file names and display numbers do not always match (see navigation chain below).
 
 **Navigation chain (in lesson order):**
-`aula_01 → ... → aula_32 → aula_43 → aula_44 → aula_33 → aula_34 → ... → aula_42`
+`aula_01 → ... → aula_32 → aula_43 → aula_44 → aula_33 → aula_34 → ... → aula_42 → aula_45 → aula_46`
 
-`classes.html` LESSONS array maps display positions 33/34 → `aula_43.html`/`aula_44.html`, positions 35–44 → `aula_33.html` through `aula_42.html`.
+`classes.html` LESSONS array maps display positions 33/34 → `aula_43.html`/`aula_44.html`, positions 35–44 → `aula_33.html` through `aula_42.html`. From 45 on, the number is the file's.
+
+**Aulas 45 em diante (27/dez/2026)** saem de `scripts/build-starter-aula.mjs` (molde novo; fontes `scripts/starterNN-dialogo.json` e
+`starterNN-conteudo.json`). Aula nova do Starter: depois do gerador e da folha em PDF, atualize o total em `classes.html` (`LESSONS`,
+lista estática, catálogo), `home.js` (`TOTAL_AULAS`: sem isso o "Continuar o curso" da home some), `home-feed.js` e `account-1.js`, o
+sitemap, `scripts/lib/revisao-cursos.js` e `revisao-atividades.json`, e rode o gerador de novo na aula anterior (ela ganha o "Next").
+`tests/cursos-busca.test.js` confere o total em todos os lugares e a ordem do Prev/Next. As imagens dos slides das aulas 45 e 46
+são cópias das do Intermediate.
 
 ---
 
@@ -1101,10 +1108,10 @@ Chapter accent colors (hero gradients):
 
 ## Existing Aula Files
 
-Present: `aula_01` – `aula_44` (**44 lessons total**). All lessons are available and linked in `classes.html`.
+Present: `aula_01` – `aula_46` (**46 lessons total**). All lessons are available and linked in `classes.html`.
 
 
-All 44 aulas have a homework tab (new, old and communicative templates).
+All 46 aulas have a homework tab (new, old and communicative templates).
 
 ## Homework Tab Pattern (standard for all aula pages)
 
