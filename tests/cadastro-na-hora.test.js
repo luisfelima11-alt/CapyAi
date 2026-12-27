@@ -50,6 +50,7 @@ function harness(options = {}) {
     SUPABASE_URL: `https://${SB}`,
     SUPABASE_PUBLISHABLE_KEY: 'mock-public-key', SUPABASE_SECRET_KEY: 'mock-secret-key',
     SESSION_COOKIE_SECRET: 'mock-cookie-signing-secret',
+    ...(options.env || {}),
   };
   const calls = [], unexpected = [], logs = [];
   const usuarioDoToken = { 'mock-access-nova': options.usuarioMe || NOVO };
@@ -96,6 +97,9 @@ function harness(options = {}) {
     if (p === '/rest/v1/accounts' && metodo === 'POST') return response(201, [{ ...body }]);
     if (p === '/rest/v1/accounts' && metodo === 'PATCH') return response(204, '');
     if (p === '/rest/v1/user_profiles' && metodo === 'GET') return response(200, [{ plan: 'free', plan_expires_at: null }]);
+    // Oferta de janeiro: a conta nova ganha o Super de 8 semanas (ignore-duplicates:
+    // com perfil já existente, o banco não grava nada e devolve []).
+    if (p === '/rest/v1/user_profiles' && metodo === 'POST') return response(201, options.perfilExiste ? [] : [{ ...body }]);
     if (p === '/rest/v1/user_state' && metodo === 'GET') return response(200, []);
     if (p === '/rest/v1/user_state' && metodo === 'POST') return response(201, [body]);
     unexpected.push(p + ' ' + metodo);
@@ -368,4 +372,54 @@ test('conta sem senha_sem_prova não troca senha nem derruba sessões', async ()
   await g.call({ method: 'GET', url: `/api/auth/callback?code=c&st=${st}&next=%2Flearn.html`,
     headers: { cookie: `${g.names.oauthState}=${st}; ${g.names.pkce}=v` } });
   assert.equal(g.calls.some(c => c.metodo === 'PUT' || c.url.pathname === '/auth/v1/logout'), false, 'Google without the flag: no extra call');
+});
+
+// ── Oferta de janeiro de 2027: 8 semanas do Super para conta nova ─────────────
+const perfilGravado = h => h.calls.find(c => c.url.pathname === '/rest/v1/user_profiles' && c.metodo === 'POST');
+const JANELA_ABERTA = { OFERTA_SUPER_INICIO: '2000-01-01T00:00:00Z', OFERTA_SUPER_FIM: '2999-01-01T00:00:00Z' };
+
+test('oferta: conta nova na janela ganha Super por 56 dias, sem sobrescrever perfil', async () => {
+  const h = harness({ env: JANELA_ABERTA });
+  const antes = Date.now();
+  const res = await h.call({ body: CORPO });
+  assert.equal(res.statusCode, 201);
+  const conta = h.calls.find(c => c.url.pathname === '/rest/v1/accounts' && c.metodo === 'POST');
+  const perfil = perfilGravado(h);
+  assert.ok(perfil, 'grava o plano da oferta');
+  assert.equal(perfil.body.id, conta.body.id, 'no perfil da conta que acabou de nascer');
+  assert.equal(perfil.body.plan, 'super');
+  const dias = (Date.parse(perfil.body.plan_expires_at) - antes) / 86400000;
+  assert.ok(dias > 55.99 && dias < 56.01, `vence em 8 semanas (deu ${dias})`);
+  assert.equal(perfil.url.searchParams.get('on_conflict'), 'id');
+  assert.match(perfil.init.headers.Prefer, /resolution=ignore-duplicates/, 'compra ou cortesia que já exista ganha da oferta');
+});
+
+test('oferta: fora da janela, a conta nova nasce no grátis (nada gravado)', async () => {
+  for (const env of [
+    { OFERTA_SUPER_INICIO: '2000-01-01T00:00:00Z', OFERTA_SUPER_FIM: '2001-01-01T00:00:00Z' },
+    { OFERTA_SUPER_INICIO: '2999-01-01T00:00:00Z', OFERTA_SUPER_FIM: '2999-02-01T00:00:00Z' },
+  ]) {
+    const h = harness({ env });
+    const res = await h.call({ body: CORPO });
+    assert.equal(res.statusCode, 201);
+    assert.equal(perfilGravado(h), undefined);
+  }
+});
+
+test('oferta: conta que já existe não ganha de novo; perfil existente não é dado como oferta', async () => {
+  const h = harness({ env: JANELA_ABERTA, contaDoNovo: true });
+  const res = await h.call({ url: '/api/auth/login', body: { email: EMAIL, password: SENHA } });
+  assert.equal(res.statusCode, 200);
+  assert.equal(perfilGravado(h), undefined, 'conta antiga fica como está');
+
+  const { concederOfertaDeCadastro } = harness({ env: JANELA_ABERTA, perfilExiste: true }).index._ofertaSuper;
+  assert.equal(await concederOfertaDeCadastro('app-x'), null);
+});
+
+test('oferta: a janela padrão vai de 27/12/2026 até 31/01/2027 (horário de Brasília)', () => {
+  const { ofertaSuperAtiva } = harness().index._ofertaSuper;
+  assert.equal(ofertaSuperAtiva(Date.parse('2026-12-26T23:59:00-03:00')), false);
+  assert.equal(ofertaSuperAtiva(Date.parse('2026-12-28T09:00:00-03:00')), true);
+  assert.equal(ofertaSuperAtiva(Date.parse('2027-01-31T23:59:00-03:00')), true);
+  assert.equal(ofertaSuperAtiva(Date.parse('2027-02-01T00:00:00-03:00')), false);
 });

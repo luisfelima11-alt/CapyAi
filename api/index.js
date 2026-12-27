@@ -705,6 +705,44 @@ async function accountForAuthUser(authUser, { podeReivindicarPorEmail = false } 
     return { ...legacy, auth_user_id: authUser.id };
 }
 
+// Oferta de janeiro de 2027 (decisão do Luis, 27/dez/2026): o site continua
+// grátis, e quem cria a conta dentro da janela ganha 8 semanas do Super. Depois
+// volta sozinho ao grátis: o plano vai com `plan_expires_at`, e o getUserPlan,
+// o /api/me e o portão de IA já tratam a data vencida como free.
+// - Só conta nova (a linha de `accounts` nasce aqui). Conta antiga não muda.
+// - Vale para todo jeito de entrar (senha, Google, link por e-mail).
+// - Nunca sobrescreve um plano que já exista (ignore-duplicates): uma compra
+//   na Kiwify ou uma cortesia ganham da oferta.
+// - A janela pode ser trocada sem deploy de código: OFERTA_SUPER_INICIO e
+//   OFERTA_SUPER_FIM (ISO 8601) no Vercel. Um OFERTA_SUPER_FIM no passado
+//   desliga a oferta.
+const OFERTA_SUPER_DIAS = 56; // 8 semanas
+const OFERTA_SUPER_INICIO = Date.parse(process.env.OFERTA_SUPER_INICIO || '2026-12-27T00:00:00-03:00');
+const OFERTA_SUPER_FIM = Date.parse(process.env.OFERTA_SUPER_FIM || '2027-02-01T00:00:00-03:00');
+
+function ofertaSuperAtiva(agora = Date.now()) {
+    return Number.isFinite(OFERTA_SUPER_INICIO) && Number.isFinite(OFERTA_SUPER_FIM)
+        && agora >= OFERTA_SUPER_INICIO && agora < OFERTA_SUPER_FIM;
+}
+
+// Grava o Super de 8 semanas na conta que acabou de nascer. Devolve a data de
+// fim (ISO) ou null. Uma falha aqui nunca derruba o cadastro: vai só ao log.
+async function concederOfertaDeCadastro(accountId, agora = Date.now()) {
+    if (!accountId || !ofertaSuperAtiva(agora)) return null;
+    const ate = new Date(agora + OFERTA_SUPER_DIAS * 86400000).toISOString();
+    try {
+        const gravadas = await sb('/user_profiles?on_conflict=id', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=ignore-duplicates,return=representation' },
+            body: JSON.stringify({ id: accountId, plan: 'super', plan_expires_at: ate }),
+        });
+        return Array.isArray(gravadas) && gravadas.length ? ate : null;
+    } catch (e) {
+        console.error('[oferta-super] nao consegui gravar o plano da oferta:', e?.code || e?.status || 'erro');
+        return null;
+    }
+}
+
 async function ensureAppAccount(authUser, requested = {}, opcoes = {}) {
     let account = await accountForAuthUser(authUser, opcoes);
     if (account) return account;
@@ -723,7 +761,9 @@ async function ensureAppAccount(authUser, requested = {}, opcoes = {}) {
         headers: { 'Prefer': 'return=representation' },
         body: JSON.stringify(row),
     });
-    return Array.isArray(created) ? created[0] : row;
+    const conta = Array.isArray(created) && created[0] ? created[0] : row;
+    await concederOfertaDeCadastro(conta.id);
+    return conta;
 }
 
 // O link por e-mail e o login social provam que a pessoa abre aquela caixa de
@@ -9662,6 +9702,8 @@ module.exports._sincronia = { progressoQueSoSobe, sanitizeStoredJson };
 // For tests: the teacher panel's pure helpers (tests/professor.test.js).
 module.exports._professor = { deltaAtividade, resumoAluno, novoCodigoTurma };
 // For tests: the free voice-call trial (tests/realtime-voice.test.js).
+// For tests: a oferta de janeiro (tests/oferta-super-janeiro.test.js).
+module.exports._ofertaSuper = { ofertaSuperAtiva, concederOfertaDeCadastro, OFERTA_SUPER_DIAS, OFERTA_SUPER_INICIO, OFERTA_SUPER_FIM };
 module.exports._vozTeste = { liberarTesteDeVoz, estadoTesteDeVoz, VOZ_TESTE_MIN };
 // For tests: the "only grows" rule of POST /api/db (tests/cursos-memoria.spec.js fakes the server with it).
 module.exports._progresso = { progressoQueSoSobe, LISTAS_QUE_SO_CRESCEM };
