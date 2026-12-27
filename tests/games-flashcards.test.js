@@ -9,9 +9,10 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('game pavilion exposes all game tiles and the expanded game set', () => {
   const pavilion = read('5_Game_Pavilion_Forest_Edition.html');
-  assert.equal((pavilion.match(/data-category=/g) || []).length, 35);
+  assert.equal((pavilion.match(/data-category=/g) || []).length, 36);
   assert.match(pavilion, /trivia_world_game\.html/);
   assert.match(pavilion, /course_wheel_game\.html/);
+  assert.match(pavilion, /letter_rush_game\.html/);
   assert.match(pavilion, /santa_gift_rush_game\.html/);
   assert.match(pavilion, /mimica_game\.html/);
   assert.match(pavilion, /stop_game\.html/);
@@ -26,7 +27,7 @@ test('game pavilion exposes all game tiles and the expanded game set', () => {
   assert.match(pavilion, /dialogue_quest_game\.html/);
   assert.match(pavilion, /verb_voyage_game\.html/);
   assert.match(pavilion, /preposition_picnic_game\.html/);
-  assert.match(pavilion, />35 jogos</);
+  assert.match(pavilion, />36 jogos</);
   assert.match(pavilion, /id="game-search"/);
   assert.match(pavilion, /id="daily-mission-btn"/);
   assert.match(pavilion, /id="surprise-game-btn"/);

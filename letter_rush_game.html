@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html class="dark" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<title>Aperta a Letra! Jogo de palavras em inglês — Capy English</title>
+<meta name="description" content="Jogo de palavras em inglês contra o relógio: sai uma categoria, você diz uma palavra em voz alta, aperta a primeira letra e passa a vez. Em grupo, de 2 a 8 pessoas, ou contra a Yara."/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga1"/>
+<script src="analytics.js?v=ga1" defer></script>
+<link rel="stylesheet" href="assets/css/pages/letter-rush.css?v=lr2"/>
+<!-- tailwind-config: {"config":{},"plugins":["container-queries","forms"]} -->
+<link rel="stylesheet" href="/assets/css/tw/site-5c4a93a3.css?v=cf6331625b" data-tw/>
+</head>
+<body class="arcade-page theme-pink lr">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="lr-topo">
+  <button type="button" onclick="capyVoltar()" class="lr-botao">← Jogos</button>
+  <h1>Aperta a Letra!</h1>
+  <button type="button" id="lr-som" class="lr-botao">Som: sim</button>
+</header>
+
+<main class="lr-main">
+  <section id="lr-setup" class="lr-setup" aria-label="Montar a partida">
+    <div class="lr-capa">
+      <img src="assets/img/games/letter-rush.jpg?v=g2" alt="" width="112" height="112"/>
+      <p>Na sua vez, <strong>diga em voz alta</strong> uma palavra em inglês da categoria e aperte a <strong>primeira letra</strong> dela antes do tempo acabar. Letra usada não vale mais!</p>
+    </div>
+    <div class="lr-bloco"><h2>Como vai ser?</h2><div id="lr-modo" class="lr-opcoes lr-opcoes--2" role="group" aria-label="Modo"></div></div>
+    <div class="lr-bloco" id="lr-bloco-nomes"><h2>Quem joga?</h2><div id="lr-nomes" class="lr-nomes"></div><button type="button" id="lr-mais" class="lr-botao">+ Mais um jogador</button></div>
+    <div class="lr-bloco" id="lr-bloco-nivel"><h2>A Yara joga…</h2><div id="lr-nivel" class="lr-opcoes" role="group" aria-label="Nível da Yara"></div></div>
+    <div class="lr-chamada"><button type="button" id="lr-jogar" class="lr-principal">Jogar</button></div>
+    <details class="lr-detalhe">
+      <summary><span id="lr-resumo"></span></summary>
+      <div class="lr-bloco"><h2>Tempo por vez</h2><div id="lr-seg" class="lr-opcoes lr-opcoes--4" role="group" aria-label="Tempo por vez"></div></div>
+      <div class="lr-bloco"><h2>Estrelas para ganhar</h2><div id="lr-alvo" class="lr-opcoes lr-opcoes--4" role="group" aria-label="Estrelas para ganhar"></div></div>
+      <div class="lr-bloco"><h2>Categorias</h2><button type="button" id="lr-cats-todas" class="lr-botao"></button><div id="lr-cats" class="lr-cats" role="group" aria-label="Categorias"></div></div>
+      <div class="lr-bloco"><h2>Letras no tabuleiro</h2><div id="lr-dificeis" class="lr-opcoes lr-opcoes--2" role="group" aria-label="Letras no tabuleiro"></div></div>
+    </details>
+  </section>
+
+  <section id="lr-jogo" class="lr-jogo" aria-label="Partida" hidden>
+    <div id="lr-mesa" class="lr-mesa">
+      <div class="lr-linha-topo">
+        <div class="lr-titulo"><h2 id="lr-cat" lang="en"></h2><p id="lr-cat-pt"></p></div>
+        <button type="button" id="lr-pausa" class="lr-botao">Pausar</button>
+      </div>
+      <div class="lr-agora">
+        <p id="lr-vez" class="lr-vez" aria-live="polite"></p>
+        <p id="lr-numero" class="lr-numero" role="timer" aria-label="Segundos"></p>
+      </div>
+      <div id="lr-tempo" class="lr-tempo" aria-hidden="true"><i id="lr-barra"></i></div>
+      <p id="lr-aviso" class="lr-aviso" role="status"></p>
+      <div id="lr-conversa" class="lr-conversa">
+        <div><p id="lr-yara" aria-live="polite"></p><button type="button" id="lr-yara-ouvir" class="lr-ouvir" hidden>🔊</button></div>
+        <div><p id="lr-voce"></p><button type="button" id="lr-voce-ouvir" class="lr-ouvir" hidden>🔊</button></div>
+      </div>
+      <div id="lr-letras" class="lr-letras" role="group" aria-label="Letras"></div>
+      <div class="lr-acoes">
+        <button type="button" id="lr-travei" class="lr-botao">🙈 Travei</button>
+        <button type="button" id="lr-desfazer" class="lr-botao">↩ Não valeu</button>
+      </div>
+      <ul id="lr-placar" class="lr-placar" aria-label="Placar"></ul>
+    </div>
+    <div id="lr-carta" class="lr-carta" hidden>
+      <p id="lr-carta-emoji" class="lr-carta-emoji" aria-hidden="true"></p>
+      <h2 id="lr-carta-en" lang="en"></h2>
+      <p id="lr-carta-pt" class="lr-carta-pt"></p>
+      <button type="button" id="lr-ouvir-cat" class="lr-botao">🔊 Ouvir a categoria</button>
+      <p id="lr-carta-dica" class="lr-carta-dica"></p>
+      <button type="button" id="lr-comecar" class="lr-principal"></button>
+      <button type="button" id="lr-trocar" class="lr-botao">🎲 Outra categoria</button>
+      <button type="button" id="lr-sair2" class="lr-botao">Mudar as opções</button>
+    </div>
+    <div id="lr-pausado" class="lr-carta" role="dialog" aria-label="Jogo pausado" hidden>
+      <h2>Pausado</h2>
+      <button type="button" id="lr-continuar" class="lr-principal">Continuar</button>
+      <button type="button" id="lr-sair" class="lr-botao">Sair da partida</button>
+    </div>
+  </section>
+
+  <section id="lr-fim" class="lr-fim" aria-label="Fim da rodada" hidden>
+    <p id="lr-fim-emoji" class="lr-fim-emoji" aria-hidden="true"></p>
+    <h2 id="lr-fim-titulo" tabindex="-1"></h2>
+    <p id="lr-fim-sub" class="lr-fim-sub"></p>
+    <ul id="lr-fim-placar" class="lr-fim-placar" aria-label="Placar"></ul>
+    <div class="lr-chamada"><button type="button" id="lr-seguir" class="lr-principal"></button><button type="button" id="lr-config2" class="lr-botao">Mudar as opções</button></div>
+    <div id="lr-dava" class="lr-palavras"><h3>Dava para dizer</h3><ul></ul></div>
+    <div id="lr-ditas" class="lr-palavras"><h3>O que a Yara disse</h3><ul></ul></div>
+  </section>
+</main>
+
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+<script src="store.js?v=j2312"></script>
+<script src="streak-overlay.js?v=land1"></script>
+<script src="components.js?v=j2312"></script>
+<script src="voz-capy.js?v=vc3"></script>
+<script src="celebration.js?v=cel3"></script>
+<script src="assets/js/pages/letter-rush-words.js?v=lr1"></script>
+<script src="assets/js/pages/letter-rush.js?v=lr2"></script>
+<script src="game-celebra.js?v=gc3"></script>
+</body>
+</html>

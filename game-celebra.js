@@ -32,6 +32,8 @@
         fill_blank_game: { fn: 'showFinished' },
         forest_puzzle_game: { fn: 'finishGame' },
         hangman_game: { fn: 'showGameOver' },
+        // Contra a Yara, só a vitória comemora; em grupo, sempre alguém ganhou.
+        letter_rush_game: { fn: 'fimDaPartida', so: args => args[0].modo === 'grupo' || args[0].venceu },
         listening_sprint_game: { fn: 'finish' },
         matching_pairs_game: { fn: 'finishGame' },
         phrase_path_game: { fn: 'finish' },

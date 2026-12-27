@@ -412,6 +412,18 @@ Ao criar um jogo: (1) acrescente `pagina: { fn: 'nomeDaFuncaoDeFim' }` no `MAPA`
 Confira no console da página: `window.__capyGameCelebra.instalado` tem que ser `true`.
 O `flappy_yara` fica fora de propósito (a partida termina numa colisão seguida de quiz).
 
+## Aperta a Letra! (`letter_rush_game.html`, 25/dez/2026)
+
+Sai uma categoria; na sua vez, uma palavra em inglês, a primeira letra dela apertada, e a vez passa antes do tempo acabar.
+- **Só toque, sem teclado** (escolha do Luis, 26/dez): fala-se a palavra em voz alta e aperta-se a letra. **Em grupo** (2 a 8,
+  na mesma tela) o grupo decide e "Não valeu" volta a jogada. **Contra a Yara** o jogo confia no aluno, mostra o que valia com
+  aquela letra e ela responde falando. Sem IA nos dois modos.
+- A partida ocupa a tela toda e não rola. Os botões das letras duram a rodada inteira (nunca refaça a cada vez) e jogam no
+  `pointerdown`. A voz da Yara é buscada antes, e o tempo do aluno começa quando ela termina de falar.
+- Palavras em `assets/js/pages/letter-rush-words.js` (18 categorias, `inglês:tradução`). O tabuleiro só mostra letra que tem
+  palavra na categoria. Regras puras em `LetterRush.puras` (`letter-rush.js`); estilo `.lr-*`, sem classe do Tailwind no JS.
+- Testes: `tests/letter-rush.{test,spec}.js`. Só inglês por enquanto.
+
 ## Dev Server
 
 ```bash
@@ -1032,6 +1044,15 @@ Fica numa linha só do admin, `user_state.__admin_particulares` (sem SQL). Rotas
 - Quem regrava a lista de particulares lê com `lerParticulares({ paraGravar: true })`: com o banco fora do ar, a leitura
   normal devolve `{}`, e gravar por cima apagaria todos.
 - Testes: `tests/admin-calendario.{test,spec}.js`.
+
+### Lançar aula: cursos, não a trilha (27/dez/2026)
+
+- O professor escolhe **o curso e a aula do curso** (`GET /api/admin/aulas/cursos`, montado de `api/aulas-contexto.json`: aula nova
+  entra sozinha). A Trilha Diária não aparece na lista. Curso novo: acrescente em `CURSOS_DE_AULA` (`api/index.js`).
+- O navegador manda só o id (`aula: 'agro_aula_12'`); número, título e idioma saem do catálogo. O id fica em `notas.aula` da
+  `aulas_ao_vivo` (sem SQL novo), e `aulaPublica` o separa das notas. Aula lançada antes disso aparece como "Trilha · Lição N".
+- Lançar marca a aula do curso como feita nas chaves do `store.js` (`somarAulaDeCurso`: `cursosConcluidos`, com o número do arquivo).
+- O formulário já abre no curso da última aula do aluno, com o botão "A próxima: Aula N".
 
 ### Lançar aula por voz (24/dez/2026)
 

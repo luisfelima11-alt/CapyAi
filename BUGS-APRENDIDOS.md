@@ -1,5 +1,28 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-26 — Aperta a Letra!: teclado abrindo e fechando, letra que não respondia, voz atrasada
+
+**Sintoma (Luis, no iPhone):** contra a Yara o teclado fechava a cada jogada e cobria as letras; às vezes a letra não
+respondia; o "Jogar" ficava por cima das opções; a voz e os bipes falhavam.
+
+**Causa raiz:**
+- O campo de texto sumia (`hidden`) na vez da Yara. No iPhone isso fecha o teclado, e `focus()` fora de um toque não o reabre.
+- Todas as letras eram refeitas (`replaceChildren`) a cada vez: se o relógio ou a Yara mudasse a vez entre encostar e
+  soltar o dedo, o botão tocado já não existia e o clique se perdia. E letra desligada (`disabled`) não dizia nada.
+- "Jogar" era `position: sticky` sobre a lista.
+- O contexto dos bipes nascia fora de um toque (dentro do relógio), e o iPhone o deixa suspenso. A voz só era pedida ao
+  servidor na hora de falar (1 a 2 s), com o tempo do aluno já correndo.
+- Dois toques rápidos em "Travei" tiravam também o próximo jogador, e um toque no instante em que o tempo acabava valia para ele.
+
+**Correção:** partida em tela cheia, sem rolar e sem teclado; os botões das letras duram a rodada inteira e respondem no
+`pointerdown`, sempre; o áudio acorda a cada toque; a voz é buscada antes, e o tempo começa quando a Yara termina.
+
+**Como pegar isso de novo:** `tests/letter-rush.spec.js`. O primeiro teste passou com tudo isso quebrado porque só usava
+`click()` devagar, num Chromium sem teclado. **Jogo de toque se testa com o dedo:** encostar e soltar com a tela mudando
+no meio, toque duplo, tela pequena, e cada botão sem nada por cima (`elementFromPoint`).
+
+---
+
 ## 2026-12-24 — Alunos particulares: uma falha do banco podia apagar a lista inteira (achado antes de acontecer)
 
 **Causa raiz:** `sb()` devolve `null` quando a leitura falha, e `lerParticulares` transformava isso em `{}`. O

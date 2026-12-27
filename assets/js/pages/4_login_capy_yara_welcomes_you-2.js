@@ -224,8 +224,11 @@ function showSuccess(name, isNew = false) {
 
   // For new accounts always go to onboarding; for existing check profile
   if (isNew) {
-    document.getElementById('success-sub').textContent = 'Vamos personalizar seu inglês…';
-    setTimeout(() => { window.location.href = 'onboarding.html'; }, 1800);
+    const sub = document.getElementById('success-sub');
+    sub.textContent = 'Vamos personalizar seu inglês…';
+    avisarOfertaSuper(sub).finally(() => {
+      setTimeout(() => { window.location.href = 'onboarding.html'; }, 1800);
+    });
   } else {
     document.getElementById('success-sub').textContent = 'Levando você para a floresta…';
     setTimeout(async () => {
@@ -243,6 +246,27 @@ function showSuccess(name, isNew = false) {
     }, 1800);
   }
 }
+
+/* ── oferta de janeiro: avisa quem ganhou o Super de 8 semanas ── */
+// O servidor grava o plano ao criar a conta; aqui só lemos o /api/me e, se a
+// conta nova está no Super com data de fim, mostramos até quando vale.
+async function avisarOfertaSuper(sub) {
+  try {
+    const r = await fetch('/api/me', { credentials: 'same-origin' });
+    if (!r.ok) return;
+    const me = await r.json();
+    if (me.plan !== 'super' || !me.planExpiresAt) return;
+    const ate = new Date(me.planExpiresAt);
+    if (!(ate > new Date()) || ate.getFullYear() > 2030) return;
+    const dia = ate.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
+    sub.textContent = '🎁 Você ganhou 8 semanas do Super, até ' + dia + '!';
+  } catch (e) { /* sem rede: segue sem o aviso */ }
+}
+
+/* ── o aviso da oferta some da tela depois da data ── */
+document.querySelectorAll('[data-oferta-ate]').forEach(el => {
+  if (Date.now() >= Date.parse(el.dataset.ofertaAte)) el.remove();
+});
 
 /* ── login handler ──────────────────────────────── */
 async function handleLogin() {
