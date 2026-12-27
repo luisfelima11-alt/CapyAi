@@ -1,0 +1,143 @@
+{
+  "aula": 25,
+  "curso": "agro",
+  "titulo": "This Is Our Farm",
+  "cena": "O Jack visita a fazenda da família do Luan pela primeira vez. O Luan mostra a fazenda e apresenta as pessoas: o Carlos, o tratorista, e a mulher dele; a Ana, a veterinária, e o cavalo dela; e os vizinhos, Pedro e Paulo, com as vacas e os cachorros deles.",
+  "gramatica": "Possessivos pelo dono: his (dele), her (dela), their (deles/delas) e our (nosso/nossa). Quem decide a palavra é o dono, não a coisa: Ana and her horse, Carlos and his wife. Their soa como there, e our não é are.",
+  "papeis": {
+    "yara": "Luan (o aluno)",
+    "client": "Jack (agrônomo americano, de visita)"
+  },
+  "vozes": {
+    "yara": "onyx",
+    "client": "echo"
+  },
+  "audio": "elevenlabs",
+  "imagem": {
+    "arquivo": "assets/img/agro25-dialogue.jpg",
+    "alt": "Numa fazenda, um jovem mostra a um visitante de boné as pessoas ao redor: um homem num trator, uma veterinária ao lado de um cavalo e vacas num pasto.",
+    "prompt": "Warm, friendly 2D vector illustration, flat modern style with soft shading. On a family farm in Brazil, a young Brazilian man (early twenties, brown skin, short curly black hair, dark green work shirt) points and shows the place to an American man (forties, light skin, plain dark teal baseball cap, orange and green plaid flannel shirt). Behind them, a man drives a green tractor, a woman vet in a light blue shirt stands next to a brown horse near a white pickup truck, and black and white cows graze in a green pasture with two dogs. Limited palette of emerald green, warm amber and deep navy. Clean shapes, soft shadows. No text, no letters, no words, no numbers, no signs, no labels anywhere in the image."
+  },
+  "linhas": [
+    {
+      "who": "yara",
+      "en": "Hi, Jack! Welcome to our farm.",
+      "pt": "Oi, Jack! Bem-vindo à nossa fazenda.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Thank you, Luan! Who is that man?",
+      "pt": "Obrigado, Luan! Quem é aquele homem?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "That's Carlos. He's our tractor driver.",
+      "pt": "Aquele é o Carlos. Ele é o nosso tratorista.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Does Carlos have a family?",
+      "pt": "O Carlos tem família?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Yes. His wife works in our office.",
+      "pt": "Tem. A esposa dele trabalha no nosso escritório.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Is that his tractor?",
+      "pt": "Aquele é o trator dele?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "No, it's our tractor. His truck is red.",
+      "pt": "Não, é o nosso trator. A caminhonete dele é vermelha.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "And who is the woman with the horse?",
+      "pt": "E quem é a mulher com o cavalo?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "That's Ana, our vet. Her horse is Estrela.",
+      "pt": "Aquela é a Ana, a nossa veterinária. O cavalo dela é o Estrela.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Is that her truck, the white one?",
+      "pt": "Aquela é a caminhonete dela, a branca?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Yes. Her truck is always full of medicine.",
+      "pt": "É. A caminhonete dela está sempre cheia de remédio.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Are those your cows?",
+      "pt": "Aquelas são as suas vacas?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "No. Those are Pedro and Paulo's cows.",
+      "pt": "Não. Aquelas são as vacas do Pedro e do Paulo.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Who are Pedro and Paulo?",
+      "pt": "Quem são o Pedro e o Paulo?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "They're our neighbors. Their farm is very big.",
+      "pt": "Eles são os nossos vizinhos. A fazenda deles é muito grande.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Do they have dogs too?",
+      "pt": "Eles têm cachorros também?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Yes. Their dogs are Rex and Bob.",
+      "pt": "Têm. Os cachorros deles são o Rex e o Bob.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "And where are your parents?",
+      "pt": "E onde estão os seus pais?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "They're in our house. Lunch is ready!",
+      "pt": "Eles estão na nossa casa. O almoço está pronto!",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Great! Your farm is beautiful, Luan.",
+      "pt": "Ótimo! A sua fazenda é linda, Luan.",
+      "extra": false
+    }
+  ]
+}

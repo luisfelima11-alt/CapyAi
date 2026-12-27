@@ -3,3 +3,13 @@
 .fade-up{animation:fadeUp .4s ease both}
 .skel{background:linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%);background-size:200% 100%;animation:skel 1.4s linear infinite;border-radius:.5rem}
 @keyframes skel{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* Meu calendário de aulas (aluno particular, 24/dez/2026) */
+.cal-topo{display:flex;align-items:center;gap:1rem;margin:.75rem 0 1rem}
+.cal-numero{font-size:4rem;line-height:1;font-weight:900;color:#be185d;font-variant-numeric:tabular-nums}
+.cal-numero--fechado{color:#047857}
+.cal-grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.375rem;max-width:26rem}
+.cal-semana{text-align:center;font-size:.75rem;font-weight:800;color:#64748b}
+.cal-dia{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:2.75rem;border-radius:.75rem;background:#f1f5f9;color:#334155;font-size:.875rem;font-weight:800;line-height:1.1}
+.cal-dia--dada{background:#a7f3d0;color:#064e3b}
+.cal-dia--falta{background:#fecaca;color:#7f1d1d}
+.cal-dia[data-sinal]::after{content:attr(data-sinal);font-size:.75rem}

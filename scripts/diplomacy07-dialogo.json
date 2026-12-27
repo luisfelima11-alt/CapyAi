@@ -1,0 +1,143 @@
+{
+  "aula": 7,
+  "curso": "diplomacy",
+  "titulo": "What Went Wrong?",
+  "cena": "O evento da embaixada foi ontem à noite. Clara chega cansada e conta a Andrei tudo o que deu errado: o alarme, a chuva, o crachá perdido e o projetor que quebrou no meio do discurso.",
+  "gramatica": "O que estava acontecendo e o que aconteceu: I was getting off the bus when…; It was raining; What were you doing when…?; She wasn’t…",
+  "papeis": {
+    "yara": "Clara (brasileira, analista de políticas)",
+    "client": "Andrei (romeno, Ministério das Relações Exteriores)"
+  },
+  "vozes": {
+    "yara": "nova",
+    "client": "onyx"
+  },
+  "audio": "elevenlabs",
+  "imagem": {
+    "arquivo": "assets/img/diplomacy02-dialogue.jpg",
+    "alt": "Clara conta a Andrei tudo o que deu errado no dia do evento.",
+    "prompt": "Reusa a imagem da Aula 2. Para uma nova: What Went Wrong?, Clara and Andrei talking at a bright Bucharest office table. Warm flat editorial illustration, no text."
+  },
+  "linhas": [
+    {
+      "who": "client",
+      "en": "Clara, you look tired. What happened?",
+      "pt": "Clara, você parece cansada. O que aconteceu?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Everything went wrong! I woke up late.",
+      "pt": "Deu tudo errado! Acordei tarde.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Didn’t your phone ring?",
+      "pt": "Seu celular não tocou?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "It rang, but I didn’t hear it.",
+      "pt": "Tocou, mas eu não ouvi.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "So, what did you do?",
+      "pt": "E aí, o que você fez?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "I ran to the bus, but I lost my badge.",
+      "pt": "Corri para o ônibus, mas perdi o crachá.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "What were you doing when you lost it?",
+      "pt": "O que você estava fazendo quando perdeu?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "I was getting off the bus. It was raining.",
+      "pt": "Estava descendo do ônibus. Estava chovendo.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Did you find it?",
+      "pt": "Você achou?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Yes! A man found it while I was looking.",
+      "pt": "Achei! Um homem encontrou enquanto eu procurava.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "That was lucky!",
+      "pt": "Que sorte!",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Very! He was holding it when I saw him.",
+      "pt": "Muita! Ele estava segurando quando eu o vi.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "And the projector? Did it work?",
+      "pt": "E o projetor? Funcionou?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "No! It broke while the ambassador was speaking.",
+      "pt": "Não! Quebrou enquanto a embaixadora falava.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Oh no! What did she do?",
+      "pt": "Ah, não! O que ela fez?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "She sat down and told a funny story.",
+      "pt": "Ela se sentou e contou uma história engraçada.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Were the guests angry?",
+      "pt": "Os convidados ficaram bravos?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "No, they weren’t. They were laughing!",
+      "pt": "Não. Eles estavam rindo!",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "So it wasn’t so bad in the end.",
+      "pt": "Então não foi tão ruim no fim.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "No. But next time, I need a backup plan!",
+      "pt": "Não. Mas da próxima vez preciso de um plano B!",
+      "extra": false
+    }
+  ]
+}

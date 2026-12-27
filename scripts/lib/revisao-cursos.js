@@ -33,6 +33,34 @@ const custom = {
     prompt: 'Conte uma viagem ou um evento de trabalho: aonde você foi, o que fez e uma coisa que não deu tempo de fazer. Use o passado.',
     model: 'Last week, I went to Brussels. I attended a conference. I didn’t have much free time.',
   },
+  diplomacy_aula_04: {
+    prompt: 'Dite um e-mail curto de trabalho: a saudação, por que você escreve, um pedido educado e o fecho.',
+    model: 'Dear Ms. Ionescu, I’m writing to suggest two dates. Could you confirm by Friday? Best regards, Clara',
+  },
+  diplomacy_aula_05: {
+    prompt: 'Conte o seu dia de ontem no trabalho: o que fez, o que alguém disse e uma coisa que não deu tempo de fazer. Use verbos irregulares.',
+    model: 'Yesterday, I had a busy day. I sent the report and bought coffee. My boss said it was good. I didn’t have time for lunch.',
+  },
+  diplomacy_aula_06: {
+    prompt: 'Conte a sua trajetória: onde cresceu, o que escolheu, onde começou e como chegou ao trabalho de hoje. Use First, Then e After that.',
+    model: 'I grew up in a small town. First, I chose Law. Then I began at a small office. After that, I became a manager.',
+  },
+  diplomacy_aula_07: {
+    prompt: 'Conte um dia em que algo deu errado: o que você estava fazendo e o que aconteceu no meio. Use when ou while.',
+    model: 'Last Monday, I woke up late. I was driving when it began to rain. I lost my way, but it wasn’t so bad in the end.',
+  },
+  agro_aula_27: {
+    prompt: 'Numa chamada com um comprador, apresente a sua fazenda (tamanho, o que plantam, quem trabalha lá) e venda a safra com números: sacas, preço e data.',
+    model: 'Welcome to our farm! It has six hundred hectares and there are two hundred cows. Ana is our vet. We have three thousand bags at twenty-four dollars and fifty cents a bag.',
+  },
+  diplomacy_aula_09: {
+    prompt: 'Conte, numa conversa, três coisas: como você chegou ao seu trabalho, um dia em que algo deu errado (I was …ing when…) e uma notícia desta semana.',
+    model: 'It’s a long story. I grew up in Recife and I began at an NGO. Last week, I was driving when my phone rang. According to the news, prices rose again.',
+  },
+  diplomacy_aula_08: {
+    prompt: 'Conte uma notícia desta semana: o que aconteceu, quem estava lá, o que disseram e de onde veio a informação.',
+    model: 'Last week, twenty countries met in Lisbon. There were many journalists. According to the newspaper, they signed a plan and prices fell.',
+  },
   fr_aula_01: {
     prompt: 'Em francês, cumprimente a pessoa, apresente-se e pergunte o nome dela. Depois, diga de onde você é.',
     model: 'Bonjour ! Je m’appelle Camille. Comment vous appelez-vous ? Je viens du Brésil.',
@@ -75,6 +103,18 @@ const custom = {
   },
 };
 
+// Atividades novas de revisão (ouvir e escolher, montar a frase), por aula.
+// Ficam em scripts/revisao-atividades.json; a aula sem entrada segue só com os 3 passos de sempre.
+function atividadesDe(key, extra) {
+  const a = extra && Object.hasOwn(extra, key) ? extra[key] : null;
+  if (!a) return null;
+  const ouvir = (a.ouvir || []).map(o => ({ en: clean([o.en])[0], opts: clean(o.opts || []) }))
+    .filter(o => o.en && o.opts.length >= 2);
+  const montar = (a.montar || []).map(m => clean([m.s])[0]).filter(s => s && s.split(' ').length >= 3);
+  if (!ouvir.length && !montar.length) return null;
+  return { ouvir, montar };
+}
+
 function renderBanner(id) {
   if (!Object.hasOwn(courses, id)) throw new Error('Curso sem revisão: ' + id);
   return '<section class="cr-banner" id="revisao-das-aulas" aria-labelledby="cr-banner-title">'
@@ -87,7 +127,7 @@ function clean(list) {
   return list.map(x => String(x || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
 }
 
-function catalog(context, starterOrder) {
+function catalog(context, starterOrder, extra = {}) {
   const data = {};
   for (const [id, [title, family, hub, lang]] of Object.entries(courses)) {
     const source = Object.entries(context).filter(([, lesson]) => lesson.familia === family);
@@ -106,18 +146,21 @@ function catalog(context, starterOrder) {
       const model = special?.model || clean([...lesson.pratica, ...lesson.falas.map(f => f.t), ...chunks])[0] || '';
       const prompt = special?.prompt || clean(lesson.perguntas)[0] ||
         'Use duas expressões da aula em frases sobre a sua rotina ou uma situação em que você precisaria falar.';
-      return { n, title: lesson.titulo, chunks: chunks.length ? chunks : [model].filter(Boolean), prompt, model };
+      const row = { n, title: lesson.titulo, chunks: chunks.length ? chunks : [model].filter(Boolean), prompt, model };
+      const atividades = atividadesDe(key, extra);
+      if (atividades) row.atividades = atividades;
+      return row;
     }) };
   }
   return data;
 }
 
-function serializar(context, starterHtml) {
+function serializar(context, starterHtml, extra = {}) {
   // Ordem real do Starter, cujos ids de arquivo 33–44 não são a ordem exibida.
   const section = starterHtml.split('const LESSONS = [')[1]?.split('\n];')[0] || '';
   const starterOrder = [...section.matchAll(/href:'(aula_\d+)\.html'/g)].map(m => m[1]);
-  const data = catalog(context, starterOrder);
+  const data = catalog(context, starterOrder, extra);
   return '// Generated by npm run aulas:contexto. Do not edit.\nwindow.CapyRevisaoCatalog = {\n'
     + Object.entries(data).map(([id, c]) => JSON.stringify(id) + ':' + JSON.stringify(c)).join(',\n') + '\n};\n';
 }
-module.exports = { catalog, serializar, renderBanner, courses };
+module.exports = { catalog, serializar, renderBanner, courses, atividadesDe };

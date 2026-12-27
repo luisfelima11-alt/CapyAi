@@ -9,7 +9,7 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('game pavilion exposes all game tiles and the expanded game set', () => {
   const pavilion = read('5_Game_Pavilion_Forest_Edition.html');
-  assert.equal((pavilion.match(/data-category=/g) || []).length, 33);
+  assert.equal((pavilion.match(/data-category=/g) || []).length, 34);
   assert.match(pavilion, /santa_gift_rush_game\.html/);
   assert.match(pavilion, /mimica_game\.html/);
   assert.match(pavilion, /stop_game\.html/);
@@ -24,7 +24,7 @@ test('game pavilion exposes all game tiles and the expanded game set', () => {
   assert.match(pavilion, /dialogue_quest_game\.html/);
   assert.match(pavilion, /verb_voyage_game\.html/);
   assert.match(pavilion, /preposition_picnic_game\.html/);
-  assert.match(pavilion, />33 jogos</);
+  assert.match(pavilion, />34 jogos</);
   assert.match(pavilion, /id="game-search"/);
   assert.match(pavilion, /id="daily-mission-btn"/);
   assert.match(pavilion, /id="surprise-game-btn"/);
@@ -83,7 +83,7 @@ test('pavilion search provides a recoverable empty state', () => {
 test('flashcards include expanded decks and personal review controls', () => {
   const data = read('flashcards.js');
   const page = read('2_Flashcard_Journey_Expedition_Edition.html');
-  for (const id of ['travel', 'school', 'conversation']) assert.match(data, new RegExp(`\\b${id}: \\{`));
+  for (const id of ['travel', 'classroom', 'conversation']) assert.match(data, new RegExp(`\\b${id}: \\[`));
   assert.match(data, /function rateCard\(status\)/);
   // Desde 11/dez o botão passa a si mesmo (this): a revisão cresce dele até a carta.
   assert.match(data, /function reviewLearningCards\(source\)/);

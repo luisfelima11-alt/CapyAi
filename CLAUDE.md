@@ -332,6 +332,18 @@ lê a produção). Dia é sempre o de Brasília (`capyHojeBR`).
 - Testes: `tests/streak-br.test.js`, `tests/sequencia-xp.test.js`, `tests/streak-recuperar.test.js` (todos no
   `test:security`; `TZ=Asia/Tokyo npm run test:streak`) e `tests/streak-vivo.spec.js`.
 
+## English for Diplomacy: 🔁 Past verbs, o treino de verbos no passado (aulas 5 a 8, 23/dez/2026)
+
+- As aulas 5 a 8 focam no passado. A seção `#tab-passado` (`treino-passado.js`) vem logo depois do Patterns e tem 4 etapas:
+  ouvir os verbos em grupos, escrever o passado, mudar a frase (negativa e pergunta) e relembrar 6 verbos de aulas anteriores.
+- **A conferência é exata** (a forma do verbo é o que se treina): só contração, maiúscula e pontuação não contam. O errado
+  volta no fim da fila, até 3 vezes, e a resposta certa aparece sempre.
+- **Dados:** bloco `passado` do `scripts/diplomacyNN-conteudo.json` (`grupos`, `transformar`). Os verbos que voltam saem
+  sozinhos das aulas anteriores (`verbosQueVoltam`, no `build-diplomacy-aula.mjs`), sem repetir. Aula sem `passado` não ganha a seção.
+- Depois do gerador, rode `gera-folha-aula.mjs` (ele põe o cartão do PDF na aula; a folha lista os pares de verbos).
+- **Classe nova do Tailwind num JS da raiz refaz o CSS das 340 páginas.** Prefira as que já existem no `assets/css/tw/`.
+- Testes: `tests/treino-passado.{test,spec}.js`.
+
 ## Extensão "Capy no YouTube" (Fase 1, 07/nov/2026)
 
 Pasta `extensao/` (Manifest V3, Chrome e Edge). Ela não vai para o site: está no `.vercelignore`.
@@ -373,6 +385,22 @@ O pacote da loja sai com `npm run extensao:zip` → `dist/capy-no-youtube-<vers�
   - `tests/extensao.spec.js`: a extensão de verdade num Chromium com uma página falsa do
     YouTube. Nenhum pedido sai para a internet.
 
+## Flashcards: temas em 5 línguas (23/dez/2026)
+
+- `flashcards-temas.js` guarda os 5 temas (comida, móveis, escola, esportes, clima) em inglês, francês, espanhol,
+  italiano e turco. `CONCEITOS` tem o emoji, o português e a frase em português, uma vez para todas as línguas;
+  `PALAVRAS[lingua][tema]` segue a **mesma ordem**. Tema ou língua nova: só dados aqui.
+- Os outros baralhos (`EM_INGLES`, em `flashcards.js`) são só em inglês. Todo cartão tem tradução e frase: "Traduzir"
+  não chama a IA. Só os baralhos com IA ainda chamam.
+- Pronúncia escrita só em inglês. Voz por `CapyVoz.falar(texto, { lang })`.
+- A nota e o favorito usam a chave do cartão (`card.k` = `<baralho>:<palavra>`, com `fr_food` fora do inglês), também na
+  revisão e na sessão rápida.
+- Foto própria: `assets/img/flash/<tema>-<id>.webp` (até 80 KB, a mesma para as 5 línguas) e o nome em `FOTOS`.
+- A língua: `?lang=`, depois `capyFlashLang`, depois a da trilha.
+- **Tela cheia** (botão ao lado do contador): só o cartão, numa camada por cima de tudo. O próprio `#card-container` vai
+  para a camada e volta ao fechar; não faça uma cópia dele. O iPhone não tem a API de tela cheia, então a camada cobre
+  sozinha. Setas, arrastar e Esc funcionam.
+
 ## Jogo novo? Registre no game-celebra.js
 
 O fim de partida dos jogos dispara a comemoração da Yara por meio do `game-celebra.js`,
@@ -383,6 +411,18 @@ Ao criar um jogo: (1) acrescente `pagina: { fn: 'nomeDaFuncaoDeFim' }` no `MAPA`
 (3) carregue `celebration.js` e depois `game-celebra.js` imediatamente antes de `</body>`.
 Confira no console da página: `window.__capyGameCelebra.instalado` tem que ser `true`.
 O `flappy_yara` fica fora de propósito (a partida termina numa colisão seguida de quiz).
+
+## Aperta a Letra! (`letter_rush_game.html`, 25/dez/2026)
+
+Sai uma categoria; na sua vez, uma palavra em inglês, a primeira letra dela apertada, e a vez passa antes do tempo acabar.
+- **Só toque, sem teclado** (escolha do Luis, 26/dez): fala-se a palavra em voz alta e aperta-se a letra. **Em grupo** (2 a 8,
+  na mesma tela) o grupo decide e "Não valeu" volta a jogada. **Contra a Yara** o jogo confia no aluno, mostra o que valia com
+  aquela letra e ela responde falando. Sem IA nos dois modos.
+- A partida ocupa a tela toda e não rola. Os botões das letras duram a rodada inteira (nunca refaça a cada vez) e jogam no
+  `pointerdown`. A voz da Yara é buscada antes, e o tempo do aluno começa quando ela termina de falar.
+- Palavras em `assets/js/pages/letter-rush-words.js` (18 categorias, `inglês:tradução`). O tabuleiro só mostra letra que tem
+  palavra na categoria. Regras puras em `LetterRush.puras` (`letter-rush.js`); estilo `.lr-*`, sem classe do Tailwind no JS.
+- Testes: `tests/letter-rush.{test,spec}.js`. Só inglês por enquanto.
 
 ## Dev Server
 
@@ -983,7 +1023,46 @@ Na ficha do aluno (admin → Alunos), o botão "Marcar particular" grava o plano
 o dia do pagamento. A lista de Alunos tem o filtro **Particulares**, e a linha de cada um mostra esses dados.
 Fica numa linha só do admin, `user_state.__admin_particulares` (sem SQL). Rotas: `POST /api/admin/particular
 {aluno, ativo, plano, valor, diaPagamento}` (admin + CSRF); `/api/admin/students` e `/api/admin/aluno` trazem
-`particular`. O aluno nunca vê. Teste: `tests/admin-novo.test.js`.
+`particular`. O aluno nunca vê o plano nem o valor. Teste: `tests/admin-novo.test.js`.
+
+### Calendário das aulas particulares (24/dez/2026)
+
+- Na ficha do aluno particular: **quantas aulas faltam no mês** (bem grande), os dias pintados e a escolha de quantas aulas
+  por mês. Um toque no dia: aula dada → faltou → limpa. Em #aulas, o resumo do mês com todos. Tela: `admin-calendario.js`.
+- **A conta é do servidor** (`contarMes`, `api/index.js`): o mês vai do dia 1º ao último; aula dada e falta sem aviso usam uma
+  aula; a aula lançada (`aulas_ao_vivo`) pinta o dia sozinha e manda na marca do toque.
+- **O total** fica em `particular.aulas` (`[{de:'AAAA-MM', n}]`): mudar vale do mês escolhido em diante. Sem escolha, sai do
+  texto do plano ("2x por semana" = 8). As marcas ficam em `user_state.__calendario_<aluno>` (sem SQL).
+- Rotas (admin + CSRF): `GET /api/admin/calendario?mes=&aluno=`, `POST /api/admin/calendario {aluno, dia, marca}` e
+  `POST /api/admin/calendario/total {aluno, total, mes}`.
+- O aluno vê o mês dele na conta (`GET /api/aulas` → `calendario`), sem plano nem valor, e não marca nada.
+  O cartão só aparece depois da primeira aula marcada ou lançada.
+- **Visão geral** (#aulas): aulas dadas e reais recebidos no mês, o botão "pago" de cada aluno e a tabela do ano.
+  "Faturei" = mensalidades marcadas como pagas (escolha do Luis). Ficam em `user_state.__admin_particulares_pagos`, com o valor
+  do dia em que foi marcado: mudar a mensalidade ou o aluno sair não muda o passado. É separado da receita da aba Dinheiro.
+  Rotas: `GET /api/admin/particulares/ano?ano=` e `POST /api/admin/particulares/pago {aluno, mes, pago}`.
+- Quem regrava a lista de particulares lê com `lerParticulares({ paraGravar: true })`: com o banco fora do ar, a leitura
+  normal devolve `{}`, e gravar por cima apagaria todos.
+- Testes: `tests/admin-calendario.{test,spec}.js`.
+
+### Lançar aula: cursos, não a trilha (27/dez/2026)
+
+- O professor escolhe **o curso e a aula do curso** (`GET /api/admin/aulas/cursos`, montado de `api/aulas-contexto.json`: aula nova
+  entra sozinha). A Trilha Diária não aparece na lista. Curso novo: acrescente em `CURSOS_DE_AULA` (`api/index.js`).
+- O navegador manda só o id (`aula: 'agro_aula_12'`); número, título e idioma saem do catálogo. O id fica em `notas.aula` da
+  `aulas_ao_vivo` (sem SQL novo), e `aulaPublica` o separa das notas. Aula lançada antes disso aparece como "Trilha · Lição N".
+- Lançar marca a aula do curso como feita nas chaves do `store.js` (`somarAulaDeCurso`: `cursosConcluidos`, com o número do arquivo).
+- O formulário já abre no curso da última aula do aluno, com o botão "A próxima: Aula N".
+
+### Lançar aula por voz (24/dez/2026)
+
+- No "Lançar aula", o botão **Falar como foi a aula** grava até 2 min (`admin-aula-voz.js`), transcreve
+  (`/api/transcribe` com `uso: 'admin'`, sem o limite de aluno) e o `POST /api/admin/aulas/ditado` organiza a fala nos campos.
+- **A voz nunca lança sozinha:** preenche o formulário, diz o que falta conferir, e o professor toca em "Lançar aula".
+  Na dúvida ela pergunta (duas Anas, tema com várias lições). "Faltou" oferece marcar a falta no calendário.
+- Os nomes dos alunos não vão no prompt: a IA devolve o nome falado e o servidor acha o aluno (`acharAluno`). O que volta
+  passa por `ditadoLimpo` (data real e não futura, notas de 1 a 5, sem a palavra proibida: o aluno lê esses textos).
+- Testes: `tests/admin-aula-voz.{test,spec}.js` (microfone e IA de mentira).
 
 ## Design System
 

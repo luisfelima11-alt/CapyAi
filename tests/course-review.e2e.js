@@ -10,7 +10,7 @@ const { courses } = require('../scripts/lib/revisao-cursos');
 test('revisões partem dos hubs e não mudam progresso nem misturam cursos', async () => {
   const root = path.resolve(__dirname,'..');
   const known = new Set(['course_review.html', ...Object.values(courses).map(([, , p]) => p.split('#')[0]),
-    'assets/js/pages/course-review.js','assets/js/pages/course-review-data.js','assets/css/pages/course-review.css']);
+    'assets/js/pages/course-review.js','assets/js/pages/course-review-data.js','assets/css/pages/course-review.css','assets/css/pages/course-review-atividades.css']);
   const server = http.createServer((req,res)=>{
     const p=new URL(req.url,'http://localhost').pathname.slice(1);
     if(!known.has(p)) {res.writeHead(404).end();return;}
@@ -51,13 +51,11 @@ test('revisões partem dos hubs e não mudam progresso nem misturam cursos', asy
       await page.reload();
       assert.ok(await page.getByRole('button',{name:'Revisão concluída'}).isDisabled());
       assert.equal(await page.evaluate(k=>localStorage.getItem('capy-course-review-v1:'+k),id),'[1]');
-      if(id!=='diplomacy'){
-        await page.getByRole('link',{name:'Próxima revisão'}).click();
-        assert.equal(new URL(page.url()).searchParams.get('course'),id);
-        assert.equal(new URL(page.url()).searchParams.get('lesson'),'2');
-        await page.goBack();
-        assert.equal(new URL(page.url()).searchParams.get('lesson'),'1');
-      }else assert.equal(await page.getByRole('link',{name:'Próxima revisão'}).count(),0);
+      await page.getByRole('link',{name:'Próxima revisão'}).click();
+      assert.equal(new URL(page.url()).searchParams.get('course'),id);
+      assert.equal(new URL(page.url()).searchParams.get('lesson'),'2');
+      await page.goBack();
+      assert.equal(new URL(page.url()).searchParams.get('lesson'),'1');
       assert.equal(await page.evaluate(()=>localStorage.getItem('test-trilha-diaria')),'unchanged');
       assert.equal(await page.locator('a[href*="learn.html"], a[href*="lessons.html"]').count(),0);
     }

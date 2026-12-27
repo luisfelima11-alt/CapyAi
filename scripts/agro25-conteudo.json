@@ -1,0 +1,728 @@
+{
+  "aula": 25,
+  "sufixo": "agro25",
+  "tetoPalavras": 10,
+  "personagens": {
+    "yara": "🚜 Luan",
+    "client": "🧢 Jack"
+  },
+  "seo": {
+    "titulo": "This Is Our Farm — his, her, their e our — Aula 25 Agro English",
+    "descricao": "Apresentar as pessoas da fazenda e dizer de quem é cada coisa em inglês: his, her, their e our, sem confundir dele com dela. Aula 25 do curso Agro English da Capy English, com diálogo em áudio."
+  },
+  "hero": {
+    "badge": "Lesson 25 · Curso exclusivo",
+    "emoji": "🐄",
+    "titulo1": "This Is",
+    "titulo2": "Our Farm",
+    "sub": "O Jack visita a fazenda e o Luan apresenta todo mundo: o trator do Carlos, o cavalo da Ana, as vacas dos vizinhos. De quem é cada coisa? Quem decide a palavra é o dono.",
+    "tags": [
+      "his · her · their · our",
+      "De quem é?",
+      "A1"
+    ],
+    "flutuantes": [
+      "🐄",
+      "🐎",
+      "🚜",
+      "🐕"
+    ]
+  },
+  "dialogo": {
+    "h2": "🐄 This Is Our Farm",
+    "sub": "👀 O Jack visita a fazenda pela primeira vez, e o Luan apresenta as pessoas e diz de quem é cada coisa. Ouça antes de ler a tradução.",
+    "achar": [
+      "Welcome to our farm.",
+      "His truck is red.",
+      "Her horse is Estrela.",
+      "Their farm is very big."
+    ]
+  },
+  "expressoesSub": "Frases prontas para apresentar as pessoas e dizer de quem é cada coisa. Uma por slide.",
+  "vocab": [
+    {
+      "en": "neighbor",
+      "pt": "vizinho(a)",
+      "ex": "Pedro is our neighbor.",
+      "emoji": "🏘️",
+      "tema": "geral"
+    },
+    {
+      "en": "wife",
+      "pt": "esposa",
+      "ex": "His wife works in our office.",
+      "emoji": "👩",
+      "tema": "geral"
+    },
+    {
+      "en": "husband",
+      "pt": "marido",
+      "ex": "Her husband is a farmer.",
+      "emoji": "👨",
+      "tema": "geral"
+    },
+    {
+      "en": "parents",
+      "pt": "pais (pai e mãe)",
+      "ex": "My parents live on the farm.",
+      "emoji": "👨‍👩‍👦",
+      "tema": "geral"
+    },
+    {
+      "en": "woman",
+      "pt": "mulher",
+      "ex": "Who is the woman with the horse?",
+      "emoji": "👩‍🦱",
+      "tema": "geral"
+    },
+    {
+      "en": "office",
+      "pt": "escritório",
+      "ex": "Our office is next to the house.",
+      "emoji": "🏢",
+      "tema": "geral"
+    },
+    {
+      "en": "dog",
+      "pt": "cachorro",
+      "ex": "Their dogs are Rex and Bob.",
+      "emoji": "🐕",
+      "tema": "geral"
+    },
+    {
+      "en": "to work",
+      "pt": "trabalhar",
+      "ex": "His wife works in our office.",
+      "emoji": "💼",
+      "tema": "geral",
+      "verb": true,
+      "forms": "work · worked · worked"
+    },
+    {
+      "en": "tractor driver",
+      "pt": "tratorista",
+      "ex": "Carlos is our tractor driver.",
+      "emoji": "🚜",
+      "tema": "agro"
+    },
+    {
+      "en": "vet",
+      "pt": "veterinário(a)",
+      "ex": "Ana is our vet.",
+      "emoji": "🩺",
+      "tema": "agro"
+    },
+    {
+      "en": "horse",
+      "pt": "cavalo",
+      "ex": "Her horse is Estrela.",
+      "emoji": "🐎",
+      "tema": "agro"
+    },
+    {
+      "en": "cow",
+      "pt": "vaca",
+      "ex": "Those are their cows.",
+      "emoji": "🐄",
+      "tema": "agro",
+      "revisao": true
+    },
+    {
+      "en": "medicine",
+      "pt": "remédio",
+      "ex": "Her truck is full of medicine.",
+      "emoji": "💊",
+      "tema": "agro"
+    },
+    {
+      "en": "pasture",
+      "pt": "pasto",
+      "ex": "Their cows are in the pasture.",
+      "emoji": "🌾",
+      "tema": "agro"
+    }
+  ],
+  "expressoes": [
+    {
+      "expr": "Welcome to our farm.",
+      "pt": "Bem-vindo(a) à nossa fazenda.",
+      "emoji": "👋",
+      "usage": "para receber alguém. our = nosso, nossa: a fazenda é da família",
+      "example": "Hi, Jack! Welcome to our farm."
+    },
+    {
+      "expr": "Who is that man?",
+      "pt": "Quem é aquele homem?",
+      "emoji": "❓",
+      "usage": "pergunta quem é uma pessoa que está longe. Para mulher: Who is that woman?",
+      "example": "Who is that man on the tractor?"
+    },
+    {
+      "expr": "That's…",
+      "pt": "Aquele(a) é o/a…",
+      "emoji": "👉",
+      "usage": "apresenta alguém que está longe. Junto de você, use This is…",
+      "example": "That's Carlos. He's our tractor driver."
+    },
+    {
+      "expr": "Is that his…?",
+      "pt": "Aquele é o … dele?",
+      "emoji": "🚚",
+      "usage": "pergunta se uma coisa é de um homem. Se a dona é mulher: Is that her…?",
+      "example": "Is that his tractor? — No, it's our tractor."
+    },
+    {
+      "expr": "Those are…",
+      "pt": "Aqueles(as) são…",
+      "emoji": "🐄",
+      "usage": "mostra várias coisas que estão longe. Uma coisa só: That is…",
+      "example": "Those are Pedro and Paulo's cows."
+    },
+    {
+      "expr": "They're our neighbors.",
+      "pt": "Eles são os nossos vizinhos.",
+      "emoji": "🏘️",
+      "usage": "apresenta um grupo. They're = they are. Depois vem o que é deles: Their farm is big.",
+      "example": "They're our neighbors. Their farm is very big."
+    }
+  ],
+  "gramatica": {
+    "titulo": "Patterns: de quem é?",
+    "personagens": {
+      "LUAN": "a young Brazilian man (early twenties, brown skin, short curly black hair, dark green work shirt)",
+      "JACK": "an American man (forties, light skin, plain dark teal baseball cap, orange and green plaid flannel shirt)",
+      "CARLOS": "a Brazilian man (fifties, tan skin, gray mustache, straw hat, white shirt)",
+      "ANA": "a Brazilian woman vet (thirties, dark skin, short black hair, light blue shirt, stethoscope around her neck)"
+    },
+    "cenaAbertura": "{LUAN} welcomes {JACK} at the gate of a family farm, opening his arms to show the farm. A shed, a tractor and cows in a green pasture behind them. No signs.",
+    "slides": [
+      {
+        "padrao": "Carlos → **his** · Ana → **her**",
+        "cena": "{CARLOS} stands next to his red pickup truck on the left, and {ANA} stands next to her brown horse on the right, on a sunny farm.",
+        "frases": [
+          {
+            "en": "Carlos is our driver. **His** truck is red.",
+            "pt": "O Carlos é o nosso motorista. A caminhonete dele é vermelha."
+          },
+          {
+            "en": "Ana is our vet. **Her** horse is Estrela.",
+            "pt": "A Ana é a nossa veterinária. O cavalo dela é o Estrela."
+          },
+          {
+            "en": "**His** wife works in our office.",
+            "pt": "A esposa dele trabalha no nosso escritório."
+          },
+          {
+            "en": "**Her** husband is a farmer.",
+            "pt": "O marido dela é fazendeiro."
+          },
+          {
+            "en": "Is that **his** tractor?",
+            "pt": "Aquele é o trator dele?"
+          },
+          {
+            "en": "Is that **her** truck?",
+            "pt": "Aquela é a caminhonete dela?"
+          }
+        ]
+      },
+      {
+        "padrao": "O dono decide: Ana and **her** horse",
+        "cena": "{ANA} brushes her brown horse in front of a stable, smiling, while {LUAN} watches.",
+        "frases": [
+          {
+            "en": "Ana and **her** horse.",
+            "pt": "A Ana e o cavalo dela. (her: a dona é a Ana, e não his)"
+          },
+          {
+            "en": "Carlos and **his** wife.",
+            "pt": "O Carlos e a esposa dele. (his: o dono é o Carlos, e não her)"
+          },
+          {
+            "en": "Ana loves **her** dog.",
+            "pt": "A Ana ama o cachorro dela."
+          },
+          {
+            "en": "Carlos is in **his** truck.",
+            "pt": "O Carlos está na caminhonete dele."
+          },
+          {
+            "en": "My mother and **her** cows.",
+            "pt": "A minha mãe e as vacas dela."
+          },
+          {
+            "en": "My father and **his** horse.",
+            "pt": "O meu pai e o cavalo dele."
+          }
+        ]
+      },
+      {
+        "padrao": "Pedro and Paulo → **their**",
+        "cena": "Two Brazilian brothers (twenties, matching straw hats, one in a red shirt, one in a yellow shirt) stand by a wooden fence with two dogs, and black and white cows behind them in a pasture.",
+        "frases": [
+          {
+            "en": "**Their** farm is very big.",
+            "pt": "A fazenda deles é muito grande."
+          },
+          {
+            "en": "**Their** dogs are Rex and Bob.",
+            "pt": "Os cachorros deles são o Rex e o Bob."
+          },
+          {
+            "en": "**Their** cows are in the pasture.",
+            "pt": "As vacas deles estão no pasto."
+          },
+          {
+            "en": "Ana and Carlos love **their** work.",
+            "pt": "A Ana e o Carlos amam o trabalho deles."
+          },
+          {
+            "en": "**There** are ten cows. **Their** cows are black.",
+            "pt": "Tem dez vacas. As vacas deles são pretas."
+          },
+          {
+            "en": "Is that **their** tractor?",
+            "pt": "Aquele é o trator deles?"
+          }
+        ]
+      },
+      {
+        "padrao": "Eu + a família → **our**",
+        "cena": "{LUAN} and his parents (fifties, smiling, simple farm clothes) stand together in front of their farmhouse with a green tractor parked nearby.",
+        "frases": [
+          {
+            "en": "Welcome to **our** farm!",
+            "pt": "Bem-vindo à nossa fazenda!"
+          },
+          {
+            "en": "Carlos is **our** tractor driver.",
+            "pt": "O Carlos é o nosso tratorista."
+          },
+          {
+            "en": "**Our** office is next to the house.",
+            "pt": "O nosso escritório fica ao lado da casa."
+          },
+          {
+            "en": "It's **our** tractor, not his.",
+            "pt": "É o nosso trator, não o dele."
+          },
+          {
+            "en": "**Our** cows are brown.",
+            "pt": "As nossas vacas são marrons."
+          },
+          {
+            "en": "We **are** in **our** house.",
+            "pt": "Nós estamos na nossa casa. (are é o verbo; our é nosso)"
+          }
+        ]
+      }
+    ],
+    "revisao": [
+      {
+        "padrao": 0,
+        "en": "Ana is here. **Her** truck is white.",
+        "pt": "A Ana está aqui. A caminhonete dela é branca."
+      },
+      {
+        "padrao": 1,
+        "en": "Ana and **her** husband live here.",
+        "pt": "A Ana e o marido dela moram aqui."
+      },
+      {
+        "padrao": 2,
+        "en": "Our neighbors sell **their** milk.",
+        "pt": "Os nossos vizinhos vendem o leite deles."
+      },
+      {
+        "padrao": 3,
+        "en": "**Our** dog is small.",
+        "pt": "O nosso cachorro é pequeno."
+      }
+    ],
+    "cenaRevisao": "{LUAN}, {JACK}, {CARLOS} and {ANA} have lunch together at a long wooden table outside a farmhouse, laughing, with a dog sleeping under the table. No signs."
+  },
+  "conversation": [
+    {
+      "q": "Uma visita chega na sua casa ou fazenda. Dê as boas-vindas com our.",
+      "starters": [
+        "Welcome to our farm!",
+        "Welcome to our house!",
+        "Hi! Welcome to our..."
+      ],
+      "words": [
+        "welcome",
+        "our",
+        "farm"
+      ]
+    },
+    {
+      "q": "Apresente um homem que trabalha com você e diga uma coisa dele.",
+      "starters": [
+        "That's... His truck is...",
+        "This is... He is our...",
+        "His name is..."
+      ],
+      "words": [
+        "his",
+        "he",
+        "our"
+      ]
+    },
+    {
+      "q": "Apresente uma mulher e diga uma coisa dela.",
+      "starters": [
+        "That's... Her horse is...",
+        "This is... She is our...",
+        "Her name is..."
+      ],
+      "words": [
+        "her",
+        "she",
+        "our"
+      ]
+    },
+    {
+      "q": "Fale dos seus vizinhos: quem são e uma coisa deles.",
+      "starters": [
+        "They're our neighbors.",
+        "Their farm is...",
+        "Their dogs are..."
+      ],
+      "words": [
+        "their",
+        "they",
+        "neighbors"
+      ]
+    },
+    {
+      "q": "O Jack aponta para um trator. Diga de quem é.",
+      "starters": [
+        "It's our tractor.",
+        "It's his tractor.",
+        "No, it's their tractor."
+      ],
+      "words": [
+        "our",
+        "his",
+        "their"
+      ]
+    },
+    {
+      "q": "Fale da sua família: o trabalho do seu pai ou da sua mãe.",
+      "starters": [
+        "My father and his...",
+        "My mother and her...",
+        "His job is..."
+      ],
+      "words": [
+        "his",
+        "her",
+        "job"
+      ]
+    },
+    {
+      "q": "Diga onde ficam as coisas da fazenda (escritório, galpão, pasto).",
+      "starters": [
+        "Our office is next to...",
+        "Our cows are in the...",
+        "Our shed is..."
+      ],
+      "words": [
+        "our",
+        "next to",
+        "in"
+      ]
+    },
+    {
+      "q": "Pergunte ao Jack sobre a família dele.",
+      "starters": [
+        "What is your wife's name?",
+        "Do you have children?",
+        "Where are your parents?"
+      ],
+      "words": [
+        "your",
+        "wife",
+        "parents"
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": "\"A Ana é a nossa veterinária. O cavalo dela é o Estrela.\"",
+      "opts": [
+        "Ana is our vet. Her horse is Estrela.",
+        "Ana is our vet. His horse is Estrela.",
+        "Ana is are vet. Her horse is Estrela.",
+        "Ana is our vet. Their horse is Estrela."
+      ],
+      "a": "Ana is our vet. Her horse is Estrela.",
+      "rule": "A dona é a Ana (mulher): her. Nossa = our."
+    },
+    {
+      "q": "\"A esposa dele trabalha no nosso escritório.\"",
+      "opts": [
+        "His wife works in our office.",
+        "Her wife works in our office.",
+        "His wife works in are office.",
+        "His wife work in our office."
+      ],
+      "a": "His wife works in our office.",
+      "rule": "O dono é ele: his, mesmo que a esposa seja mulher. Com he/she, o verbo leva -s: works."
+    },
+    {
+      "q": "\"A fazenda deles é muito grande.\"",
+      "opts": [
+        "Their farm is very big.",
+        "There farm is very big.",
+        "They farm is very big.",
+        "His farm is very big."
+      ],
+      "a": "Their farm is very big.",
+      "rule": "Deles = their. There (lá, tem) soa igual, mas não é de ninguém."
+    },
+    {
+      "q": "\"Bem-vindo à nossa fazenda!\"",
+      "opts": [
+        "Welcome to our farm!",
+        "Welcome to are farm!",
+        "Welcome to your farm!",
+        "Welcome to we farm!"
+      ],
+      "a": "Welcome to our farm!",
+      "rule": "Nosso, nossa = our. Are é o verbo (we are)."
+    },
+    {
+      "q": "\"O Carlos e a caminhonete dele.\"",
+      "opts": [
+        "Carlos and his truck.",
+        "Carlos and her truck.",
+        "Carlos and their truck.",
+        "Carlos and he truck."
+      ],
+      "a": "Carlos and his truck.",
+      "rule": "O dono é o Carlos: his. Truck não tem gênero em inglês."
+    },
+    {
+      "q": "\"A minha mãe e as vacas dela.\"",
+      "opts": [
+        "My mother and her cows.",
+        "My mother and his cows.",
+        "My mother and their cows.",
+        "My mother and hers cows."
+      ],
+      "a": "My mother and her cows.",
+      "rule": "A dona é a mãe: her. Várias vacas não mudam o her."
+    },
+    {
+      "q": "Complete: \"Pedro and Paulo are our neighbors. ___ dogs are Rex and Bob.\"",
+      "opts": [
+        "Their",
+        "There",
+        "His",
+        "Our"
+      ],
+      "a": "Their",
+      "rule": "Os donos são o Pedro e o Paulo (eles): their."
+    },
+    {
+      "q": "Complete: \"Is that ___ horse? — Yes, it's Ana's horse.\"",
+      "opts": [
+        "her",
+        "his",
+        "their",
+        "our"
+      ],
+      "a": "her",
+      "rule": "A dona é a Ana: her horse."
+    }
+  ],
+  "verbsQuiz": [
+    {
+      "q": "His wife ___ in our office. (trabalha)",
+      "ans": "works"
+    },
+    {
+      "q": "Ana is our vet. ___ horse is Estrela. (dela)",
+      "ans": "her"
+    },
+    {
+      "q": "Pedro and Paulo are our neighbors. ___ farm is big. (deles)",
+      "ans": "their"
+    }
+  ],
+  "speak": [
+    "Welcome to <b>our</b> farm!",
+    "That's Carlos, <b>our</b> tractor driver.",
+    "<b>His</b> truck is red.",
+    "<b>Her</b> horse is Estrela.",
+    "Ana and <b>her</b> horse.",
+    "<b>They're</b> our neighbors.",
+    "<b>Their</b> farm is very big.",
+    "<b>Their</b> dogs are Rex and Bob."
+  ],
+  "traducao": [
+    {
+      "pt": "Bem-vindo à nossa fazenda!",
+      "en": "Welcome to our farm!",
+      "aceitas": [
+        "Welcome to our farm."
+      ]
+    },
+    {
+      "pt": "A caminhonete dele é vermelha.",
+      "en": "His truck is red.",
+      "aceitas": [
+        "His pickup is red.",
+        "His pickup truck is red."
+      ]
+    },
+    {
+      "pt": "O cavalo dela é muito bonito.",
+      "en": "Her horse is very beautiful.",
+      "aceitas": [
+        "Her horse is beautiful.",
+        "Her horse is very pretty."
+      ]
+    },
+    {
+      "pt": "A fazenda deles é muito grande.",
+      "en": "Their farm is very big.",
+      "aceitas": [
+        "Their farm is very large.",
+        "Their farm is big."
+      ]
+    },
+    {
+      "pt": "A Ana e o marido dela.",
+      "en": "Ana and her husband.",
+      "aceitas": []
+    },
+    {
+      "pt": "O Carlos é o nosso tratorista.",
+      "en": "Carlos is our tractor driver.",
+      "aceitas": [
+        "Carlos is our driver."
+      ]
+    }
+  ],
+  "lacunas": {
+    "titulo": "A visit to the farm",
+    "texto": "Jack visited Luan's family farm for the first time. \"Welcome to [[our]] farm!\" Luan said. First, he introduced Carlos, the tractor driver. [[His]] truck is red, and [[his]] wife works in the office. Then they met Ana, the vet. [[Her]] horse is Estrela, and [[her]] truck is always full of medicine. Near the fence, there were black and white cows. \"Those are Pedro and Paulo's cows,\" Luan said. \"They're our [[neighbors]]. [[Their]] farm is very big, and [[their]] dogs are Rex and Bob.\"",
+    "extras": [
+      "there",
+      "are"
+    ]
+  },
+  "homework": {
+    "ordem": {
+      "s": "ana and her horse are in the pasture",
+      "w": [
+        "ana",
+        "and",
+        "her",
+        "horse",
+        "are",
+        "in",
+        "the",
+        "pasture"
+      ]
+    },
+    "pares": [
+      {
+        "l": "his",
+        "r": "dele"
+      },
+      {
+        "l": "her",
+        "r": "dela"
+      },
+      {
+        "l": "their",
+        "r": "deles / delas"
+      },
+      {
+        "l": "our",
+        "r": "nosso / nossa"
+      },
+      {
+        "l": "neighbor",
+        "r": "vizinho"
+      }
+    ],
+    "erro": {
+      "enunciado": "Corrija a frase: <em>\"Ana is our vet. His horse is Estrela.\"</em>",
+      "aceitas": [
+        "ana is our vet her horse is estrela"
+      ],
+      "dica": "A dona do cavalo é a Ana, uma mulher: use her."
+    },
+    "completar": [
+      {
+        "f": "Carlos is our driver. ___ truck is red.",
+        "r": [
+          "his"
+        ],
+        "dica": "dele"
+      },
+      {
+        "f": "Ana and ___ husband live here.",
+        "r": [
+          "her"
+        ],
+        "dica": "dela"
+      },
+      {
+        "f": "Pedro and Paulo love ___ dogs.",
+        "r": [
+          "their"
+        ],
+        "dica": "deles"
+      },
+      {
+        "f": "Welcome to ___ farm!",
+        "r": [
+          "our"
+        ],
+        "dica": "nossa"
+      }
+    ],
+    "compreensao": [
+      {
+        "q": "Quem é a Ana?",
+        "opts": [
+          "A veterinária.",
+          "A esposa do Carlos.",
+          "A mãe do Luan."
+        ],
+        "a": "A veterinária."
+      },
+      {
+        "q": "De quem são as vacas que o Jack vê?",
+        "opts": [
+          "Do Pedro e do Paulo.",
+          "Do Luan.",
+          "Da Ana."
+        ],
+        "a": "Do Pedro e do Paulo."
+      }
+    ],
+    "voz": [
+      "That's Carlos. His truck is red.",
+      "Ana is our vet. Her horse is Estrela."
+    ],
+    "livre": {
+      "pedido": "Escreva 2 frases sobre pessoas que você conhece: uma com his ou her e uma com their.",
+      "exemplo": "My sister has a dog. Her dog is small. My neighbors have a farm. Their farm is big."
+    },
+    "escrita": {
+      "titulo": "As pessoas da minha fazenda (ou do meu trabalho)",
+      "dica": "Escreva 5 frases apresentando as pessoas da sua fazenda, do seu trabalho ou da sua família, a um visitante. Use our, his, her e their pelo menos uma vez cada.",
+      "exemplo": "Welcome to our farm!\nThis is Carlos. His truck is red.\nThat is Ana, our vet. Her horse is Estrela.\nPedro and Paulo are our neighbors.\nTheir dogs are Rex and Bob."
+    }
+  },
+  "preparacao": {
+    "aquecimento": "Quem são as pessoas do seu trabalho ou da sua família? Diga o nome de uma e uma coisa dela em inglês.",
+    "exemplo": "My brother is Pedro. His car is black."
+  }
+}

@@ -24,6 +24,7 @@ const CONSTANTES = [
   recorte('const CRONS_DO_SITE = [', '];'),
   recorte('const CURSOS_DO_ADMIN = [', '];'),
   recorte('function resumoDoAluno(', '\n}\n'),
+  recorte('const CAL_MES = ', '// ── fim do calendário das particulares'),
   recorte('    function particularLimpo(', '\n    }\n'),
 ].join('\n');
 const ROTAS = recorte('    // ── Admin novo (26/set)', '    // ── fim do admin novo');

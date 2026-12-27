@@ -28,7 +28,7 @@ function helpers() {
   const fim = API.indexOf('\n}\n', API.indexOf('function aulaPublica')) + 3;
   const ctx = {};
   vm.createContext(ctx);
-  vm.runInContext(san + texto + API.slice(ini, fim) + '\n;globalThis.r = { aulaLimpa, chavesDaLicao, somarLicaoFeita, aulaPublica };', ctx);
+  vm.runInContext(san + texto + API.slice(ini, fim) + '\n;globalThis.r = { aulaLimpa, chavesDaLicao, somarLicaoFeita, somarAulaDeCurso, cursosDeAula, aulaPublica };', ctx);
   return ctx.r;
 }
 
@@ -80,14 +80,64 @@ test('lição feita: as mesmas chaves do store.js, sem repetir e sem tirar nada'
   assert.match(store, /if \(language === 'en'\) this\.completeLesson\('j' \+ lessonId\);/);
 });
 
+const CATALOGO = require('../api/aulas-contexto.json');
+
+test('a lista de lançar é a dos cursos, com o número que o aluno vê, e nunca a trilha de inglês', () => {
+  const cursos = json(helpers().cursosDeAula(CATALOGO));
+  assert.deepEqual(cursos.map(c => c.id), ['starter', 'intermediate', 'advanced', 'business', 'diplomacy', 'interview', 'travel', 'holidays', 'gpstronic', 'agro', 'med', 'fr', 'tr', 'es', 'it']);
+  for (const c of cursos) assert.deepEqual(c.aulas.map(a => a.n), c.aulas.map((_, i) => i + 1), `${c.id}: 1, 2, 3… sem buraco`);
+  const ids = cursos.flatMap(c => c.aulas.map(a => a.id));
+  assert.ok(!ids.some(i => /^trilha_/.test(i) && CATALOGO[i].familia !== 'trilha_tr'), 'nada da Trilha Diária');
+  // Toda página de aula de curso está na lista.
+  const paginas = fs.readdirSync(ROOT).filter(f => /^(?:[a-z]+_)?aula_\d+\.html$/.test(f)).map(f => f.replace('.html', ''));
+  assert.deepEqual(paginas.filter(p => !ids.includes(p)), []);
+  // O número do Starter é o do classes.html (a 33 é o arquivo aula_43).
+  const hub = ler('classes.html');
+  for (const a of cursos[0].aulas) assert.match(hub, new RegExp(`\\{n:${a.n},[^\\n]*href:'${a.id}\\.html'`), a.id);
+});
+
+test('aula de curso: número, idioma e título saem do catálogo, e a volta traz o nome do curso', () => {
+  const { aulaLimpa, aulaPublica } = helpers();
+  const a = json(aulaLimpa({ ...BOA, aula: 'agro_aula_12', licao: 999, lang: 'tr', titulo: 'inventado' }, CATALOGO));
+  assert.deepEqual([a.aula, a.licao, a.lang, a.titulo], ['agro_aula_12', 12, 'en', CATALOGO.agro_aula_12.titulo]);
+  assert.equal(json(aulaLimpa({ ...BOA, aula: 'aula_43' }, CATALOGO)).licao, 33);
+  for (const aula of ['agro_aula_99', 'trilha_20', '../x', '__proto__']) assert.equal(json(aulaLimpa({ ...BOA, aula }, CATALOGO)).erro, 'licao_invalida', aula);
+  const linha = { id: '1', data: '2026-12-27', hora: '19:00:00', licao_lang: 'en', licao_id: 12, licao_titulo: 'X', notas: { speaking: 5, aula: 'agro_aula_12' } };
+  const p = json(aulaPublica(linha));
+  assert.deepEqual([p.curso, p.cursoNome, p.aula, p.licao], ['agro', 'Agro English', 'agro_aula_12', 12]);
+  assert.deepEqual(p.notas, { speaking: 5 }, 'o id da aula não vira nota');
+  assert.equal(json(aulaPublica({ ...linha, notas: { aula: 'aula_43' } })).curso, 'starter');
+  assert.equal(json(aulaPublica({ ...linha, notas: { aula: 'trilha_301' } })).curso, 'tr');
+  const velha = json(aulaPublica({ ...linha, notas: { speaking: 4 } }));
+  assert.deepEqual([velha.curso, velha.cursoNome], ['', 'Trilha'], 'aula lançada antes continua como lição da trilha');
+});
+
+test('aula de curso feita: as mesmas chaves do store.js, sem repetir e sem tirar nada', () => {
+  const { somarAulaDeCurso, cursosDeAula } = helpers();
+  const antes = { xp: 9, cursosConcluidos: ['agro:11'], completedLessons: [20, 'j20'] };
+  const d = json(somarAulaDeCurso(antes, 'agro_aula_12'));
+  assert.deepEqual(d, { xp: 9, cursosConcluidos: ['agro:11', 'agro:12'], completedLessons: [20, 'j20'] });
+  assert.deepEqual(json(somarAulaDeCurso(d, 'agro_aula_12')), d);
+  assert.deepEqual(json(somarAulaDeCurso(null, 'aula_43')).cursosConcluidos, ['starter:43']);
+  assert.deepEqual(json(somarAulaDeCurso(null, 'es_aula_03')).completedLessons, ['es_aula_03']);
+  assert.deepEqual(json(somarAulaDeCurso(null, 'trilha_301')).completedLessons, ['tr:301']);
+  // Todo curso cai numa lista que o Store lê.
+  const conhecidos = /var CAPY_CURSOS = [^{]*\{([\s\S]*?)\};/.exec(ler('store.js'))[1];
+  for (const c of json(cursosDeAula(CATALOGO))) {
+    const chaves = json(somarAulaDeCurso(null, c.aulas[0].id)).cursosConcluidos;
+    if (chaves) assert.match(conhecidos, new RegExp(`\\b${chaves[0].split(':')[0]}: 'capy`), c.id);
+    else assert.ok(['es', 'it', 'tr'].includes(c.id), c.id);
+  }
+});
+
 test('rotas do admin: CSRF antes do isAdminReq; lançar marca a lição; apagar fica registrado', () => {
   const i = API.indexOf("url === '/api/admin/aulas' || url === '/api/admin/aulas/editar'");
   assert.ok(i > 0);
   const rota = API.slice(i, API.indexOf('\n    }\n', i));
   assert.ok(rota.indexOf('assertCsrf(req)') > 0 && rota.indexOf('assertCsrf(req)') < rota.indexOf('isAdminReq'), 'CSRF antes de tudo');
-  assert.match(rota, /aulaLimpa\(body\)/);
+  assert.match(rota, /aulaLimpa\(body, body\.aula \? aulasContexto\(\) : null\)/);
   assert.match(rota, /PLANO_UUID\.test\(id\)/, 'id validado antes de ir para a URL do banco');
-  assert.match(rota, /marcarLicaoFeita\(a\.aluno, a\.lang, a\.licao\)/);
+  assert.match(rota, /marcarLicaoFeita\(a\.aluno, d => \(a\.aula \? somarAulaDeCurso\(d, a\.aula\)/);
   assert.match(rota, /avisos\.push\('progresso'\)/);
   assert.match(rota, /writeSecurityAudit\(req, 'admin\.aula\.apagar'/);
   const g = API.indexOf("req.method === 'GET' && url === '/api/admin/aulas'");
@@ -95,7 +145,7 @@ test('rotas do admin: CSRF antes do isAdminReq; lançar marca a lição; apagar 
   // A marcação compara o updated_at: não passa por cima de um save do aluno.
   const m = API.slice(API.indexOf('async function marcarLicaoFeita'), API.indexOf('\n}\n', API.indexOf('async function marcarLicaoFeita')));
   assert.match(m, /updated_at=\$\{velha\.updated_at \? 'eq\.'/);
-  assert.match(m, /somarLicaoFeita\(/);
+  assert.match(m, /const data = somar\(velha/);
 });
 
 test('rota do aluno: só as aulas dele', () => {

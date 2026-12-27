@@ -1,0 +1,142 @@
+{
+  "aula": 26,
+  "curso": "agro",
+  "titulo": "24 Dollars a Bag",
+  "cena": "O Jack, que compra grãos para uma empresa de Chicago, liga para o Luan para comprar a soja da fazenda. Os dois fecham o negócio só com números: quantas sacas, o preço por saca, a umidade, a data da entrega, o peso em toneladas e o telefone para o contrato.",
+  "gramatica": "Falar números do dia a dia: centenas e milhares (three thousand bags, one hundred and eighty tons), preço com dólares e centavos (twenty-four fifty), decimais com point, porcentagem, graus, datas (March fifteenth) e telefone dígito por dígito.",
+  "papeis": {
+    "yara": "Luan (o aluno)",
+    "client": "Jack (faz o comprador de soja de Chicago)"
+  },
+  "imagem": {
+    "alt": "Um jovem fala ao celular na frente de um silo, com um caderno de anotações; num quadro ao lado, um homem de boné fala ao telefone num escritório com janela para a cidade.",
+    "prompt": "Warm, friendly 2D vector illustration, flat modern style with soft shading. Split scene. On the left, on a farm in Brazil, a young Brazilian man (early twenties, brown skin, short curly black hair, dark green work shirt) talks on a mobile phone and writes in a small notebook, standing in front of a tall grain silo and big white bags of soybeans. On the right, in an office with a window to a city skyline, an American man (forties, light skin, plain dark teal baseball cap, orange and green plaid flannel shirt) smiles and talks on a phone at a desk. Limited palette of emerald green, warm amber and deep navy. Clean shapes, soft shadows. No text, no letters, no words, no numbers, no signs, no labels anywhere in the image.",
+    "arquivo": "assets/img/agro26-dialogue.jpg"
+  },
+  "linhas": [
+    {
+      "who": "client",
+      "en": "Hi, Luan! It's Jack. Do you have soy to sell?",
+      "pt": "Oi, Luan! É o Jack. Você tem soja para vender?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Yes, I do. We have three thousand bags.",
+      "pt": "Tenho, sim. Temos três mil sacas.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Nice! How big is your farm now?",
+      "pt": "Legal! Qual é o tamanho da sua fazenda agora?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "It has two thousand five hundred hectares.",
+      "pt": "Ela tem dois mil e quinhentos hectares.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Wow! And how many bags per hectare?",
+      "pt": "Nossa! E quantas sacas por hectare?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "About sixty-two point five bags this year.",
+      "pt": "Mais ou menos sessenta e duas vírgula cinco sacas este ano.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Great! How much is it per bag?",
+      "pt": "Ótimo! Quanto é a saca?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "It's twenty-four dollars and fifty cents a bag.",
+      "pt": "São vinte e quatro dólares e cinquenta centavos a saca.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "OK. And what's the moisture?",
+      "pt": "Certo. E qual é a umidade?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "It's fourteen percent. The quality is very good.",
+      "pt": "É catorze por cento. A qualidade é muito boa.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "When can you deliver it?",
+      "pt": "Quando você pode entregar?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "On March fifteenth. Is that OK?",
+      "pt": "No dia quinze de março. Pode ser?",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Perfect. That's one hundred and eighty tons.",
+      "pt": "Perfeito. São cento e oitenta toneladas.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Sorry, could you repeat that, please?",
+      "pt": "Desculpe, você pode repetir, por favor?",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "One hundred and eighty tons. One, eight, zero.",
+      "pt": "Cento e oitenta toneladas. Um, oito, zero.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Got it. It's hot here today. Thirty-five degrees!",
+      "pt": "Entendi. Está quente aqui hoje. Trinta e cinco graus!",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Ha! It's ten degrees in Chicago.",
+      "pt": "Ha! Está dez graus em Chicago.",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "What's your phone number, Jack?",
+      "pt": "Qual é o seu telefone, Jack?",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "It's three one two, five five five, oh one eight nine.",
+      "pt": "É três um dois, cinco cinco cinco, zero um oito nove.",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Thanks! I'll send you the contract today.",
+      "pt": "Obrigado! Vou te mandar o contrato hoje.",
+      "extra": false
+    }
+  ],
+  "vozes": {
+    "yara": "onyx",
+    "client": "echo"
+  }
+}

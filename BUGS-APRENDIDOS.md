@@ -1,5 +1,72 @@
 # Bugs aprendidos — Capy Yara English
 
+## 2026-12-26 — Aperta a Letra!: teclado abrindo e fechando, letra que não respondia, voz atrasada
+
+**Sintoma (Luis, no iPhone):** contra a Yara o teclado fechava a cada jogada e cobria as letras; às vezes a letra não
+respondia; o "Jogar" ficava por cima das opções; a voz e os bipes falhavam.
+
+**Causa raiz:**
+- O campo de texto sumia (`hidden`) na vez da Yara. No iPhone isso fecha o teclado, e `focus()` fora de um toque não o reabre.
+- Todas as letras eram refeitas (`replaceChildren`) a cada vez: se o relógio ou a Yara mudasse a vez entre encostar e
+  soltar o dedo, o botão tocado já não existia e o clique se perdia. E letra desligada (`disabled`) não dizia nada.
+- "Jogar" era `position: sticky` sobre a lista.
+- O contexto dos bipes nascia fora de um toque (dentro do relógio), e o iPhone o deixa suspenso. A voz só era pedida ao
+  servidor na hora de falar (1 a 2 s), com o tempo do aluno já correndo.
+- Dois toques rápidos em "Travei" tiravam também o próximo jogador, e um toque no instante em que o tempo acabava valia para ele.
+
+**Correção:** partida em tela cheia, sem rolar e sem teclado; os botões das letras duram a rodada inteira e respondem no
+`pointerdown`, sempre; o áudio acorda a cada toque; a voz é buscada antes, e o tempo começa quando a Yara termina.
+
+**Como pegar isso de novo:** `tests/letter-rush.spec.js`. O primeiro teste passou com tudo isso quebrado porque só usava
+`click()` devagar, num Chromium sem teclado. **Jogo de toque se testa com o dedo:** encostar e soltar com a tela mudando
+no meio, toque duplo, tela pequena, e cada botão sem nada por cima (`elementFromPoint`).
+
+---
+
+## 2026-12-24 — Alunos particulares: uma falha do banco podia apagar a lista inteira (achado antes de acontecer)
+
+**Causa raiz:** `sb()` devolve `null` quando a leitura falha, e `lerParticulares` transformava isso em `{}`. O
+`POST /api/admin/particular` lia, somava um aluno e regravava a lista toda: com a leitura falhando, sobrava só ele.
+
+**Correção:** quem vai regravar lê com `lerParticulares({ paraGravar: true })`, que responde 503 em vez de `{}`.
+
+**Como pegar isso de novo:** `tests/admin-calendario.test.js` ("com o banco fora do ar nada é regravado"). Leitura que
+vira gravação da linha inteira nunca pode tratar falha como "vazio".
+
+---
+
+## 2026-12-23 — Lembrete diário: o Resend recusava alguns e-mails com 429
+
+**Sintoma:** `[send-reminders] Resend 429 Too many requests` nos erros da Vercel, 7 vezes de 14 a 22/dez. Cada um era
+um aluno sem o lembrete do dia.
+
+**Causa raiz:** o cron manda um e-mail atrás do outro, sem intervalo. Com o Resend respondendo rápido, passava de 10 por
+segundo, e a recusa não era repetida.
+
+**Correção:** `enviarEmSerie` (`api/index.js`): 150 ms entre os envios; no 429 de ritmo espera o `Retry-After` e tenta de
+novo, até 3 vezes; cota estourada (`daily_quota_exceeded`, também 429) para os envios. Todo envio em laço usa essa função.
+
+**Como pegar isso de novo:** `tests/lembrete-streak.test.js` e `get_runtime_errors` na Vercel.
+
+---
+
+## 2026-12-23 — Flashcards: foto que não era da palavra, e "Já sei" na revisão não valia
+
+**Sintoma:** "Angry" mostrava um abajur, "Ear" uma van, "Foot" um livro; 12 das 61 fotos davam 404 (caíam no
+ícone). Uma palavra marcada como difícil nunca saía da lista: "Já sei" na revisão não fazia nada no baralho.
+Traduzir um cartão gastava um uso de IA do aluno.
+
+**Causa raiz:** os endereços do Unsplash foram escritos sem ninguém olhar a foto. A chave da nota era montada com o
+baralho **aberto** (`review_food:Bread`), não com o de origem do cartão. O cartão não tinha tradução.
+
+**Correção:** cada cartão carrega a chave dele (`card.k`), a tradução e uma frase; foto só onde mostra a palavra, senão
+emoji. Os 5 temas em 5 línguas moram em `flashcards-temas.js`.
+
+**Como pegar isso de novo:** `tests/flashcards-temas.test.js` (cartão completo, frase com a palavra, foto que existe) e
+`node --test tests/flashcards-layout.e2e.js`. Foto nova de fora: abra e olhe antes de colar o endereço.
+
+---
+
 ## 2026-12-22 — Trilha: aspas, barra invertida ou "<" no conteúdo travavam botões de quase todos os exercícios
 
 **Sintoma:** com uma aspa reta no texto da lição, botões paravam de responder, com `pageerror: Invalid or

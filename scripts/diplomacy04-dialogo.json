@@ -1,0 +1,143 @@
+{
+  "aula": 4,
+  "curso": "diplomacy",
+  "titulo": "Writing a Professional Email",
+  "cena": "No escritório, em Bucareste, Clara escreve para Elena, a cultural officer da Aula 2, para sugerir duas datas para a visita do programa de intercâmbio. Andrei lê o rascunho com ela: o assunto, o começo, o pedido, o anexo e o fecho.",
+  "gramatica": "Frases fixas de e-mail profissional: I'm writing to…, Could you…?, Please find attached…, Please let me know if…, I look forward to hearing from you., Best regards.",
+  "papeis": {
+    "yara": "Clara (brasileira, analista de políticas)",
+    "client": "Andrei (romeno, Ministério das Relações Exteriores)"
+  },
+  "vozes": {
+    "yara": "nova",
+    "client": "onyx"
+  },
+  "audio": "elevenlabs",
+  "imagem": {
+    "arquivo": "assets/img/diplomacy02-dialogue.jpg",
+    "alt": "Clara e Andrei revisam juntos um e-mail, numa mesa de reunião em Bucareste.",
+    "prompt": "Reusa a imagem da Aula 2. Para uma nova: Clara typing an email on a laptop while Andrei reads the screen beside her, at a bright Bucharest office table. Warm flat editorial illustration, no text on the screen."
+  },
+  "linhas": [
+    {
+      "who": "client",
+      "en": "Hi, Clara. Did you write to Elena?",
+      "pt": "Oi, Clara. Você escreveu para a Elena?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Not yet. I'm writing the email now.",
+      "pt": "Ainda não. Estou escrevendo o e-mail agora.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Is it about the exchange program?",
+      "pt": "É sobre o programa de intercâmbio?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Yes. I want to suggest two dates for the visit.",
+      "pt": "Sim. Quero sugerir duas datas para a visita.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Can I see your draft?",
+      "pt": "Posso ver o seu rascunho?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Sure. “Dear Ms. Ionescu, I'm writing to suggest two dates.”",
+      "pt": "Claro. “Prezada Sra. Ionescu, escrevo para sugerir duas datas.”",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Good start. What's the subject line?",
+      "pt": "Bom começo. Qual é o assunto?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "“Visit dates for the exchange program.”",
+      "pt": "“Datas da visita do programa de intercâmbio.”",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Short and clear. Nice.",
+      "pt": "Curto e claro. Muito bom.",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Then I wrote: “Are you available on May 12 or 14?”",
+      "pt": "Depois escrevi: “A senhora está disponível no dia 12 ou 14 de maio?”",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Did you attach the schedule?",
+      "pt": "Você anexou a programação?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Yes. “Please find attached the draft schedule.”",
+      "pt": "Sim. “Segue em anexo o rascunho da programação.”",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "How do you ask her to confirm?",
+      "pt": "Como você pede para ela confirmar?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "“Could you confirm the date by Friday?”",
+      "pt": "“A senhora poderia confirmar a data até sexta?”",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "And how do you finish the email?",
+      "pt": "E como você termina o e-mail?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "“I look forward to hearing from you. Best regards, Clara.”",
+      "pt": "“Fico no aguardo do seu retorno. Atenciosamente, Clara.”",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Isn't “Best regards” too formal?",
+      "pt": "“Best regards” não é formal demais?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "No, it's perfect for a first email.",
+      "pt": "Não, é perfeito para um primeiro e-mail.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Perfect. Send it before lunch!",
+      "pt": "Perfeito. Mande antes do almoço!",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Done! I sent it. Now I'll wait for her reply.",
+      "pt": "Pronto! Mandei. Agora vou esperar a resposta dela.",
+      "extra": false
+    }
+  ]
+}

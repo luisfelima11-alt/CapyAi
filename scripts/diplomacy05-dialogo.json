@@ -1,0 +1,143 @@
+{
+  "aula": 5,
+  "curso": "diplomacy",
+  "titulo": "What Did You Do Yesterday?",
+  "cena": "Ontem uma delegação chegou cedo à embaixada, e Andrei não estava lá. Clara conta o dia dela: o que levou, o que comprou, o que a embaixadora disse e o que ficou para depois.",
+  "gramatica": "Passado simples com verbos irregulares: I bought, She said; I didn’t send; Did you bring…? Yes, I did.; What did she say?",
+  "papeis": {
+    "yara": "Clara (brasileira, analista de políticas)",
+    "client": "Andrei (romeno, Ministério das Relações Exteriores)"
+  },
+  "vozes": {
+    "yara": "nova",
+    "client": "onyx"
+  },
+  "audio": "elevenlabs",
+  "imagem": {
+    "arquivo": "assets/img/diplomacy02-dialogue.jpg",
+    "alt": "Clara conta a Andrei como foi o dia de ontem, numa mesa de reunião em Bucareste.",
+    "prompt": "Reusa a imagem da Aula 2. Para uma nova: What Did You Do Yesterday?, Clara and Andrei talking at a bright Bucharest office table. Warm flat editorial illustration, no text."
+  },
+  "linhas": [
+    {
+      "who": "client",
+      "en": "Hi, Clara! What did you do yesterday?",
+      "pt": "Oi, Clara! O que você fez ontem?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "I had a very busy day. The delegation came early.",
+      "pt": "Tive um dia muito cheio. A delegação chegou cedo.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "What time did they come?",
+      "pt": "A que horas eles vieram?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "At eight! I caught a taxi to the embassy.",
+      "pt": "Às oito! Peguei um táxi para a embaixada.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Did you bring the documents?",
+      "pt": "Você trouxe os documentos?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Yes, I did. I brought the folders and the badges.",
+      "pt": "Trouxe, sim. Trouxe as pastas e os crachás.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Who paid for the taxi?",
+      "pt": "Quem pagou o táxi?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "I paid, and I put the receipt in the folder.",
+      "pt": "Eu paguei, e coloquei o recibo na pasta.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "What did the ambassador say?",
+      "pt": "O que a embaixadora disse?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "She read every page and said it was excellent.",
+      "pt": "Ela leu cada página e disse que estava excelente.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "Did she cut anything?",
+      "pt": "Ela cortou alguma coisa?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "Yes, she did. She cut two meetings from the schedule.",
+      "pt": "Cortou. Ela tirou duas reuniões da programação.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "And did you send the new version?",
+      "pt": "E você mandou a versão nova?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "I sent it before lunch. Then we bought coffee for everyone.",
+      "pt": "Mandei antes do almoço. Depois compramos café para todos.",
+      "extra": false
+    },
+    {
+      "who": "client",
+      "en": "You bought coffee for thirty people?",
+      "pt": "Vocês compraram café para trinta pessoas?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "Yes! I spent forty minutes in line.",
+      "pt": "Sim! Passei quarenta minutos na fila.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "What did you think of the visit?",
+      "pt": "O que você achou da visita?",
+      "extra": true
+    },
+    {
+      "who": "yara",
+      "en": "I thought it was great, but I got home very late.",
+      "pt": "Achei ótima, mas cheguei em casa muito tarde.",
+      "extra": true
+    },
+    {
+      "who": "client",
+      "en": "Did you finish the report?",
+      "pt": "Você terminou o relatório?",
+      "extra": false
+    },
+    {
+      "who": "yara",
+      "en": "No, I didn’t. I didn’t have time!",
+      "pt": "Não. Não tive tempo!",
+      "extra": false
+    }
+  ]
+}

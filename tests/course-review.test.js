@@ -3,7 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { courses, renderBanner, catalog, serializar } = require('../scripts/lib/revisao-cursos');
+const { courses, renderBanner, catalog, serializar, atividadesDe } = require('../scripts/lib/revisao-cursos');
+const atividades = require('../scripts/revisao-atividades.json');
 const root = path.join(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root,p),'utf8');
 const source = require('../api/aulas-contexto.json');
@@ -25,7 +26,7 @@ test('todos os hubs do catálogo oferecem revisão no topo, com destino exclusiv
 test('o catálogo está atualizado e inclui prática para cada aula sem IDs ou links da Trilha', () => {
   const data = catalog(source, []);
   const js = read('assets/js/pages/course-review-data.js');
-  assert.equal(js, serializar(source,read('classes.html')));
+  assert.equal(js, serializar(source,read('classes.html'),atividades));
   assert.doesNotMatch(js,/trilha_\d+|lessons\.html|learn\.html|user_id/);
   for (const [id, c] of Object.entries(data)) {
     assert.equal(c.lessons.length,Object.values(source).filter(l=>l.familia===courses[id][1]).length,id);
@@ -69,4 +70,29 @@ test('atalhos de trilha ficam na trilha e provas continuam nos cursos', () => {
       assert.doesNotMatch(read(tag+'_aula_'+String(i).padStart(2,'0')+'.html'), /href="learn\.html\?lang=/);
     }
   }
+});
+
+test('atividades novas da revisão: ouvir e escolher e montar a frase, só nas aulas com dados', () => {
+  const data = catalog(source, [], atividades);
+  const a26 = data.agro.lessons.find(l => l.n === 26);
+  assert.ok(a26 && a26.atividades, 'agro 26 tem atividades novas');
+  assert.ok(a26.atividades.ouvir.length >= 4);
+  for (const o of a26.atividades.ouvir) {
+    assert.ok(o.en && o.opts.length >= 2);
+    assert.equal(new Set(o.opts).size, o.opts.length, 'opções sem repetição: ' + o.en);
+  }
+  assert.ok(a26.atividades.montar.every(s => s.split(' ').length >= 3));
+  // toda aula com dados existe no catálogo
+  for (const key of Object.keys(atividades).filter(k => !k.startsWith('_'))) {
+    assert.ok(source[key], 'aula sem contexto: ' + key);
+    assert.ok(atividadesDe(key, atividades), key);
+  }
+  // aula sem dados segue com os 3 passos de sempre
+  assert.equal(data.agro.lessons.find(l => l.n === 1).atividades, undefined);
+  // a página escreve a frase ouvida por textContent e usa a voz do /api/tts
+  const js = read('assets/js/pages/course-review.js');
+  assert.match(js, /Você ouviu: /);
+  assert.match(js, /\/api\/tts\?text=/);
+  assert.doesNotMatch(js, /innerHTML/);
+  assert.ok(read('course_review.html').includes('course-review-atividades.css?v='));
 });

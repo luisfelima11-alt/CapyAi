@@ -1,262 +1,232 @@
-// ── Deck definitions ─────────────────────────────────────────────────────────
-const DECKS = {
-    forest: {
-        id: 'forest',
-        label: 'Forest Friends',
-        emoji: '🌿',
-        badgeId: 'explorer',
-        cards: [
-            { word:'Apple',    pronunciation:'/ˈæp.əl/',    icon:'eco',           image:'', aiEmoji:'🍎' },
-            { word:'River',    pronunciation:'/ˈrɪv.ər/',   icon:'water',         image:'https://images.unsplash.com/photo-1437482078695-73f5ca6c96e2?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Sun',      pronunciation:'/sʌn/',        icon:'light_mode',    image:'https://images.unsplash.com/photo-1533316238634-118805fdbac9?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Mountain', pronunciation:'/ˈmaʊn.tən/', icon:'landscape',     image:'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Bird',     pronunciation:'/bɜːrd/',      icon:'flutter_dash',  image:'https://images.unsplash.com/photo-1444464666168-49d633b86797?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Tree',     pronunciation:'/triː/',        icon:'forest',        image:'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Water',    pronunciation:'/ˈwɔː.tər/',  icon:'water_drop',    image:'https://images.unsplash.com/photo-1504701954957-2010ec3bcec1?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Flower',   pronunciation:'/ˈflaʊ.ər/',  icon:'local_florist', image:'https://images.unsplash.com/photo-1490750967868-88df5691cc5e?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Star',     pronunciation:'/stɑːr/',      icon:'star',          image:'https://images.unsplash.com/photo-1516339901601-2e1b62dc0c45?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Rain',     pronunciation:'/reɪn/',        icon:'rainy',         image:'https://images.unsplash.com/photo-1428592953211-077101b2021b?auto=format&fit=crop&q=80&w=400&h=400' },
-        ]
-    },
-    animals: {
-        id: 'animals',
-        label: 'Animal Kingdom',
-        emoji: '🐾',
-        badgeId: 'explorer',
-        cards: [
-            { word:'Dog',     pronunciation:'/dɒɡ/',        icon:'pets',          image:'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Cat',     pronunciation:'/kæt/',        icon:'cruelty_free',  image:'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Fish',    pronunciation:'/fɪʃ/',        icon:'set_meal',      image:'https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Bear',    pronunciation:'/beər/',       icon:'forest',        image:'https://images.unsplash.com/photo-1530595467537-0b5996c41f2d?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Fox',     pronunciation:'/fɒks/',       icon:'eco',           image:'https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Rabbit',  pronunciation:'/ˈræb.ɪt/',   icon:'cruelty_free',  image:'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Owl',     pronunciation:'/aʊl/',        icon:'flutter_dash',  image:'https://images.unsplash.com/photo-1579551053957-09d648e70e3b?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Turtle',  pronunciation:'/ˈtɜː.tl̩/',   icon:'water',         image:'https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f?auto=format&fit=crop&q=80&w=400&h=400' },
-        ]
-    },
-    colors: {
-        id: 'colors',
-        label: 'Colour World',
-        emoji: '🎨',
-        badgeId: 'explorer',
-        cards: [
-            { word:'Red',    pronunciation:'/red/',          icon:'palette', color:'#ef4444', image:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Blue',   pronunciation:'/bluː/',         icon:'palette', color:'#3b82f6', image:'https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Green',  pronunciation:'/ɡriːn/',        icon:'palette', color:'#22c55e', image:'https://images.unsplash.com/photo-1491466424936-e304919aada7?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Yellow', pronunciation:'/ˈjel.əʊ/',     icon:'palette', color:'#eab308', image:'https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Pink',   pronunciation:'/pɪŋk/',         icon:'palette', color:'#ec4899', image:'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Purple', pronunciation:'/ˈpɜː.pl̩/',     icon:'palette', color:'#a855f7', image:'https://images.unsplash.com/photo-1550159930-40066082a4fc?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Orange', pronunciation:'/ˈɒr.ɪndʒ/',    icon:'palette', color:'#f97316', image:'https://images.unsplash.com/photo-1557800636-894a64c1696f?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Brown',  pronunciation:'/braʊn/',        icon:'palette', color:'#92400e', image:'https://images.unsplash.com/photo-1559181567-c3190ca9d5db?auto=format&fit=crop&q=80&w=400&h=400' },
-        ]
-    },
-    numbers: {
-        id: 'numbers',
-        label: 'Numbers 1–10',
-        emoji: '🔢',
-        badgeId: 'number_wizard',
-        cards: [
-            { word:'One',   pronunciation:'/wʌn/',   icon:'looks_one',  numeral:'1',  image:'https://images.unsplash.com/photo-1632933630253-1f1da3bb2168?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Two',   pronunciation:'/tuː/',   icon:'looks_two',  numeral:'2',  image:'https://images.unsplash.com/photo-1620411862-6a13012e2a7b?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Three', pronunciation:'/θriː/',  icon:'looks_3',    numeral:'3',  image:'https://images.unsplash.com/photo-1617440168937-c6497eaa8db5?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Four',  pronunciation:'/fɔːr/',  icon:'looks_4',    numeral:'4',  image:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Five',  pronunciation:'/faɪv/',  icon:'looks_5',    numeral:'5',  image:'https://images.unsplash.com/photo-1558591710-4b4a1ae0f665?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Six',   pronunciation:'/sɪks/',  icon:'looks_6',    numeral:'6',  image:'https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Seven', pronunciation:'/ˈsev.ən/', icon:'filter_7', numeral:'7',  image:'https://images.unsplash.com/photo-1541252260730-0412e8e2108e?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Eight', pronunciation:'/eɪt/',   icon:'filter_8',   numeral:'8',  image:'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Nine',  pronunciation:'/naɪn/',  icon:'filter_9',   numeral:'9',  image:'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Ten',   pronunciation:'/ten/',   icon:'filter_9_plus', numeral:'10', image:'https://images.unsplash.com/photo-1519996529931-28324d5a630e?auto=format&fit=crop&q=80&w=400&h=400' },
-        ]
-    },
-    food: {
-        id: 'food',
-        label: 'Yummy Food',
-        emoji: '🍕',
-        badgeId: 'food_explorer',
-        cards: [
-            { word:'Pizza',      pronunciation:'/ˈpiːt.sə/',    icon:'local_pizza',    image:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Cake',       pronunciation:'/keɪk/',         icon:'cake',           image:'https://images.unsplash.com/photo-1558636508-e0969431e2c4?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Milk',       pronunciation:'/mɪlk/',         icon:'water_drop',     image:'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Bread',      pronunciation:'/bred/',          icon:'breakfast_dining',image:'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Egg',        pronunciation:'/eɡ/',            icon:'egg',            image:'https://images.unsplash.com/photo-1612257416648-11e5e5e5e5e5?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Rice',       pronunciation:'/raɪs/',          icon:'rice_bowl',      image:'https://images.unsplash.com/photo-1536304993881-ff86e8c6f9d3?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Soup',       pronunciation:'/suːp/',          icon:'soup_kitchen',   image:'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Cookie',     pronunciation:'/ˈkʊk.i/',       icon:'cookie',         image:'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Banana',     pronunciation:'/bəˈnɑː.nə/',    icon:'local_florist',  image:'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Juice',      pronunciation:'/dʒuːs/',         icon:'local_drink',    image:'https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&q=80&w=400&h=400' },
-        ]
-    },
-    body: {
-        id: 'body',
-        label: 'My Body',
-        emoji: '🧍',
-        badgeId: 'body_champ',
-        cards: [
-            { word:'Head',       pronunciation:'/hed/',           icon:'face',           image:'https://images.unsplash.com/photo-1590086782957-93c06ef21604?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Eyes',       pronunciation:'/aɪz/',           icon:'visibility',     image:'https://images.unsplash.com/photo-1483095348487-53dbf97d8d5b?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Nose',       pronunciation:'/nəʊz/',          icon:'face_retouching_natural', image:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Mouth',      pronunciation:'/maʊθ/',          icon:'sentiment_satisfied', image:'https://images.unsplash.com/photo-1489424731084-a5d8b219a5bb?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Hand',       pronunciation:'/hænd/',          icon:'back_hand',      image:'https://images.unsplash.com/photo-1509023464722-18d996393ca8?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Foot',       pronunciation:'/fʊt/',           icon:'directions_walk',image:'https://images.unsplash.com/photo-1533000971552-6a962ff0b9f9?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Ear',        pronunciation:'/ɪər/',           icon:'hearing',        image:'https://images.unsplash.com/photo-1516939884455-1445c8652f83?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Hair',       pronunciation:'/heər/',          icon:'face_3',         image:'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&q=80&w=400&h=400' },
-        ]
-    },
-    feelings: {
-        id: 'feelings',
-        label: 'How I Feel',
-        emoji: '😊',
-        badgeId: 'emotion_star',
-        cards: [
-            { word:'Happy',      pronunciation:'/ˈhæp.i/',       icon:'sentiment_very_satisfied', image:'https://images.unsplash.com/photo-1531747056595-07f6cbbe10ad?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Sad',        pronunciation:'/sæd/',           icon:'sentiment_dissatisfied', image:'https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Angry',      pronunciation:'/ˈæŋ.ɡri/',      icon:'mood_bad',       image:'https://images.unsplash.com/photo-1542728928-1413d1894ed1?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Scared',     pronunciation:'/skeərd/',        icon:'pan_tool',       image:'https://images.unsplash.com/photo-1520811350916-03bd1b04a7cb?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Excited',    pronunciation:'/ɪkˈsaɪ.tɪd/',  icon:'celebration',    image:'https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Tired',      pronunciation:'/ˈtaɪərd/',      icon:'bedtime',        image:'https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Surprised',  pronunciation:'/səˈpraɪzd/',    icon:'back_hand',      image:'https://images.unsplash.com/photo-1485546246426-74dc88dec4d9?auto=format&fit=crop&q=80&w=400&h=400' },
-            { word:'Brave',      pronunciation:'/breɪv/',         icon:'shield',         image:'https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=crop&q=80&w=400&h=400' },
-        ]
-    },
-    family: {
-        id: 'family',
-        label: 'My Family',
-        emoji: '👨‍👩‍👧',
-        badgeId: 'explorer',
-        cards: [
-            { word:'Mother',   pronunciation:'/ˈmʌð.ər/',      icon:'woman',            image:'', aiEmoji:'👩' },
-            { word:'Father',   pronunciation:'/ˈfɑː.ðər/',     icon:'man',              image:'', aiEmoji:'👨' },
-            { word:'Sister',   pronunciation:'/ˈsɪs.tər/',     icon:'girl',             image:'', aiEmoji:'👧' },
-            { word:'Brother',  pronunciation:'/ˈbrʌð.ər/',     icon:'boy',              image:'', aiEmoji:'👦' },
-            { word:'Baby',     pronunciation:'/ˈbeɪ.bi/',       icon:'child_care',       image:'', aiEmoji:'👶' },
-            { word:'Grandma',  pronunciation:'/ˈɡræn.mɑː/',    icon:'elderly_woman',    image:'', aiEmoji:'👵' },
-            { word:'Grandpa',  pronunciation:'/ˈɡræn.pɑː/',    icon:'elderly',          image:'', aiEmoji:'👴' },
-            { word:'Family',   pronunciation:'/ˈfæm.əl.i/',    icon:'family_restroom',  image:'', aiEmoji:'👨‍👩‍👧' },
-        ]
-    },
-    jobs: {
-        id: 'jobs',
-        label: 'Jobs & Work',
-        emoji: '👷',
-        badgeId: 'explorer',
-        cards: [
-            { word:'Doctor',      pronunciation:'/ˈdɒk.tər/',       icon:'medical_services',      image:'', aiEmoji:'🧑‍⚕️' },
-            { word:'Teacher',     pronunciation:'/ˈtiː.tʃər/',      icon:'school',                image:'', aiEmoji:'🧑‍🏫' },
-            { word:'Farmer',      pronunciation:'/ˈfɑːr.mər/',      icon:'agriculture',           image:'', aiEmoji:'🧑‍🌾' },
-            { word:'Chef',        pronunciation:'/ʃef/',             icon:'restaurant',            image:'', aiEmoji:'🧑‍🍳' },
-            { word:'Pilot',       pronunciation:'/ˈpaɪ.lət/',       icon:'flight',                image:'', aiEmoji:'🧑‍✈️' },
-            { word:'Nurse',       pronunciation:'/nɜːrs/',           icon:'health_and_safety',     image:'', aiEmoji:'💉' },
-            { word:'Artist',      pronunciation:'/ˈɑːr.tɪst/',      icon:'palette',               image:'', aiEmoji:'🧑‍🎨' },
-            { word:'Firefighter', pronunciation:'/ˈfaɪərˌfaɪ.tər/', icon:'local_fire_department', image:'', aiEmoji:'🧑‍🚒' },
-        ]
-    },
-    house: {
-        id: 'house',
-        label: 'House & Home',
-        emoji: '🏠',
-        badgeId: 'explorer',
-        cards: [
-            { word:'House',  pronunciation:'/haʊs/',        icon:'home',              image:'', aiEmoji:'🏠' },
-            { word:'Door',   pronunciation:'/dɔːr/',         icon:'door_front',        image:'', aiEmoji:'🚪' },
-            { word:'Window', pronunciation:'/ˈwɪn.dəʊ/',    icon:'window',            image:'', aiEmoji:'🪟' },
-            { word:'Bed',    pronunciation:'/bed/',           icon:'bed',               image:'', aiEmoji:'🛏️' },
-            { word:'Chair',  pronunciation:'/tʃeər/',        icon:'chair',             image:'', aiEmoji:'🪑' },
-            { word:'Table',  pronunciation:'/ˈteɪ.bəl/',     icon:'table_restaurant',  image:'', aiEmoji:'🪑' },
-            { word:'Lamp',   pronunciation:'/læmp/',          icon:'light',             image:'', aiEmoji:'💡' },
-            { word:'Key',    pronunciation:'/kiː/',           icon:'key',               image:'', aiEmoji:'🔑' },
-        ]
-    },
-    actions: {
-        id: 'actions',
-        label: 'Actions & Verbs',
-        emoji: '🏃',
-        badgeId: 'explorer',
-        cards: [
-            { word:'Run',   pronunciation:'/rʌn/',     icon:'directions_run',       image:'', aiEmoji:'🏃' },
-            { word:'Jump',  pronunciation:'/dʒʌmp/',   icon:'sports_martial_arts',  image:'', aiEmoji:'🤸' },
-            { word:'Eat',   pronunciation:'/iːt/',      icon:'restaurant',           image:'', aiEmoji:'🍽️' },
-            { word:'Sleep', pronunciation:'/sliːp/',    icon:'bedtime',              image:'', aiEmoji:'😴' },
-            { word:'Read',  pronunciation:'/riːd/',     icon:'menu_book',            image:'', aiEmoji:'📖' },
-            { word:'Write', pronunciation:'/raɪt/',     icon:'edit',                 image:'', aiEmoji:'✍️' },
-            { word:'Play',  pronunciation:'/pleɪ/',     icon:'sports_soccer',        image:'', aiEmoji:'⚽' },
-            { word:'Swim',  pronunciation:'/swɪm/',     icon:'pool',                 image:'', aiEmoji:'🏊' },
-        ]
-    },
-    town: {
-        id: 'town',
-        label: 'Around Town',
-        emoji: '🏙️',
-        badgeId: 'explorer',
-        cards: [
-            { word:'City',     pronunciation:'/ˈsɪt.i/',        icon:'location_city',        image:'', aiEmoji:'🏙️' },
-            { word:'Street',   pronunciation:'/striːt/',         icon:'add_road',             image:'', aiEmoji:'🛣️' },
-            { word:'Park',     pronunciation:'/pɑːrk/',          icon:'park',                 image:'', aiEmoji:'🌳' },
-            { word:'Shop',     pronunciation:'/ʃɒp/',            icon:'storefront',           image:'', aiEmoji:'🏪' },
-            { word:'Market',   pronunciation:'/ˈmɑːr.kɪt/',     icon:'local_grocery_store',  image:'', aiEmoji:'🧺' },
-            { word:'Hospital', pronunciation:'/ˈhɒs.pɪ.təl/',   icon:'local_hospital',       image:'', aiEmoji:'🏥' },
-            { word:'Library',  pronunciation:'/ˈlaɪ.brer.i/',   icon:'local_library',        image:'', aiEmoji:'📚' },
-            { word:'Bridge',   pronunciation:'/brɪdʒ/',          icon:'route',                image:'', aiEmoji:'🌉' },
-        ]
-    },
-    time: {
-        id: 'time',
-        label: 'Time & Days',
-        emoji: '🕐',
-        badgeId: 'explorer',
-        cards: [
-            { word:'Day',      pronunciation:'/deɪ/',           icon:'light_mode',       image:'', aiEmoji:'☀️' },
-            { word:'Night',    pronunciation:'/naɪt/',          icon:'dark_mode',        image:'', aiEmoji:'🌙' },
-            { word:'Morning',  pronunciation:'/ˈmɔːr.nɪŋ/',    icon:'wb_twilight',      image:'', aiEmoji:'🌅' },
-            { word:'Today',    pronunciation:'/təˈdeɪ/',        icon:'today',            image:'', aiEmoji:'📅' },
-            { word:'Tomorrow', pronunciation:'/təˈmɒr.əʊ/',    icon:'event_upcoming',   image:'', aiEmoji:'⏭️' },
-            { word:'Week',     pronunciation:'/wiːk/',           icon:'date_range',       image:'', aiEmoji:'🗓️' },
-            { word:'Month',    pronunciation:'/mʌnθ/',           icon:'calendar_month',   image:'', aiEmoji:'📆' },
-            { word:'Year',     pronunciation:'/jɪər/',           icon:'event',            image:'', aiEmoji:'🎊' },
-        ]
-    },
-    travel: {
-        id:'travel', label:'Travel Ready', emoji:'✈️', badgeId:'explorer', cards:[
-            {word:'Passport',pronunciation:'/ˈpɑːs.pɔːrt/',icon:'badge',image:'',aiEmoji:'🛂'},
-            {word:'Airport',pronunciation:'/ˈeə.pɔːrt/',icon:'flight',image:'',aiEmoji:'🛫'},
-            {word:'Ticket',pronunciation:'/ˈtɪk.ɪt/',icon:'confirmation_number',image:'',aiEmoji:'🎫'},
-            {word:'Suitcase',pronunciation:'/ˈsuːt.keɪs/',icon:'luggage',image:'',aiEmoji:'🧳'},
-            {word:'Hotel',pronunciation:'/həʊˈtel/',icon:'hotel',image:'',aiEmoji:'🏨'},
-            {word:'Map',pronunciation:'/mæp/',icon:'map',image:'',aiEmoji:'🗺️'},
-            {word:'Train',pronunciation:'/treɪn/',icon:'train',image:'',aiEmoji:'🚆'},
-            {word:'Beach',pronunciation:'/biːtʃ/',icon:'beach_access',image:'',aiEmoji:'🏖️'},
-            {word:'Journey',pronunciation:'/ˈdʒɜː.ni/',icon:'route',image:'',aiEmoji:'🧭'},
-            {word:'Arrival',pronunciation:'/əˈraɪ.vəl/',icon:'flight_land',image:'',aiEmoji:'📍'}
-        ]
-    },
-    school: {
-        id:'school', label:'School Day', emoji:'🎒', badgeId:'explorer', cards:[
-            {word:'Backpack',pronunciation:'/ˈbæk.pæk/',icon:'backpack',image:'',aiEmoji:'🎒'},
-            {word:'Pencil',pronunciation:'/ˈpen.səl/',icon:'edit',image:'',aiEmoji:'✏️'},
-            {word:'Notebook',pronunciation:'/ˈnəʊt.bʊk/',icon:'menu_book',image:'',aiEmoji:'📓'},
-            {word:'Classroom',pronunciation:'/ˈklɑːs.ruːm/',icon:'school',image:'',aiEmoji:'🏫'},
-            {word:'Homework',pronunciation:'/ˈhəʊm.wɜːk/',icon:'assignment',image:'',aiEmoji:'📝'},
-            {word:'Question',pronunciation:'/ˈkwes.tʃən/',icon:'help',image:'',aiEmoji:'❓'},
-            {word:'Answer',pronunciation:'/ˈɑːn.sər/',icon:'check_circle',image:'',aiEmoji:'✅'},
-            {word:'Lesson',pronunciation:'/ˈles.ən/',icon:'auto_stories',image:'',aiEmoji:'📖'},
-            {word:'Learn',pronunciation:'/lɜːn/',icon:'psychology',image:'',aiEmoji:'🧠'},
-            {word:'Practice',pronunciation:'/ˈpræk.tɪs/',icon:'fitness_center',image:'',aiEmoji:'🎯'}
-        ]
-    },
-    conversation: {
-        id:'conversation', label:'Everyday Phrases', emoji:'💬', badgeId:'chat_master', cards:[
-            {word:'Hello!',pronunciation:'/həˈləʊ/',icon:'waving_hand',image:'',aiEmoji:'👋'},
-            {word:'Please',pronunciation:'/pliːz/',icon:'volunteer_activism',image:'',aiEmoji:'🙏'},
-            {word:'Thank you',pronunciation:'/θæŋk juː/',icon:'favorite',image:'',aiEmoji:'💛'},
-            {word:'Excuse me',pronunciation:'/ɪkˈskjuːz miː/',icon:'record_voice_over',image:'',aiEmoji:'🙋'},
-            {word:'How are you?',pronunciation:'/haʊ ɑː juː/',icon:'sentiment_satisfied',image:'',aiEmoji:'😊'},
-            {word:'I am fine',pronunciation:'/aɪ æm faɪn/',icon:'thumb_up',image:'',aiEmoji:'👍'},
-            {word:'I need help',pronunciation:'/aɪ niːd help/',icon:'support',image:'',aiEmoji:'🆘'},
-            {word:'Where is it?',pronunciation:'/weər ɪz ɪt/',icon:'location_on',image:'',aiEmoji:'📍'},
-            {word:'See you soon',pronunciation:'/siː juː suːn/',icon:'waving_hand',image:'',aiEmoji:'👋'},
-            {word:'Have a good day!',pronunciation:'/hæv ə ɡʊd deɪ/',icon:'light_mode',image:'',aiEmoji:'☀️'}
-        ]
-    }
+// ── Baralhos ──────────────────────────────────────────────────────────────────
+// Os 5 temas em 5 línguas (comida, móveis, escola, esportes, clima) vêm do
+// flashcards-temas.js. Estes aqui são os outros baralhos, só em inglês.
+// Cartão: [palavra, pronúncia, português, frase, frase em português, emoji, foto].
+// A tradução mora no cartão: traduzir não gasta IA. Foto só quando mostra mesmo
+// a palavra: até 23/dez "Angry" era um abajur, "Ear" uma van, e 12 nem abriam.
+const FOTO = id => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=80&w=400&h=400`;
+const EM_INGLES = {
+    forest: ['Natureza', '🌿', 'explorer', [
+        ['Apple', '/ˈæp.əl/', 'maçã', 'I eat an apple every day.', 'Como uma maçã todo dia.', '🍎'],
+        ['River', '/ˈrɪv.ɚ/', 'rio', 'The river is calm today.', 'O rio está calmo hoje.', '🏞️', FOTO('1437482078695-73f5ca6c96e2')],
+        ['Mountain', '/ˈmaʊn.tən/', 'montanha', 'You can see the mountain from here.', 'Dá para ver a montanha daqui.', '⛰️', FOTO('1464822759023-fed622ff2c3b')],
+        ['Bird', '/bɝːd/', 'pássaro', 'A bird woke me up.', 'Um pássaro me acordou.', '🐦', FOTO('1444464666168-49d633b86797')],
+        ['Tree', '/triː/', 'árvore', 'There is a big tree in front of the house.', 'Tem uma árvore grande na frente da casa.', '🌳', FOTO('1502082553048-f009c37129b9')],
+        ['Water', '/ˈwɔː.tɚ/', 'água', 'Can I have some water, please?', 'Pode me dar água, por favor?', '💧'],
+        ['Flower', '/ˈflaʊ.ɚ/', 'flor', 'She loves yellow flowers.', 'Ela adora flores amarelas.', '🌸'],
+        ['Star', '/stɑːr/', 'estrela', 'I saw a star in the sky.', 'Vi uma estrela no céu.', '⭐'],
+        ['Beach', '/biːtʃ/', 'praia', 'We walked on the beach.', 'Caminhamos na praia.', '🏖️'],
+        ['Moon', '/muːn/', 'lua', 'The moon is full tonight.', 'A lua está cheia hoje à noite.', '🌕'],
+    ]],
+    animals: ['Animais', '🐾', 'explorer', [
+        ['Dog', '/dɔːɡ/', 'cachorro', 'My dog is very friendly.', 'Meu cachorro é muito amigável.', '🐶', FOTO('1587300003388-59208cc962cb')],
+        ['Cat', '/kæt/', 'gato', 'The cat is sleeping on my bed.', 'O gato está dormindo na minha cama.', '🐱', FOTO('1514888286974-6c03e2ca1dba')],
+        ['Fish', '/fɪʃ/', 'peixe', 'He has three fish at home.', 'Ele tem três peixes em casa.', '🐠', FOTO('1524704654690-b56c05c78a00')],
+        ['Bear', '/ber/', 'urso', 'We saw a bear in the park.', 'Vimos um urso no parque.', '🐻', FOTO('1530595467537-0b5996c41f2d')],
+        ['Fox', '/fɑːks/', 'raposa', 'A fox crossed the road.', 'Uma raposa atravessou a estrada.', '🦊', FOTO('1474511320723-9a56873867b5')],
+        ['Rabbit', '/ˈræb.ɪt/', 'coelho', 'The rabbit ran away.', 'O coelho fugiu.', '🐰', FOTO('1585110396000-c9ffd4e4b308')],
+        ['Owl', '/aʊl/', 'coruja', 'You can hear an owl at night.', 'Dá para ouvir uma coruja à noite.', '🦉'],
+        ['Turtle', '/ˈtɝː.təl/', 'tartaruga', 'Turtles live for many years.', 'As tartarugas vivem muitos anos.', '🐢', FOTO('1437622368342-7a3d73a34c8f')],
+    ]],
+    colors: ['Cores', '🎨', 'explorer', [
+        ['Red', '/red/', 'vermelho', 'The red car is mine.', 'O carro vermelho é meu.', '🔴'],
+        ['Blue', '/bluː/', 'azul', 'I like your blue shirt.', 'Gosto da sua camisa azul.', '🔵'],
+        ['Green', '/ɡriːn/', 'verde', 'The light is green, you can go.', 'O sinal está verde, pode ir.', '🟢'],
+        ['Yellow', '/ˈjel.oʊ/', 'amarelo', 'Take the yellow bus.', 'Pegue o ônibus amarelo.', '🟡'],
+        ['Pink', '/pɪŋk/', 'rosa', 'She painted the wall pink.', 'Ela pintou a parede de rosa.', '🌸'],
+        ['Purple', '/ˈpɝː.pəl/', 'roxo', 'He bought a purple bag.', 'Ele comprou uma bolsa roxa.', '🟣'],
+        ['Orange', '/ˈɔːr.ɪndʒ/', 'laranja', 'The sky is orange this evening.', 'O céu está laranja neste fim de tarde.', '🟠'],
+        ['Brown', '/braʊn/', 'marrom', 'I need brown shoes for work.', 'Preciso de sapatos marrons para o trabalho.', '🟤'],
+    ]],
+    numbers: ['Números de 1 a 10', '🔢', 'number_wizard', [
+        ['One', '/wʌn/', 'um', 'One coffee, please.', 'Um café, por favor.', '1'],
+        ['Two', '/tuː/', 'dois', 'A table for two, please.', 'Uma mesa para dois, por favor.', '2'],
+        ['Three', '/θriː/', 'três', 'I have three meetings today.', 'Tenho três reuniões hoje.', '3'],
+        ['Four', '/fɔːr/', 'quatro', 'The bus leaves at four.', 'O ônibus sai às quatro.', '4'],
+        ['Five', '/faɪv/', 'cinco', 'Give me five minutes.', 'Me dá cinco minutos.', '5'],
+        ['Six', '/sɪks/', 'seis', 'I wake up at six.', 'Acordo às seis.', '6'],
+        ['Seven', '/ˈsev.ən/', 'sete', 'The store closes at seven.', 'A loja fecha às sete.', '7'],
+        ['Eight', '/eɪt/', 'oito', 'I work eight hours a day.', 'Trabalho oito horas por dia.', '8'],
+        ['Nine', '/naɪn/', 'nove', 'My daughter is nine.', 'Minha filha tem nove anos.', '9'],
+        ['Ten', '/ten/', 'dez', 'It costs ten dollars.', 'Custa dez dólares.', '10'],
+    ]],
+    body: ['Corpo', '🧍', 'body_champ', [
+        ['Head', '/hed/', 'cabeça', 'I hit my head on the door.', 'Bati a cabeça na porta.', '🙂'],
+        ['Eyes', '/aɪz/', 'olhos', 'Close your eyes and relax.', 'Feche os olhos e relaxe.', '👀'],
+        ['Nose', '/noʊz/', 'nariz', 'My nose is cold.', 'Meu nariz está gelado.', '👃'],
+        ['Mouth', '/maʊθ/', 'boca', 'Open your mouth, please.', 'Abra a boca, por favor.', '👄'],
+        ['Hand', '/hænd/', 'mão', 'Wash your hands before lunch.', 'Lave as mãos antes do almoço.', '✋'],
+        ['Foot', '/fʊt/', 'pé', 'My foot hurts.', 'Meu pé está doendo.', '🦶'],
+        ['Ear', '/ɪr/', 'orelha, ouvido', 'My left ear hurts.', 'Meu ouvido esquerdo está doendo.', '👂'],
+        ['Hair', '/her/', 'cabelo', 'I like your hair.', 'Gosto do seu cabelo.', '💇'],
+    ]],
+    feelings: ['Emoções', '😊', 'emotion_star', [
+        ['Happy', '/ˈhæp.i/', 'feliz', "I'm happy with my new job.", 'Estou feliz com meu trabalho novo.', '😄'],
+        ['Sad', '/sæd/', 'triste', 'She was sad yesterday.', 'Ela estava triste ontem.', '😢'],
+        ['Angry', '/ˈæŋ.ɡri/', 'com raiva', "Please don't be angry with me.", 'Por favor, não fique com raiva de mim.', '😠'],
+        ['Scared', '/skerd/', 'com medo', "I'm scared of flying.", 'Tenho medo de avião.', '😨'],
+        ['Excited', '/ɪkˈsaɪ.tɪd/', 'animado, empolgado', "I'm excited about the trip.", 'Estou empolgado com a viagem.', '🤩'],
+        ['Tired', '/ˈtaɪ.ɚd/', 'cansado', "I'm tired, I worked all day.", 'Estou cansado, trabalhei o dia todo.', '😴'],
+        ['Surprised', '/sɚˈpraɪzd/', 'surpreso', 'We were surprised by the price.', 'Ficamos surpresos com o preço.', '😲'],
+        ['Brave', '/breɪv/', 'corajoso', 'You were very brave.', 'Você foi muito corajoso.', '💪'],
+    ]],
+    family: ['Família', '👨‍👩‍👧', 'explorer', [
+        ['Mother', '/ˈmʌð.ɚ/', 'mãe', 'My mother lives in Recife.', 'Minha mãe mora em Recife.', '👩'],
+        ['Father', '/ˈfɑː.ðɚ/', 'pai', 'His father is a driver.', 'O pai dele é motorista.', '👨'],
+        ['Sister', '/ˈsɪs.tɚ/', 'irmã', 'I have one sister.', 'Tenho uma irmã.', '👧'],
+        ['Brother', '/ˈbrʌð.ɚ/', 'irmão', 'My brother works with me.', 'Meu irmão trabalha comigo.', '👦'],
+        ['Baby', '/ˈbeɪ.bi/', 'bebê', 'The baby is sleeping.', 'O bebê está dormindo.', '👶'],
+        ['Grandmother', '/ˈɡræn.mʌð.ɚ/', 'avó', 'My grandmother cooks very well.', 'Minha avó cozinha muito bem.', '👵'],
+        ['Grandfather', '/ˈɡræn.fɑː.ðɚ/', 'avô', 'Her grandfather is ninety.', 'O avô dela tem noventa anos.', '👴'],
+        ['Family', '/ˈfæm.əl.i/', 'família', 'My family is from the south.', 'Minha família é do sul.', '👨‍👩‍👧'],
+    ]],
+    jobs: ['Profissões', '👷', 'explorer', [
+        ['Doctor', '/ˈdɑːk.tɚ/', 'médico, médica', 'I need to see a doctor.', 'Preciso ir ao médico.', '🧑‍⚕️'],
+        ['Teacher', '/ˈtiː.tʃɚ/', 'professor, professora', 'My teacher is very patient.', 'Meu professor é muito paciente.', '🧑‍🏫'],
+        ['Farmer', '/ˈfɑːr.mɚ/', 'agricultor, agricultora', 'The farmer grows soybeans.', 'O agricultor planta soja.', '🧑‍🌾'],
+        ['Chef', '/ʃef/', 'chef de cozinha', 'The chef changed the menu.', 'O chef mudou o cardápio.', '🧑‍🍳'],
+        ['Pilot', '/ˈpaɪ.lət/', 'piloto', 'The pilot spoke to the passengers.', 'O piloto falou com os passageiros.', '🧑‍✈️'],
+        ['Nurse', '/nɝːs/', 'enfermeiro, enfermeira', 'The nurse will help you.', 'A enfermeira vai ajudar você.', '💉'],
+        ['Artist', '/ˈɑːr.tɪst/', 'artista', 'The artist sells his work online.', 'O artista vende o trabalho dele na internet.', '🧑‍🎨'],
+        ['Firefighter', '/ˈfaɪrˌfaɪ.tɚ/', 'bombeiro, bombeira', 'The firefighter saved the cat.', 'O bombeiro salvou o gato.', '🧑‍🚒'],
+    ]],
+    home: ['Partes da casa', '🏠', 'explorer', [
+        ['House', '/haʊs/', 'casa', 'They bought a house last year.', 'Eles compraram uma casa no ano passado.', '🏠'],
+        ['Door', '/dɔːr/', 'porta', 'Lock the door before you go.', 'Tranque a porta antes de sair.', '🚪'],
+        ['Window', '/ˈwɪn.doʊ/', 'janela', 'Can you open the window?', 'Você pode abrir a janela?', '🪟'],
+        ['Key', '/kiː/', 'chave', "I can't find my key.", 'Não acho a minha chave.', '🔑'],
+        ['Kitchen', '/ˈkɪtʃ.ən/', 'cozinha', 'She is in the kitchen.', 'Ela está na cozinha.', '🍳'],
+        ['Bathroom', '/ˈbæθ.ruːm/', 'banheiro', 'Where is the bathroom?', 'Onde fica o banheiro?', '🚿'],
+        ['Bedroom', '/ˈbed.ruːm/', 'quarto', 'The apartment has two bedrooms.', 'O apartamento tem dois quartos.', '🛏️'],
+        ['Stairs', '/sterz/', 'escada', 'Take the stairs on the left.', 'Suba pela escada da esquerda.', '🪜'],
+    ]],
+    actions: ['Verbos de ação', '🏃', 'explorer', [
+        ['Run', '/rʌn/', 'correr', 'I run in the park every morning.', 'Corro no parque toda manhã.', '🏃'],
+        ['Jump', '/dʒʌmp/', 'pular', "Don't jump on the bed.", 'Não pule na cama.', '🤸'],
+        ['Eat', '/iːt/', 'comer', 'We eat at noon.', 'A gente come ao meio-dia.', '🍽️'],
+        ['Sleep', '/sliːp/', 'dormir', 'I sleep seven hours a night.', 'Durmo sete horas por noite.', '😴'],
+        ['Read', '/riːd/', 'ler', 'I read the news on my phone.', 'Leio as notícias no celular.', '📖'],
+        ['Write', '/raɪt/', 'escrever', 'Write your name here.', 'Escreva seu nome aqui.', '✍️'],
+        ['Play', '/pleɪ/', 'jogar, brincar, tocar', 'They play cards after dinner.', 'Eles jogam cartas depois do jantar.', '🃏'],
+        ['Swim', '/swɪm/', 'nadar', 'Can you swim?', 'Você sabe nadar?', '🏊'],
+    ]],
+    town: ['Na cidade', '🏙️', 'explorer', [
+        ['City', '/ˈsɪt.i/', 'cidade', 'I live in a big city.', 'Moro numa cidade grande.', '🏙️'],
+        ['Street', '/striːt/', 'rua', 'The hotel is on this street.', 'O hotel fica nesta rua.', '🛣️'],
+        ['Park', '/pɑːrk/', 'parque', "Let's meet at the park.", 'Vamos nos encontrar no parque.', '🌳'],
+        ['Store', '/stɔːr/', 'loja', 'The store opens at nine.', 'A loja abre às nove.', '🏪'],
+        ['Market', '/ˈmɑːr.kɪt/', 'mercado, feira', 'I buy fruit at the market.', 'Compro fruta na feira.', '🧺'],
+        ['Hospital', '/ˈhɑː.spɪ.təl/', 'hospital', 'The hospital is near the station.', 'O hospital fica perto da estação.', '🏥'],
+        ['Library', '/ˈlaɪ.brer.i/', 'biblioteca', 'I study at the library.', 'Estudo na biblioteca.', '📚'],
+        ['Bridge', '/brɪdʒ/', 'ponte', 'Cross the bridge and turn right.', 'Atravesse a ponte e vire à direita.', '🌉'],
+    ]],
+    time: ['Dias e horas', '🕐', 'explorer', [
+        ['Day', '/deɪ/', 'dia', 'It was a long day.', 'Foi um dia longo.', '☀️'],
+        ['Night', '/naɪt/', 'noite', 'I work at night.', 'Trabalho à noite.', '🌙'],
+        ['Morning', '/ˈmɔːr.nɪŋ/', 'manhã', 'See you tomorrow morning.', 'Até amanhã de manhã.', '🌅'],
+        ['Today', '/təˈdeɪ/', 'hoje', 'What are you doing today?', 'O que você vai fazer hoje?', '📅'],
+        ['Tomorrow', '/təˈmɑːr.oʊ/', 'amanhã', 'Call me tomorrow.', 'Me liga amanhã.', '⏭️'],
+        ['Week', '/wiːk/', 'semana', 'I have class twice a week.', 'Tenho aula duas vezes por semana.', '🗓️'],
+        ['Month', '/mʌnθ/', 'mês', 'I start next month.', 'Começo no mês que vem.', '📆'],
+        ['Year', '/jɪr/', 'ano', 'This year went by fast.', 'Este ano passou rápido.', '🎊'],
+    ]],
+    travel: ['Viagem', '✈️', 'explorer', [
+        ['Passport', '/ˈpæs.pɔːrt/', 'passaporte', 'May I see your passport?', 'Posso ver seu passaporte?', '🛂'],
+        ['Airport', '/ˈer.pɔːrt/', 'aeroporto', 'How far is the airport?', 'O aeroporto fica longe?', '🛫'],
+        ['Ticket', '/ˈtɪk.ɪt/', 'passagem, ingresso', 'I bought the ticket online.', 'Comprei a passagem pela internet.', '🎫'],
+        ['Suitcase', '/ˈsuːt.keɪs/', 'mala', 'My suitcase is too heavy.', 'Minha mala está pesada demais.', '🧳'],
+        ['Hotel', '/hoʊˈtel/', 'hotel', 'The hotel includes breakfast.', 'O hotel inclui café da manhã.', '🏨'],
+        ['Map', '/mæp/', 'mapa', 'Can you show me on the map?', 'Pode me mostrar no mapa?', '🗺️'],
+        ['Train', '/treɪn/', 'trem', 'The train leaves at eight.', 'O trem sai às oito.', '🚆'],
+        ['Flight', '/flaɪt/', 'voo', 'Our flight is on time.', 'Nosso voo está no horário.', '✈️'],
+        ['Journey', '/ˈdʒɝː.ni/', 'viagem, trajeto', 'The journey took six hours.', 'A viagem durou seis horas.', '🧭'],
+        ['Arrival', '/əˈraɪ.vəl/', 'chegada', 'Check the arrival time.', 'Confira o horário de chegada.', '🛬'],
+    ]],
+    classroom: ['Na aula', '🏫', 'explorer', [
+        ['Classroom', '/ˈklæs.ruːm/', 'sala de aula', 'The classroom is on the second floor.', 'A sala de aula fica no segundo andar.', '🏫'],
+        ['Homework', '/ˈhoʊm.wɝːk/', 'lição de casa', 'I finished my homework.', 'Terminei a lição de casa.', '📝'],
+        ['Question', '/ˈkwes.tʃən/', 'pergunta', 'Can I ask a question?', 'Posso fazer uma pergunta?', '❓'],
+        ['Answer', '/ˈæn.sɚ/', 'resposta', "I don't know the answer.", 'Não sei a resposta.', '✅'],
+        ['Lesson', '/ˈles.ən/', 'aula, lição', 'The lesson starts at seven.', 'A aula começa às sete.', '📖'],
+        ['Learn', '/lɝːn/', 'aprender', 'I want to learn English.', 'Quero aprender inglês.', '🧠'],
+        ['Practice', '/ˈpræk.tɪs/', 'praticar, prática', 'I practice every day.', 'Pratico todo dia.', '🎯'],
+        ['Test', '/test/', 'prova, teste', 'The test is on Friday.', 'A prova é na sexta.', '💯'],
+    ]],
+    conversation: ['Frases do dia a dia', '💬', 'chat_master', [
+        ['Hello!', '/həˈloʊ/', 'olá!', 'Hello! Nice to meet you.', 'Olá! Prazer em conhecer você.', '👋'],
+        ['Please', '/pliːz/', 'por favor', 'A glass of water, please.', 'Um copo de água, por favor.', '🙏'],
+        ['Thank you', '/ˈθæŋk juː/', 'obrigado, obrigada', 'Thank you for your help.', 'Obrigado pela ajuda.', '🤝'],
+        ['Excuse me', '/ɪkˈskjuːz mi/', 'com licença', 'Excuse me, is this seat taken?', 'Com licença, este lugar está ocupado?', '🙋'],
+        ['How are you?', '/haʊ ˈɑːr juː/', 'como vai?', 'Hi, Ana! How are you?', 'Oi, Ana! Como vai?', '😊'],
+        ["I'm fine", '/aɪm faɪn/', 'estou bem', "I'm fine, thanks. And you?", 'Estou bem, obrigado. E você?', '👍'],
+        ['I need help', '/aɪ niːd help/', 'preciso de ajuda', 'I need help with my luggage.', 'Preciso de ajuda com a bagagem.', '🆘'],
+        ['Where is it?', '/ˈwer ɪz ɪt/', 'onde fica?', 'The museum? Where is it?', 'O museu? Onde fica?', '📍'],
+        ['See you soon', '/siː juː suːn/', 'até logo', 'I have to go. See you soon!', 'Preciso ir. Até logo!', '🚶'],
+        ['Have a good day!', '/hæv ə ɡʊd deɪ/', 'tenha um bom dia!', 'Here is your change. Have a good day!', 'Aqui está o troco. Tenha um bom dia!', '☀️'],
+    ]],
 };
+
+// ── Língua ────────────────────────────────────────────────────────────────────
+// ?lang= vence; depois a última escolhida aqui; depois a trilha do aluno.
+const LINGUAS = window.CapyFlashTemas.LINGUAS;
+const linguaValida = l => (LINGUAS.some(x => x.id === l) ? l : '');
+let lingua = (() => {
+    let daqui = '', daTrilha = '';
+    try { daqui = localStorage.getItem('capyFlashLang') || ''; daTrilha = localStorage.getItem('capyTrailLang') || ''; } catch (e) { /* sem armazenamento */ }
+    return linguaValida(new URLSearchParams(location.search).get('lang')) || linguaValida(daqui) || linguaValida(daTrilha) || 'en';
+})();
+
+// Os baralhos da língua escolhida. Os temporários (sessão rápida, revisão,
+// favoritos, IA) entram aqui durante o uso e somem ao trocar de língua.
+let DECKS = {};
+function montarBaralhos() {
+    DECKS = {};
+    for (const deck of window.CapyFlashTemas.baralhos(lingua)) DECKS[deck.id] = deck;
+    if (lingua === 'en') {
+        for (const [id, [label, emoji, badgeId, cartas]] of Object.entries(EM_INGLES)) {
+            DECKS[id] = { id, label, emoji, badgeId, lang: 'en', cards: cartas.map(
+                ([word, pronunciation, pt, example, ptFrase, aiEmoji, image]) => ({ word, pronunciation, pt, example, ptFrase, aiEmoji, image: image || '', icon: 'style' })) };
+        }
+    }
+    for (const deck of Object.values(DECKS)) marcarChaves(deck);
+}
+// A chave da nota e do favorito é a do baralho de origem. Na revisão e na sessão
+// rápida o cartão é o mesmo: "Já sei" ali tem que valer no baralho (até 23/dez
+// ia para uma chave à parte e a palavra ficava difícil para sempre).
+function marcarChaves(deck) {
+    for (const card of deck.cards) if (!card.k) card.k = `${deck.id}:${card.word}`;
+}
+montarBaralhos();
+
+function trocarLingua(nova) {
+    if (!linguaValida(nova) || nova === lingua) return;
+    lingua = nova;
+    try { localStorage.setItem('capyFlashLang', nova); } catch (e) { /* sem armazenamento */ }
+    if (window.CapyVoz) CapyVoz.parar();
+    montarBaralhos();
+    renderLinguas();
+    switchDeck(Object.keys(DECKS)[0]);
+}
+
+function renderLinguas() {
+    const linha = document.getElementById('fc-langs');
+    if (!linha) return;
+    const foco = linha.contains(document.activeElement);
+    linha.replaceChildren(...LINGUAS.map(l => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'fc-chip';
+        b.dataset.lang = l.id;
+        b.setAttribute('aria-pressed', String(l.id === lingua));
+        b.textContent = l.bandeira + ' ' + l.nome;
+        b.addEventListener('click', () => trocarLingua(l.id));
+        return b;
+    }));
+    if (foco) linha.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+    // Os baralhos com IA só existem em inglês.
+    const ia = document.querySelector('.fc-ai');
+    if (ia) ia.hidden = lingua !== 'en';
+}
 
 // ── Web Speech ────────────────────────────────────────────────────────────────
 let speechVersion = 0;
@@ -269,7 +239,7 @@ function speakWord(word) {
     // Voz da Capy (ElevenLabs, voz-capy.js); a do navegador fica de reserva lá dentro.
     if (window.CapyVoz) {
         if (status) status.textContent = '';
-        CapyVoz.falar(word, { rate: 0.85 });
+        CapyVoz.falar(word, { rate: 0.85, lang: getActiveDeck()?.lang || 'en' });
         return;
     }
     try {
@@ -277,7 +247,7 @@ function speakWord(word) {
         if (status) status.textContent = '';
         window.speechSynthesis.cancel();
         const utt = new SpeechSynthesisUtterance(word);
-        utt.lang = 'en-US';
+        utt.lang = { en:'en-US', fr:'fr-FR', es:'es-ES', it:'it-IT', tr:'tr-TR' }[getActiveDeck()?.lang] || 'en-US';
         utt.rate = 0.85;
         utt.pitch = 1.1;
         utt.onerror = failed;
@@ -286,7 +256,7 @@ function speakWord(word) {
 }
 
 // ── Active deck state ─────────────────────────────────────────────────────────
-let activeDeckId    = 'forest';
+let activeDeckId    = Object.keys(DECKS)[0];
 let currentCardIndex = 0;
 
 function getActiveDeck() {
@@ -316,10 +286,13 @@ function updateFlashcard() {
     const fallback = () => {
         imgEl.style.display = 'none';
         placeholder.classList.toggle('material-symbols-outlined', !card.aiEmoji);
+        placeholder.classList.toggle('fc-numero', /^\d+$/.test(card.aiEmoji || ''));
         placeholder.textContent = card.aiEmoji || card.icon || 'style';
         placeholder.style.display = '';
     };
     if (imgEl && placeholder) {
+        // As nossas fotos aparecem inteiras: no computador o corte escondia o objeto.
+        imgEl.classList.toggle('fc-foto-inteira', String(card.image || '').startsWith('assets/'));
         imgEl.onload = imgEl.onerror = null;
         imgEl.removeAttribute('src');
         fallback();
@@ -333,9 +306,24 @@ function updateFlashcard() {
         }
     }
 
-    document.getElementById('card-icon').innerText  = card.icon  || 'style';
-    document.getElementById('card-word').innerText  = card.word;
-    document.getElementById('card-pron').innerText  = card.pronunciation;
+    const icone = document.getElementById('card-icon');
+    icone.classList.toggle('material-symbols-outlined', !card.aiEmoji);
+    icone.textContent = card.aiEmoji || card.icon || 'style';
+    icone.hidden = Boolean(card.image);   // com foto na frente, o emoji só confunde
+    const palavra = document.getElementById('card-word');
+    palavra.textContent = card.word;
+    palavra.lang = deck.lang || 'en';
+    const pron = document.getElementById('card-pron');
+    pron.textContent = card.pronunciation || '';
+    pron.hidden = !card.pronunciation;
+    // A frase: tocar nela fala a frase inteira.
+    const frase = document.getElementById('card-example');
+    if (frase) {
+        frase.hidden = !card.example;
+        frase.querySelector('span:last-child').textContent = card.example || '';
+        frase.lang = deck.lang || 'en';
+        frase.setAttribute('aria-label', 'Ouvir a frase: ' + (card.example || ''));
+    }
 
     // Deck label
     const deckLabelEl = document.getElementById('deck-label');
@@ -351,6 +339,7 @@ function updateFlashcard() {
     const container = document.getElementById('card-container');
     if (container) container.classList.remove('flipped');
     updateFavoriteButton();
+    pintarTelaCheia();
 }
 
 function nextCard() {
@@ -363,8 +352,112 @@ function nextCard() {
     }
 }
 
+function prevCard() {
+    if (currentCardIndex === 0) return;
+    currentCardIndex--;
+    updateFlashcard();
+}
+
+// ── Tela cheia: só o cartão (pedido do Luis, 23/dez/2026) ─────────────────────
+// O mesmo #card-container vai para uma camada por cima da página e volta para o
+// lugar ao fechar: voz, frase e tradução continuam iguais. O iPhone não tem tela
+// cheia de verdade para uma página, por isso a camada cobre tudo sozinha; onde
+// existe a API, as barras do navegador também somem.
+let telaCheia = null;
+function abrirTelaCheia() {
+    if (telaCheia) return;
+    const cartao = document.getElementById('card-container');
+    const lugar = document.createComment('cartão');
+    cartao.before(lugar);
+    const camada = document.createElement('div');
+    camada.className = 'fc-cheia';
+    camada.setAttribute('role', 'dialog');
+    camada.setAttribute('aria-modal', 'true');
+    camada.setAttribute('aria-label', 'Cartão em tela cheia');
+    const botao = (classe, icone, rotulo, acao) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'fc-button ' + classe;
+        b.setAttribute('aria-label', rotulo);
+        const i = document.createElement('span');
+        i.className = 'material-symbols-outlined fc-icon';
+        i.setAttribute('aria-hidden', 'true');
+        i.textContent = icone;
+        b.appendChild(i);
+        b.addEventListener('click', acao);
+        return b;
+    };
+    const fechar = botao('fc-cheia-fechar', 'close', 'Sair da tela cheia', fecharTelaCheia);
+    const antes = botao('fc-cheia-antes', 'chevron_left', 'Cartão anterior', prevCard);
+    const depois = botao('fc-cheia-depois', 'chevron_right', 'Próximo cartão', nextCard);
+    const conta = document.createElement('span');
+    conta.className = 'fc-cheia-conta';
+    conta.setAttribute('aria-live', 'polite');
+    camada.append(fechar, cartao, antes, conta, depois);
+    document.body.appendChild(camada);
+    const fora = [...document.body.children].filter(e => e !== camada && !e.inert && !/^(SCRIPT|STYLE|LINK)$/.test(e.tagName));
+    fora.forEach(e => { e.inert = true; });
+    document.body.classList.add('fc-sem-rolar');
+    telaCheia = { camada, cartao, lugar, fora, antes, conta, volta: document.activeElement };
+    pintarTelaCheia();
+    fechar.focus({ preventScroll: true });
+    const esta = telaCheia;
+    try {
+        document.documentElement.requestFullscreen?.()?.then(() => {
+            if (telaCheia === esta) esta.nativa = true;
+            else if (!telaCheia) document.exitFullscreen()?.catch(() => {});   // fechou antes de abrir
+        }).catch(() => {});
+    } catch (e) { /* sem a API: a camada já cobre */ }
+
+    // Arrastar para o lado troca de cartão; o toque simples continua virando.
+    let x0 = null, y0 = 0;
+    camada.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+    camada.addEventListener('touchend', e => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        e.preventDefault();      // sem o clique que viraria o cartão
+        if (dx < 0) nextCard(); else prevCard();
+    });
+}
+
+function fecharTelaCheia() {
+    if (!telaCheia) return;
+    const t = telaCheia;
+    telaCheia = null;
+    t.lugar.replaceWith(t.cartao);
+    t.camada.remove();
+    t.fora.forEach(e => { e.inert = false; });
+    document.body.classList.remove('fc-sem-rolar');
+    if (document.fullscreenElement) { try { document.exitFullscreen()?.catch(() => {}); } catch (e) { /* já saiu */ } }
+    document.getElementById('fc-abrir-cheia')?.focus({ preventScroll: true });
+}
+
+function pintarTelaCheia() {
+    if (!telaCheia) return;
+    telaCheia.conta.textContent = `${currentCardIndex + 1} / ${getActiveDeck().cards.length}`;
+    telaCheia.antes.disabled = currentCardIndex === 0;
+}
+
+document.addEventListener('keydown', e => {
+    if (!telaCheia || document.querySelector('dialog[open]')) return;
+    if (e.key === 'Escape') { e.preventDefault(); fecharTelaCheia(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); nextCard(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); prevCard(); }
+    else if ((e.key === ' ' || e.key === 'Enter') && e.target.tagName !== 'BUTTON') { e.preventDefault(); toggleFlip(telaCheia.cartao); }
+});
+// Sair da tela cheia do navegador (Esc, gesto do celular) fecha a camada junto.
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && telaCheia?.nativa) fecharTelaCheia(); });
+
 function flashcardKey(card) {
-    return `${activeDeckId}:${card.word}`;
+    return card.k || `${activeDeckId}:${card.word}`;
+}
+
+// Baralho temporário com cartões de outros: fica com a língua de quem veio.
+function baralhoTemporario(id, label, emoji, cards, lang) {
+    DECKS[id] = { id, label, emoji, badgeId:'explorer', lang: lang || 'en', cards, temporario:true };
+    switchDeck(id);
 }
 
 function getFlashcardRatings() {
@@ -381,7 +474,7 @@ function toggleFavoriteCard() {
     const card = getActiveDeck().cards[currentCardIndex];
     const favorites = getFavoriteCards();
     const key = flashcardKey(card);
-    if (favorites[key]) delete favorites[key]; else favorites[key] = { deckId:activeDeckId, word:card.word };
+    if (favorites[key]) delete favorites[key]; else favorites[key] = { deckId:key.split(':')[0], word:card.word };
     localStorage.setItem('capyFlashcardFavorites', JSON.stringify(favorites));
     updateFavoriteButton();
     updateMasterySummary();
@@ -406,20 +499,18 @@ function shuffleActiveDeck() {
 function startQuickSession() {
     const source = getActiveDeck();
     const cards = [...source.cards].sort(() => Math.random() - .5).slice(0, 5);
-    const id = `quick_${source.id}`;
-    DECKS[id] = { id, label:'Sessão rápida', emoji:'⚡', badgeId:'explorer', cards };
-    switchDeck(id);
+    const id = 'quick';
+    baralhoTemporario(id, 'Sessão rápida', '⚡', cards, source.lang);
 }
 
 function reviewFavoriteCards() {
     const favorites = getFavoriteCards();
     const cards = [];
-    Object.values(DECKS).forEach(deck => deck.cards.forEach(card => {
-        if (favorites[`${deck.id}:${card.word}`] && !cards.some(item => item.word === card.word)) cards.push(card);
+    Object.values(DECKS).filter(deck => !deck.temporario).forEach(deck => deck.cards.forEach(card => {
+        if (favorites[card.k]) cards.push(card);
     }));
     if (!cards.length) return;
-    DECKS.favorites = { id:'favorites', label:'Favoritos', emoji:'⭐', badgeId:'explorer', cards };
-    switchDeck('favorites');
+    baralhoTemporario('favorites', 'Favoritos', '⭐', cards, lingua);
 }
 
 function rateCard(status) {
@@ -482,9 +573,8 @@ function reviewLearningCards(source) {
     const cards = getActiveDeck().cards.filter(card => ratings[flashcardKey(card)] === 'learning');
     if (!cards.length) return;
     const from = source?.getBoundingClientRect();
-    const reviewId = `review_${activeDeckId}`;
-    DECKS[reviewId] = { id:reviewId, label:'Revisão de difíceis', emoji:'🧠', badgeId:'explorer', cards };
-    switchDeck(reviewId);
+    const reviewId = 'review';
+    baralhoTemporario(reviewId, 'Revisão de difíceis', '🧠', cards, getActiveDeck().lang);
     if (from) enterReviewCard(from);
 }
 
@@ -495,7 +585,9 @@ function updateMasterySummary() {
     const deck = getActiveDeck();
     const known = deck.cards.filter(card => ratings[flashcardKey(card)] === 'known').length;
     const learning = deck.cards.filter(card => ratings[flashcardKey(card)] === 'learning').length;
-    const favoriteCount = Object.keys(getFavoriteCards()).length;
+    // Só os favoritos que existem na língua de agora: são os que o botão abre.
+    const favoritos = getFavoriteCards();
+    const favoriteCount = new Set(Object.values(DECKS).filter(d => !d.temporario).flatMap(d => d.cards.map(c => c.k)).filter(k => favoritos[k])).size;
     el.innerHTML = `<span><strong>${known}</strong>Já sei</span><span><strong>${learning}</strong>Revisando</span><span><strong>${favoriteCount}</strong>Favoritos</span>`;
     const hint = document.getElementById('fc-review-hint');
     if (hint) hint.hidden = learning > 0 || favoriteCount > 0;
@@ -503,7 +595,7 @@ function updateMasterySummary() {
     if (reviewBtn) reviewBtn.disabled = learning === 0;
     const reviewNow = document.getElementById('fc-review-now');
     if (reviewNow) {
-        reviewNow.hidden = learning === 0;
+        reviewNow.hidden = learning === 0 || Boolean(deck.temporario);
         document.getElementById('fc-review-now-label').textContent = learning === 1
             ? 'Revisar 1 cartão difícil'
             : `Revisar ${learning} cartões difíceis`;
@@ -513,6 +605,7 @@ function updateMasterySummary() {
 }
 
 function finishDeck() {
+    fecharTelaCheia();
     const deck = getActiveDeck();
     if (window.Store) {
         Store.addXP(50);
@@ -555,6 +648,8 @@ function showDeckComplete() {
     dialog.querySelector('.fc-finished-deck').textContent =
         `${deck.label} · ${deck.cards.length} ${deck.cards.length === 1 ? 'cartão' : 'cartões'}`;
     dialog.querySelector('#fc-again').onclick = () => dialog.close();
+    // O quiz com IA só pergunta em inglês.
+    dialog.querySelector('#fc-quiz').hidden = (deck.lang || 'en') !== 'en';
     dialog.querySelector('#fc-quiz').onclick = launchAIQuiz;
     dialog.addEventListener('close', () => {
         dialog.remove();
@@ -614,12 +709,9 @@ function updateDeckPicker() {
 
 // ── AI Topic Discovery ────────────────────────────────────────────────────────
 const AI_TOPICS = [
-    { id: 'weather',   label: 'Weather',   emoji: '⛅' },
     { id: 'transport', label: 'Transport', emoji: '🚗' },
     { id: 'space',     label: 'Space',     emoji: '🚀' },
     { id: 'clothes',   label: 'Clothes',   emoji: '👕' },
-    { id: 'sports',    label: 'Sports',    emoji: '⚽' },
-    { id: 'school',    label: 'School',    emoji: '🏫' },
     { id: 'kitchen',   label: 'Kitchen',   emoji: '🍳' },
     { id: 'garden',    label: 'Garden',    emoji: '🌻' },
     { id: 'ocean',     label: 'Ocean',     emoji: '🌊' },
@@ -637,8 +729,7 @@ const AI_TOPICS = [
 ];
 
 const topicNames = {
-    weather:'Clima', transport:'Transporte', space:'Espaço', clothes:'Roupas', sports:'Esportes',
-    school:'Escola', kitchen:'Cozinha', garden:'Jardim', ocean:'Oceano', music:'Música',
+    transport:'Transporte', space:'Espaço', clothes:'Roupas', kitchen:'Cozinha', garden:'Jardim', ocean:'Oceano', music:'Música',
     technology:'Tecnologia', travel:'Viagem', health:'Saúde', shopping:'Compras', birthday:'Aniversário',
     camping:'Acampamento', farm:'Fazenda', restaurant:'Restaurante', toys:'Brinquedos', insects:'Insetos'
 };
@@ -743,21 +834,24 @@ function applyAIDeck(topic, cards) {
         label:   `${topicNames[topic.id]} (IA)`,
         emoji:   topic.emoji,
         badgeId: 'explorer',
+        lang:    'en',
         cards:   cards.map(c => ({
             word:          c.word,
             pronunciation: c.pronunciation || '',
             icon:          'auto_awesome',
             image:         '',
-            hint:          c.hint || '',
             example:       c.example || '',
             aiEmoji:       c.emoji || topic.emoji,
         }))
     };
+    marcarChaves(DECKS[deckId]);
     switchDeck(deckId);
 }
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
+    renderLinguas();
+    document.getElementById('fc-abrir-cheia')?.addEventListener('click', abrirTelaCheia);
     updateDeckPicker();
     updateFlashcard();
     renderAITopics();

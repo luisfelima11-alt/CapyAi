@@ -1,0 +1,217 @@
+{
+ "aula": "agro_aula_26",
+ "curso": "agro",
+ "idioma": "en",
+ "idiomaNome": "inglês",
+ "num": 26,
+ "titulo": "24 Dollars a Bag",
+ "subtitulo": "Números do dia a dia",
+ "emoji": "💲",
+ "minutos": 12,
+ "dialogo": {
+  "titulo": "24 Dollars a Bag",
+  "contexto": "📞 Encenação: o Jack faz um comprador de soja de Chicago e liga para o Luan.",
+  "linhas": [
+   {
+    "quem": "Jack",
+    "txt": "Hi, Luan! It's Jack. Do you have soy to sell?",
+    "pt": "Oi, Luan! É o Jack. Você tem soja para vender?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Yes, I do. We have three thousand bags.",
+    "pt": "Tenho, sim. Temos três mil sacas.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Great! How much is it per bag?",
+    "pt": "Ótimo! Quanto é a saca?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "It's twenty-four dollars and fifty cents a bag.",
+    "pt": "São vinte e quatro dólares e cinquenta centavos a saca.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "When can you deliver it?",
+    "pt": "Quando você pode entregar?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "On March fifteenth. Is that OK?",
+    "pt": "No dia quinze de março. Pode ser?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Perfect. That's one hundred and eighty tons.",
+    "pt": "Perfeito. São cento e oitenta toneladas.",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Sorry, could you repeat that, please?",
+    "pt": "Desculpe, você pode repetir, por favor?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "One hundred and eighty tons. One, eight, zero.",
+    "pt": "Cento e oitenta toneladas. Um, oito, zero.",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "What's your phone number, Jack?",
+    "pt": "Qual é o seu telefone, Jack?",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "It's three one two, five five five, oh one eight nine.",
+    "pt": "É três um dois, cinco cinco cinco, zero um oito nove.",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "Thanks! I'll send you the contract today.",
+    "pt": "Obrigado! Vou te mandar o contrato hoje.",
+    "voz": "onyx"
+   }
+  ]
+ },
+ "compreensao": [
+  {
+   "q": "Quantas sacas o Luan tem para vender?",
+   "opts": [
+    "Três mil",
+    "Trezentas",
+    "Trinta mil"
+   ],
+   "a": "Três mil"
+  },
+  {
+   "q": "Quanto custa a saca?",
+   "opts": [
+    "Vinte e quatro dólares e cinquenta centavos",
+    "Catorze dólares e cinquenta centavos",
+    "Quarenta e dois dólares"
+   ],
+   "a": "Vinte e quatro dólares e cinquenta centavos"
+  },
+  {
+   "q": "Quando o Luan pode entregar a soja?",
+   "opts": [
+    "No dia quinze de março",
+    "No dia cinco de maio",
+    "No dia primeiro de março"
+   ],
+   "a": "No dia quinze de março"
+  }
+ ],
+ "palavras": [
+  {
+   "txt": "hundred",
+   "pt": "cem, centena",
+   "ex": "That's one hundred and eighty tons.",
+   "emoji": "💯"
+  },
+  {
+   "txt": "thousand",
+   "pt": "mil",
+   "ex": "We have three thousand bags.",
+   "emoji": "🔢"
+  },
+  {
+   "txt": "cent",
+   "pt": "centavo",
+   "ex": "It's twenty-four dollars and fifty cents.",
+   "emoji": "🪙"
+  },
+  {
+   "txt": "repeat",
+   "pt": "repetir",
+   "ex": "Could you repeat that, please?",
+   "emoji": "🔁"
+  },
+  {
+   "txt": "bag",
+   "pt": "saca",
+   "ex": "How much is it per bag?",
+   "emoji": "🛍️"
+  },
+  {
+   "txt": "ton",
+   "pt": "tonelada",
+   "ex": "The truck carries thirty tons.",
+   "emoji": "⚖️"
+  },
+  {
+   "txt": "deliver",
+   "pt": "entregar",
+   "ex": "We can deliver it in March.",
+   "emoji": "🚚"
+  },
+  {
+   "txt": "contract",
+   "pt": "contrato",
+   "ex": "I'll send you the contract today.",
+   "emoji": "📝"
+  }
+ ],
+ "perceber": [
+  {
+   "linha": 1,
+   "trecho": "three thousand bags",
+   "pergunta": "O Luan diz quantas sacas tem. Como fica o thousand depois do three?",
+   "opts": [
+    "Sem -s: three thousand",
+    "Com -s: three thousands",
+    "Com of: three thousand of"
+   ],
+   "a": "Sem -s: three thousand",
+   "explica": "Depois de um número, hundred e thousand ficam sem -s: three thousand bags, two hundred cows."
+  },
+  {
+   "linha": 7,
+   "trecho": "could you repeat that",
+   "pergunta": "O Luan não entendeu um número. Como ele pede para o Jack repetir?",
+   "opts": [
+    "Could you repeat that, please?",
+    "You repeat that?",
+    "Repeat you that, please?"
+   ],
+   "a": "Could you repeat that, please?",
+   "explica": "Pedido educado: Could you + verbo. Com número, sempre vale conferir: Could you repeat that, please?"
+  }
+ ],
+ "repetir": [
+  {
+   "txt": "Yes, I do. We have three thousand bags.",
+   "pt": "Tenho, sim. Temos três mil sacas."
+  },
+  {
+   "txt": "On March fifteenth. Is that OK?",
+   "pt": "No dia quinze de março. Pode ser?"
+  },
+  {
+   "txt": "Thanks! I'll send you the contract today.",
+   "pt": "Obrigado! Vou te mandar o contrato hoje."
+  }
+ ],
+ "pergunta": {
+  "txt": "How much is a bag of soy in your region?",
+  "pt": "Quanto custa uma saca de soja na sua região?",
+  "exemplo": "It's about twenty-two dollars a bag."
+ },
+ "aulaFeito": {
+  "chave": "capyAgro26Done",
+  "secao": "prepare"
+ }
+}

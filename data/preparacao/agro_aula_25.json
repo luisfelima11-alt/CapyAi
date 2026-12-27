@@ -1,0 +1,217 @@
+{
+ "aula": "agro_aula_25",
+ "curso": "agro",
+ "idioma": "en",
+ "idiomaNome": "inglês",
+ "num": 25,
+ "titulo": "This Is Our Farm",
+ "subtitulo": "His, her, their e our",
+ "emoji": "🐄",
+ "minutos": 12,
+ "dialogo": {
+  "titulo": "This Is Our Farm",
+  "contexto": "👀 O Jack visita a fazenda pela primeira vez, e o Luan apresenta as pessoas e diz de quem é cada coisa.",
+  "linhas": [
+   {
+    "quem": "Luan",
+    "txt": "Hi, Jack! Welcome to our farm.",
+    "pt": "Oi, Jack! Bem-vindo à nossa fazenda.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Thank you, Luan! Who is that man?",
+    "pt": "Obrigado, Luan! Quem é aquele homem?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "That's Carlos. He's our tractor driver.",
+    "pt": "Aquele é o Carlos. Ele é o nosso tratorista.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Is that his tractor?",
+    "pt": "Aquele é o trator dele?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "No, it's our tractor. His truck is red.",
+    "pt": "Não, é o nosso trator. A caminhonete dele é vermelha.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "And who is the woman with the horse?",
+    "pt": "E quem é a mulher com o cavalo?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "That's Ana, our vet. Her horse is Estrela.",
+    "pt": "Aquela é a Ana, a nossa veterinária. O cavalo dela é o Estrela.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Are those your cows?",
+    "pt": "Aquelas são as suas vacas?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "No. Those are Pedro and Paulo's cows.",
+    "pt": "Não. Aquelas são as vacas do Pedro e do Paulo.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Who are Pedro and Paulo?",
+    "pt": "Quem são o Pedro e o Paulo?",
+    "voz": "echo"
+   },
+   {
+    "quem": "Luan",
+    "txt": "They're our neighbors. Their farm is very big.",
+    "pt": "Eles são os nossos vizinhos. A fazenda deles é muito grande.",
+    "voz": "onyx"
+   },
+   {
+    "quem": "Jack",
+    "txt": "Great! Your farm is beautiful, Luan.",
+    "pt": "Ótimo! A sua fazenda é linda, Luan.",
+    "voz": "echo"
+   }
+  ]
+ },
+ "compreensao": [
+  {
+   "q": "Quem é o Carlos?",
+   "opts": [
+    "O tratorista",
+    "O veterinário",
+    "O vizinho"
+   ],
+   "a": "O tratorista"
+  },
+  {
+   "q": "Como se chama o cavalo da Ana?",
+   "opts": [
+    "Estrela",
+    "Rex",
+    "Bob"
+   ],
+   "a": "Estrela"
+  },
+  {
+   "q": "De quem são as vacas que o Jack vê?",
+   "opts": [
+    "Do Pedro e do Paulo",
+    "Do Luan",
+    "Da Ana"
+   ],
+   "a": "Do Pedro e do Paulo"
+  }
+ ],
+ "palavras": [
+  {
+   "txt": "neighbor",
+   "pt": "vizinho(a)",
+   "ex": "Pedro is our neighbor.",
+   "emoji": "🏘️"
+  },
+  {
+   "txt": "wife",
+   "pt": "esposa",
+   "ex": "His wife works in our office.",
+   "emoji": "👩"
+  },
+  {
+   "txt": "husband",
+   "pt": "marido",
+   "ex": "Her husband is a farmer.",
+   "emoji": "👨"
+  },
+  {
+   "txt": "woman",
+   "pt": "mulher",
+   "ex": "Who is the woman with the horse?",
+   "emoji": "👩‍🦱"
+  },
+  {
+   "txt": "tractor driver",
+   "pt": "tratorista",
+   "ex": "Carlos is our tractor driver.",
+   "emoji": "🚜"
+  },
+  {
+   "txt": "vet",
+   "pt": "veterinário(a)",
+   "ex": "Ana is our vet.",
+   "emoji": "🩺"
+  },
+  {
+   "txt": "horse",
+   "pt": "cavalo",
+   "ex": "Her horse is Estrela.",
+   "emoji": "🐎"
+  },
+  {
+   "txt": "cow",
+   "pt": "vaca",
+   "ex": "Those are their cows.",
+   "emoji": "🐄"
+  }
+ ],
+ "perceber": [
+  {
+   "linha": 6,
+   "trecho": "Her horse is Estrela",
+   "pergunta": "O Luan fala do cavalo da Ana. Por que ele diz her, e não his?",
+   "opts": [
+    "Porque a dona é a Ana, uma mulher",
+    "Porque o cavalo é fêmea",
+    "Porque her é para animais"
+   ],
+   "a": "Porque a dona é a Ana, uma mulher",
+   "explica": "Quem decide é o dono, não a coisa: Ana and her horse, Carlos and his wife."
+  },
+  {
+   "linha": 10,
+   "trecho": "Their farm is very big",
+   "pergunta": "O Luan fala da fazenda do Pedro e do Paulo. Que palavra ele usa para \"deles\"?",
+   "opts": [
+    "Their",
+    "There",
+    "They"
+   ],
+   "a": "Their",
+   "explica": "Deles e delas = their: their farm, their dogs. There soa igual, mas quer dizer lá ou tem."
+  }
+ ],
+ "repetir": [
+  {
+   "txt": "Hi, Jack! Welcome to our farm.",
+   "pt": "Oi, Jack! Bem-vindo à nossa fazenda."
+  },
+  {
+   "txt": "No, it's our tractor. His truck is red.",
+   "pt": "Não, é o nosso trator. A caminhonete dele é vermelha."
+  },
+  {
+   "txt": "They're our neighbors. Their farm is very big.",
+   "pt": "Eles são os nossos vizinhos. A fazenda deles é muito grande."
+  }
+ ],
+ "pergunta": {
+  "txt": "Who works with you? Tell me about one person.",
+  "pt": "Quem trabalha com você? Fale de uma pessoa.",
+  "exemplo": "Carlos works with me. His truck is red."
+ },
+ "aulaFeito": {
+  "chave": "capyAgro25Done",
+  "secao": "prepare"
+ }
+}

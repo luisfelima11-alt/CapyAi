@@ -621,3 +621,65 @@ a.linha--link:hover .linha__titulo { color: var(--acento-claro); }
 .tt-dm__texto { margin: 0; font-size: 13px; color: var(--texto-2); line-height: 1.45; }
 #secao-tiktok .bloco__topo { flex-wrap: wrap; align-items: center; }
 #secao-tiktok .numeros--caixas strong { font-size: clamp(14px, 4vw, 20px); overflow-wrap: anywhere; }
+
+/* ── Calendário das particulares (24/dez/2026) ───────────────────────────── */
+.calp h3 { margin: 0; }
+.calp__faltam { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px 16px; border-radius: var(--raio-grande); background: var(--cartao-2); text-align: center; }
+.calp__faltam .barra { width: 100%; margin-top: 10px; }
+.calp__numero { font-size: clamp(72px, 22vw, 112px); line-height: .95; font-weight: 800; letter-spacing: -.03em; color: var(--rosa-claro); font-variant-numeric: tabular-nums; }
+.calp__frase { font-size: 19px; font-weight: 800; }
+.calp__resumo { font-size: 14px; color: var(--texto-2); }
+.calp__faltam--fechado .calp__numero { color: var(--ok); }
+.calp__faltam--fechado .barra > span { background: var(--ok); }
+.calp__dia {
+  min-height: 56px; padding: 4px; border: 2px solid transparent; border-radius: 12px; background: var(--cartao-2); color: var(--texto);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; cursor: pointer; touch-action: manipulation;
+}
+.calp__dia:hover:not(:disabled) { border-color: var(--linha-forte); }
+.calp__dia:disabled { opacity: .4; cursor: default; }
+.calp__n { font-size: 17px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.calp__sinal { font-size: 13px; font-weight: 800; line-height: 1; min-height: 13px; }
+.calp__dia--hoje { border-color: var(--rosa); }
+.calp__dia--dada, .calp__chave--dada::before { background: #34d399; color: #04261a; }
+.calp__dia--falta, .calp__chave--falta::before { background: #b91c1c; color: #fff; }
+.calp__legenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; font-size: 13px; font-weight: 700; color: var(--texto-2); }
+.calp__chave { display: inline-flex; align-items: center; gap: 6px; }
+.calp__chave::before { content: ''; width: 14px; height: 14px; border-radius: 4px; }
+.calp__total { display: flex; flex-direction: column; gap: 10px; }
+.calp__planos { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.calp__plano { min-height: 56px; padding: 8px; border: 2px solid transparent; border-radius: 12px; background: var(--cartao-2); color: var(--texto); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.calp__plano span { font-size: 12px; color: var(--texto-2); }
+.calp__plano:hover { border-color: var(--linha-forte); }
+.calp__plano[aria-pressed="true"] { background: var(--acento-suave); border-color: var(--acento); }
+.calp__linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; color: var(--texto); }
+.calp__quem { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.calp__mini { flex: none; display: flex; flex-direction: column; align-items: center; min-width: 64px; color: var(--rosa-claro); }
+.calp__mini strong { font-size: 28px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
+.calp__mini span { font-size: 12px; font-weight: 700; }
+.calp__mini--fechado { color: var(--ok); }
+@media (max-width: 520px) { .calp__dia { min-height: 50px; } }
+.calp__visao { display: flex; flex-direction: column; gap: 16px; }
+.calp__numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.calp__numeros > div { display: flex; flex-direction: column; padding: 14px; border-radius: 12px; background: var(--cartao-2); font-weight: 700; }
+.calp__numeros strong { font-size: clamp(32px, 9vw, 44px); line-height: 1.1; font-weight: 800; letter-spacing: -.02em; color: var(--rosa-claro); font-variant-numeric: tabular-nums; }
+.calp__numeros .calp__reais { color: var(--ok); }
+.itens .calp__item { flex-direction: column; align-items: stretch; gap: 4px; }
+.calp__pagar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.calp__pago { min-height: 44px; }
+.calp__pago--sim { background: var(--ok-suave); border-color: transparent; color: var(--ok); }
+.calp__ano { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.calp__ano th, .calp__ano td { padding: 11px 6px; text-align: right; font-size: 16px; font-weight: 700; }
+.calp__ano th:first-child { text-align: left; }
+.calp__ano thead th { font-size: 12px; color: var(--texto-3); }
+.calp__ano tbody tr + tr > * { border-top: 1px solid var(--linha-suave); }
+.calp__ano--aberto > * { background: var(--acento-suave); }
+.calp__ano tfoot > tr > * { border-top: 2px solid var(--linha-forte); font-weight: 800; }
+
+/* ── Lançar aula por voz (24/dez/2026) ───────────────────────────────────── */
+.voz { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 12px; background: var(--cartao-3); }
+.voz p { margin: 0; color: var(--texto-2); }
+.voz__botao { min-height: 56px; justify-content: center; font-size: 17px; font-variant-numeric: tabular-nums; }
+.voz__botao--gravando, .voz__botao--gravando:hover { background: #b91c1c; }
+.voz__texto .botao { align-self: flex-start; }
+.voz__aviso:empty { display: none; }
+.voz__aviso .painel__acoes { align-items: center; font-weight: 700; }
