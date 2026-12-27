@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html class="dark" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mega Trivia Mundial &amp; Fatos Históricos — Capy English</title>
+<meta name="description" content="Quiz gigante de cultura geral e fatos históricos com 640 cartas únicas em 8 categorias (História, Geografia, Ciência, Cultura Pop, Artes, Esportes, Verdade ou Mito e Kids), modos Solo, Equipes e Duelo Rápido, cartão Você Sabia? e opção em Português, Bilíngue ou Inglês."/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga2"/>
+<link rel="stylesheet" href="/assets/css/tw/site-5c4a93a3.css?v=491b661b08" data-tw/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
+<script src="analytics.js?v=ga1" defer></script>
+<style>
+  body.theme-tw {
+    --a-orb1: #06b6d4;
+    --a-orb2: #f59e0b;
+    --a-orb3: #10b981;
+    --a-accent: #38bdf8;
+    --a-accent-2: #fbbf24;
+    --a-ring: rgba(56, 189, 248, 0.55);
+    --a-glow: rgba(16, 185, 129, 0.35);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    color: #f8fafc;
+    min-height: 100vh;
+  }
+  .tw-shell { max-width: 980px; margin: 0 auto; padding: 20px 16px 64px; display: flex; flex-direction: column; gap: 18px; }
+  .tw-glass {
+    background: linear-gradient(155deg, rgba(15, 29, 58, 0.86), rgba(8, 17, 38, 0.92));
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 26px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 22px 50px -24px rgba(0, 0, 0, 0.65);
+  }
+  .tw-pad { padding: 22px; }
+  @media (min-width: 640px) { .tw-pad { padding: 28px; } }
+  .tw-hidden { display: none !important; }
+
+  /* Header */
+  .tw-hdr-in { max-width: 1060px; margin: 0 auto; padding: 11px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .tw-hdr-left { display: flex; align-items: center; gap: 10px; }
+  .tw-hdr-right { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .tw-chip-btn {
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.08);
+    color: #f1f5f9;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .14s ease, background .16s ease;
+    white-space: nowrap;
+  }
+  .tw-chip-btn:hover { background: rgba(255,255,255,0.16); }
+  .tw-chip-btn:active { transform: scale(0.96); }
+  .tw-chip-gold { background: linear-gradient(135deg, #f59e0b, #facc15); color: #0f172a; border-color: transparent; font-weight: 900; }
+
+  /* Hero */
+  .tw-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+  .tw-hero-img { width: 104px; height: 104px; border-radius: 24px; overflow: hidden; border: 2px solid rgba(251, 191, 36, 0.55); box-shadow: 0 14px 36px rgba(6, 182, 212, 0.28); flex-shrink: 0; }
+  .tw-hero-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tw-hero-copy { flex: 1; min-width: 240px; }
+  .tw-eyebrow { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(52, 211, 153, 0.4); color: #6ee7b7; font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+  .tw-title { font-size: clamp(24px, 4vw, 36px); font-weight: 900; line-height: 1.08; margin: 8px 0 6px; color: #fff; }
+  .tw-sub { font-size: 14px; color: #cbd5e1; line-height: 1.48; margin: 0; }
+  .tw-stat-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .tw-stat-pill { font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: #e2e8f0; }
+
+  /* Setup Sections */
+  .tw-sec-label { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .1em; color: #94a3b8; margin: 0 0 10px; }
+  .tw-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .tw-opt-card {
+    border: 1.5px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.05);
+    border-radius: 18px;
+    padding: 14px;
+    text-align: left;
+    cursor: pointer;
+    color: #f8fafc;
+    transition: all .16s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .tw-opt-card:hover { background: rgba(255,255,255,0.1); border-color: rgba(56, 189, 248, 0.5); }
+  .tw-opt-card.active {
+    background: linear-gradient(140deg, rgba(6, 182, 212, 0.25), rgba(16, 185, 129, 0.22));
+    border-color: #38bdf8;
+    box-shadow: 0 0 24px -8px rgba(56, 189, 248, 0.65);
+  }
+  .tw-opt-title { font-size: 14px; font-weight: 900; color: #fff; }
+  .tw-opt-desc { font-size: 12px; color: #cbd5e1; line-height: 1.35; }
+
+  .tw-cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+  @media (min-width: 640px) { .tw-cat-grid { grid-template-columns: repeat(4, 1fr); } }
+  .tw-cat-btn {
+    border: 1.5px solid rgba(255,255,255,0.13);
+    background: rgba(255,255,255,0.045);
+    border-radius: 16px;
+    padding: 11px 12px;
+    cursor: pointer;
+    color: #e2e8f0;
+    text-align: left;
+    transition: all .16s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .tw-cat-btn.active {
+    background: rgba(255,255,255,0.12);
+    border-color: var(--cat-c, #38bdf8);
+    box-shadow: inset 0 0 0 1px var(--cat-c, #38bdf8), 0 8px 20px -12px var(--cat-c, #38bdf8);
+    color: #fff;
+  }
+  .tw-cat-head { display: flex; align-items: center; justify-content: space-between; font-size: 20px; }
+  .tw-cat-name { font-size: 12px; font-weight: 800; line-height: 1.2; }
+  .tw-cat-cnt { font-size: 10px; font-weight: 700; color: #94a3b8; }
+
+  .tw-pill-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tw-pill {
+    border: 1.5px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06);
+    color: #e2e8f0;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .tw-pill.active { background: linear-gradient(135deg, #06b6d4, #10b981); border-color: transparent; color: #04121f; font-weight: 900; }
+
+  /* Teams Setup */
+  .tw-teams-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tw-team-input-box { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 14px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); }
+  .tw-team-input-box input { background: transparent; border: none; outline: none; color: #fff; font-weight: 800; font-size: 13px; width: 112px; }
+  .tw-team-rm { background: transparent; border: none; color: #94a3b8; cursor: pointer; font-weight: 900; font-size: 13px; }
+  .tw-team-rm:hover { color: #fb7185; }
+
+  .tw-cta {
+    width: 100%;
+    border: none;
+    border-radius: 18px;
+    padding: 16px 24px;
+    font-size: 16px;
+    font-weight: 900;
+    color: #061321;
+    background: linear-gradient(135deg, #fbbf24, #34d399 55%, #38bdf8);
+    cursor: pointer;
+    box-shadow: 0 14px 34px -10px rgba(52, 211, 153, 0.55);
+    transition: transform .15s ease, filter .15s ease;
+  }
+  .tw-cta:hover { filter: brightness(1.07); transform: translateY(-1px); }
+  .tw-cta:active { transform: scale(0.98); }
+
+  /* Gameplay HUD */
+  .tw-hud { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .tw-hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .tw-badge { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #f8fafc; }
+  .tw-badge-fire { background: rgba(249, 115, 22, 0.22); border-color: rgba(251, 146, 60, 0.5); color: #fed7aa; }
+  .tw-badge-hearts { background: rgba(244, 63, 94, 0.18); border-color: rgba(251, 113, 133, 0.45); color: #fecdd3; letter-spacing: 2px; }
+  .tw-timer-bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 10px; }
+  .tw-timer-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #10b981, #fbbf24, #f43f5e); transition: width 0.25s linear; }
+
+  .tw-scoreboard { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tw-score-card {
+    flex: 1;
+    min-width: 118px;
+    padding: 9px 12px;
+    border-radius: 15px;
+    border: 1.5px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tw-score-card.turn {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(56, 189, 248, 0.18));
+    border-color: #fbbf24;
+    box-shadow: 0 0 18px -6px rgba(251, 191, 36, 0.65);
+  }
+  .tw-score-name { font-size: 12px; font-weight: 800; color: #f8fafc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tw-score-pts { font-size: 14px; font-weight: 900; color: #fbbf24; }
+
+  /* Question Card */
+  .tw-q-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+  .tw-q-cat { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 900; background: rgba(255,255,255,0.09); border: 1.5px solid var(--cat-c, #38bdf8); color: #fff; }
+  .tw-q-diff { font-size: 11px; font-weight: 900; padding: 5px 11px; border-radius: 999px; }
+  .tw-diff-1 { background: rgba(16,185,129,.2); color: #6ee7b7; border: 1px solid rgba(52,211,153,.4); }
+  .tw-diff-2 { background: rgba(245,158,11,.2); color: #fcd34d; border: 1px solid rgba(251,191,36,.45); }
+  .tw-diff-3 { background: rgba(244,63,94,.2); color: #fda4af; border: 1px solid rgba(251,113,133,.45); }
+
+  .tw-question-text { font-size: clamp(19px, 3.1vw, 27px); font-weight: 900; color: #fff; line-height: 1.3; margin: 0 0 8px; }
+  .tw-question-sub { font-size: 14px; font-weight: 600; color: #94a3b8; line-height: 1.4; margin: 0 0 14px; }
+
+  .tw-power-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; }
+  .tw-pow-btn {
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.07);
+    color: #f1f5f9;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .tw-pow-btn:hover:not(:disabled) { background: rgba(255,255,255,0.15); }
+  .tw-pow-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .tw-pow-btn.armed { background: linear-gradient(135deg, #f59e0b, #ef4444); border-color: #fde047; color: #fff; box-shadow: 0 0 18px rgba(245, 158, 11, 0.55); }
+
+  .tw-opts-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 640px) { .tw-opts-grid.cols-4 { grid-template-columns: 1fr 1fr; } .tw-opts-grid.cols-2 { grid-template-columns: 1fr 1fr; } }
+  .tw-opt-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 16px;
+    border-radius: 18px;
+    border: 1.5px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.06);
+    color: #f8fafc;
+    font-size: 15px;
+    font-weight: 800;
+    text-align: left;
+    cursor: pointer;
+    transition: transform .13s ease, background .15s ease, border-color .15s ease;
+    line-height: 1.3;
+  }
+  .tw-opt-btn:hover:not(:disabled) { background: rgba(56, 189, 248, 0.16); border-color: #38bdf8; transform: translateY(-1px); }
+  .tw-opt-btn:disabled { cursor: default; }
+  .tw-opt-key {
+    width: 30px; height: 30px; border-radius: 10px;
+    background: rgba(255,255,255,0.1);
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 900; color: #e2e8f0; flex-shrink: 0;
+  }
+  .tw-opt-btn.is-correct { background: rgba(16, 185, 129, 0.28); border-color: #34d399; color: #ecfdf5; box-shadow: 0 0 22px -6px rgba(52, 211, 153, 0.7); }
+  .tw-opt-btn.is-correct .tw-opt-key { background: #10b981; color: #052e16; }
+  .tw-opt-btn.is-wrong { background: rgba(244, 63, 94, 0.26); border-color: #fb7185; color: #fff1f2; }
+  .tw-opt-btn.is-wrong .tw-opt-key { background: #f43f5e; color: #fff; }
+  .tw-opt-btn.is-elim { opacity: 0.22; text-decoration: line-through; pointer-events: none; }
+  .tw-opt-btn.is-dim { opacity: 0.45; }
+
+  /* True/False big styling */
+  .tw-opts-grid.cols-2 .tw-opt-btn { justify-content: center; padding: 22px 16px; font-size: 19px; }
+
+  /* Fact Box */
+  .tw-fact-box {
+    margin-top: 18px;
+    padding: 18px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(251, 191, 36, 0.4);
+    background: linear-gradient(145deg, rgba(245, 158, 11, 0.14), rgba(15, 23, 42, 0.8));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: twPop .28s cubic-bezier(.34,1.56,.64,1);
+  }
+  .tw-fact-box.wrong { border-color: rgba(251, 113, 133, 0.45); background: linear-gradient(145deg, rgba(244, 63, 94, 0.16), rgba(15, 23, 42, 0.82)); }
+  .tw-fact-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .tw-fact-verdict { font-size: 16px; font-weight: 900; color: #fef08a; }
+  .tw-fact-text { font-size: 14px; color: #f1f5f9; line-height: 1.55; margin: 0; }
+  .tw-fact-kw {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #bae6fd; font-size: 12px; font-weight: 800; cursor: pointer; width: fit-content;
+  }
+  .tw-next-btn {
+    border: none; border-radius: 16px; padding: 13px 22px;
+    background: linear-gradient(135deg, #38bdf8, #10b981);
+    color: #04131e; font-size: 15px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 10px 24px -8px rgba(56, 189, 248, 0.55);
+  }
+  .tw-next-btn:hover { filter: brightness(1.08); }
+
+  /* End / Podium */
+  .tw-podium-list { display: flex; flex-direction: column; gap: 9px; margin: 14px 0 18px; }
+  .tw-podium-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-radius: 16px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); font-weight: 800; }
+  .tw-podium-row.first { background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(245, 158, 11, 0.1)); border-color: #fbbf24; }
+  .tw-big-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+  .tw-big-stat { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 14px 10px; text-align: center; }
+  .tw-big-stat b { display: block; font-size: 24px; font-weight: 900; color: #fbbf24; }
+  .tw-big-stat span { font-size: 11px; color: #cbd5e1; font-weight: 700; }
+
+  @keyframes twPop { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+</style>
+</head>
+<body class="arcade-page theme-tw">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="sticky top-0 z-40 arcade-header">
+  <div class="tw-hdr-in">
+    <div class="tw-hdr-left">
+      <button type="button" class="tw-chip-btn" onclick="capyVoltar()">← Jogos</button>
+      <div class="arcade-logo-sm"><img src="assets/img/games/trivia-world.jpg?v=g1" alt="Mega Trivia Mundial"/></div>
+      <div>
+        <div style="font-size:15px;font-weight:900;color:#fff;line-height:1.1;">Mega Trivia Mundial</div>
+        <div style="font-size:11px;font-weight:700;color:#7dd3fc;">História, Ciência, Cultura Pop &amp; Kids · 640 Cartas</div>
+      </div>
+    </div>
+    <div class="tw-hdr-right">
+      <span id="hdr-deck-pill" class="tw-chip-btn" style="cursor:default;">🗂️ 640 cartas</span>
+      <button type="button" id="btn-sound" class="tw-chip-btn" onclick="toggleSound()">🔊 Som ON</button>
+      <button type="button" class="tw-chip-btn tw-chip-gold" onclick="showSetup()">⚙️ Configurar</button>
+    </div>
+  </div>
+</header>
+
+<main class="tw-shell">
+
+  <!-- SETUP -->
+  <section id="view-setup" class="tw-glass tw-pad" style="display:flex;flex-direction:column;gap:22px;">
+    <div class="tw-hero">
+      <div class="tw-hero-img"><img src="assets/img/games/trivia-world.jpg?v=g1" alt="Mega Trivia Mundial"/></div>
+      <div class="tw-hero-copy">
+        <span class="tw-eyebrow">🌍 Cultura Geral · Diversão em Primeiro Lugar</span>
+        <h1 class="tw-title">Mega Trivia Mundial &amp; Fatos Históricos</h1>
+        <p class="tw-sub">Descubra fatos absurdos, mistérios da história, ciência, cinema, esportes e desafios Kids — sozinho batendo seu recorde ou em grupo! Toda carta traz uma curiosidade <b>"Você Sabia?"</b> no final.</p>
+        <div class="tw-stat-row">
+          <span class="tw-stat-pill" id="stat-best-pill">🏆 Recorde Solo: 0 pts</span>
+          <span class="tw-stat-pill" id="stat-seen-pill">✨ Inéditas restantes: 640</span>
+          <button type="button" class="tw-stat-pill" style="cursor:pointer;color:#7dd3fc;" onclick="resetSeenHistory()">🔄 Resetar histórico</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <p class="tw-sec-label">1. Escolha o modo de jogo</p>
+      <div class="tw-grid-3">
+        <button type="button" class="tw-opt-card active" data-mode="solo" onclick="setMode('solo')">
+          <span class="tw-opt-title">🔥 Sobrevivência Solo</span>
+          <span class="tw-opt-desc">3 vidas, combos até 5× e recorde pessoal salvo.</span>
+        </button>
+        <button type="button" class="tw-opt-card" data-mode="teams" onclick="setMode('teams')">
+          <span class="tw-opt-title">🎉 Festa / Equipes</span>
+          <span class="tw-opt-desc">2 a 6 jogadores ou times alternando turnos até o pódio!</span>
+        </button>
+        <button type="button" class="tw-opt-card" data-mode="quick" onclick="setMode('quick')">
+          <span class="tw-opt-title">⚡ Duelo Rápido</span>
+          <span class="tw-opt-desc">Partida direta de 12 ou 20 perguntas para aquecer!</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="teams-setup-box" class="tw-hidden">
+      <p class="tw-sec-label">👥 Jogadores ou Equipes (2 a 6)</p>
+      <div id="teams-list" class="tw-teams-wrap"></div>
+    </div>
+
+    <div id="rounds-setup-box" class="tw-hidden">
+      <p class="tw-sec-label">🎯 Quantidade de perguntas</p>
+      <div class="tw-pill-bar">
+        <button type="button" class="tw-pill active" data-len="12" onclick="setMatchLen(12)">12 perguntas</button>
+        <button type="button" class="tw-pill" data-len="20" onclick="setMatchLen(20)">20 perguntas</button>
+        <button type="button" class="tw-pill" data-len="30" onclick="setMatchLen(30)">30 perguntas</button>
+      </div>
+    </div>
+
+    <div>
+      <p class="tw-sec-label">2. Idioma das perguntas</p>
+      <div class="tw-grid-3">
+        <button type="button" class="tw-opt-card active" data-lang="pt" onclick="setLang('pt')">
+          <span class="tw-opt-title">🇧🇷 Português (Diversão Livre)</span>
+          <span class="tw-opt-desc">Tudo em PT-BR + pílula opcional com o termo em inglês 🔊</span>
+        </button>
+        <button type="button" class="tw-opt-card" data-lang="bi" onclick="setLang('bi')">
+          <span class="tw-opt-title">🌎 Bilíngue (EN + PT)</span>
+          <span class="tw-opt-desc">Pergunta em inglês com apoio rápido em português!</span>
+        </button>
+        <button type="button" class="tw-opt-card" data-lang="en" onclick="setLang('en')">
+          <span class="tw-opt-title">🇬🇧 English Challenge (+50% XP)</span>
+          <span class="tw-opt-desc">100% em inglês com áudio para turbinar o desafio!</span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <p class="tw-sec-label" style="margin:0;">3. Categorias (<span id="selected-cat-count">8</span> selecionadas)</p>
+        <div class="tw-pill-bar">
+          <button type="button" class="tw-pill" style="padding:5px 11px;font-size:11px;" onclick="selectPresetCats('all')">✨ Todas (8)</button>
+          <button type="button" class="tw-pill" style="padding:5px 11px;font-size:11px;" onclick="selectPresetCats('adult')">🧠 Cultura &amp; História</button>
+          <button type="button" class="tw-pill" style="padding:5px 11px;font-size:11px;" onclick="selectPresetCats('kids')">🎈 Só Kids</button>
+        </div>
+      </div>
+      <div id="cat-picker" class="tw-cat-grid"></div>
+    </div>
+
+    <div>
+      <p class="tw-sec-label">4. Cronômetro por pergunta</p>
+      <div class="tw-pill-bar">
+        <button type="button" class="tw-pill active" data-timer="0" onclick="setTimerOpt(0)">😌 Sem tempo</button>
+        <button type="button" class="tw-pill" data-timer="20" onclick="setTimerOpt(20)">⏱️ 20 segundos</button>
+        <button type="button" class="tw-pill" data-timer="12" onclick="setTimerOpt(12)">⚡ 12s Turbo</button>
+      </div>
+    </div>
+
+    <button type="button" class="tw-cta" onclick="startGame()">🚀 Começar Mega Trivia!</button>
+  </section>
+
+  <!-- PLAY -->
+  <section id="view-play" class="tw-hidden" style="display:flex;flex-direction:column;gap:14px;">
+    <div id="play-scoreboard" class="tw-scoreboard tw-hidden"></div>
+
+    <div class="tw-glass tw-pad">
+      <div class="tw-hud">
+        <div class="tw-hud-group">
+          <span id="hud-progress" class="tw-badge">Carta 1</span>
+          <span id="hud-score" class="tw-badge" style="color:#fde047;">⭐ 0 pts</span>
+          <span id="hud-streak" class="tw-badge tw-badge-fire">🔥 0</span>
+        </div>
+        <div class="tw-hud-group">
+          <span id="hud-hearts" class="tw-badge tw-badge-hearts">❤️❤️❤️</span>
+          <span id="hud-timer" class="tw-badge tw-hidden">⏱️ 20s</span>
+          <button type="button" class="tw-chip-btn" onclick="finishGame()">Encerrar</button>
+        </div>
+      </div>
+      <div id="timer-track" class="tw-timer-bar tw-hidden"><div id="timer-fill" class="tw-timer-fill" style="width:100%;"></div></div>
+
+      <div style="margin-top:20px;">
+        <div class="tw-q-top">
+          <span id="q-cat-badge" class="tw-q-cat">🏛️ História</span>
+          <div style="display:flex;align-items:center;gap:7px;">
+            <span id="q-diff-badge" class="tw-q-diff tw-diff-1">Fácil · 100 pts</span>
+            <button type="button" id="btn-speak-q" class="tw-chip-btn" onclick="speakCurrentQ()" title="Ouvir em inglês">🔊 EN</button>
+          </div>
+        </div>
+
+        <h2 id="q-main" class="tw-question-text"></h2>
+        <p id="q-sub" class="tw-question-sub tw-hidden"></p>
+
+        <div class="tw-power-row">
+          <button type="button" id="pow-50" class="tw-pow-btn" onclick="useFifty()">✂️ 50/50 (<span id="cnt-50">2</span>)</button>
+          <button type="button" id="pow-skip" class="tw-pow-btn" onclick="useSkip()">⏭️ Pular (<span id="cnt-skip">2</span>)</button>
+          <button type="button" id="pow-double" class="tw-pow-btn" onclick="toggleDouble()">🔥 Aposta 2× (<span id="cnt-double">2</span>)</button>
+        </div>
+
+        <div id="opts-container" class="tw-opts-grid cols-4"></div>
+
+        <div id="fact-box" class="tw-fact-box tw-hidden">
+          <div class="tw-fact-head">
+            <span id="fact-verdict" class="tw-fact-verdict">💡 Você Sabia?</span>
+            <button type="button" id="fact-kw-btn" class="tw-fact-kw" onclick="speakKeyword()">🔊 <span id="fact-kw-text"></span></button>
+          </div>
+          <p id="fact-text" class="tw-fact-text"></p>
+          <p id="fact-text-sub" style="font-size:12px;color:#94a3b8;margin:0;" class="tw-hidden"></p>
+          <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+            <button type="button" id="btn-next-q" class="tw-next-btn" onclick="nextQuestion()">Próxima Carta →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- END / PODIUM -->
+  <section id="view-end" class="tw-glass tw-pad tw-hidden" style="text-align:center;">
+    <div style="font-size:52px;margin-bottom:6px;" id="end-emoji">🏆</div>
+    <h2 id="end-title" style="font-size:28px;font-weight:900;color:#fff;margin:0 0 6px;">Partida Concluída!</h2>
+    <p id="end-sub" style="font-size:14px;color:#cbd5e1;margin:0;">Confira o resultado e os pontos ganhos na Capy English!</p>
+
+    <div class="tw-big-stats">
+      <div class="tw-big-stat"><b id="end-score">0</b><span>Pontuação</span></div>
+      <div class="tw-big-stat"><b id="end-hits">0/0</b><span>Acertos</span></div>
+      <div class="tw-big-stat"><b id="end-xp">+0</b><span>XP Ganho</span></div>
+    </div>
+
+    <div id="end-podium" class="tw-podium-list tw-hidden"></div>
+
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px;">
+      <button type="button" class="tw-cta" style="width:auto;padding:14px 28px;" onclick="startGame()">🔁 Jogar Novamente</button>
+      <button type="button" class="tw-chip-btn" style="padding:14px 22px;font-size:14px;" onclick="showSetup()">⚙️ Trocar Modo / Categorias</button>
+    </div>
+  </section>
+
+</main>
+
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+<script src="store.js?v=j2312"></script>
+<script src="badge-toast.js?v=btfogo1"></script>
+<script src="voz-capy.js?v=vc3"></script>
+<script src="celebration.js?v=cel3"></script>
+<script src="assets/js/pages/trivia-world-data.js?v=tw1"></script>
+<script>
+(() => {
+  'use strict';
+
+  const CATS = window.TRIVIA_WORLD_CATEGORIES || [];
+  const ALL_CARDS = window.TRIVIA_WORLD_DATA || [];
+  const CAT_MAP = Object.fromEntries(CATS.map(c => [c.id, c]));
+  const USED_KEY = 'capyTriviaWorldUsed_v1';
+  const BEST_KEY = 'capyTriviaWorldBest_v1';
+  const TEAM_EMOJIS = ['🦁','🦊','🐼','🐸','🦄','🐯'];
+  const DEFAULT_TEAM_NAMES = ['Time Sol', 'Time Oceano', 'Time Floresta', 'Time Estrela', 'Time Cometa', 'Time Capy'];
+
+  let soundOn = true;
+  let audioCtx = null;
+
+  let cfg = {
+    mode: 'solo', // 'solo' | 'teams' | 'quick'
+    lang: 'pt',   // 'pt' | 'bi' | 'en'
+    cats: new Set(CATS.map(c => c.id)),
+    timerSec: 0,
+    matchLen: 12,
+    teamNames: ['Time Sol', 'Time Oceano']
+  };
+
+  let state = {
+    deck: [],
+    idx: 0,
+    current: null,
+    answered: false,
+    doubleArmed: false,
+    eliminated: new Set(),
+    score: 0,
+    hits: 0,
+    totalAnswered: 0,
+    streak: 0,
+    bestStreak: 0,
+    hearts: 3,
+    soloPow: { fifty: 2, skip: 2, double: 2 },
+    teams: [],
+    activeTeam: 0,
+    timerLeft: 0,
+    timerHandle: null
+  };
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+  }
+
+  function loadUsed() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(USED_KEY) || '[]');
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (_) { return new Set(); }
+  }
+  function saveUsed(set) {
+    try { localStorage.setItem(USED_KEY, JSON.stringify([...set])); } catch (_) {}
+  }
+  function loadBest() {
+    try { return Number(localStorage.getItem(BEST_KEY) || 0) || 0; } catch (_) { return 0; }
+  }
+  function saveBest(val) {
+    try {
+      if (val > loadBest()) localStorage.setItem(BEST_KEY, String(val));
+    } catch (_) {}
+  }
+
+  function cryptoShuffle(arr) {
+    const out = arr.slice();
+    const buf = new Uint32Array(out.length);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+    else for (let i = 0; i < buf.length; i++) buf[i] = Math.floor(Math.random() * 0xffffffff);
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = buf[i] % (i + 1);
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+
+  function beep(freq, dur, type = 'sine', gain = 0.09) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(gain, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  function sfxOk() { beep(523, 0.12); setTimeout(() => beep(659, 0.14), 85); setTimeout(() => beep(784, 0.22), 170); }
+  function sfxErr() { beep(240, 0.18, 'sawtooth', 0.07); setTimeout(() => beep(180, 0.25, 'sawtooth', 0.06), 110); }
+  function sfxTick() { beep(880, 0.04, 'triangle', 0.03); }
+
+  window.toggleSound = () => {
+    soundOn = !soundOn;
+    document.getElementById('btn-sound').textContent = soundOn ? '🔊 Som ON' : '🔇 Som OFF';
+  };
+
+  function speakText(text) {
+    if (!text) return;
+    if (window.CapyVoz && typeof CapyVoz.falar === 'function') {
+      CapyVoz.falar(text, { lang: 'en' });
+      return;
+    }
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+  }
+  window.speakCurrentQ = () => { if (state.current) speakText(state.current.qEn); };
+  window.speakKeyword = () => { if (state.current) speakText(state.current.kwEn || state.current.qEn); };
+
+  // Setup rendering
+  function renderSetupStats() {
+    const used = loadUsed();
+    const unseen = Math.max(0, ALL_CARDS.length - used.size);
+    document.getElementById('hdr-deck-pill').textContent = `🗂️ ${ALL_CARDS.length} cartas`;
+    document.getElementById('stat-best-pill').textContent = `🏆 Recorde Solo: ${loadBest()} pts`;
+    document.getElementById('stat-seen-pill').textContent = `✨ Inéditas restantes: ${unseen}`;
+  }
+
+  function renderCats() {
+    const box = document.getElementById('cat-picker');
+    box.innerHTML = CATS.map(c => {
+      const cnt = ALL_CARDS.filter(q => q.cat === c.id).length;
+      const active = cfg.cats.has(c.id);
+      return `<button type="button" class="tw-cat-btn ${active ? 'active' : ''}" style="--cat-c:${c.color};" onclick="toggleCat('${c.id}')">
+        <div class="tw-cat-head"><span>${c.icon}</span><span style="font-size:13px;">${active ? '✓' : '+'}</span></div>
+        <div class="tw-cat-name">${esc(c.short)}</div>
+        <div class="tw-cat-cnt">${cnt} cartas</div>
+      </button>`;
+    }).join('');
+    document.getElementById('selected-cat-count').textContent = cfg.cats.size;
+  }
+
+  function renderTeamsSetup() {
+    const wrap = document.getElementById('teams-list');
+    let html = cfg.teamNames.map((n, i) => `
+      <div class="tw-team-input-box">
+        <span>${TEAM_EMOJIS[i % TEAM_EMOJIS.length]}</span>
+        <input type="text" maxlength="16" value="${esc(n)}" oninput="updateTeamName(${i}, this.value)" aria-label="Nome do jogador ${i + 1}"/>
+        ${cfg.teamNames.length > 2 ? `<button type="button" class="tw-team-rm" onclick="removeTeam(${i})" title="Remover">✕</button>` : ''}
+      </div>
+    `).join('');
+    if (cfg.teamNames.length < 6) {
+      html += `<button type="button" class="tw-pill" onclick="addTeam()">+ Adicionar</button>`;
+    }
+    wrap.innerHTML = html;
+  }
+
+  window.setMode = m => {
+    cfg.mode = m;
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    document.getElementById('teams-setup-box').classList.toggle('tw-hidden', m !== 'teams');
+    document.getElementById('rounds-setup-box').classList.toggle('tw-hidden', m === 'solo');
+    if (m === 'teams') renderTeamsSetup();
+  };
+  window.setLang = l => {
+    cfg.lang = l;
+    document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+  };
+  window.setTimerOpt = sec => {
+    cfg.timerSec = sec;
+    document.querySelectorAll('[data-timer]').forEach(b => b.classList.toggle('active', Number(b.dataset.timer) === sec));
+  };
+  window.setMatchLen = n => {
+    cfg.matchLen = n;
+    document.querySelectorAll('[data-len]').forEach(b => b.classList.toggle('active', Number(b.dataset.len) === n));
+  };
+  window.toggleCat = id => {
+    if (cfg.cats.has(id) && cfg.cats.size === 1) return;
+    if (cfg.cats.has(id)) cfg.cats.delete(id); else cfg.cats.add(id);
+    renderCats();
+  };
+  window.selectPresetCats = preset => {
+    if (preset === 'all') cfg.cats = new Set(CATS.map(c => c.id));
+    else if (preset === 'kids') cfg.cats = new Set(['kids']);
+    else cfg.cats = new Set(['history', 'geography', 'science', 'arts', 'myths']);
+    renderCats();
+  };
+  window.updateTeamName = (i, v) => { cfg.teamNames[i] = v.trim() || DEFAULT_TEAM_NAMES[i]; };
+  window.addTeam = () => {
+    if (cfg.teamNames.length >= 6) return;
+    cfg.teamNames.push(DEFAULT_TEAM_NAMES[cfg.teamNames.length] || `Time ${cfg.teamNames.length + 1}`);
+    renderTeamsSetup();
+  };
+  window.removeTeam = i => {
+    if (cfg.teamNames.length <= 2) return;
+    cfg.teamNames.splice(i, 1);
+    renderTeamsSetup();
+  };
+  window.resetSeenHistory = () => {
+    try { localStorage.removeItem(USED_KEY); } catch (_) {}
+    renderSetupStats();
+  };
+
+  function showView(id) {
+    ['view-setup', 'view-play', 'view-end'].forEach(v => {
+      document.getElementById(v).classList.toggle('tw-hidden', v !== id);
+    });
+  }
+  window.showSetup = () => {
+    stopTimer();
+    renderSetupStats();
+    showView('view-setup');
+  };
+
+  function stopTimer() {
+    if (state.timerHandle) { clearInterval(state.timerHandle); state.timerHandle = null; }
+  }
+
+  function buildDeck() {
+    const pool = ALL_CARDS.filter(q => cfg.cats.has(q.cat));
+    const used = loadUsed();
+    let fresh = pool.filter(q => !used.has(q.id));
+    let recycled = pool.filter(q => used.has(q.id));
+    if (fresh.length === 0) {
+      fresh = pool;
+      recycled = [];
+      const keep = new Set([...used].filter(id => !pool.some(q => q.id === id)));
+      saveUsed(keep);
+    }
+    return [...cryptoShuffle(fresh), ...cryptoShuffle(recycled)];
+  }
+
+  window.startGame = () => {
+    stopTimer();
+    state.deck = buildDeck();
+    state.idx = 0;
+    state.score = 0;
+    state.hits = 0;
+    state.totalAnswered = 0;
+    state.streak = 0;
+    state.bestStreak = 0;
+    state.hearts = 3;
+    state.activeTeam = 0;
+    state.soloPow = { fifty: 2, skip: 2, double: 2 };
+    state.teams = cfg.teamNames.map((name, i) => ({
+      name: name.trim() || DEFAULT_TEAM_NAMES[i],
+      emoji: TEAM_EMOJIS[i % TEAM_EMOJIS.length],
+      score: 0,
+      hits: 0,
+      fifty: 1,
+      skip: 1,
+      double: 1
+    }));
+    document.getElementById('play-scoreboard').classList.toggle('tw-hidden', cfg.mode !== 'teams');
+    showView('view-play');
+    renderQuestion();
+  };
+
+  function currentPow() {
+    return cfg.mode === 'teams' ? state.teams[state.activeTeam] : state.soloPow;
+  }
+
+  function renderScoreboard() {
+    if (cfg.mode !== 'teams') return;
+    document.getElementById('play-scoreboard').innerHTML = state.teams.map((t, i) => `
+      <div class="tw-score-card ${i === state.activeTeam ? 'turn' : ''}">
+        <span class="tw-score-name">${t.emoji} ${esc(t.name)}</span>
+        <span class="tw-score-pts">${t.score}</span>
+      </div>
+    `).join('');
+  }
+
+  function renderHud() {
+    const cap = cfg.mode === 'solo' ? state.deck.length : Math.min(cfg.matchLen, state.deck.length);
+    const label = cfg.mode === 'solo' ? `Carta ${state.idx + 1}` : `Carta ${Math.min(state.idx + 1, cap)} / ${cap}`;
+    document.getElementById('hud-progress').textContent = label;
+    if (cfg.mode === 'teams') {
+      const t = state.teams[state.activeTeam];
+      document.getElementById('hud-score').textContent = `${t.emoji} Vez: ${t.name}`;
+    } else {
+      document.getElementById('hud-score').textContent = `⭐ ${state.score} pts`;
+    }
+    const mult = getStreakMult(state.streak);
+    document.getElementById('hud-streak').textContent = mult > 1 ? `🔥 ${state.streak} (${mult}×)` : `🔥 ${state.streak}`;
+    document.getElementById('hud-hearts').classList.toggle('tw-hidden', cfg.mode !== 'solo');
+    document.getElementById('hud-hearts').textContent = '❤️'.repeat(Math.max(0, state.hearts)) + '🖤'.repeat(Math.max(0, 3 - state.hearts));
+
+    const p = currentPow();
+    document.getElementById('cnt-50').textContent = p.fifty;
+    document.getElementById('cnt-skip').textContent = p.skip;
+    document.getElementById('cnt-double').textContent = p.double;
+    document.getElementById('pow-50').disabled = state.answered || p.fifty <= 0 || (state.current && state.current.optsPt.length < 4);
+    document.getElementById('pow-skip').disabled = state.answered || p.skip <= 0;
+    document.getElementById('pow-double').disabled = state.answered || p.double <= 0;
+    document.getElementById('pow-double').classList.toggle('armed', state.doubleArmed);
+    renderScoreboard();
+  }
+
+  function getStreakMult(s) {
+    if (s >= 8) return 5;
+    if (s >= 5) return 3;
+    if (s >= 3) return 2;
+    return 1;
+  }
+
+  function startTimer() {
+    stopTimer();
+    const show = cfg.timerSec > 0;
+    document.getElementById('hud-timer').classList.toggle('tw-hidden', !show);
+    document.getElementById('timer-track').classList.toggle('tw-hidden', !show);
+    if (!show) return;
+    state.timerLeft = cfg.timerSec;
+    updateTimerUI();
+    state.timerHandle = setInterval(() => {
+      if (state.answered) { stopTimer(); return; }
+      state.timerLeft--;
+      if (state.timerLeft <= 4 && state.timerLeft > 0) sfxTick();
+      updateTimerUI();
+      if (state.timerLeft <= 0) {
+        stopTimer();
+        answerOption(-1);
+      }
+    }, 1000);
+  }
+
+  function updateTimerUI() {
+    document.getElementById('hud-timer').textContent = `⏱️ ${Math.max(0, state.timerLeft)}s`;
+    const pct = cfg.timerSec > 0 ? Math.max(0, (state.timerLeft / cfg.timerSec) * 100) : 100;
+    document.getElementById('timer-fill').style.width = pct + '%';
+  }
+
+  function renderQuestion() {
+    if (state.idx >= state.deck.length) {
+      finishGame();
+      return;
+    }
+    const q = state.deck[state.idx];
+    state.current = q;
+    state.answered = false;
+    state.doubleArmed = false;
+    state.eliminated = new Set();
+
+    const c = CAT_MAP[q.cat] || { icon: '🌍', short: 'Trivia', color: '#38bdf8' };
+    const catBadge = document.getElementById('q-cat-badge');
+    catBadge.textContent = `${c.icon} ${c.short}`;
+    catBadge.style.setProperty('--cat-c', c.color);
+
+    const diffLabel = q.d === 1 ? 'Fácil · 100 pts' : q.d === 2 ? 'Médio · 200 pts' : 'Difícil · 300 pts';
+    const diffEl = document.getElementById('q-diff-badge');
+    diffEl.textContent = diffLabel;
+    diffEl.className = `tw-q-diff tw-diff-${q.d}`;
+
+    const qMain = document.getElementById('q-main');
+    const qSub = document.getElementById('q-sub');
+    if (cfg.lang === 'pt') {
+      qMain.textContent = q.qPt;
+      qSub.classList.add('tw-hidden');
+    } else if (cfg.lang === 'bi') {
+      qMain.textContent = q.qEn;
+      qSub.textContent = q.qPt;
+      qSub.classList.remove('tw-hidden');
+    } else {
+      qMain.textContent = q.qEn;
+      qSub.classList.add('tw-hidden');
+    }
+
+    document.getElementById('fact-box').classList.add('tw-hidden');
+    renderOptions();
+    renderHud();
+    startTimer();
+  }
+
+  function renderOptions() {
+    const q = state.current;
+    const isTF = q.optsPt.length === 2;
+    const container = document.getElementById('opts-container');
+    container.className = `tw-opts-grid ${isTF ? 'cols-2' : 'cols-4'}`;
+    const keys = ['A', 'B', 'C', 'D'];
+    container.innerHTML = q.optsPt.map((pt, i) => {
+      const en = q.optsEn[i];
+      const text = cfg.lang === 'pt' ? pt : cfg.lang === 'en' ? en : `${en} (${pt})`;
+      const prefix = isTF ? (i === 0 ? '✅' : '❌') : keys[i];
+      const elim = state.eliminated.has(i) ? 'is-elim' : '';
+      return `<button type="button" class="tw-opt-btn ${elim}" data-opt="${i}" onclick="answerOption(${i})">
+        <span class="tw-opt-key">${prefix}</span>
+        <span>${esc(text)}</span>
+      </button>`;
+    }).join('');
+  }
+
+  window.useFifty = () => {
+    const p = currentPow();
+    if (state.answered || p.fifty <= 0 || !state.current || state.current.optsPt.length < 4) return;
+    p.fifty--;
+    const wrong = [0, 1, 2, 3].filter(i => i !== state.current.ans && !state.eliminated.has(i));
+    cryptoShuffle(wrong).slice(0, 2).forEach(i => state.eliminated.add(i));
+    renderOptions();
+    renderHud();
+    beep(600, 0.08, 'triangle');
+  };
+
+  window.useSkip = () => {
+    const p = currentPow();
+    if (state.answered || p.skip <= 0) return;
+    p.skip--;
+    stopTimer();
+    beep(480, 0.09, 'sine');
+    state.idx++;
+    renderQuestion();
+  };
+
+  window.toggleDouble = () => {
+    const p = currentPow();
+    if (state.answered || p.double <= 0) return;
+    state.doubleArmed = !state.doubleArmed;
+    renderHud();
+    beep(state.doubleArmed ? 780 : 420, 0.09, 'triangle');
+  };
+
+  window.answerOption = choice => {
+    if (state.answered || !state.current) return;
+    state.answered = true;
+    stopTimer();
+
+    const q = state.current;
+    const isCorrect = choice === q.ans;
+    const basePts = q.d === 1 ? 100 : q.d === 2 ? 200 : 300;
+    const p = currentPow();
+    let doubleUsed = false;
+    if (state.doubleArmed) {
+      p.double--;
+      doubleUsed = true;
+    }
+
+    // Mark seen persistently
+    const used = loadUsed();
+    used.add(q.id);
+    saveUsed(used);
+
+    state.totalAnswered++;
+
+    let gained = 0;
+    if (isCorrect) {
+      sfxOk();
+      state.hits++;
+      state.streak++;
+      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+      const mult = cfg.mode === 'teams' ? 1 : getStreakMult(state.streak);
+      gained = basePts * mult * (doubleUsed ? 2 : 1);
+      if (cfg.mode === 'teams') {
+        state.teams[state.activeTeam].score += gained;
+        state.teams[state.activeTeam].hits++;
+      } else {
+        state.score += gained;
+      }
+      if (state.streak > 0 && state.streak % 5 === 0 && window.CapyCelebrate && CapyCelebrate.confetti) {
+        try { CapyCelebrate.confetti(); } catch (_) {}
+      }
+    } else {
+      sfxErr();
+      state.streak = 0;
+      if (cfg.mode === 'solo') state.hearts--;
+      if (doubleUsed && cfg.mode === 'teams') {
+        state.teams[state.activeTeam].score = Math.max(0, state.teams[state.activeTeam].score - Math.round(basePts / 2));
+      }
+    }
+
+    // Highlight buttons
+    document.querySelectorAll('#opts-container .tw-opt-btn').forEach(btn => {
+      const i = Number(btn.dataset.opt);
+      btn.disabled = true;
+      if (i === q.ans) btn.classList.add('is-correct');
+      else if (i === choice) btn.classList.add('is-wrong');
+      else btn.classList.add('is-dim');
+    });
+
+    // Show "Você Sabia?" fun fact card
+    const factBox = document.getElementById('fact-box');
+    factBox.classList.remove('tw-hidden', 'wrong');
+    if (!isCorrect) factBox.classList.add('wrong');
+
+    const verdict = choice === -1
+      ? '⏱️ Tempo esgotado! Veja a curiosidade:'
+      : isCorrect
+        ? `🎉 Acertou! +${gained} pts${doubleUsed ? ' (Aposta 2×!)' : ''} — Você Sabia?`
+        : '😅 Quase! Veja a resposta certa e o fato:';
+    document.getElementById('fact-verdict').textContent = verdict;
+
+    const fText = document.getElementById('fact-text');
+    const fSub = document.getElementById('fact-text-sub');
+    if (cfg.lang === 'en') {
+      fText.textContent = q.factEn;
+      fSub.classList.add('tw-hidden');
+    } else if (cfg.lang === 'bi') {
+      fText.textContent = q.factEn;
+      fSub.textContent = q.factPt;
+      fSub.classList.remove('tw-hidden');
+    } else {
+      fText.textContent = q.factPt;
+      fSub.classList.add('tw-hidden');
+    }
+    document.getElementById('fact-kw-text').textContent = q.kwEn || q.qEn;
+
+    const isLast = (cfg.mode === 'solo' && state.hearts <= 0) ||
+      (cfg.mode !== 'solo' && state.idx + 1 >= Math.min(cfg.matchLen, state.deck.length));
+    document.getElementById('btn-next-q').textContent = isLast ? '🏁 Ver Resultado Final' : 'Próxima Carta →';
+    renderHud();
+  };
+
+  window.nextQuestion = () => {
+    const outOfHearts = cfg.mode === 'solo' && state.hearts <= 0;
+    const hitCap = cfg.mode !== 'solo' && (state.idx + 1 >= Math.min(cfg.matchLen, state.deck.length));
+    if (outOfHearts || hitCap || state.idx + 1 >= state.deck.length) {
+      finishGame();
+      return;
+    }
+    state.idx++;
+    if (cfg.mode === 'teams') state.activeTeam = (state.activeTeam + 1) % state.teams.length;
+    renderQuestion();
+  };
+
+  window.finishGame = () => {
+    stopTimer();
+    const isTeam = cfg.mode === 'teams';
+    const topTeam = isTeam ? [...state.teams].sort((a, b) => b.score - a.score)[0] : null;
+    const finalScore = isTeam ? (topTeam ? topTeam.score : 0) : state.score;
+    const totalHits = isTeam ? state.teams.reduce((s, t) => s + t.hits, 0) : state.hits;
+    const langMult = cfg.lang === 'en' ? 1.5 : cfg.lang === 'bi' ? 1.2 : 1;
+    const xpGain = Math.max(15, Math.round((totalHits * 12 + state.bestStreak * 5) * langMult));
+
+    if (!isTeam && state.score > 0) saveBest(state.score);
+
+    if (window.Store) {
+      try {
+        Store.addXP(xpGain);
+        Store.completeActivity('games');
+        if (typeof Store.unlockBadge === 'function') {
+          if (totalHits >= 5 || state.totalAnswered >= 8) Store.unlockBadge('trivia_world_master');
+          if (isTeam) Store.unlockBadge('party_star');
+        }
+        if (typeof Store.activateStreak === 'function') Store.activateStreak();
+      } catch (_) {}
+    }
+
+    document.getElementById('end-emoji').textContent = totalHits >= 5 ? '🏆' : '🌍';
+    document.getElementById('end-title').textContent = isTeam
+      ? `Campeão: ${topTeam.emoji} ${topTeam.name}!`
+      : (state.hearts <= 0 ? 'Fim das Vidas — Ótima Corrida!' : 'Partida Concluída!');
+    document.getElementById('end-sub').textContent = `Você descobriu ${state.totalAnswered} fatos incríveis pelo mundo!`;
+    document.getElementById('end-score').textContent = String(finalScore);
+    document.getElementById('end-hits').textContent = `${totalHits}/${state.totalAnswered}`;
+    document.getElementById('end-xp').textContent = `+${xpGain}`;
+
+    const pod = document.getElementById('end-podium');
+    if (isTeam) {
+      const sorted = [...state.teams].sort((a, b) => b.score - a.score);
+      const medals = ['🥇','🥈','🥉','🏅','🏅','🏅'];
+      pod.innerHTML = sorted.map((t, i) => `
+        <div class="tw-podium-row ${i === 0 ? 'first' : ''}">
+          <span>${medals[i]} ${t.emoji} ${esc(t.name)}</span>
+          <span style="color:#fde047;">${t.score} pts (${t.hits} ✓)</span>
+        </div>
+      `).join('');
+      pod.classList.remove('tw-hidden');
+    } else {
+      pod.classList.add('tw-hidden');
+    }
+
+    showView('view-end');
+    if (window.CapyCelebrate && typeof CapyCelebrate.confetti === 'function') {
+      try { CapyCelebrate.confetti(); } catch (_) {}
+    }
+  };
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (document.getElementById('view-play').classList.contains('tw-hidden')) return;
+    if (e.target.tagName === 'INPUT') return;
+    if (!state.answered && ['1','2','3','4'].includes(e.key)) {
+      const idx = Number(e.key) - 1;
+      if (state.current && idx < state.current.optsPt.length && !state.eliminated.has(idx)) {
+        answerOption(idx);
+      }
+    } else if (state.answered && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      nextQuestion();
+    }
+  });
+
+  window.capyVoltar = () => { window.location.href = '5_Game_Pavilion_Forest_Edition.html'; };
+
+  renderCats();
+  renderSetupStats();
+})();
+</script>
+<script src="game-celebra.js?v=gc2"></script>
+</body>
+</html>

@@ -252,19 +252,39 @@
       </div>
     </div>
     <div class="spotlight-strip flex lg:grid lg:grid-cols-4 gap-3 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x">
-      <a href="mimica_game.html" class="spotlight-card snap-start flex-none w-[158px] sm:w-[172px] lg:w-auto rounded-2xl p-2.5 flex flex-col gap-2 text-left no-underline">
+      <a href="trivia_world_game.html" class="spotlight-card snap-start flex-none w-[158px] sm:w-[172px] lg:w-auto rounded-2xl p-2.5 flex flex-col gap-2 text-left no-underline">
         <div class="game-art-wrap">
-          <img src="assets/img/games/mimica.jpg?v=g1" alt="Mímica em Inglês" loading="eager"/>
-          <span class="absolute top-2 right-2 bg-rose-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">NOVO</span>
+          <img src="assets/img/games/trivia-world.jpg?v=g1" alt="Mega Trivia Mundial" loading="eager"/>
+          <span class="absolute top-2 right-2 bg-emerald-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">NOVO</span>
         </div>
         <div class="px-0.5">
-          <strong class="block font-headline font-extrabold text-xs sm:text-sm text-white leading-tight">Mímica em Inglês</strong>
-          <span class="block text-[11px] text-rose-200/90 mt-0.5">120 cartas · 6 baralhos</span>
+          <strong class="block font-headline font-extrabold text-xs sm:text-sm text-white leading-tight">Mega Trivia Mundial</strong>
+          <span class="block text-[11px] text-emerald-200/90 mt-0.5">640 fatos · PT &amp; EN</span>
+        </div>
+      </a>
+      <a href="course_wheel_game.html" class="spotlight-card snap-start flex-none w-[158px] sm:w-[172px] lg:w-auto rounded-2xl p-2.5 flex flex-col gap-2 text-left no-underline">
+        <div class="game-art-wrap">
+          <img src="assets/img/games/course-wheel.jpg?v=g1" alt="Roleta dos Cursos" loading="eager"/>
+          <span class="absolute top-2 right-2 bg-pink-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">NOVO</span>
+        </div>
+        <div class="px-0.5">
+          <strong class="block font-headline font-extrabold text-xs sm:text-sm text-white leading-tight">Roleta dos Cursos</strong>
+          <span class="block text-[11px] text-pink-200/90 mt-0.5">15 cursos · 10 fatias</span>
+        </div>
+      </a>
+      <a href="mimica_game.html" class="spotlight-card snap-start flex-none w-[158px] sm:w-[172px] lg:w-auto rounded-2xl p-2.5 flex flex-col gap-2 text-left no-underline">
+        <div class="game-art-wrap">
+          <img src="assets/img/games/mimica.jpg?v=g1" alt="Super Mímica Festa" loading="eager"/>
+          <span class="absolute top-2 right-2 bg-rose-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">FESTA</span>
+        </div>
+        <div class="px-0.5">
+          <strong class="block font-headline font-extrabold text-xs sm:text-sm text-white leading-tight">Super Mímica Festa</strong>
+          <span class="block text-[11px] text-rose-200/90 mt-0.5">2.100 cartas · 11 decks</span>
         </div>
       </a>
       <a href="stop_game.html" class="spotlight-card snap-start flex-none w-[158px] sm:w-[172px] lg:w-auto rounded-2xl p-2.5 flex flex-col gap-2 text-left no-underline">
         <div class="game-art-wrap">
-          <img src="assets/img/games/stop.jpg?v=g1" alt="STOP! em Inglês" loading="eager"/>
+          <img src="assets/img/games/stop.jpg?v=g2" alt="STOP! em Inglês" loading="eager"/>
           <span class="absolute top-2 right-2 bg-amber-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">2–16 P</span>
         </div>
         <div class="px-0.5">
@@ -339,7 +359,7 @@
   <section class="space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="font-headline text-lg sm:text-xl font-black text-white">Todos os jogos</h2>
-      <span id="visible-game-count" class="lg-chip text-xs">33 jogos</span>
+      <span id="visible-game-count" class="lg-chip text-xs">35 jogos</span>
     </div>
 
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -362,16 +382,24 @@
     </div>
 
     <div id="games-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-4">
+      <button type="button" onclick="window.location.href='trivia_world_game.html'" class="game-card game-card-multi group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="multi vocab arcade">
+        <div class="game-art-wrap"><img src="assets/img/games/trivia-world.jpg?v=g1" alt="Mega Trivia Mundial" loading="eager"/><span class="absolute top-2 right-2 bg-emerald-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">🌍 NOVO · 640</span></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Mega Trivia Mundial</span><span class="text-[10px] font-bold text-emerald-300 bg-emerald-400/15 px-2 py-0.5 rounded-full w-fit">História &amp; Kids</span></div>
+      </button>
+      <button type="button" onclick="window.location.href='course_wheel_game.html'" class="game-card game-card-multi group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="multi vocab arcade">
+        <div class="game-art-wrap"><img src="assets/img/games/course-wheel.jpg?v=g1" alt="Roleta dos Cursos" loading="eager"/><span class="absolute top-2 right-2 bg-pink-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">🎡 15 CURSOS</span></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Roleta dos Cursos</span><span class="text-[10px] font-bold text-pink-300 bg-pink-400/15 px-2 py-0.5 rounded-full w-fit">Aula &amp; Grupo</span></div>
+      </button>
       <button type="button" onclick="window.location.href='santa_gift_rush_game.html'" class="game-card game-card-multi group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="vocab arcade">
         <div class="game-art-wrap"><img src="assets/img/games/santa-gift-rush.jpg?v=g1" alt="Capy Noel: Entrega de Presentes" loading="eager"/><span class="absolute top-2 right-2 bg-rose-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow">🎄 NATAL · 2x 🫐</span></div>
         <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Capy Noel: Entrega de Presentes</span><span class="text-[10px] font-bold text-emerald-300 bg-emerald-400/15 px-2 py-0.5 rounded-full w-fit">Especial Natal</span></div>
       </button>
       <button type="button" onclick="window.location.href='mimica_game.html'" class="game-card game-card-multi group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="multi vocab arcade">
         <div class="game-art-wrap"><img src="assets/img/games/mimica.jpg?v=g1" alt="Mímica em Inglês" loading="lazy"/><span class="absolute top-2 right-2 bg-rose-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">2–4 TIMES</span></div>
-        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Mímica em Inglês</span><span class="text-[10px] font-bold text-rose-300 bg-rose-400/15 px-2 py-0.5 rounded-full w-fit">Grupo &amp; Kids</span></div>
+        <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Super Mímica Festa</span><span class="text-[10px] font-bold text-rose-300 bg-rose-400/15 px-2 py-0.5 rounded-full w-fit">2.100 Cartas · Festa</span></div>
       </button>
       <button type="button" onclick="window.location.href='stop_game.html'" class="game-card game-card-multi group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="multi vocab arcade">
-        <div class="game-art-wrap"><img src="assets/img/games/stop.jpg?v=g1" alt="STOP! em Inglês" loading="lazy"/><span class="absolute top-2 right-2 bg-amber-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">2+ P</span></div>
+        <div class="game-art-wrap"><img src="assets/img/games/stop.jpg?v=g2" alt="STOP! em Inglês" loading="lazy"/><span class="absolute top-2 right-2 bg-amber-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full shadow">2+ P</span></div>
         <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">STOP! em Inglês</span><span class="text-[10px] font-bold text-amber-300 bg-amber-400/15 px-2 py-0.5 rounded-full w-fit">Grupo &amp; Kids</span></div>
       </button>
 
@@ -451,7 +479,7 @@
       </button>
 
       <button type="button" onclick="window.location.href='alphabet.html'" class="game-card group flex flex-col gap-2.5 p-2.5 rounded-2xl text-left cursor-pointer w-full" data-category="vocab">
-        <div class="game-art-wrap"><img src="assets/img/games/alphabet.jpg?v=g1" alt="Alphabet Explorer" loading="lazy"/></div>
+        <div class="game-art-wrap"><img src="assets/img/games/alphabet.jpg?v=g2" alt="Alphabet Explorer" loading="lazy"/></div>
         <div class="px-1 pb-0.5 flex flex-col gap-1"><span class="font-label font-bold text-white text-xs sm:text-sm leading-snug line-clamp-2">Alphabet Explorer</span><span class="text-[10px] font-bold text-emerald-300 bg-emerald-400/15 px-2 py-0.5 rounded-full w-fit">Vocabulário</span></div>
       </button>
 
@@ -544,9 +572,9 @@
           <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Toque em qualquer medalha para ver como desbloquear ou ir direto ao desafio!</p>
         </div>
         <div class="flex flex-col items-end gap-1.5">
-          <span id="badge-progress-pill" class="px-3.5 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-black text-xs sm:text-sm">0 / 42 conquistadas</span>
+          <span id="badge-progress-pill" class="px-3.5 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-black text-xs sm:text-sm">0 / 44 conquistadas</span>
           <div class="flex flex-wrap gap-1.5" id="badge-filter-bar">
-            <button type="button" class="medal-filter-btn active" data-bfilter="all">Todas (42)</button>
+            <button type="button" class="medal-filter-btn active" data-bfilter="all">Todas (44)</button>
             <button type="button" class="medal-filter-btn" data-bfilter="unlocked">✅ Conquistadas</button>
             <button type="button" class="medal-filter-btn" data-bfilter="locked">🔒 Bloqueadas</button>
           </div>
@@ -554,7 +582,7 @@
       </div>
       <div class="flex flex-wrap items-center gap-1.5" id="badge-cat-bar">
         <button type="button" class="medal-filter-btn medal-cat-btn active" data-bcat="all">✨ Todas Categorias</button>
-        <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="games">🎮 Jogos (18)</button>
+        <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="games">🎮 Jogos (20)</button>
         <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="rank">🏆 Ranking &amp; XP (7)</button>
         <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="streak">🔥 Sequência (5)</button>
         <button type="button" class="medal-filter-btn medal-cat-btn" data-bcat="study">🎓 Estudos &amp; Extras (12)</button>
@@ -628,7 +656,9 @@
     { id: 'spy_hunter',     cat: 'games',  label: 'Caçador de Impostor',    en: 'Spy Hunter',       rarity: 'epica',    rarityText: 'Épica',    hint: 'Complete uma investigação em O Impostor',              href: 'impostor_game.html' },
     { id: 'trivia_champ',   cat: 'games',  label: 'Campeão do Trivia',      en: 'Trivia Champion',  rarity: 'epica',    rarityText: 'Épica',    hint: 'Responda desafios no Trivia Show em equipe',           href: 'trivia_show_game.html' },
     { id: 'velha_pro',      cat: 'games',  label: 'Mestre da Velha',        en: 'Tic-Tac-Toe Pro',  rarity: 'comum',    rarityText: 'Comum',    hint: 'Finalize uma partida no Jogo da Velha 2P ou IA',       href: 'tictactoe_game.html' },
-    { id: 'santa_helper',   cat: 'games',  label: 'Ajudante do Noel',       en: "Santa's Helper",   rarity: 'epica',    rarityText: 'Épica',    hint: 'Entregue 6+ presentes em Capy Noel: Entrega de Presentes', href: 'santa_gift_rush_game.html' },
+    { id: 'santa_helper',       cat: 'games',  label: 'Ajudante do Noel',       en: "Santa's Helper",     rarity: 'epica',    rarityText: 'Épica',    hint: 'Entregue 6+ presentes em Capy Noel: Entrega de Presentes', href: 'santa_gift_rush_game.html' },
+    { id: 'trivia_world_master',cat: 'games',  label: 'Mestre da Trivia',       en: 'World Trivia Master',rarity: 'epica',    rarityText: 'Épica',    hint: 'Acerte 5+ perguntas ou jogue 8 cartas no Mega Trivia Mundial', href: 'trivia_world_game.html' },
+    { id: 'course_wheel_master',cat: 'games',  label: 'Mestre da Roleta',       en: 'Course Wheel Pro',   rarity: 'epica',    rarityText: 'Épica',    hint: 'Complete 3 desafios girando a Roleta dos Cursos',         href: 'course_wheel_game.html' },
 
     // 🏆 Ranking & XP (7)
     { id: 'xp_500',         cat: 'rank',   label: 'Estrela 500 XP',         en: 'Rising Star',      rarity: 'comum',    rarityText: 'Comum',    hint: 'Acumule 500 XP estudando e jogando',                   href: 'leaderboard.html' },
