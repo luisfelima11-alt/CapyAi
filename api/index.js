@@ -705,6 +705,44 @@ async function accountForAuthUser(authUser, { podeReivindicarPorEmail = false } 
     return { ...legacy, auth_user_id: authUser.id };
 }
 
+// Oferta de janeiro de 2027 (decisão do Luis, 27/dez/2026): o site continua
+// grátis, e quem cria a conta dentro da janela ganha 8 semanas do Super. Depois
+// volta sozinho ao grátis: o plano vai com `plan_expires_at`, e o getUserPlan,
+// o /api/me e o portão de IA já tratam a data vencida como free.
+// - Só conta nova (a linha de `accounts` nasce aqui). Conta antiga não muda.
+// - Vale para todo jeito de entrar (senha, Google, link por e-mail).
+// - Nunca sobrescreve um plano que já exista (ignore-duplicates): uma compra
+//   na Kiwify ou uma cortesia ganham da oferta.
+// - A janela pode ser trocada sem deploy de código: OFERTA_SUPER_INICIO e
+//   OFERTA_SUPER_FIM (ISO 8601) no Vercel. Um OFERTA_SUPER_FIM no passado
+//   desliga a oferta.
+const OFERTA_SUPER_DIAS = 56; // 8 semanas
+const OFERTA_SUPER_INICIO = Date.parse(process.env.OFERTA_SUPER_INICIO || '2026-12-27T00:00:00-03:00');
+const OFERTA_SUPER_FIM = Date.parse(process.env.OFERTA_SUPER_FIM || '2027-02-01T00:00:00-03:00');
+
+function ofertaSuperAtiva(agora = Date.now()) {
+    return Number.isFinite(OFERTA_SUPER_INICIO) && Number.isFinite(OFERTA_SUPER_FIM)
+        && agora >= OFERTA_SUPER_INICIO && agora < OFERTA_SUPER_FIM;
+}
+
+// Grava o Super de 8 semanas na conta que acabou de nascer. Devolve a data de
+// fim (ISO) ou null. Uma falha aqui nunca derruba o cadastro: vai só ao log.
+async function concederOfertaDeCadastro(accountId, agora = Date.now()) {
+    if (!accountId || !ofertaSuperAtiva(agora)) return null;
+    const ate = new Date(agora + OFERTA_SUPER_DIAS * 86400000).toISOString();
+    try {
+        const gravadas = await sb('/user_profiles?on_conflict=id', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=ignore-duplicates,return=representation' },
+            body: JSON.stringify({ id: accountId, plan: 'super', plan_expires_at: ate }),
+        });
+        return Array.isArray(gravadas) && gravadas.length ? ate : null;
+    } catch (e) {
+        console.error('[oferta-super] nao consegui gravar o plano da oferta:', e?.code || e?.status || 'erro');
+        return null;
+    }
+}
+
 async function ensureAppAccount(authUser, requested = {}, opcoes = {}) {
     let account = await accountForAuthUser(authUser, opcoes);
     if (account) return account;
@@ -723,7 +761,9 @@ async function ensureAppAccount(authUser, requested = {}, opcoes = {}) {
         headers: { 'Prefer': 'return=representation' },
         body: JSON.stringify(row),
     });
-    return Array.isArray(created) ? created[0] : row;
+    const conta = Array.isArray(created) && created[0] ? created[0] : row;
+    await concederOfertaDeCadastro(conta.id);
+    return conta;
 }
 
 // O link por e-mail e o login social provam que a pessoa abre aquela caixa de
@@ -1885,7 +1925,87 @@ function corpoElevenLabs(text, lang) {
     if (IDIOMAS_ELEVENLABS.has(lang)) corpo.language_code = lang;
     return corpo;
 }
-const MODEL   = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+// Corpo do pedido de chat (texto) para a OpenAI ou a OpenRouter.
+//
+// Por que existe (19/dez/2026): a OpenAI desliga o gpt-4o, o gpt-4o-mini, o
+// gpt-4.1 e o gpt-4.1-mini em 14/jan/2027, e o substituto indicado é o
+// gpt-6-luna (developers.openai.com/api/docs/deprecations). O Luna é um modelo
+// de raciocínio: por padrão ele "pensa" com esforço médio antes de responder, e
+// esse pensamento sai do mesmo limite de tokens da resposta. Com os limites
+// curtos da Capy (80 no tradutor, 150 no chat da aula), a resposta podia sair
+// vazia. Por isso, nos modelos novos:
+//   - reasoning_effort: 'none' (o modo rápido do Luna, que responde direto);
+//   - max_completion_tokens no lugar de max_tokens, que os modelos de
+//     raciocínio da OpenAI recusam.
+// Os modelos antigos (gpt-4o*, gpt-4.1*) continuam com o corpo de antes, para
+// quem ainda tiver OPENAI_MODEL apontando para eles até a data do desligamento.
+//
+// A temperatura continua indo. Se a API recusar o parâmetro, o pedido é refeito
+// uma vez sem ele (veja `semTemperaturaSeRecusada`) e daí em diante a
+// temperatura deixa de ir nesta instância.
+
+const modeloChat = (() => {
+const MODELO_PADRAO = 'gpt-6-luna';
+const MODELO_PADRAO_OPENROUTER = 'openai/gpt-6-luna';
+
+// Esforço de raciocínio dos modelos novos. 'none' é o mais rápido e barato.
+const ESFORCO = (process.env.OPENAI_REASONING_EFFORT || 'none').trim();
+
+let temperaturaRecusada = /^(off|0|false|nao|não)$/i.test(String(process.env.OPENAI_SEND_TEMPERATURE || '').trim());
+
+// gpt-4o, gpt-4o-mini, gpt-4.1, gpt-4.1-mini, gpt-3.5…, com ou sem o prefixo
+// "openai/" da OpenRouter e com ou sem a data da versão.
+function ehModeloAntigo(model) {
+    const m = String(model || '').toLowerCase().replace(/^openai\//, '');
+    return /^gpt-(4o|4\.1|4-|4$|3\.5)/.test(m);
+}
+
+function corpoDeChat({ model, messages, maxTokens, temperature, json, openrouter }) {
+    const corpo = { model, messages };
+    if (ehModeloAntigo(model)) {
+        corpo.max_tokens = maxTokens;
+        if (temperature !== undefined) corpo.temperature = temperature;
+    } else if (openrouter) {
+        // A OpenRouter normaliza max_tokens e recebe o esforço em `reasoning`.
+        corpo.max_tokens = maxTokens;
+        corpo.reasoning = { effort: ESFORCO };
+        if (temperature !== undefined && !temperaturaRecusada) corpo.temperature = temperature;
+    } else {
+        corpo.max_completion_tokens = maxTokens;
+        corpo.reasoning_effort = ESFORCO;
+        if (temperature !== undefined && !temperaturaRecusada) corpo.temperature = temperature;
+    }
+    if (json) corpo.response_format = { type: 'json_object' };
+    return corpo;
+}
+
+// Recebe o status e o texto de erro da API. Se a recusa foi pela temperatura,
+// marca para não mandar mais e devolve true (o chamador refaz o pedido uma vez).
+function semTemperaturaSeRecusada(status, texto) {
+    if (status !== 400 || temperaturaRecusada) return false;
+    if (!/temperature/i.test(String(texto || ''))) return false;
+    temperaturaRecusada = true;
+    console.warn('[ai] o modelo recusou temperature; seguindo sem ela');
+    return true;
+}
+
+function tiraTemperatura(corpo) {
+    const novo = { ...corpo };
+    delete novo.temperature;
+    return novo;
+}
+
+return {
+    MODELO_PADRAO,
+    MODELO_PADRAO_OPENROUTER,
+    ehModeloAntigo,
+    corpoDeChat,
+    semTemperaturaSeRecusada,
+    tiraTemperatura,
+    _reiniciaParaTeste() { temperaturaRecusada = false; },
+};
+})();
+const MODEL   = process.env.OPENAI_MODEL || modeloChat.MODELO_PADRAO;
 // Voz em tempo real. O "mini" custa ~1/3 do completo e, medido, sai quase igual
 // ao pipeline antigo de gravar→transcrever→falar. O gpt-realtime-mini sem
 // versão está DEPRECADO; o atual é o 2.1-mini.
@@ -1904,7 +2024,7 @@ const CHAT_KEY   = USE_OPENROUTER ? OPENROUTER_API_KEY : API_KEY;
 const CHAT_HOST  = USE_OPENROUTER ? 'openrouter.ai' : 'api.openai.com';
 const CHAT_PATH  = USE_OPENROUTER ? '/api/v1/chat/completions' : '/v1/chat/completions';
 const CHAT_MODEL = USE_OPENROUTER
-    ? (process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini')
+    ? (process.env.OPENROUTER_MODEL || modeloChat.MODELO_PADRAO_OPENROUTER)
     : MODEL;
 
 // Headers do POST de chat. A OpenRouter pede Referer/Title para atribuicao.
@@ -1940,11 +2060,13 @@ function callOpenAI(messages, maxTokens, temperature, res, req, opts = {}) {
         res.status(503).json({ error: { code: 503, message: 'AI features require OPENAI_API_KEY.', status: 'UNAVAILABLE' } });
         return;
     }
-    const corpo = { model: CHAT_MODEL, messages, max_tokens: maxTokens, temperature };
+    let corpo = modeloChat.corpoDeChat({ model: CHAT_MODEL, messages, maxTokens, temperature, openrouter: USE_OPENROUTER });
     // API JSON mode for routes that answer one JSON object (same as chatComplete,
     // newsline and music). The prompt must still say "JSON". Routes that answer
     // an array (quiz, flashcard-deck, lesson-quiz) can't use it.
     if (opts.json) corpo.response_format = { type: 'json_object' };
+    enviarChat(corpo, false);
+    function enviarChat(corpo, refeito) {
     const postData = JSON.stringify(corpo);
     // Deadline like chatComplete's: without it a stalled provider held the
     // function (and the student's "digitando…") until Vercel killed it.
@@ -1960,6 +2082,11 @@ function callOpenAI(messages, maxTokens, temperature, res, req, opts = {}) {
         apiRes.on('data', chunk => data += chunk);
         apiRes.on('end', () => {
             if (res.headersSent) return;
+            // The newer models may refuse `temperature`: retry once without it.
+            if (!refeito && apiRes.statusCode !== 200 && modeloChat.semTemperaturaSeRecusada(apiRes.statusCode, data)) {
+                enviarChat(modeloChat.tiraTemperatura(corpo), true);
+                return;
+            }
             res.setHeader('Content-Type', 'application/json');
             if (apiRes.statusCode !== 200) {
                 // The provider's message can name the org, key or model: log it, answer generically.
@@ -1974,6 +2101,7 @@ function callOpenAI(messages, maxTokens, temperature, res, req, opts = {}) {
                 const parsed = JSON.parse(data);
                 bumpTokens(req?.url?.split('?')[0], parsed?.usage);
                 const text = parsed?.choices?.[0]?.message?.content || '';
+                if (!text) console.error('[ai] resposta vazia', CHAT_MODEL, parsed?.choices?.[0]?.finish_reason);
                 res.status(200).end(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }));
             } catch(e) {
                 res.status(500).end(JSON.stringify({ error: { code: 500, message: 'Failed to parse OpenAI response' } }));
@@ -1989,6 +2117,7 @@ function callOpenAI(messages, maxTokens, temperature, res, req, opts = {}) {
     });
     apiReq.write(postData);
     apiReq.end();
+    }
 }
 
 // Igual ao callOpenAI, mas DEVOLVE o texto em vez de escrever no res. O
@@ -1999,13 +2128,16 @@ function callOpenAI(messages, maxTokens, temperature, res, req, opts = {}) {
 function chatComplete(messages, opts = {}) {
     return new Promise((resolve, reject) => {
         if (!CHAT_KEY) { reject(new Error('missing_chat_key')); return; }
-        const corpo = {
+        let corpo = modeloChat.corpoDeChat({
             model: opts.model || CHAT_MODEL,
             messages,
-            max_tokens: opts.maxTokens || 700,
+            maxTokens: opts.maxTokens || 700,
             temperature: opts.temperature ?? 0.3,
-        };
+            openrouter: USE_OPENROUTER,
+        });
         if (opts.json) corpo.response_format = { type: 'json_object' };
+        enviarChat(corpo, false);
+        function enviarChat(corpo, refeito) {
         const postData = JSON.stringify(corpo);
         const apiReq = https.request({
             hostname: CHAT_HOST,
@@ -2018,6 +2150,10 @@ function chatComplete(messages, opts = {}) {
             apiRes.on('data', c => data += c);
             apiRes.on('end', () => {
                 if (apiRes.statusCode !== 200) {
+                    if (!refeito && modeloChat.semTemperaturaSeRecusada(apiRes.statusCode, data)) {
+                        enviarChat(modeloChat.tiraTemperatura(corpo), true);
+                        return;
+                    }
                     let msg = data;
                     try { msg = JSON.parse(data)?.error?.message || data; } catch {}
                     reject(new Error(`chat_${apiRes.statusCode}: ${String(msg).slice(0, 300)}`));
@@ -2038,6 +2174,7 @@ function chatComplete(messages, opts = {}) {
         apiReq.on('error', reject);
         apiReq.write(postData);
         apiReq.end();
+        }
     });
 }
 
@@ -5846,7 +5983,7 @@ Respond ONLY with valid JSON, no markdown:
 {"articles":[{"title":"...","body":"..."}]}
 Return exactly ${items.length} articles, in the same order as the items above.`;
 
-        const postData = JSON.stringify({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], max_tokens: 5000, temperature: 0.5, response_format: { type: 'json_object' } });
+        const postData = JSON.stringify(modeloChat.corpoDeChat({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], maxTokens: 5000, temperature: 0.5, json: true, openrouter: USE_OPENROUTER }));
         const opts = { hostname: CHAT_HOST, path: CHAT_PATH, method: 'POST', headers: chatHeaders(Buffer.byteLength(postData)) };
         const apiReq = https.request(opts, apiRes => {
             let data = '';
@@ -5916,7 +6053,7 @@ Title: a short, simple title for the topic in ${langName}.
 Respond ONLY with valid JSON, no markdown:
 {"title":"...","body":"..."}`;
 
-        const postData = JSON.stringify({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], max_tokens: 1600, temperature: 0.6, response_format: { type: 'json_object' } });
+        const postData = JSON.stringify(modeloChat.corpoDeChat({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], maxTokens: 1600, temperature: 0.6, json: true, openrouter: USE_OPENROUTER }));
         const opts = { hostname: CHAT_HOST, path: CHAT_PATH, method: 'POST', headers: chatHeaders(Buffer.byteLength(postData)) };
         const apiReq = https.request(opts, apiRes => {
             let data = '';
@@ -7070,7 +7207,7 @@ Rules:
             res.status(503).json({ error: 'AI features require OPENAI_API_KEY or OPENROUTER_API_KEY.' }); return;
         }
 
-        const aiBody = JSON.stringify({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], max_tokens: 1800, temperature: 0.3, response_format: { type: 'json_object' } });
+        const aiBody = JSON.stringify(modeloChat.corpoDeChat({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], maxTokens: 1800, temperature: 0.3, json: true, openrouter: USE_OPENROUTER }));
         const aiOptions = {
             hostname: CHAT_HOST, path: CHAT_PATH, method: 'POST',
             headers: chatHeaders(Buffer.byteLength(aiBody))
@@ -7154,7 +7291,7 @@ Rules:
 
         if (!CHAT_KEY) { res.status(503).json({ error: 'AI features require OPENAI_API_KEY or OPENROUTER_API_KEY.' }); return; }
 
-        const body = JSON.stringify({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], max_tokens: 700, temperature: 0.85, response_format: { type: 'json_object' } });
+        const body = JSON.stringify(modeloChat.corpoDeChat({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], maxTokens: 700, temperature: 0.85, json: true, openrouter: USE_OPENROUTER }));
         const opts = { hostname: CHAT_HOST, path: CHAT_PATH, method: 'POST', headers: chatHeaders(Buffer.byteLength(body)) };
         const apiReq = https.request(opts, apiRes => {
             let data = '';
@@ -9108,7 +9245,7 @@ Rules:
 
         if (!CHAT_KEY) { res.status(503).json({ error: 'AI features require OPENAI_API_KEY or OPENROUTER_API_KEY.' }); return; }
 
-        const body = JSON.stringify({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], max_tokens: 900, temperature: 0.3, response_format: { type: 'json_object' } });
+        const body = JSON.stringify(modeloChat.corpoDeChat({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], maxTokens: 900, temperature: 0.3, json: true, openrouter: USE_OPENROUTER }));
         const opts = { hostname: CHAT_HOST, path: CHAT_PATH, method: 'POST', headers: chatHeaders(Buffer.byteLength(body)) };
         const apiReq = https.request(opts, apiRes => {
             let data = '';
@@ -9182,7 +9319,7 @@ Rules:
 
         if (!CHAT_KEY) { res.status(503).json({ error: 'AI features require OPENAI_API_KEY or OPENROUTER_API_KEY.' }); return; }
 
-        const body = JSON.stringify({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], max_tokens: 1200, temperature: 0.75, response_format: { type: 'json_object' } });
+        const body = JSON.stringify(modeloChat.corpoDeChat({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], maxTokens: 1200, temperature: 0.75, json: true, openrouter: USE_OPENROUTER }));
         const opts = { hostname: CHAT_HOST, path: CHAT_PATH, method: 'POST', headers: chatHeaders(Buffer.byteLength(body)) };
         const apiReq = https.request(opts, apiRes => {
             let data = '';
@@ -9251,7 +9388,7 @@ Rules:
 
         if (!CHAT_KEY) { res.status(503).json({ error: 'AI features require OPENAI_API_KEY or OPENROUTER_API_KEY.' }); return; }
 
-        const body = JSON.stringify({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], max_tokens: 1400, temperature: 0.75, response_format: { type: 'json_object' } });
+        const body = JSON.stringify(modeloChat.corpoDeChat({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], maxTokens: 1400, temperature: 0.75, json: true, openrouter: USE_OPENROUTER }));
         const opts = { hostname: CHAT_HOST, path: CHAT_PATH, method: 'POST', headers: chatHeaders(Buffer.byteLength(body)) };
         const apiReq = https.request(opts, apiRes => {
             let data = '';
@@ -9651,6 +9788,7 @@ Rules:
 };
 
 // Pure helpers, exposed for tests only (tests/security.test.js and others).
+module.exports._modeloChat = modeloChat;
 module.exports._internos = {
     TRACK_EVENTS, recorteDoEvento,
     corpoElevenLabs, vozElevenLabs,
@@ -9662,6 +9800,8 @@ module.exports._sincronia = { progressoQueSoSobe, sanitizeStoredJson };
 // For tests: the teacher panel's pure helpers (tests/professor.test.js).
 module.exports._professor = { deltaAtividade, resumoAluno, novoCodigoTurma };
 // For tests: the free voice-call trial (tests/realtime-voice.test.js).
+// For tests: a oferta de janeiro (tests/oferta-super-janeiro.test.js).
+module.exports._ofertaSuper = { ofertaSuperAtiva, concederOfertaDeCadastro, OFERTA_SUPER_DIAS, OFERTA_SUPER_INICIO, OFERTA_SUPER_FIM };
 module.exports._vozTeste = { liberarTesteDeVoz, estadoTesteDeVoz, VOZ_TESTE_MIN };
 // For tests: the "only grows" rule of POST /api/db (tests/cursos-memoria.spec.js fakes the server with it).
 module.exports._progresso = { progressoQueSoSobe, LISTAS_QUE_SO_CRESCEM };

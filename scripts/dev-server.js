@@ -30,7 +30,8 @@ const apiHandler = require('../api/index.js');
 
 const PORT    = process.env.PORT || 8765;
 const API_KEY = process.env.OPENAI_API_KEY;
-const MODEL   = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+const modeloChat = apiHandler._modeloChat;
+const MODEL   = process.env.OPENAI_MODEL || modeloChat.MODELO_PADRAO;
 
 // Provedor de chat (texto): OpenRouter quando OPENROUTER_API_KEY existe, senao
 // OpenAI. Audio (TTS/Whisper) segue sempre na OpenAI. Espelha api/index.js.
@@ -39,7 +40,7 @@ const USE_OPENROUTER = !!OPENROUTER_API_KEY;
 const CHAT_KEY   = USE_OPENROUTER ? OPENROUTER_API_KEY : API_KEY;
 const CHAT_HOST  = USE_OPENROUTER ? 'openrouter.ai' : 'api.openai.com';
 const CHAT_PATH  = USE_OPENROUTER ? '/api/v1/chat/completions' : '/v1/chat/completions';
-const CHAT_MODEL = USE_OPENROUTER ? (process.env.OPENROUTER_MODEL || 'openai/gpt-4o-mini') : MODEL;
+const CHAT_MODEL = USE_OPENROUTER ? (process.env.OPENROUTER_MODEL || modeloChat.MODELO_PADRAO_OPENROUTER) : MODEL;
 
 function chatHeaders(contentLength) {
     const h = {
@@ -165,12 +166,7 @@ function callOpenAI(messages, maxTokens, temperature, res) {
         res.end(JSON.stringify({ error: { code: 503, message: 'AI features require OPENAI_API_KEY to be configured.', status: 'UNAVAILABLE' } }));
         return;
     }
-    const postData = JSON.stringify({
-        model:       CHAT_MODEL,
-        messages,
-        max_tokens:  maxTokens,
-        temperature
-    });
+    const postData = JSON.stringify(modeloChat.corpoDeChat({ model: CHAT_MODEL, messages, maxTokens, temperature, openrouter: USE_OPENROUTER }));
 
     const options = {
         hostname: CHAT_HOST,
@@ -600,7 +596,7 @@ Rules:
   "tip": "Uma dica prática em PT-BR baseada no erro mais frequente do aluno"
 }`;
 
-            const postData = JSON.stringify({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], max_tokens: 900, temperature: 0.3, response_format: { type: 'json_object' } });
+            const postData = JSON.stringify(modeloChat.corpoDeChat({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], maxTokens: 900, temperature: 0.3, json: true, openrouter: USE_OPENROUTER }));
             const opts = { hostname: CHAT_HOST, path: CHAT_PATH, method: 'POST', headers: chatHeaders(Buffer.byteLength(postData)) };
             const apiReq = https.request(opts, apiRes => {
                 let data = '';
@@ -774,7 +770,7 @@ Respond ONLY with valid JSON, no markdown:
 {"articles":[{"title":"...","body":"..."}]}
 Return exactly ${items.length} articles, in the same order as the items above.`;
 
-                const postData = JSON.stringify({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], max_tokens: 5000, temperature: 0.5, response_format: { type: 'json_object' } });
+                const postData = JSON.stringify(modeloChat.corpoDeChat({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], maxTokens: 5000, temperature: 0.5, json: true, openrouter: USE_OPENROUTER }));
                 const opts = { hostname: CHAT_HOST, path: CHAT_PATH, method: 'POST', headers: chatHeaders(Buffer.byteLength(postData)) };
                 const apiReq = https.request(opts, apiRes => {
                     let data = '';
@@ -847,7 +843,7 @@ Title: a short, simple title for the topic in ${langName}.
 Respond ONLY with valid JSON, no markdown:
 {"title":"...","body":"..."}`;
 
-                const postData = JSON.stringify({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], max_tokens: 1600, temperature: 0.6, response_format: { type: 'json_object' } });
+                const postData = JSON.stringify(modeloChat.corpoDeChat({ model: CHAT_MODEL, messages: [{ role: 'user', content: prompt }], maxTokens: 1600, temperature: 0.6, json: true, openrouter: USE_OPENROUTER }));
                 const opts = { hostname: CHAT_HOST, path: CHAT_PATH, method: 'POST', headers: chatHeaders(Buffer.byteLength(postData)) };
                 const apiReq = https.request(opts, apiRes => {
                     let data = '';

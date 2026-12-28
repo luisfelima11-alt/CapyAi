@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html class="dark" lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Roleta dos Cursos — Pratique Qualquer Curso | Capy English</title>
+<meta name="description" content="Gire a roleta usando o vocabulário, expressões e situações reais de qualquer um dos 15 cursos da Capy English (Agro English, GPS Tronic, Business, Travel, Francês, Espanhol, Italiano, Turco e mais!). 10 desafios interativos, filtro de aulas e modo Aula ao Vivo ou Equipes!"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="assets/css/game-arcade.css?v=ga2"/>
+<link rel="stylesheet" href="/assets/css/tw/site-5c4a93a3.css?v=cf6331625b" data-tw/>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
+<script src="analytics.js?v=ga1" defer></script>
+<style>
+  body.theme-wheel {
+    --a-orb1: #ec4899;
+    --a-orb2: #f59e0b;
+    --a-orb3: #8b5cf6;
+    --a-accent: #f472b6;
+    --a-accent-2: #fbbf24;
+    --a-ring: rgba(244, 114, 182, 0.55);
+    --a-glow: rgba(139, 92, 246, 0.35);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    color: #f8fafc;
+    min-height: 100vh;
+  }
+  .cw-shell { max-width: 1120px; margin: 0 auto; padding: 18px 16px 64px; display: flex; flex-direction: column; gap: 18px; }
+  .cw-glass {
+    background: linear-gradient(155deg, rgba(20, 18, 52, 0.86), rgba(9, 14, 34, 0.93));
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 26px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 22px 50px -24px rgba(0, 0, 0, 0.68);
+  }
+  .cw-pad { padding: 20px; }
+  @media (min-width: 640px) { .cw-pad { padding: 26px; } }
+  .cw-hidden { display: none !important; }
+
+  /* Header */
+  .cw-hdr-in { max-width: 1140px; margin: 0 auto; padding: 11px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .cw-hdr-left { display: flex; align-items: center; gap: 10px; }
+  .cw-hdr-right { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .cw-chip-btn {
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.08);
+    color: #f1f5f9;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s ease, transform .12s ease;
+  }
+  .cw-chip-btn:hover { background: rgba(255,255,255,0.16); }
+  .cw-chip-btn:active { transform: scale(0.96); }
+  .cw-chip-gold { background: linear-gradient(135deg, #f59e0b, #fde047); color: #0f172a; border-color: transparent; font-weight: 900; }
+
+  /* Hero */
+  .cw-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+  .cw-hero-img { width: 96px; height: 96px; border-radius: 24px; overflow: hidden; border: 2px solid rgba(251, 191, 36, 0.6); box-shadow: 0 12px 34px rgba(236, 72, 153, 0.35); flex-shrink: 0; }
+  .cw-hero-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cw-eyebrow { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: rgba(236, 72, 153, 0.2); border: 1px solid rgba(244, 114, 182, 0.45); color: #fbcfe8; font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+  .cw-title { font-size: clamp(24px, 4vw, 34px); font-weight: 900; margin: 7px 0 5px; line-height: 1.08; color: #fff; }
+  .cw-sub { font-size: 13.5px; color: #cbd5e1; margin: 0; line-height: 1.48; }
+
+  .cw-sec-label { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .1em; color: #94a3b8; margin: 0 0 10px; }
+
+  /* Course Grid */
+  .cw-course-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+  @media (min-width: 640px) { .cw-course-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1024px) { .cw-course-grid { grid-template-columns: repeat(5, 1fr); } }
+  .cw-course-card {
+    border: 1.5px solid rgba(255,255,255,0.13);
+    background: rgba(255,255,255,0.05);
+    border-radius: 18px;
+    padding: 12px;
+    cursor: pointer;
+    text-align: left;
+    color: #f8fafc;
+    transition: all .16s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .cw-course-card:hover { background: rgba(255,255,255,0.11); transform: translateY(-1px); }
+  .cw-course-card.active {
+    background: rgba(255,255,255,0.13);
+    border-color: var(--cc, #fbbf24);
+    box-shadow: inset 0 0 0 1px var(--cc, #fbbf24), 0 10px 26px -14px var(--cc, #fbbf24);
+  }
+  .cw-cc-top { display: flex; align-items: center; justify-content: space-between; font-size: 22px; }
+  .cw-lang-tag { font-size: 9px; font-weight: 900; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.12); color: #e2e8f0; }
+  .cw-cc-name { font-size: 13px; font-weight: 900; color: #fff; line-height: 1.2; }
+  .cw-cc-meta { font-size: 10.5px; color: #cbd5e1; font-weight: 700; }
+
+  /* Controls row */
+  .cw-controls-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 768px) { .cw-controls-grid { grid-template-columns: 1.2fr 1fr; } }
+  .cw-box { background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.11); border-radius: 18px; padding: 14px; }
+  .cw-range-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #e2e8f0; }
+  .cw-select {
+    background: rgba(9, 14, 34, 0.9);
+    border: 1px solid rgba(255,255,255,0.22);
+    color: #fff;
+    border-radius: 12px;
+    padding: 7px 11px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .cw-pool-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(74, 222, 128, 0.35); color: #86efac; font-size: 11px; font-weight: 800; margin-top: 9px; }
+
+  .cw-pill-bar { display: flex; flex-wrap: wrap; gap: 7px; }
+  .cw-pill {
+    border: 1.5px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.06);
+    color: #e2e8f0;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all .14s ease;
+  }
+  .cw-pill.active { background: linear-gradient(135deg, #ec4899, #f59e0b); border-color: #fde047; color: #fff; font-weight: 900; }
+
+  .cw-slice-toggles { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cw-slice-chip {
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+    color: #94a3b8;
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .cw-slice-chip.on { background: rgba(139, 92, 246, 0.25); border-color: rgba(196, 181, 253, 0.55); color: #fff; }
+
+  .cw-teams-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .cw-team-in { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 12px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16); }
+  .cw-team-in input { background: transparent; border: none; outline: none; color: #fff; font-size: 12.5px; font-weight: 800; width: 104px; }
+
+  .cw-cta {
+    width: 100%; border: none; border-radius: 18px; padding: 15px 24px;
+    font-size: 16px; font-weight: 900; color: #0f172a;
+    background: linear-gradient(135deg, #fde047, #f472b6 55%, #38bdf8);
+    cursor: pointer;
+    box-shadow: 0 14px 34px -10px rgba(244, 114, 182, 0.6);
+    transition: transform .14s ease, filter .15s ease;
+  }
+  .cw-cta:hover { filter: brightness(1.07); transform: translateY(-1px); }
+  .cw-cta:active { transform: scale(0.98); }
+
+  /* ARENA LAYOUT */
+  .cw-arena-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+  @media (min-width: 900px) { .cw-arena-grid { grid-template-columns: 430px 1fr; } }
+
+  /* Wheel Stage */
+  .cw-wheel-stage { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .cw-wheel-wrap { position: relative; width: 100%; max-width: 370px; aspect-ratio: 1 / 1; display: grid; place-items: center; }
+  .cw-pointer {
+    position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+    width: 0; height: 0; z-index: 5;
+    border-left: 16px solid transparent;
+    border-right: 16px solid transparent;
+    border-top: 32px solid #fde047;
+    filter: drop-shadow(0 5px 8px rgba(0,0,0,0.65));
+    transform-origin: 50% 6px;
+  }
+  .cw-pointer.tick { animation: ptrTick .12s ease; }
+  @keyframes ptrTick { 0% { transform: translateX(-50%) rotate(0deg); } 50% { transform: translateX(-50%) rotate(-16deg); } 100% { transform: translateX(-50%) rotate(0deg); } }
+  .cw-wheel-svg { width: 100%; height: 100%; filter: drop-shadow(0 18px 34px rgba(0,0,0,0.55)); }
+  .cw-spin-center {
+    position: absolute; width: 78px; height: 78px; border-radius: 50%;
+    border: 4px solid #fef08a;
+    background: linear-gradient(145deg, #f59e0b, #ec4899);
+    color: #fff; font-weight: 900; font-size: 13px; letter-spacing: .04em;
+    cursor: pointer; z-index: 4;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.55), inset 0 2px 6px rgba(255,255,255,0.45);
+    transition: transform .15s ease;
+  }
+  .cw-spin-center:hover:not(:disabled) { transform: scale(1.07); }
+  .cw-spin-center:disabled { opacity: 0.7; cursor: wait; }
+
+  /* Scoreboard */
+  .cw-scoreboard { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cw-sc-card { flex: 1; min-width: 112px; padding: 9px 12px; border-radius: 14px; border: 1.5px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .cw-sc-card.turn { background: linear-gradient(135deg, rgba(251,191,36,.24), rgba(236,72,153,.2)); border-color: #fde047; box-shadow: 0 0 18px -6px rgba(251,191,36,.65); }
+  .cw-sc-name { font-size: 12px; font-weight: 800; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cw-sc-pts { font-size: 14px; font-weight: 900; color: #fde047; }
+
+  /* Challenge Card */
+  .cw-challenge-card { display: flex; flex-direction: column; gap: 14px; min-height: 360px; }
+  .cw-ch-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .cw-ch-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #fff; background: var(--sl-c, #ec4899); box-shadow: 0 6px 18px -8px var(--sl-c, #ec4899); }
+  .cw-ch-lesson { font-size: 11px; font-weight: 800; color: #cbd5e1; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,0.08); }
+  .cw-ch-prompt { font-size: clamp(16px, 2.4vw, 20px); font-weight: 800; color: #e2e8f0; margin: 0; line-height: 1.4; }
+  .cw-ch-target {
+    padding: 18px 20px; border-radius: 20px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.09), rgba(255,255,255,0.04));
+    border: 1.5px solid rgba(255,255,255,0.16);
+    text-align: center;
+  }
+  .cw-target-big { font-size: clamp(22px, 3.6vw, 32px); font-weight: 900; color: #fff; line-height: 1.25; }
+  .cw-target-sub { font-size: 14px; font-weight: 700; color: #fde047; margin-top: 6px; }
+  .cw-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 10px; }
+  .cw-mini-chip { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; background: rgba(244, 63, 94, 0.22); border: 1px solid rgba(251, 113, 133, 0.45); color: #fecdd3; }
+  .cw-mini-chip.ok { background: rgba(56, 189, 248, 0.2); border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
+
+  .cw-timer-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.5); color: #fef08a; font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .cw-reveal-box {
+    padding: 14px 16px; border-radius: 16px;
+    background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.4);
+    color: #ecfdf5; font-size: 14px; line-height: 1.5;
+  }
+  .cw-action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+  .cw-btn-ok { flex: 1; min-width: 140px; border: none; border-radius: 15px; padding: 13px 16px; background: linear-gradient(135deg, #10b981, #34d399); color: #052e16; font-size: 14px; font-weight: 900; cursor: pointer; }
+  .cw-btn-sec { border: 1px solid rgba(255,255,255,0.18); border-radius: 15px; padding: 13px 15px; background: rgba(255,255,255,0.08); color: #f8fafc; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .cw-btn-sec:hover { background: rgba(255,255,255,0.15); }
+  .cw-golden-tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: linear-gradient(135deg, #f59e0b, #facc15); color: #0f172a; font-size: 12px; font-weight: 900; width: fit-content; }
+  .cw-empty-stage { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 36px 16px; color: #cbd5e1; }
+</style>
+</head>
+<body class="arcade-page theme-wheel">
+<div class="arcade-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="sticky top-0 z-40 arcade-header">
+  <div class="cw-hdr-in">
+    <div class="cw-hdr-left">
+      <button type="button" class="cw-chip-btn" onclick="capyVoltar()">← Jogos</button>
+      <div class="arcade-logo-sm"><img src="assets/img/games/course-wheel.jpg?v=g1" alt="Roleta dos Cursos"/></div>
+      <div>
+        <div style="font-size:15px;font-weight:900;color:#fff;line-height:1.1;">Roleta dos Cursos</div>
+        <div style="font-size:11px;font-weight:700;color:#fbcfe8;">15 Cursos Reais · 10 Fatias de Desafio</div>
+      </div>
+    </div>
+    <div class="cw-hdr-right">
+      <span id="hdr-course-pill" class="cw-chip-btn" style="cursor:default;">🚜 Agro English</span>
+      <button type="button" id="btn-sound" class="cw-chip-btn" onclick="toggleSound()">🔊 Som ON</button>
+      <button type="button" class="cw-chip-btn cw-chip-gold" onclick="showSetup()">⚙️ Trocar Curso</button>
+    </div>
+  </div>
+</header>
+
+<main class="cw-shell">
+
+  <!-- SETUP -->
+  <section id="view-setup" class="cw-glass cw-pad" style="display:flex;flex-direction:column;gap:20px;">
+    <div class="cw-hero">
+      <div class="cw-hero-img"><img src="assets/img/games/course-wheel.jpg?v=g1" alt="Roleta dos Cursos"/></div>
+      <div style="flex:1;min-width:240px;">
+        <span class="cw-eyebrow">🎡 Novo · Feito Para Alunos &amp; Aulas ao Vivo</span>
+        <h1 class="cw-title">Roleta dos Cursos Capy</h1>
+        <p class="cw-sub">Escolha qualquer um dos <b>15 cursos da plataforma</b> (ex.: Agro English, GPS Tronic, Business, Francês...) e gire a roleta! Cada fatia sorteia um desafio prático usando o vocabulário e as situações <b>reais</b> das aulas.</p>
+      </div>
+    </div>
+
+    <div>
+      <p class="cw-sec-label">1. Escolha o curso</p>
+      <div id="course-grid" class="cw-course-grid"></div>
+    </div>
+
+    <div class="cw-controls-grid">
+      <div class="cw-box">
+        <p class="cw-sec-label">2. Faixa de aulas (ótimo para revisar só o que já estudou!)</p>
+        <div class="cw-range-row">
+          <span>Da aula</span>
+          <select id="sel-from" class="cw-select" onchange="onRangeChange()"></select>
+          <span>até</span>
+          <select id="sel-to" class="cw-select" onchange="onRangeChange()"></select>
+          <button type="button" class="cw-chip-btn" onclick="setFullRange()">Curso inteiro</button>
+        </div>
+        <div id="pool-summary" class="cw-pool-pill">📦 Carregando conteúdo...</div>
+      </div>
+
+      <div class="cw-box">
+        <p class="cw-sec-label">3. Modo &amp; Cronômetro</p>
+        <div class="cw-pill-bar" style="margin-bottom:9px;">
+          <button type="button" class="cw-pill active" data-mode="solo" onclick="setMode('solo')">🎓 Solo / Aula ao Vivo</button>
+          <button type="button" class="cw-pill" data-mode="teams" onclick="setMode('teams')">🎉 Equipes (2–6)</button>
+        </div>
+        <div class="cw-pill-bar">
+          <button type="button" class="cw-pill active" data-timer="0" onclick="setTimerOpt(0)">Sem tempo</button>
+          <button type="button" class="cw-pill" data-timer="15" onclick="setTimerOpt(15)">⏱️ 15s</button>
+          <button type="button" class="cw-pill" data-timer="30" onclick="setTimerOpt(30)">⏳ 30s</button>
+        </div>
+        <div id="teams-box" class="cw-teams-wrap cw-hidden"></div>
+      </div>
+    </div>
+
+    <div class="cw-box">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;">
+        <p class="cw-sec-label" style="margin:0;">4. Personalizar fatias da roleta (mínimo 3 ativas)</p>
+        <button type="button" class="cw-chip-btn" style="padding:4px 10px;font-size:11px;" onclick="enableAllSlices()">Ativar todas (10)</button>
+      </div>
+      <div id="slice-toggles" class="cw-slice-toggles"></div>
+    </div>
+
+    <button type="button" class="cw-cta" onclick="openArena()">🎡 Abrir Roleta &amp; Começar!</button>
+  </section>
+
+  <!-- ARENA -->
+  <section id="view-arena" class="cw-hidden" style="display:flex;flex-direction:column;gap:14px;">
+    <div id="arena-scoreboard" class="cw-scoreboard cw-hidden"></div>
+
+    <div class="cw-arena-grid">
+      <!-- Left: Wheel -->
+      <div class="cw-glass cw-pad cw-wheel-stage">
+        <div style="text-align:center;">
+          <div id="arena-course-title" style="font-size:18px;font-weight:900;color:#fff;"></div>
+          <div id="arena-range-sub" style="font-size:12px;color:#fbcfe8;font-weight:700;"></div>
+        </div>
+
+        <div class="cw-wheel-wrap">
+          <div id="cw-pointer" class="cw-pointer"></div>
+          <svg id="cw-svg" class="cw-wheel-svg" viewBox="0 0 360 360" aria-label="Roleta dos Cursos"></svg>
+          <button type="button" id="btn-spin" class="cw-spin-center" onclick="spinWheel()">GIRAR!</button>
+        </div>
+
+        <button type="button" id="btn-spin-wide" class="cw-cta" onclick="spinWheel()">🎲 Girar a Roleta!</button>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;font-size:12px;font-weight:800;color:#cbd5e1;">
+          <span id="stat-spins">🌀 0 giros</span>
+          <span>·</span>
+          <span id="stat-hits" style="color:#86efac;">✅ 0 acertos</span>
+          <span>·</span>
+          <span id="stat-pts" style="color:#fde047;">⭐ 0 pts</span>
+        </div>
+      </div>
+
+      <!-- Right: Active Challenge -->
+      <div class="cw-glass cw-pad cw-challenge-card">
+        <div id="ch-empty" class="cw-empty-stage" style="margin:auto 0;">
+          <div style="font-size:58px;">🎡</div>
+          <h2 style="font-size:22px;font-weight:900;color:#fff;margin:0;">Pronto para girar!</h2>
+          <p style="font-size:13.5px;max-width:340px;margin:0;line-height:1.5;">Clique em <b>GIRAR!</b> para sortear um desafio surpresa com o conteúdo real das aulas selecionadas.</p>
+        </div>
+
+        <div id="ch-active" class="cw-hidden" style="display:flex;flex-direction:column;gap:14px;flex:1;">
+          <div class="cw-ch-top">
+            <span id="ch-slice-badge" class="cw-ch-badge">✍️ Crie uma Frase</span>
+            <div style="display:flex;align-items:center;gap:7px;">
+              <span id="ch-timer" class="cw-timer-pill cw-hidden">⏱️ 10s</span>
+              <span id="ch-lesson-pill" class="cw-ch-lesson">Aula 1</span>
+            </div>
+          </div>
+
+          <div id="ch-golden-tag" class="cw-golden-tag cw-hidden">🌟 FATIA DOURADA — VALE 2× PONTOS!</div>
+
+          <p id="ch-prompt" class="cw-ch-prompt"></p>
+
+          <div class="cw-ch-target">
+            <div id="ch-target-big" class="cw-target-big"></div>
+            <div id="ch-target-sub" class="cw-target-sub cw-hidden"></div>
+            <div id="ch-chips" class="cw-chips cw-hidden"></div>
+            <div style="margin-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">
+              <button type="button" id="btn-audio" class="cw-chip-btn" onclick="speakChallenge()">🔊 Ouvir pronúncia</button>
+              <button type="button" id="btn-toggle-reveal" class="cw-chip-btn" onclick="toggleReveal()">👀 Ver Exemplo / Resposta</button>
+              <button type="button" id="btn-start-10s" class="cw-chip-btn cw-chip-gold cw-hidden" onclick="startCountdown(10)">⚡ Disparar 10s!</button>
+            </div>
+          </div>
+
+          <div id="ch-reveal-box" class="cw-reveal-box cw-hidden"></div>
+
+          <div class="cw-action-row">
+            <button type="button" id="btn-hit" class="cw-btn-ok" onclick="scoreChallenge(true)">✅ Acertei! (+20 pts)</button>
+            <button type="button" class="cw-btn-sec" onclick="scoreChallenge(false)">⏭️ Pular / Próxima</button>
+            <button type="button" class="cw-btn-sec" onclick="spinWheel()">🔄 Girar de novo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="capy-skins.js?v=skins2"></script>
+<script src="auth-secure.js?v=sexp1"></script>
+<script src="store.js?v=j2312"></script>
+<script src="badge-toast.js?v=btfogo1"></script>
+<script src="voz-capy.js?v=vc3"></script>
+<script src="celebration.js?v=cel3"></script>
+<script src="assets/js/pages/course-wheel-data.js?v=cw1"></script>
+<script>
+(() => {
+  'use strict';
+
+  const COURSES = window.COURSE_WHEEL_DATA || {};
+  const COURSE_IDS = Object.keys(COURSES);
+  const USED_KEY = 'capyCourseWheelUsed_v1';
+
+  const ALL_SLICES = [
+    { id: 'sentence', label: 'Crie uma Frase',      short: 'Frase',      icon: '✍️', color: '#ec4899' },
+    { id: 'respond',  label: 'Responda na Hora',    short: 'Responda',   icon: '💬', color: '#3b82f6' },
+    { id: 'translate',label: 'Traduza Relâmpago',   short: 'Traduza',    icon: '🔄', color: '#10b981' },
+    { id: 'roleplay', label: 'Mini-Roleplay',       short: 'Roleplay',   icon: '🎭', color: '#8b5cf6' },
+    { id: 'fill',     label: 'Complete a Frase',    short: 'Complete',   icon: '🧩', color: '#06b6d4' },
+    { id: 'combo',    label: '2 Palavras, 1 Frase', short: '2 Palavras', icon: '🔀', color: '#f97316' },
+    { id: 'fast3',    label: 'Fale 3 em 10s',       short: '3 em 10s',   icon: '⚡', color: '#eab308' },
+    { id: 'taboo',    label: 'Palavra Proibida',    short: 'Proibida',   icon: '🚫', color: '#ef4444' },
+    { id: 'listen',   label: 'Ouça e Repita',       short: 'Ouça',       icon: '🔊', color: '#14b8a6' },
+    { id: 'golden',   label: 'Fatia Dourada 2×',    short: '2× Ouro',    icon: '🌟', color: '#f59e0b' },
+  ];
+
+  const TEAM_EMOJIS = ['🦁','🦊','🐼','🐸','🦄','🐯'];
+  const LANG_NAMES = { en: 'inglês', es: 'espanhol', fr: 'francês', it: 'italiano', tr: 'turco' };
+
+  let soundOn = true;
+  let audioCtx = null;
+
+  let cfg = {
+    courseId: COURSES.agro ? 'agro' : (COURSE_IDS[0] || 'starter'),
+    fromLesson: 1,
+    toLesson: 24,
+    mode: 'solo',
+    timerSec: 0,
+    teamNames: ['Jogador 1', 'Jogador 2'],
+    enabledSlices: new Set(ALL_SLICES.map(s => s.id))
+  };
+
+  let state = {
+    angle: 0,
+    spinning: false,
+    spins: 0,
+    hits: 0,
+    pts: 0,
+    teams: [],
+    activeTeam: 0,
+    currentChallenge: null,
+    revealOpen: false,
+    timerHandle: null,
+    timerLeft: 0
+  };
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+  }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function loadUsed() {
+    try { return JSON.parse(localStorage.getItem(USED_KEY) || '{}') || {}; } catch (_) { return {}; }
+  }
+  function markUsed(courseId, key) {
+    try {
+      const m = loadUsed();
+      if (!Array.isArray(m[courseId])) m[courseId] = [];
+      if (!m[courseId].includes(key)) m[courseId].push(key);
+      if (m[courseId].length > 400) m[courseId] = m[courseId].slice(-300);
+      localStorage.setItem(USED_KEY, JSON.stringify(m));
+    } catch (_) {}
+  }
+
+  function beep(freq, dur, type = 'triangle', gain = 0.08) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(gain, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+  function sfxTick() { beep(640 + Math.random() * 140, 0.032, 'square', 0.035); }
+  function sfxWin() { beep(523, 0.12); setTimeout(() => beep(659, 0.14), 85); setTimeout(() => beep(784, 0.22), 170); }
+
+  window.toggleSound = () => {
+    soundOn = !soundOn;
+    document.getElementById('btn-sound').textContent = soundOn ? '🔊 Som ON' : '🔇 Som OFF';
+  };
+
+  function getCourse() { return COURSES[cfg.courseId]; }
+  function getActiveSlices() { return ALL_SLICES.filter(s => cfg.enabledSlices.has(s.id)); }
+
+  function getFilteredPool() {
+    const c = getCourse();
+    if (!c) return { lessons: [], vocab: [], exprs: [] };
+    const lessons = (c.lessons || []).filter(l => l.n >= cfg.fromLesson && l.n <= cfg.toLesson);
+    const vocab = (c.vocab || []).filter(v => v.lesson >= cfg.fromLesson && v.lesson <= cfg.toLesson);
+    const exprs = [];
+    lessons.forEach(l => (l.exprs || []).forEach(text => exprs.push({ text, lesson: l.n, title: l.title })));
+    return { lessons, vocab: vocab.length ? vocab : (c.vocab || []), exprs };
+  }
+
+  function drawFromPool(items, idFn) {
+    if (!items.length) return null;
+    const used = (loadUsed()[cfg.courseId] || []);
+    const fresh = items.filter(x => !used.includes(idFn(x)));
+    const chosen = pick(fresh.length ? fresh : items);
+    markUsed(cfg.courseId, idFn(chosen));
+    return chosen;
+  }
+
+  function speakInCourseLang(text) {
+    const c = getCourse();
+    const lang = (c && c.lang) || 'en';
+    if (!text) return;
+    if (window.CapyVoz && typeof CapyVoz.falar === 'function') {
+      CapyVoz.falar(text, { lang });
+      return;
+    }
+    if ('speechSynthesis' in window) {
+      try {
+        const bcp = { en: 'en-US', es: 'es-ES', fr: 'fr-FR', it: 'it-IT', tr: 'tr-TR' }[lang] || 'en-US';
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = bcp;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+  }
+  window.speakChallenge = () => {
+    if (state.currentChallenge && state.currentChallenge.audioText) {
+      speakInCourseLang(state.currentChallenge.audioText);
+    }
+  };
+
+  // Setup rendering
+  function renderCourses() {
+    const ordered = ['agro', 'gpstronic', 'starter', 'intermediate', 'business', 'travel', 'advanced', 'med', 'diplomacy', 'interview', 'holidays', 'fr', 'es', 'it', 'tr']
+      .filter(id => COURSES[id]);
+    document.getElementById('course-grid').innerHTML = ordered.map(id => {
+      const c = COURSES[id];
+      const active = id === cfg.courseId;
+      return `<button type="button" class="cw-course-card ${active ? 'active' : ''}" style="--cc:${c.color};" onclick="selectCourse('${id}')">
+        <div class="cw-cc-top"><span>${c.icon}</span><span class="cw-lang-tag">${c.lang}</span></div>
+        <div class="cw-cc-name">${esc(c.short)}</div>
+        <div class="cw-cc-meta">${c.lessonCount} aulas · ${c.vocab.length} palavras</div>
+      </button>`;
+    }).join('');
+  }
+
+  function syncRangeSelectors() {
+    const c = getCourse();
+    if (!c) return;
+    const maxL = Math.max(1, c.lessonCount);
+    const opts = Array.from({ length: maxL }, (_, i) => `<option value="${i + 1}">Aula ${i + 1}</option>`).join('');
+    const selF = document.getElementById('sel-from');
+    const selT = document.getElementById('sel-to');
+    selF.innerHTML = opts;
+    selT.innerHTML = opts;
+    cfg.fromLesson = 1;
+    cfg.toLesson = maxL;
+    selF.value = '1';
+    selT.value = String(maxL);
+    updatePoolSummary();
+  }
+
+  function updatePoolSummary() {
+    const p = getFilteredPool();
+    document.getElementById('pool-summary').textContent = `📦 ${p.vocab.length} palavras · ${p.exprs.length} expressões · ${p.lessons.length} aulas prontas!`;
+  }
+
+  window.selectCourse = id => {
+    cfg.courseId = id;
+    renderCourses();
+    syncRangeSelectors();
+    const c = getCourse();
+    document.getElementById('hdr-course-pill').textContent = `${c.icon} ${c.short}`;
+  };
+  window.onRangeChange = () => {
+    let f = Number(document.getElementById('sel-from').value);
+    let t = Number(document.getElementById('sel-to').value);
+    if (f > t) { [f, t] = [t, f]; document.getElementById('sel-from').value = f; document.getElementById('sel-to').value = t; }
+    cfg.fromLesson = f;
+    cfg.toLesson = t;
+    updatePoolSummary();
+  };
+  window.setFullRange = () => syncRangeSelectors();
+
+  function renderSliceToggles() {
+    document.getElementById('slice-toggles').innerHTML = ALL_SLICES.map(s => {
+      const on = cfg.enabledSlices.has(s.id);
+      return `<button type="button" class="cw-slice-chip ${on ? 'on' : ''}" onclick="toggleSlice('${s.id}')">${s.icon} ${esc(s.label)}</button>`;
+    }).join('');
+  }
+  window.toggleSlice = id => {
+    if (cfg.enabledSlices.has(id) && cfg.enabledSlices.size <= 3) return;
+    if (cfg.enabledSlices.has(id)) cfg.enabledSlices.delete(id); else cfg.enabledSlices.add(id);
+    renderSliceToggles();
+  };
+  window.enableAllSlices = () => { cfg.enabledSlices = new Set(ALL_SLICES.map(s => s.id)); renderSliceToggles(); };
+
+  function renderTeamsSetup() {
+    const box = document.getElementById('teams-box');
+    let html = cfg.teamNames.map((n, i) => `
+      <div class="cw-team-in">
+        <span>${TEAM_EMOJIS[i % TEAM_EMOJIS.length]}</span>
+        <input type="text" maxlength="16" value="${esc(n)}" oninput="updateTeamName(${i}, this.value)"/>
+        ${cfg.teamNames.length > 2 ? `<button type="button" style="background:none;border:none;color:#94a3b8;cursor:pointer;" onclick="rmTeam(${i})">✕</button>` : ''}
+      </div>
+    `).join('');
+    if (cfg.teamNames.length < 6) html += `<button type="button" class="cw-pill" onclick="addTeam()">+ Jogador</button>`;
+    box.innerHTML = html;
+  }
+  window.setMode = m => {
+    cfg.mode = m;
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    document.getElementById('teams-box').classList.toggle('cw-hidden', m !== 'teams');
+    if (m === 'teams') renderTeamsSetup();
+  };
+  window.setTimerOpt = sec => {
+    cfg.timerSec = sec;
+    document.querySelectorAll('[data-timer]').forEach(b => b.classList.toggle('active', Number(b.dataset.timer) === sec));
+  };
+  window.updateTeamName = (i, v) => { cfg.teamNames[i] = v.trim() || `Jogador ${i + 1}`; };
+  window.addTeam = () => { if (cfg.teamNames.length < 6) { cfg.teamNames.push(`Jogador ${cfg.teamNames.length + 1}`); renderTeamsSetup(); } };
+  window.rmTeam = i => { if (cfg.teamNames.length > 2) { cfg.teamNames.splice(i, 1); renderTeamsSetup(); } };
+
+  window.showSetup = () => {
+    stopTimer();
+    document.getElementById('view-arena').classList.add('cw-hidden');
+    document.getElementById('view-setup').classList.remove('cw-hidden');
+  };
+
+  // Build SVG Wheel
+  function drawWheelSVG() {
+    const slices = getActiveSlices();
+    const n = slices.length;
+    const cx = 180, cy = 180, r = 158;
+    const svg = document.getElementById('cw-svg');
+    const step = (2 * Math.PI) / n;
+
+    let parts = [
+      `<defs><filter id="wGlow"><feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#000" flood-opacity="0.45"/></filter></defs>`,
+      `<circle cx="${cx}" cy="${cy}" r="${r + 14}" fill="#1e1b4b" stroke="#fbbf24" stroke-width="6"/>`,
+    ];
+
+    // Marquee bulbs
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * 2 * Math.PI;
+      const bx = cx + Math.cos(a) * (r + 14);
+      const by = cy + Math.sin(a) * (r + 14);
+      parts.push(`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="3.4" fill="${i % 2 === 0 ? '#fef08a' : '#fff'}"/>`);
+    }
+
+    parts.push(`<g id="cw-rotor" transform="rotate(${state.angle} ${cx} ${cy})">`);
+    slices.forEach((s, i) => {
+      const a0 = i * step - Math.PI / 2;
+      const a1 = a0 + step;
+      const x0 = cx + r * Math.cos(a0);
+      const y0 = cy + r * Math.sin(a0);
+      const x1 = cx + r * Math.cos(a1);
+      const y1 = cy + r * Math.sin(a1);
+      const large = step > Math.PI ? 1 : 0;
+      const d = `M ${cx} ${cy} L ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`;
+      parts.push(`<path d="${d}" fill="${s.color}" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>`);
+
+      const mid = (a0 + a1) / 2;
+      const deg = (mid * 180) / Math.PI;
+      const lx = cx + r * 0.64 * Math.cos(mid);
+      const ly = cy + r * 0.64 * Math.sin(mid);
+      parts.push(`<g transform="translate(${lx.toFixed(1)}, ${ly.toFixed(1)}) rotate(${deg.toFixed(1)})">
+        <text x="20" y="-2" text-anchor="middle" font-size="18" dominant-baseline="middle">${s.icon}</text>
+        <text x="-18" y="1" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="900" filter="url(#wGlow)" dominant-baseline="middle">${esc(s.short)}</text>
+      </g>`);
+    });
+    parts.push(`</g>`);
+    svg.innerHTML = parts.join('');
+  }
+
+  function renderArenaScoreboard() {
+    const sb = document.getElementById('arena-scoreboard');
+    if (cfg.mode !== 'teams') { sb.classList.add('cw-hidden'); return; }
+    sb.classList.remove('cw-hidden');
+    sb.innerHTML = state.teams.map((t, i) => `
+      <div class="cw-sc-card ${i === state.activeTeam ? 'turn' : ''}">
+        <span class="cw-sc-name">${t.emoji} ${esc(t.name)}</span>
+        <span class="cw-sc-pts">${t.score}</span>
+      </div>
+    `).join('');
+  }
+
+  function updateArenaStats() {
+    document.getElementById('stat-spins').textContent = `🌀 ${state.spins} giro${state.spins === 1 ? '' : 's'}`;
+    document.getElementById('stat-hits').textContent = `✅ ${state.hits} acerto${state.hits === 1 ? '' : 's'}`;
+    document.getElementById('stat-pts').textContent = `⭐ ${state.pts} pts`;
+  }
+
+  window.openArena = () => {
+    const c = getCourse();
+    state.spins = 0;
+    state.hits = 0;
+    state.pts = 0;
+    state.activeTeam = 0;
+    state.teams = cfg.teamNames.map((n, i) => ({ name: n.trim() || `Jogador ${i + 1}`, emoji: TEAM_EMOJIS[i % TEAM_EMOJIS.length], score: 0 }));
+    document.getElementById('arena-course-title').textContent = `${c.icon} ${c.title}`;
+    document.getElementById('arena-range-sub').textContent = `Aulas ${cfg.fromLesson}–${cfg.toLesson} · Idioma: ${LANG_NAMES[c.lang] || c.lang}`;
+    document.getElementById('ch-empty').classList.remove('cw-hidden');
+    document.getElementById('ch-active').classList.add('cw-hidden');
+    document.getElementById('view-setup').classList.add('cw-hidden');
+    document.getElementById('view-arena').classList.remove('cw-hidden');
+    drawWheelSVG();
+    renderArenaScoreboard();
+    updateArenaStats();
+  };
+
+  function stopTimer() {
+    if (state.timerHandle) { clearInterval(state.timerHandle); state.timerHandle = null; }
+  }
+
+  window.startCountdown = sec => {
+    stopTimer();
+    const pill = document.getElementById('ch-timer');
+    if (!sec) { pill.classList.add('cw-hidden'); return; }
+    state.timerLeft = sec;
+    pill.textContent = `⏱️ ${state.timerLeft}s`;
+    pill.classList.remove('cw-hidden');
+    state.timerHandle = setInterval(() => {
+      state.timerLeft--;
+      pill.textContent = `⏱️ ${Math.max(0, state.timerLeft)}s`;
+      if (state.timerLeft <= 3 && state.timerLeft > 0) beep(880, 0.05, 'triangle', 0.06);
+      if (state.timerLeft <= 0) {
+        stopTimer();
+        beep(220, 0.35, 'sawtooth', 0.08);
+        pill.textContent = '⏰ Tempo!';
+      }
+    }, 1000);
+  };
+
+  // Challenge builder using REAL course data
+  function buildChallenge(slice) {
+    const c = getCourse();
+    const pool = getFilteredPool();
+    const langName = LANG_NAMES[c.lang] || 'inglês';
+    const isGolden = slice.id === 'golden';
+    let effective = slice;
+    if (isGolden) {
+      const others = getActiveSlices().filter(s => s.id !== 'golden');
+      effective = others.length ? pick(others) : ALL_SLICES[0];
+    }
+
+    const v = drawFromPool(pool.vocab, x => 'v:' + x.term) || { term: 'Hello', pt: 'Olá', lesson: 1 };
+    const v2 = pool.vocab.length > 1 ? (pick(pool.vocab.filter(x => x.term !== v.term)) || v) : v;
+    const les = drawFromPool(pool.lessons, x => 'l:' + x.n) || (c.lessons[0] || { n: 1, title: c.title, exprs: [], prompt: '', model: '' });
+    const expr = drawFromPool(pool.exprs, x => 'e:' + x.text) || { text: v.term, lesson: v.lesson, title: les.title };
+
+    const pts = (effective.id === 'roleplay' || effective.id === 'combo' ? 30 : 20) * (isGolden ? 2 : 1);
+
+    let ch = {
+      slice: effective,
+      isGolden,
+      pts,
+      lesson: v.lesson || les.n,
+      prompt: '',
+      big: '',
+      sub: '',
+      chips: [],
+      chipKind: 'ok',
+      reveal: '',
+      audioText: v.term,
+      show10s: false,
+      hideTargetUntilReveal: false
+    };
+
+    if (effective.id === 'sentence') {
+      ch.prompt = `Crie uma frase em ${langName} usando a palavra/expressão abaixo:`;
+      ch.big = v.term;
+      ch.sub = `🇧🇷 ${v.pt}`;
+      ch.audioText = v.term;
+      ch.reveal = `💡 Exemplo da Aula ${les.n} (${les.title}): "${les.model || v.term}"`;
+    } else if (effective.id === 'respond') {
+      ch.lesson = les.n;
+      ch.prompt = `Responda na hora em ${langName} nesta situação do curso:`;
+      ch.big = les.prompt || `Conte uma situação real sobre "${les.title}"`;
+      ch.sub = `Aula ${les.n}: ${les.title}`;
+      ch.audioText = les.model || expr.text;
+      ch.reveal = `✅ Sugestão de resposta: "${les.model || expr.text}"`;
+    } else if (effective.id === 'translate') {
+      const ptToTarget = Math.random() < 0.7;
+      ch.prompt = ptToTarget ? `Traduza relâmpago para ${langName}:` : `Diga o significado em português:`;
+      ch.big = ptToTarget ? v.pt : v.term;
+      ch.sub = `Do vocabulário da Aula ${v.lesson}`;
+      ch.audioText = v.term;
+      ch.reveal = `✅ Resposta: "${v.term}" — ${v.pt}`;
+    } else if (effective.id === 'roleplay') {
+      ch.lesson = les.n;
+      const must = (les.exprs || []).slice(0, 2);
+      ch.prompt = `Mini-Roleplay (30s): encene esta situação usando as expressões abaixo!`;
+      ch.big = les.prompt || `Simule um diálogo sobre: ${les.title}`;
+      ch.chips = must.length ? must : [expr.text, v.term];
+      ch.chipKind = 'ok';
+      ch.audioText = les.model || expr.text;
+      ch.reveal = `🎬 Modelo da Yara: "${les.model || expr.text}"`;
+    } else if (effective.id === 'fill') {
+      ch.lesson = les.n;
+      const sentence = (les.model && les.model.split(/\s+/).length >= 4) ? les.model : expr.text;
+      const words = sentence.split(/\s+/);
+      const candidates = words.map((w, i) => ({ w: w.replace(/[^A-Za-zÀ-ÿçğışöüÇĞİŞÖÜ'-]/g, ''), i })).filter(x => x.w.length >= 4);
+      const target = candidates.length ? pick(candidates) : { w: words[words.length - 1], i: words.length - 1 };
+      const blanked = words.map((w, i) => i === target.i ? '________' : w).join(' ');
+      ch.prompt = `Complete a lacuna na frase real do curso:`;
+      ch.big = blanked;
+      ch.sub = `Dica: começa com "${target.w.slice(0, 2)}..." (${target.w.length} letras)`;
+      ch.audioText = sentence;
+      ch.reveal = `✅ Frase completa: "${sentence}"`;
+    } else if (effective.id === 'combo') {
+      ch.prompt = `Desafio criativo! Conecte ESTAS DUAS palavras em uma única frase em ${langName}:`;
+      ch.big = `${v.term}  +  ${v2.term}`;
+      ch.sub = `🇧🇷 (${v.pt}) + (${v2.pt})`;
+      ch.audioText = `${v.term}. ${v2.term}`;
+      ch.reveal = `💡 Dica: tente inventar uma situação do trabalho ou do dia a dia juntando as duas!`;
+    } else if (effective.id === 'fast3') {
+      ch.lesson = les.n;
+      ch.prompt = `Corrida mental! Fale 3 palavras ou frases em ${langName} ligadas a este tema em 10 segundos:`;
+      ch.big = les.title;
+      ch.sub = `Clique em "⚡ Disparar 10s!" quando estiver pronto!`;
+      ch.show10s = true;
+      ch.audioText = expr.text;
+      const exList = (les.exprs || []).slice(0, 3).join(' · ');
+      ch.reveal = `💡 Exemplos dessa aula: ${exList || v.term}`;
+    } else if (effective.id === 'taboo') {
+      const tabooWords = v.pt.split(/[\s,/()]+/).filter(w => w.length >= 3).slice(0, 2);
+      ch.prompt = `Explique em ${langName} (ou faça mímica!) o termo abaixo SEM dizer as palavras proibidas:`;
+      ch.big = v.term;
+      ch.chips = ['🚫 ' + v.term, ...tabooWords.map(w => '🚫 ' + w)];
+      ch.chipKind = 'bad';
+      ch.audioText = v.term;
+      ch.reveal = `🇧🇷 Significado: ${v.pt}`;
+    } else if (effective.id === 'listen') {
+      ch.lesson = expr.lesson;
+      ch.prompt = `Clique em 🔊 Ouvir e repita em voz alta (depois diga o que entendeu!):`;
+      ch.big = '🎧 Ouça com atenção!';
+      ch.sub = 'Clique em "Ver Exemplo / Resposta" para conferir o texto.';
+      ch.audioText = expr.text;
+      ch.hideTargetUntilReveal = true;
+      ch.reveal = `📝 Frase falada: "${expr.text}" (Aula ${expr.lesson})`;
+    }
+
+    return ch;
+  }
+
+  function renderChallenge(ch) {
+    state.currentChallenge = ch;
+    state.revealOpen = false;
+    document.getElementById('ch-empty').classList.add('cw-hidden');
+    document.getElementById('ch-active').classList.remove('cw-hidden');
+
+    const badge = document.getElementById('ch-slice-badge');
+    badge.textContent = `${ch.slice.icon} ${ch.slice.label}`;
+    badge.style.setProperty('--sl-c', ch.slice.color);
+    document.getElementById('ch-lesson-pill').textContent = `Aula ${ch.lesson}`;
+    document.getElementById('ch-golden-tag').classList.toggle('cw-hidden', !ch.isGolden);
+    document.getElementById('ch-prompt').textContent = ch.prompt;
+    document.getElementById('ch-target-big').textContent = ch.big;
+
+    const sub = document.getElementById('ch-target-sub');
+    sub.textContent = ch.sub;
+    sub.classList.toggle('cw-hidden', !ch.sub);
+
+    const chips = document.getElementById('ch-chips');
+    if (ch.chips.length) {
+      chips.innerHTML = ch.chips.map(t => `<span class="cw-mini-chip ${ch.chipKind === 'ok' ? 'ok' : ''}">${esc(t)}</span>`).join('');
+      chips.classList.remove('cw-hidden');
+    } else {
+      chips.classList.add('cw-hidden');
+    }
+
+    document.getElementById('ch-reveal-box').textContent = ch.reveal;
+    document.getElementById('ch-reveal-box').classList.add('cw-hidden');
+    document.getElementById('btn-toggle-reveal').textContent = '👀 Ver Exemplo / Resposta';
+    document.getElementById('btn-start-10s').classList.toggle('cw-hidden', !ch.show10s);
+    document.getElementById('btn-hit').textContent = `✅ Acertei! (+${ch.pts} pts)`;
+
+    if (cfg.timerSec > 0 && !ch.show10s) startCountdown(cfg.timerSec);
+    else { stopTimer(); document.getElementById('ch-timer').classList.add('cw-hidden'); }
+
+    if (ch.slice.id === 'listen') {
+      setTimeout(() => speakChallenge(), 250);
+    }
+  }
+
+  window.toggleReveal = () => {
+    state.revealOpen = !state.revealOpen;
+    document.getElementById('ch-reveal-box').classList.toggle('cw-hidden', !state.revealOpen);
+    document.getElementById('btn-toggle-reveal').textContent = state.revealOpen ? '🙈 Esconder' : '👀 Ver Exemplo / Resposta';
+  };
+
+  window.scoreChallenge = hit => {
+    stopTimer();
+    const ch = state.currentChallenge;
+    if (!ch) return;
+    if (hit) {
+      state.hits++;
+      state.pts += ch.pts;
+      if (cfg.mode === 'teams') state.teams[state.activeTeam].score += ch.pts;
+      sfxWin();
+      if (window.Store) {
+        try {
+          Store.addXP(ch.isGolden ? 20 : 12);
+          Store.completeActivity('games');
+          if (state.hits >= 3 && typeof Store.unlockBadge === 'function') {
+            Store.unlockBadge('course_wheel_master');
+          }
+          if (typeof Store.activateStreak === 'function') Store.activateStreak();
+        } catch (_) {}
+      }
+      if (state.hits % 5 === 0 && window.CapyCelebrate && CapyCelebrate.confetti) {
+        try { CapyCelebrate.confetti(); } catch (_) {}
+      }
+    }
+    if (cfg.mode === 'teams') {
+      state.activeTeam = (state.activeTeam + 1) % state.teams.length;
+      renderArenaScoreboard();
+    }
+    updateArenaStats();
+    document.getElementById('ch-empty').classList.remove('cw-hidden');
+    document.getElementById('ch-active').classList.add('cw-hidden');
+    state.currentChallenge = null;
+  };
+
+  window.spinWheel = () => {
+    if (state.spinning) return;
+    stopTimer();
+    const slices = getActiveSlices();
+    const n = slices.length;
+    const stepDeg = 360 / n;
+    state.spinning = true;
+    document.getElementById('btn-spin').disabled = true;
+    document.getElementById('btn-spin-wide').disabled = true;
+
+    const targetSliceIdx = Math.floor(Math.random() * n);
+    // Pointer is at top (0 deg in our slice layout starting at -90° = top)
+    // Slice i spans [i*stepDeg, (i+1)*stepDeg]; center is i*stepDeg + stepDeg/2.
+    // To land slice center under pointer, final angle % 360 = (360 - center) % 360.
+    const center = targetSliceIdx * stepDeg + stepDeg / 2;
+    const jitter = (Math.random() - 0.5) * stepDeg * 0.62;
+    const desiredMod = ((360 - (center + jitter)) % 360 + 360) % 360;
+    const startAngle = state.angle;
+    const curMod = ((startAngle % 360) + 360) % 360;
+    const deltaMod = ((desiredMod - curMod) + 360) % 360;
+    const extraTurns = 5 + Math.floor(Math.random() * 2);
+    const totalDelta = extraTurns * 360 + deltaMod;
+    const duration = 3300;
+    const startTime = performance.now();
+    let lastSliceTick = -1;
+
+    const rotor = document.getElementById('cw-rotor');
+    const ptr = document.getElementById('cw-pointer');
+
+    function frame(now) {
+      const t = Math.min(1, (now - startTime) / duration);
+      const ease = 1 - Math.pow(1 - t, 3.6);
+      const cur = startAngle + totalDelta * ease;
+      if (rotor) rotor.setAttribute('transform', `rotate(${cur.toFixed(2)} 180 180)`);
+
+      const curSlice = Math.floor((((360 - (cur % 360)) + 360) % 360) / stepDeg);
+      if (curSlice !== lastSliceTick) {
+        lastSliceTick = curSlice;
+        sfxTick();
+        ptr.classList.remove('tick');
+        void ptr.offsetWidth;
+        ptr.classList.add('tick');
+      }
+
+      if (t < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        state.angle = cur % 360;
+        state.spinning = false;
+        state.spins++;
+        document.getElementById('btn-spin').disabled = false;
+        document.getElementById('btn-spin-wide').disabled = false;
+        sfxWin();
+        updateArenaStats();
+        const ch = buildChallenge(slices[targetSliceIdx]);
+        renderChallenge(ch);
+      }
+    }
+    requestAnimationFrame(frame);
+  };
+
+  window.capyVoltar = () => { window.location.href = '5_Game_Pavilion_Forest_Edition.html'; };
+
+  renderCourses();
+  syncRangeSelectors();
+  renderSliceToggles();
+})();
+</script>
+<script src="game-celebra.js?v=gc3"></script>
+</body>
+</html>

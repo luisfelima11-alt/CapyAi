@@ -4,8 +4,8 @@
 <meta charset="utf-8"/>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Mímica em Inglês (Charades!) — Capy English</title>
-<meta name="description" content="Jogo de Mímica em inglês para equipes ou turma: 1.121 cartas únicas em 6 baralhos (Kids, Ações, Esportes, Profissões, Emoções e Cenas), 3 níveis de pontos, sorteio anti-repetição, guia de palavras com áudio, tela secreta anti-espião e placar ao vivo."/>
+<title>Super Mímica Festa (2.100 Cartas!) — Capy English</title>
+<meta name="description" content="Jogo de Mímica para festas, família e aulas: 2.100 cartas únicas em 11 baralhos (Filmes & Séries, Brasilidades & Memes, Música & Celebridades, Situações Caóticas, Fantasia, Kids e mais!), Modo Festa (PT ou EN), Cartas de Caos, Modo 3 Rodadas (Papelzinho), Roubo de 5s e placar ao vivo."/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="assets/css/game-arcade.css?v=ga2"/>
 <style>
@@ -43,6 +43,70 @@
     50% { transform: scale(1.1); }
   }
   .timer-urgent { animation: timerUrgent 0.45s ease-in-out infinite; color: #fb7185 !important; }
+  /* Super Mímica Festa custom styles (no Tailwind CDN needed) */
+  .mp-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mp-pill {
+    border: 1.5px solid rgba(255,255,255,0.16);
+    background: rgba(255,255,255,0.06);
+    color: #e2e8f0;
+    border-radius: 14px;
+    padding: 9px 13px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all .15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mp-pill.active {
+    background: linear-gradient(135deg, #f43f5e, #f59e0b);
+    border-color: #fde047;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(244, 63, 94, 0.36);
+  }
+  .mp-chaos-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 999px;
+    background: linear-gradient(135deg, #f59e0b, #ec4899);
+    color: #fff; font-size: 12px; font-weight: 900;
+    border: 1.5px solid #fef08a;
+    box-shadow: 0 0 22px rgba(245, 158, 11, 0.5);
+    animation: cardPop 0.25s ease;
+  }
+  .mp-phase-banner {
+    width: 100%; border-radius: 18px;
+    background: linear-gradient(135deg, rgba(168,85,247,.32), rgba(244,63,94,.28));
+    border: 1.5px solid rgba(216,180,254,.5);
+    padding: 10px 14px; text-align: center;
+    font-size: 12px; font-weight: 900; color: #f5d0fe;
+  }
+  .mp-steal-box {
+    width: 100%; border-radius: 22px;
+    background: linear-gradient(135deg, rgba(245,158,11,.24), rgba(244,63,94,.26));
+    border: 2px solid #fbbf24;
+    padding: 20px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    animation: cardPop .25s ease;
+  }
+  .mp-steal-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+  .mp-steal-btn {
+    border: none; border-radius: 14px; padding: 11px 16px;
+    font-size: 13px; font-weight: 900; cursor: pointer; color: #0f172a;
+    background: linear-gradient(135deg, #fde047, #34d399);
+    transition: transform .12s ease;
+  }
+  .mp-steal-btn:active { transform: scale(0.96); }
+  .mp-combo-toast {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 999px;
+    background: rgba(251, 146, 60, 0.25); border: 1px solid #fb923c;
+    color: #fed7aa; font-size: 12px; font-weight: 900;
+  }
+  .mp-hidden { display: none !important; }
+  .mp-pack-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+  @media (min-width: 640px) { .mp-pack-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1024px) { .mp-pack-grid { grid-template-columns: repeat(4, 1fr); } }
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=cap1"/>
@@ -61,8 +125,8 @@
       <div class="flex items-center gap-2.5">
         <div class="arcade-logo-sm"><img src="assets/img/games/mimica.jpg?v=g1" alt="Mímica em Inglês"/></div>
         <div>
-          <h1 class="text-base sm:text-lg font-black text-white leading-none">Mímica em Inglês</h1>
-          <p class="text-[11px] text-amber-200 font-semibold">Faça a mímica sem falar — o time adivinha em inglês!</p>
+          <h1 class="text-base sm:text-lg font-black text-white leading-none">Super Mímica Festa</h1>
+          <p class="text-[11px] text-amber-200 font-semibold">2.100 cartas · Modo Festa (PT/EN), Caos &amp; 3 Rodadas!</p>
         </div>
       </div>
     </div>
@@ -85,11 +149,11 @@
       <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-1.5 mb-1">
           <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/35">2 a 4 Equipes</span>
-          <span id="hero-total-badge" class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/35">1.121 Cartas · 6 Baralhos</span>
-          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-sky-400/20 text-sky-200 border border-sky-300/35">Kids &amp; Adultos</span>
+          <span id="hero-total-badge" class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/35">2.100 Cartas · 11 Baralhos</span>
+          <span class="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-sky-400/20 text-sky-200 border border-sky-300/35">Festa, Família &amp; Inglês</span>
         </div>
-        <h2 class="text-xl sm:text-2xl font-black text-white leading-tight">Sem Falar Nada — Atue e <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-rose-300 to-fuchsia-300">Adivinhe em Inglês!</span></h2>
-        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">O mímico olha a carta em segredo, solta o relógio e representa usando gestos enquanto o time grita os palpites em inglês!</p>
+        <h2 class="text-xl sm:text-2xl font-black text-white leading-tight">A Mímica Mais Divertida — <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-rose-300 to-fuchsia-300">Agora Com 2.100 Cartas!</span></h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Filmes, memes brasileiros, celebridades, situações absurdas e fantasia! Jogue no <strong>Modo Festa (PT ou EN)</strong>, ative as <strong>Cartas de Caos</strong> ou encare o clássico <strong>3 Rodadas (Papelzinho)</strong>!</p>
       </div>
     </div>
 
@@ -100,7 +164,7 @@
         <div id="teams-setup-list" class="flex flex-col gap-2"></div>
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="addTeam()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-extrabold text-amber-200">+ Adicionar Equipe</button>
-          <button id="btn-review-all" type="button" onclick="openGuide()" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-xs font-extrabold text-sky-100">📖 Revisar 1.121 Palavras</button>
+          <button id="btn-review-all" type="button" onclick="openGuide()" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-xs font-extrabold text-sky-100">📖 Revisar 2.100 Palavras</button>
           <button id="btn-reset-bag-setup" type="button" onclick="resetDeckHistory()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-bold text-slate-300">🔄 Zerar Memória</button>
         </div>
       </div>
@@ -126,8 +190,25 @@
           </div>
         </div>
 
-        <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 text-xs text-slate-300 leading-relaxed">
-          <strong>Regras de ouro:</strong> 🤐 Proibido falar ou fazer sons de palavras! Vale usar gestos, expressões faciais e indicar o número de palavras com os dedos. O time precisa acertar <strong>em inglês</strong>!
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 flex flex-col gap-3">
+          <div>
+            <span class="text-[11px] font-black uppercase tracking-wider text-pink-300 block mb-1.5">🌐 Idioma &amp; Formato da Festa</span>
+            <div class="mp-row">
+              <button type="button" id="lang-party" onclick="setGameLang('party')" class="mp-pill active">🎉 Modo Festa (PT ou EN)</button>
+              <button type="button" id="lang-en" onclick="setGameLang('en')" class="mp-pill">🇬🇧 Modo Inglês (+5 bônus)</button>
+            </div>
+          </div>
+          <div>
+            <span class="text-[11px] font-black uppercase tracking-wider text-fuchsia-300 block mb-1.5">🎮 Dinâmica da Partida</span>
+            <div class="mp-row">
+              <button type="button" id="dyn-classic" onclick="setDynamic('classic')" class="mp-pill active">🎭 Mímica Clássica</button>
+              <button type="button" id="dyn-3round" onclick="setDynamic('3round')" class="mp-pill">⚡ 3 Rodadas (Papelzinho · 18)</button>
+            </div>
+          </div>
+          <div class="mp-row" style="align-items:center;">
+            <button type="button" id="btn-chaos-toggle" onclick="toggleChaos()" class="mp-pill active">🔥 Cartas de Caos: ON</button>
+            <span style="font-size:11px;color:#cbd5e1;">Câmera lenta, só rosto, 2× pontos &amp; mais!</span>
+          </div>
         </div>
       </div>
     </div>
@@ -135,11 +216,36 @@
     <!-- Deck Picker -->
     <div>
       <span class="text-xs font-black uppercase tracking-wider text-emerald-300 block mb-2.5">4. Escolha o Baralho</span>
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+      <div class="mp-pack-grid">
         <button type="button" data-pack="all" onclick="setPack('all')" class="pack-card active rounded-2xl bg-white/5 border border-white/15 p-3.5 text-left">
           <div class="text-2xl mb-1">🌟</div>
           <p class="font-black text-xs sm:text-sm text-white">Todos os Temas</p>
-          <p id="pack-count-all" class="text-[11px] text-slate-300">1.121 cartas variadas</p>
+          <p id="pack-count-all" class="text-[11px] text-slate-300">2.100 cartas variadas</p>
+        </button>
+        <button type="button" data-pack="pop_movies" onclick="setPack('pop_movies')" class="pack-card rounded-2xl bg-white/5 border border-white/15 p-3.5 text-left">
+          <div class="text-2xl mb-1">🎬</div>
+          <p class="font-black text-xs sm:text-sm text-white">Filmes, Séries &amp; Desenhos</p>
+          <p id="pack-count-pop_movies" class="text-[11px] text-slate-300">202 cenas icônicas</p>
+        </button>
+        <button type="button" data-pack="brazil_memes" onclick="setPack('brazil_memes')" class="pack-card rounded-2xl bg-white/5 border border-white/15 p-3.5 text-left">
+          <div class="text-2xl mb-1">🇧🇷</div>
+          <p class="font-black text-xs sm:text-sm text-white">Brasilidades &amp; Memes</p>
+          <p id="pack-count-brazil_memes" class="text-[11px] text-slate-300">204 vida real hilária</p>
+        </button>
+        <button type="button" data-pack="music_celebs" onclick="setPack('music_celebs')" class="pack-card rounded-2xl bg-white/5 border border-white/15 p-3.5 text-left">
+          <div class="text-2xl mb-1">🎤</div>
+          <p class="font-black text-xs sm:text-sm text-white">Música &amp; Celebridades</p>
+          <p id="pack-count-music_celebs" class="text-[11px] text-slate-300">184 ícones mundiais</p>
+        </button>
+        <button type="button" data-pack="chaos_situations" onclick="setPack('chaos_situations')" class="pack-card rounded-2xl bg-white/5 border border-white/15 p-3.5 text-left">
+          <div class="text-2xl mb-1">🤪</div>
+          <p class="font-black text-xs sm:text-sm text-white">Situações Absurdas</p>
+          <p id="pack-count-chaos_situations" class="text-[11px] text-slate-300">204 caos garantido</p>
+        </button>
+        <button type="button" data-pack="fantasy" onclick="setPack('fantasy')" class="pack-card rounded-2xl bg-white/5 border border-white/15 p-3.5 text-left">
+          <div class="text-2xl mb-1">🦖</div>
+          <p class="font-black text-xs sm:text-sm text-white">Fantasia &amp; Superpoderes</p>
+          <p id="pack-count-fantasy" class="text-[11px] text-slate-300">185 monstros &amp; magia</p>
         </button>
         <button type="button" data-pack="kids" onclick="setPack('kids')" class="pack-card rounded-2xl bg-white/5 border border-white/15 p-3.5 text-left">
           <div class="text-2xl mb-1">🎈</div>
@@ -167,7 +273,7 @@
           <p id="pack-count-emotions" class="text-[11px] text-slate-300">180 situações hilárias</p>
         </button>
         <button type="button" data-pack="movies" onclick="setPack('movies')" class="pack-card rounded-2xl bg-white/5 border border-white/15 p-3.5 text-left">
-          <div class="text-2xl mb-1">🎬</div>
+          <div class="text-2xl mb-1">🎭</div>
           <p class="font-black text-xs sm:text-sm text-white">Fantasias &amp; Objetos</p>
           <p id="pack-count-movies" class="text-[11px] text-slate-300">185 desafios criativos</p>
         </button>
@@ -192,12 +298,17 @@
 
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div id="guide-tabs" class="flex flex-wrap gap-1.5">
-        <button type="button" data-gpack="kids" onclick="setGuidePack('kids')" class="gpack-btn pill-opt active px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">🎈 Kids (191)</button>
+        <button type="button" data-gpack="pop_movies" onclick="setGuidePack('pop_movies')" class="gpack-btn pill-opt active px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">🎬 Filmes (202)</button>
+        <button type="button" data-gpack="brazil_memes" onclick="setGuidePack('brazil_memes')" class="gpack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">🇧🇷 Memes (204)</button>
+        <button type="button" data-gpack="music_celebs" onclick="setGuidePack('music_celebs')" class="gpack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">🎤 Música (184)</button>
+        <button type="button" data-gpack="chaos_situations" onclick="setGuidePack('chaos_situations')" class="gpack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">🤪 Caos (204)</button>
+        <button type="button" data-gpack="fantasy" onclick="setGuidePack('fantasy')" class="gpack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">🦖 Fantasia (185)</button>
+        <button type="button" data-gpack="kids" onclick="setGuidePack('kids')" class="gpack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">🎈 Kids (191)</button>
         <button type="button" data-gpack="actions" onclick="setGuidePack('actions')" class="gpack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">🏃 Ações (185)</button>
         <button type="button" data-gpack="sports" onclick="setGuidePack('sports')" class="gpack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">⚽ Esportes (190)</button>
         <button type="button" data-gpack="jobs" onclick="setGuidePack('jobs')" class="gpack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">👩‍🍳 Profissões (190)</button>
         <button type="button" data-gpack="emotions" onclick="setGuidePack('emotions')" class="gpack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">😱 Emoções (180)</button>
-        <button type="button" data-gpack="movies" onclick="setGuidePack('movies')" class="gpack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">🎬 Fantasias (185)</button>
+        <button type="button" data-gpack="movies" onclick="setGuidePack('movies')" class="gpack-btn pill-opt px-3 py-1.5 rounded-full text-xs font-black border border-white/15 bg-white/5">🎭 Fantasias (185)</button>
       </div>
       <input id="guide-search" type="text" oninput="renderGuideGrid()" placeholder="🔎 Buscar palavra..."
              class="w-full sm:w-56 rounded-xl bg-slate-950/60 border border-white/15 px-3.5 py-2 text-xs text-white placeholder-slate-400 focus:border-sky-400 focus:ring-0"/>
@@ -211,10 +322,14 @@
 
     <!-- Main Stage (8 cols) -->
     <div class="lg:col-span-8 glass-card rounded-3xl p-5 sm:p-7 flex flex-col items-center gap-5">
+      <div id="mp-phase-banner" class="mp-phase-banner mp-hidden"></div>
       <div class="w-full flex flex-wrap items-center justify-between gap-3">
-        <span id="active-team-pill" class="px-4 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-200 font-black text-sm">
-          🎭 Vez da Equipe 1
-        </span>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <span id="active-team-pill" class="px-4 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/45 text-rose-200 font-black text-sm">
+            🎭 Vez da Equipe 1
+          </span>
+          <span id="combo-toast" class="mp-combo-toast mp-hidden">🔥 Combo 3×!</span>
+        </div>
         <div id="turn-timer" class="text-3xl sm:text-4xl font-black text-amber-300 tabular-nums">01:00</div>
       </div>
 
@@ -236,6 +351,7 @@
               <span id="prev-pack" class="text-[10px] font-black uppercase tracking-widest bg-black/25 px-2.5 py-0.5 rounded-full text-white"></span>
               <span id="prev-pts" class="text-[10px] font-black uppercase tracking-widest bg-amber-300 text-slate-950 px-2.5 py-0.5 rounded-full"></span>
             </div>
+            <div id="prev-chaos" class="mp-hidden" style="margin-top:10px;"><span id="prev-chaos-badge" class="mp-chaos-badge"></span></div>
             <div id="prev-emoji" class="text-6xl my-3 select-none">🐘</div>
             <h2 id="prev-en" class="text-2xl sm:text-3xl font-black text-white tracking-tight"></h2>
             <p id="prev-pt" class="text-sm font-bold text-amber-100 mt-1"></p>
@@ -258,6 +374,7 @@
       <div id="stage-acting" class="hidden w-full flex flex-col items-center gap-5">
         <div id="acting-shield" class="w-full max-w-md rounded-3xl bg-gradient-to-br from-rose-950/70 via-slate-900/80 to-amber-950/60 border-2 border-rose-400/50 p-6 sm:p-7 text-center flex flex-col items-center gap-3 shadow-2xl">
           <span id="act-pts-badge" class="text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full bg-amber-400 text-slate-950">+10 pts</span>
+          <div id="act-chaos-wrap" class="mp-hidden"><span id="act-chaos-badge" class="mp-chaos-badge"></span></div>
           <div class="text-6xl select-none">🎭</div>
           <h3 class="text-2xl font-black text-white">Mímica em Andamento!</h3>
           <p id="act-hint-words" class="text-xs sm:text-sm font-bold text-amber-200"></p>
@@ -278,6 +395,16 @@
             ✅ Acertaram!
           </button>
         </div>
+      </div>
+
+      <!-- STEP 3.5: 5-SECOND STEAL OPPORTUNITY -->
+      <div id="stage-steal" class="mp-steal-box mp-hidden">
+        <div style="font-size:44px;">⚡</div>
+        <h3 style="font-size:24px;font-weight:900;color:#fff;margin:0;">ROUBO DE 5 SEGUNDOS!</h3>
+        <p id="steal-countdown" style="font-size:32px;font-weight:900;color:#fde047;margin:0;">5s</p>
+        <p style="font-size:13px;color:#fef3c7;margin:0;">A equipe adversária tem 1 chute rápido para roubar <b>+10 pontos</b> desta carta!</p>
+        <div id="steal-teams-btns" class="mp-steal-btns"></div>
+        <button type="button" onclick="endStealNoHit()" class="px-5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs font-extrabold text-slate-200 cursor-pointer">Ninguém acertou → Ver Resumo</button>
       </div>
 
       <!-- STEP 4: TURN SUMMARY & AUDIO REVIEW -->
@@ -335,18 +462,38 @@
 <script src="components.js?v=j2312"></script>
 <script src="voz-capy.js?v=vc3"></script>
 <script src="celebration.js?v=cel3"></script>
-<script src="assets/js/mimica-cards-data.js?v=mc1"></script>
+<script src="assets/js/mimica-cards-data.js?v=mc2"></script>
 <script>
 const PACK_LABELS = {
+  pop_movies: '🎬 Filmes, Séries & Desenhos',
+  brazil_memes: '🇧🇷 Brasilidades & Memes',
+  music_celebs: '🎤 Música & Celebridades',
+  chaos_situations: '🤪 Situações Absurdas',
+  fantasy: '🦖 Fantasia & Superpoderes',
   kids: '🎈 Kids & Animais',
   actions: '🏃 Ações do Dia a Dia',
   sports: '⚽ Esportes & Hobbies',
   jobs: '👩‍🍳 Profissões',
   emotions: '😱 Emoções & Cenas',
-  movies: '🎬 Fantasias & Objetos'
+  movies: '🎭 Fantasias & Objetos'
 };
 
-// 1.121 cartas únicas carregadas de assets/js/mimica-cards-data.js
+const CHAOS_MODS = [
+  { label: '🐌 Em Câmera Lenta!', mult: 1 },
+  { label: '😶 Só Expressão Facial (sem braços!)', mult: 1 },
+  { label: '👐 Só com as Mãos!', mult: 1 },
+  { label: '👥 Mímica em Dupla!', mult: 1 },
+  { label: '🗿 Estátua Congelada (3 poses só!)', mult: 1 },
+  { label: '⭐ CARTA DOURADA — VALE 2× PONTOS!', mult: 2 }
+];
+
+const ROUND3_PHASES = [
+  { num: 1, title: 'Fase 1 de 3: DESCREVA FALANDO!', desc: 'Pode falar dicas (sem dizer a palavra da carta!). Memorize as cartas para as próximas fases!' },
+  { num: 2, title: 'Fase 2 de 3: SÓ MÍMICA!', desc: 'As MESMAS 18 cartas voltam! Agora proibido falar — só gestos e expressões!' },
+  { num: 3, title: 'Fase 3 de 3: 1 PALAVRA OU 1 ESTÁTUA!', desc: 'Reta final hilária: dê apenas UMA palavra OU faça UMA estátua congelada!' }
+];
+
+// 2.100 cartas únicas carregadas de assets/js/mimica-cards-data.js
 const CARDS = Array.isArray(window.MIMICA_CARDS) ? window.MIMICA_CARDS : [];
 const USED_STORAGE_KEY = 'capyMimicaUsed_v2';
 
@@ -417,7 +564,20 @@ let turnInterval = null;
 let audioCtx = null;
 let matchActive = false;
 let lastPanelBeforeGuide = 'setup';
-let guidePack = 'kids';
+let gameLang = 'party';     // 'party' (PT or EN) | 'en' (+5 bonus)
+let gameDynamic = 'classic'; // 'classic' | '3round'
+let chaosEnabled = true;
+let activeChaos = null;
+let turnStreak = 0;
+let stealInterval = null;
+let stealTimeLeft = 5;
+
+// 3-Round (Papelzinho / Time's Up!) state
+let potMaster = [];
+let potRemaining = [];
+let r3Phase = 1;
+
+let guidePack = 'pop_movies';
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -453,6 +613,9 @@ function playSuccess() { playTone(587, 0.11, 'triangle', 0.2); setTimeout(() => 
 function playSkip() { playTone(320, 0.12, 'sine', 0.12); }
 function playTick() { playTone(760, 0.05, 'triangle', 0.16); }
 function playBuzzer() { playTone(165, 0.45, 'sawtooth', 0.22); }
+function playFanfare() {
+  [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.16, 'triangle', 0.18), i * 80));
+}
 
 function speakEn(text) {
   if (!text) return;
@@ -508,6 +671,27 @@ function setDiff(d) {
 function setTurnSec(s) {
   turnSeconds = s;
   document.querySelectorAll('.sec-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.sec) === s));
+}
+function setGameLang(l) {
+  gameLang = l;
+  document.getElementById('lang-party').classList.toggle('active', l === 'party');
+  document.getElementById('lang-en').classList.toggle('active', l === 'en');
+}
+function setDynamic(d) {
+  gameDynamic = d;
+  document.getElementById('dyn-classic').classList.toggle('active', d === 'classic');
+  document.getElementById('dyn-3round').classList.toggle('active', d === '3round');
+}
+function toggleChaos() {
+  chaosEnabled = !chaosEnabled;
+  const btn = document.getElementById('btn-chaos-toggle');
+  btn.classList.toggle('active', chaosEnabled);
+  btn.textContent = chaosEnabled ? '🔥 Cartas de Caos: ON' : '🔥 Cartas de Caos: OFF';
+}
+function rollChaosMod() {
+  if (!chaosEnabled || gameDynamic === '3round') return null;
+  if (cryptoRandInt(100) < 35) return CHAOS_MODS[cryptoRandInt(CHAOS_MODS.length)];
+  return null;
 }
 
 function showPanel(id) {
@@ -641,13 +825,18 @@ function updateCardsLeft() {
 function updateDeckCounts() {
   const totalStr = CARDS.length.toLocaleString('pt-BR');
   const heroBadge = document.getElementById('hero-total-badge');
-  if (heroBadge) heroBadge.textContent = `${totalStr} Cartas · 6 Baralhos`;
+  if (heroBadge) heroBadge.textContent = `${totalStr} Cartas · 11 Baralhos`;
   const reviewBtn = document.getElementById('btn-review-all');
   if (reviewBtn) reviewBtn.textContent = `📖 Revisar ${totalStr} Palavras`;
   const guideHead = document.getElementById('guide-heading');
   if (guideHead) guideHead.textContent = `Guia das ${totalStr} Mímicas em Inglês`;
   const packDescs = {
     all: 'cartas variadas',
+    pop_movies: 'cenas icônicas',
+    brazil_memes: 'vida real hilária',
+    music_celebs: 'ícones mundiais',
+    chaos_situations: 'caos garantido',
+    fantasy: 'monstros & magia',
     kids: 'cartas fáceis',
     actions: 'rotinas divertidas',
     sports: 'esportes & artes',
@@ -655,13 +844,16 @@ function updateDeckCounts() {
     emotions: 'situações hilárias',
     movies: 'desafios criativos'
   };
-  const counts = { all: CARDS.length, kids: 0, actions: 0, sports: 0, jobs: 0, emotions: 0, movies: 0 };
+  const counts = { all: CARDS.length, pop_movies:0, brazil_memes:0, music_celebs:0, chaos_situations:0, fantasy:0, kids: 0, actions: 0, sports: 0, jobs: 0, emotions: 0, movies: 0 };
   CARDS.forEach(c => { if (counts[c.p] !== undefined) counts[c.p]++; });
   Object.keys(counts).forEach(k => {
     const el = document.getElementById(`pack-count-${k}`);
     if (el) el.textContent = `${counts[k].toLocaleString('pt-BR')} ${packDescs[k]}`;
   });
-  const shortLabels = { kids:'🎈 Kids', actions:'🏃 Ações', sports:'⚽ Esportes', jobs:'👩‍🍳 Profissões', emotions:'😱 Emoções', movies:'🎬 Fantasias' };
+  const shortLabels = {
+    pop_movies:'🎬 Filmes', brazil_memes:'🇧🇷 Memes', music_celebs:'🎤 Música', chaos_situations:'🤪 Caos', fantasy:'🦖 Fantasia',
+    kids:'🎈 Kids', actions:'🏃 Ações', sports:'⚽ Esportes', jobs:'👩‍🍳 Profissões', emotions:'😱 Emoções', movies:'🎭 Fantasias'
+  };
   document.querySelectorAll('.gpack-btn').forEach(btn => {
     const p = btn.dataset.gpack;
     if (shortLabels[p]) btn.textContent = `${shortLabels[p]} (${counts[p]})`;
@@ -699,18 +891,43 @@ function renderScoreboard() {
 }
 
 function showStage(stageId) {
-  for (const s of ['stage-handoff', 'stage-preview', 'stage-acting', 'stage-summary']) {
-    document.getElementById(s).classList.toggle('hidden', s !== stageId);
+  for (const s of ['stage-handoff', 'stage-preview', 'stage-acting', 'stage-steal', 'stage-summary']) {
+    const el = document.getElementById(s);
+    if (!el) continue;
+    el.classList.toggle('hidden', s !== stageId);
+    if (s === 'stage-steal') el.classList.toggle('mp-hidden', s !== stageId);
   }
+}
+
+function updatePhaseBanner() {
+  const banner = document.getElementById('mp-phase-banner');
+  if (!banner) return;
+  if (gameDynamic !== '3round') {
+    banner.classList.add('mp-hidden');
+    return;
+  }
+  const ph = ROUND3_PHASES[r3Phase - 1] || ROUND3_PHASES[0];
+  banner.textContent = `⚡ ${ph.title} · Restam ${potRemaining.length} / ${potMaster.length} cartas no pote`;
+  banner.classList.remove('mp-hidden');
 }
 
 function startMatch() {
   clearInterval(turnInterval);
+  clearInterval(stealInterval);
   teams.forEach(t => { t.score = 0; t.hits = 0; });
   roundNum = 1;
   activeTeamIdx = 0;
-  // Mantém usedCards entre partidas para não repetir cartas já jogadas!
+  turnStreak = 0;
   rebuildDeckQueue();
+  if (gameDynamic === '3round') {
+    const potPool = getPool();
+    potMaster = shuffleCards(potPool).slice(0, Math.min(18, potPool.length));
+    potRemaining = shuffleCards(potMaster);
+    r3Phase = 1;
+  } else {
+    potMaster = [];
+    potRemaining = [];
+  }
   matchActive = true;
   showPanel('arena-panel');
   prepareTurnHandoff();
@@ -718,6 +935,7 @@ function startMatch() {
 
 function backToSetup() {
   clearInterval(turnInterval);
+  clearInterval(stealInterval);
   matchActive = false;
   renderTeamsSetup();
   updateDeckCounts();
@@ -726,38 +944,88 @@ function backToSetup() {
 
 function prepareTurnHandoff() {
   clearInterval(turnInterval);
+  clearInterval(stealInterval);
   turnLog = [];
+  turnStreak = 0;
+  activeChaos = null;
+  document.getElementById('combo-toast').classList.add('mp-hidden');
   turnTimeLeft = turnSeconds;
   const timerEl = document.getElementById('turn-timer');
   timerEl.textContent = formatSec(turnTimeLeft);
   timerEl.classList.remove('timer-urgent');
 
   const t = teams[activeTeamIdx];
-  document.getElementById('handoff-title').textContent = `${t.icon} Passe para o mímico de ${t.name}!`;
+  if (gameDynamic === '3round') {
+    const ph = ROUND3_PHASES[r3Phase - 1] || ROUND3_PHASES[0];
+    document.getElementById('handoff-title').textContent = `${t.icon} ${t.name} — ${ph.title}`;
+  } else {
+    document.getElementById('handoff-title').textContent = `${t.icon} Passe para o mímico de ${t.name}!`;
+  }
+  updatePhaseBanner();
   renderScoreboard();
   updateCardsLeft();
   showStage('stage-handoff');
+}
+
+function drawNextActiveCard() {
+  if (gameDynamic === '3round') {
+    if (!potRemaining.length) return null;
+    currentCard = potRemaining.pop();
+    activeChaos = null;
+    updatePhaseBanner();
+    return currentCard;
+  }
+  const c = drawCard();
+  activeChaos = rollChaosMod();
+  return c;
 }
 
 function populatePreviewCard() {
   if (!currentCard) return;
   const words = currentCard.en.trim().split(/\s+/).length;
   document.getElementById('prev-pack').textContent = PACK_LABELS[currentCard.p] || 'Mímica';
-  document.getElementById('prev-pts').textContent = cardDiffLabel(currentCard);
+  const multPts = activeChaos && activeChaos.mult === 2 ? cardPoints(currentCard) * 2 : cardPoints(currentCard);
+  const langTxt = gameLang === 'en' ? ' (+5 EN)' : '';
+  document.getElementById('prev-pts').textContent = `${multPts} pts${langTxt}`;
   document.getElementById('prev-emoji').textContent = currentCard.e;
-  document.getElementById('prev-en').textContent = currentCard.en;
-  document.getElementById('prev-pt').textContent = `🇧🇷 ${currentCard.pt}`;
-  document.getElementById('prev-words-count').textContent = words === 1 ? '1 palavra em inglês' : `${words} palavras em inglês`;
+  if (gameLang === 'party') {
+    document.getElementById('prev-en').textContent = currentCard.pt;
+    document.getElementById('prev-pt').textContent = `🇬🇧 ${currentCard.en}`;
+  } else {
+    document.getElementById('prev-en').textContent = currentCard.en;
+    document.getElementById('prev-pt').textContent = `🇧🇷 ${currentCard.pt}`;
+  }
+  const cWrap = document.getElementById('prev-chaos');
+  if (activeChaos) {
+    document.getElementById('prev-chaos-badge').textContent = activeChaos.label;
+    cWrap.classList.remove('mp-hidden');
+  } else {
+    cWrap.classList.add('mp-hidden');
+  }
+  document.getElementById('prev-words-count').textContent = gameDynamic === '3round'
+    ? ROUND3_PHASES[r3Phase - 1].desc
+    : (gameLang === 'party' ? 'Vale acertar em português OU inglês!' : (words === 1 ? '1 palavra em inglês' : `${words} palavras em inglês`));
 }
 
 function peekSecretCard() {
-  drawCard();
+  drawNextActiveCard();
+  if (!currentCard) {
+    advanceR3PhaseOrPodium();
+    return;
+  }
   populatePreviewCard();
   showStage('stage-preview');
 }
 
 function swapBeforeStart() {
-  drawCard();
+  if (gameDynamic === '3round') {
+    if (potRemaining.length) {
+      potRemaining.unshift(currentCard);
+      currentCard = potRemaining.pop();
+    }
+  } else {
+    drawNextActiveCard();
+  }
   populatePreviewCard();
 }
 
@@ -768,12 +1036,20 @@ function speakActiveCard() {
 function syncActingShield() {
   if (!currentCard) return;
   const words = currentCard.en.trim().split(/\s+/).length;
-  document.getElementById('act-pts-badge').textContent = cardDiffLabel(currentCard);
-  document.getElementById('act-hint-words').textContent = words === 1
-    ? 'Dica pública: 1 palavra em inglês'
-    : `Dica pública: ${words} palavras em inglês`;
-  document.getElementById('act-peek-en').textContent = `${currentCard.e} ${currentCard.en}`;
-  document.getElementById('act-peek-pt').textContent = `🇧🇷 ${currentCard.pt}`;
+  const multPts = activeChaos && activeChaos.mult === 2 ? cardPoints(currentCard) * 2 : cardPoints(currentCard);
+  document.getElementById('act-pts-badge').textContent = activeChaos && activeChaos.mult === 2 ? `⭐ ${multPts} pts (2×!)` : `+${multPts} pts${gameLang === 'en' ? ' (+5 EN)' : ''}`;
+  const cw = document.getElementById('act-chaos-wrap');
+  if (activeChaos) {
+    document.getElementById('act-chaos-badge').textContent = activeChaos.label;
+    cw.classList.remove('mp-hidden');
+  } else {
+    cw.classList.add('mp-hidden');
+  }
+  document.getElementById('act-hint-words').textContent = gameDynamic === '3round'
+    ? ROUND3_PHASES[r3Phase - 1].title
+    : (gameLang === 'party' ? '🎉 Modo Festa: vale acertar em PT ou EN!' : (words === 1 ? 'Dica pública: 1 palavra em inglês' : `Dica pública: ${words} palavras em inglês`));
+  document.getElementById('act-peek-en').textContent = gameLang === 'party' ? `${currentCard.e} ${currentCard.pt}` : `${currentCard.e} ${currentCard.en}`;
+  document.getElementById('act-peek-pt').textContent = gameLang === 'party' ? `🇬🇧 ${currentCard.en}` : `🇧🇷 ${currentCard.pt}`;
   document.getElementById('act-peek-box').classList.add('hidden');
   document.getElementById('btn-peek-toggle').textContent = '👁️ Espiar carta (só o mímico)';
 }
@@ -803,30 +1079,107 @@ function startActingTimer() {
     if (turnTimeLeft <= 0) {
       clearInterval(turnInterval);
       playBuzzer();
-      finishTurn();
+      if (currentCard && gameDynamic !== '3round') {
+        startStealPhase();
+      } else {
+        if (currentCard && gameDynamic === '3round') potRemaining.unshift(currentCard);
+        finishTurn();
+      }
     }
   }, 1000);
 }
 
+function startStealPhase() {
+  clearInterval(stealInterval);
+  stealTimeLeft = 5;
+  document.getElementById('steal-countdown').textContent = '5s';
+  const others = teams.map((tm, i) => ({ tm, i })).filter(x => x.i !== activeTeamIdx);
+  document.getElementById('steal-teams-btns').innerHTML = others.map(x => `
+    <button type="button" class="mp-steal-btn" onclick="claimSteal(${x.i})">🎭 ${x.tm.icon} ${esc(x.tm.name)} roubou! (+10)</button>
+  `).join('');
+  showStage('stage-steal');
+  stealInterval = setInterval(() => {
+    stealTimeLeft--;
+    document.getElementById('steal-countdown').textContent = `${Math.max(0, stealTimeLeft)}s`;
+    if (stealTimeLeft > 0) playTick();
+    if (stealTimeLeft <= 0) {
+      clearInterval(stealInterval);
+      endStealNoHit();
+    }
+  }, 1000);
+}
+
+function claimSteal(teamIdx) {
+  clearInterval(stealInterval);
+  if (teams[teamIdx]) {
+    teams[teamIdx].score += 10;
+    teams[teamIdx].hits++;
+    playFanfare();
+    turnLog.push({ card: currentCard, hit: true, pts: 10, stolenBy: teams[teamIdx].name });
+    renderScoreboard();
+  }
+  currentCard = null;
+  finishTurn();
+}
+
+function endStealNoHit() {
+  clearInterval(stealInterval);
+  finishTurn();
+}
+
 function resolveCard(hit) {
   if (!currentCard) return;
-  const pts = hit ? cardPoints(currentCard) : 0;
-  turnLog.push({ card: currentCard, hit, pts });
+  let pts = 0;
   if (hit) {
+    turnStreak++;
+    pts = cardPoints(currentCard) * (activeChaos && activeChaos.mult === 2 ? 2 : 1);
+    if (gameLang === 'en') pts += 5;
+    if (turnStreak >= 3) {
+      pts += 5;
+      const toast = document.getElementById('combo-toast');
+      toast.textContent = `🔥 COMBO ${turnStreak}×! +5 BÔNUS`;
+      toast.classList.remove('mp-hidden');
+      playFanfare();
+    } else {
+      playSuccess();
+    }
     teams[activeTeamIdx].score += pts;
     teams[activeTeamIdx].hits++;
-    playSuccess();
   } else {
+    turnStreak = 0;
+    document.getElementById('combo-toast').classList.add('mp-hidden');
+    if (gameDynamic === '3round') potRemaining.unshift(currentCard);
     playSkip();
   }
+  turnLog.push({ card: currentCard, hit, pts });
   renderScoreboard();
-  // Immediately draw next card and show briefly to mime (timer stays running!)
-  drawCard();
+  updatePhaseBanner();
+
+  if (gameDynamic === '3round' && !potRemaining.length) {
+    clearInterval(turnInterval);
+    currentCard = null;
+    playFanfare();
+    finishTurn();
+    return;
+  }
+
+  drawNextActiveCard();
+  if (!currentCard) { finishTurn(); return; }
   syncActingShield();
-  // Open peek box briefly for 2.5s so mime sees the next word without losing momentum
   const box = document.getElementById('act-peek-box');
   box.classList.remove('hidden');
   document.getElementById('btn-peek-toggle').textContent = '🙈 Esconder carta';
+}
+
+function advanceR3PhaseOrPodium() {
+  if (r3Phase < 3) {
+    r3Phase++;
+    potRemaining = shuffleCards(potMaster);
+    playFanfare();
+    prepareTurnHandoff();
+  } else {
+    openPodium();
+  }
 }
 
 function finishTurn() {
@@ -873,6 +1226,10 @@ function finishTurn() {
 }
 
 function nextTeamTurn() {
+  if (gameDynamic === '3round' && !potRemaining.length) {
+    advanceR3PhaseOrPodium();
+    return;
+  }
   activeTeamIdx = (activeTeamIdx + 1) % teams.length;
   if (activeTeamIdx === 0) roundNum++;
   prepareTurnHandoff();

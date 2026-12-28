@@ -51,8 +51,10 @@
         pronun_ace:     { icon: 'record_voice_over',        color: '#06b6d4', label: 'Voz de Ouro',          msg: 'Pronúncia brilhante no treino de fala! 🎤' },
         agro_pro:       { icon: 'agriculture',              color: '#22c55e', label: 'Mestre do Agro',       msg: 'Inglês do agronegócio na ponta da língua! 🚜' },
         early_bird:     { icon: 'wb_sunny',                 color: '#f59e0b', label: 'Explorador Dedicado',  msg: 'Treino fora de hora: foco total! 🌅' },
-        santa_helper:   { icon: 'redeem',                   color: '#e11d48', label: 'Ajudante do Noel',     msg: 'Entregou os presentes em inglês no Gift Rush! 🎁' },
-        holiday_spirit: { icon: 'park',                     color: '#10b981', label: 'Espírito Natalino',    msg: 'Concluiu o especial de Natal & Festas! 🎄' },
+        santa_helper:        { icon: 'redeem',  color: '#e11d48', label: 'Ajudante do Noel',  msg: 'Entregou os presentes em inglês no Gift Rush! 🎁' },
+        holiday_spirit:      { icon: 'park',    color: '#10b981', label: 'Espírito Natalino', msg: 'Concluiu o especial de Natal & Festas! 🎄' },
+        trivia_world_master: { icon: 'public',  color: '#06b6d4', label: 'Mestre da Trivia',  msg: 'Dominou fatos históricos e curiosidades do mundo! 🌍' },
+        course_wheel_master: { icon: 'casino',  color: '#ec4899', label: 'Mestre da Roleta',  msg: 'Girou a Roleta dos Cursos e mandou bem nos desafios! 🎡' },
     };
 
     // Inject keyframe styles once
