@@ -87,7 +87,7 @@ function renderPlan() {
     '✓ Suporte VIP por WhatsApp',
     '✓ Live em turma todo sábado às 17h',
   ] : isPro ? [
-    '✓ 44 aulas de inglês + 7 de francês',
+    '✓ 46 aulas de inglês + 7 de francês',
     '✓ Voz Nova TTS em todas as lições',
     '✓ Yara AI Chat em todas as lições',
     '✓ Plano de estudos personalizado',
@@ -158,7 +158,7 @@ function renderStats() {
   document.getElementById('stat-level').textContent   = (typeof Store.getLevel === 'function') ? 'Lv.' + Store.getLevel() : '—';
   document.getElementById('stat-xp').textContent      = String(s.xp || 0);
   document.getElementById('stat-streak').textContent  = (s.streakDays || 0) + 'd';
-  document.getElementById('stat-lessons').textContent = ((s.completedLessons || []).length) + '/44';
+  document.getElementById('stat-lessons').textContent = ((s.completedLessons || []).length) + '/46';
 }
 renderStats();
 

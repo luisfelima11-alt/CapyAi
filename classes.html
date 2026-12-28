@@ -239,7 +239,7 @@
       <div class="painel-topo">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <h2 id="painel-titulo" class="text-lg md:text-xl font-black" style="color:#2e1065">🎓 Starter · Jadson's Course</h2>
-          <span id="starter-progress-text" class="text-xs font-bold text-slate-600 tabular-nums">0 de 44 aulas</span>
+          <span id="starter-progress-text" class="text-xs font-bold text-slate-600 tabular-nums">0 de 46 aulas</span>
         </div>
         <div class="barra barra-clara mt-2" style="--c:#7c3aed" aria-hidden="true"><span id="starter-progress-bar" style="width:0%"></span></div>
       </div>
@@ -251,7 +251,7 @@
 <!-- SEO:indice-aulas -->
 <nav aria-label="Todas as aulas do curso Inglês" class="max-w-7xl mx-auto px-4 md:px-6 pb-12">
   <details class="bg-white/60 border border-slate-200 rounded-2xl p-5">
-    <summary class="font-black text-navy cursor-pointer text-sm">📚 Todas as aulas do curso Inglês (44)</summary>
+    <summary class="font-black text-navy cursor-pointer text-sm">📚 Todas as aulas do curso Inglês (46)</summary>
     <ul class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-1.5 text-xs">
       <li><a href="aula_01.html" class="text-slate-500 hover:text-navy underline decoration-dotted">To Have, Want, Need & Like</a></li>
       <li><a href="aula_02.html" class="text-slate-500 hover:text-navy underline decoration-dotted">To Go, Do, Say & See</a></li>
@@ -297,9 +297,24 @@
       <li><a href="aula_40.html" class="text-slate-500 hover:text-navy underline decoration-dotted">Gerunds & Infinitives</a></li>
       <li><a href="aula_41.html" class="text-slate-500 hover:text-navy underline decoration-dotted">Relative Clauses</a></li>
       <li><a href="aula_42.html" class="text-slate-500 hover:text-navy underline decoration-dotted">Linking Words</a></li>
+      <li><a href="aula_45.html" class="text-slate-500 hover:text-navy underline decoration-dotted">Passive Voice: Made in Lisbon</a></li>
+      <li><a href="aula_46.html" class="text-slate-500 hover:text-navy underline decoration-dotted">Reported Speech: What Did She Say?</a></li>
     </ul>
   </details>
 </nav>
+
+<!-- FOLHAS:inicio (gerado por scripts/gera-folha-aula.mjs) -->
+<section aria-label="Folhas das aulas para imprimir" class="max-w-4xl mx-auto px-4 md:px-6 pb-12">
+  <div class="bg-white/60 border border-slate-200 rounded-2xl p-5 text-center">
+    <h2 class="font-black text-navy text-sm">📄 Folhas das aulas para imprimir (2)</h2>
+    <p class="text-slate-500 text-xs mt-1">Uma página por aula, com o vocabulário, os padrões e espaço para as suas frases e anotações. Baixe, imprima e acompanhe a aula.</p>
+    <ul class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+      <li><a href="assets/pdf/aula_45-folha.pdf" download class="text-slate-500 hover:text-navy underline decoration-dotted">Aula 45 · Passive Voice: Made in Lisbon (PDF)</a></li>
+      <li><a href="assets/pdf/aula_46-folha.pdf" download class="text-slate-500 hover:text-navy underline decoration-dotted">Aula 46 · Reported Speech: What Did She Say? (PDF)</a></li>
+    </ul>
+  </div>
+</section>
+<!-- FOLHAS:fim -->
 
 <!-- SEO:indice-cursos -->
 <nav aria-label="Cursos e trilhas" class="max-w-6xl mx-auto px-6 pb-10">
@@ -369,7 +384,7 @@ const COURSE_IDS = ['starter', ...Object.keys(CURSOS)];
 // grátis, por decisão do Luis: aqui não há cadeado nem paywall.
 const GRUPOS = [
   { nome: 'Inglês geral', cor: '#7c3aed', cursos: [
-    { id: 'starter',      em: '🎓', nome: 'Starter',               nivel: 'A1 → B1', aulas: 44 },
+    { id: 'starter',      em: '🎓', nome: 'Starter',               nivel: 'A1 → B1', aulas: 46 },
     { id: 'intermediate', em: '📗', nome: 'Intermediate',          nivel: 'B1 → B2', aulas: 28 },
     { id: 'advanced',     em: '🎯', nome: 'Advanced',              nivel: 'B2 → C1', aulas: 10 },
     { id: 'holidays',     em: '🎄', nome: 'English for the Holidays', nivel: 'Especial · A1 → B1', aulas: 3 } ] },
@@ -482,6 +497,8 @@ const LESSONS = [
   {n:42, emoji:'⚙️', title:'Gerunds & Infinitives',  tags:['Grammar','Verbs'],          available:true, href:'aula_40.html'},
   {n:43, emoji:'🔗', title:'Relative Clauses',       tags:['Grammar','Clauses'],        available:true, href:'aula_41.html'},
   {n:44, emoji:'🧩', title:'Linking Words',          tags:['Grammar','Connectors'],     available:true, href:'aula_42.html'},
+  {n:45, emoji:'🚋', title:'Passive Voice: Made in Lisbon', tags:['Grammar','Travel'], available:true, href:'aula_45.html'},
+  {n:46, emoji:'💬', title:'Reported Speech: What Did She Say?', tags:['Grammar','Speaking'], available:true, href:'aula_46.html'},
 ];
 
 // Etiqueta que o aluno vê: "Grammar" vira "Padrões" (regra do CLAUDE.md).

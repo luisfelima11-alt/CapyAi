@@ -76,7 +76,7 @@
     ];
     const CURSOS = [
         { em: '🌍', nome: 'English for Diplomacy', sub: 'Novo · A1+ → B1', img: 'assets/img/diplomacy01-dialogue.jpg', href: 'classes_diplomacy.html' },
-        { em: '🎓', nome: 'Starter', sub: 'Do zero · 44 aulas', img: 'yara-welcome.jpg', href: 'classes.html' },
+        { em: '🎓', nome: 'Starter', sub: 'Do zero · 46 aulas', img: 'yara-welcome.jpg', href: 'classes.html' },
         { em: '✈️', nome: 'Travel', sub: 'A2 → B1', img: 'yara-travel-v1.jpg', href: 'classes_travel.html' },
         { em: '💼', nome: 'Business', sub: 'B1 → B2', img: 'yara-business-v1.jpg', href: 'classes_business.html' },
         { em: '🩺', nome: 'Medical English', sub: 'A0 → A2', img: 'yara-med-v1.jpg', href: 'classes_med.html' },

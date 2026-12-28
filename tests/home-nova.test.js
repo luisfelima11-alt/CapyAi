@@ -57,9 +57,10 @@ test('call card: free trial, Super, and the Super invite after the trial', () =>
 test('continue card: last opened lesson, every lesson free, bad records ignored', () => {
   const H = carregarHome();
   const r = { n: 14, title: 'Daily Routine', href: 'aula_14.html' };
-  assert.deepEqual(puro(H.cursoAtual(r, 'pro')), { sub: 'Continuar o curso de inglês · Aula 14 de 44', titulo: 'Aula 14 — Daily Routine', pct: 32, href: 'aula_14.html' });
+  assert.deepEqual(puro(H.cursoAtual(r, 'pro')), { sub: 'Continuar o curso de inglês · Aula 14 de 46', titulo: 'Aula 14 — Daily Routine', pct: 30, href: 'aula_14.html' });
   assert.equal(H.cursoAtual(r, 'free').href, 'aula_14.html');                     // todas as aulas são grátis (01/nov/2026)
   assert.equal(H.cursoAtual({ ...r, n: 3, href: 'aula_03.html' }, 'free').href, 'aula_03.html');
+  assert.equal(H.cursoAtual({ n: 46, title: 'X', href: 'aula_46.html' }, 'free').href, 'aula_46.html');   // a última do curso
   for (const ruim of [null, {}, { ...r, href: 'javascript:alert(1)' }, { ...r, n: 99 }, { ...r, title: 5 }]) {
     assert.equal(H.cursoAtual(ruim, 'super').href, 'classes.html');
   }

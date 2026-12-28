@@ -8,7 +8,7 @@
     'use strict';
     const $ = id => document.getElementById(id);
     const TZ = 'America/Sao_Paulo';
-    const TOTAL_AULAS = 44;
+    const TOTAL_AULAS = 46;
     const estado = () => (window.Store && Store.state) || {};
     const hojeBR = () => (window.capyHojeBR ? capyHojeBR() : new Date().toLocaleDateString('en-CA', { timeZone: TZ }));
     const ler = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
