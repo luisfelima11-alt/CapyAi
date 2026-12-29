@@ -25,7 +25,7 @@ async function abrir(page, ditado) {
     if (p === '/api/admin/calendario' && req.method() === 'POST') { visto.faltas.push(req.postDataJSON()); return ok({ ok: true, calendario: {} }); }
     if (p === '/api/admin/calendario') return ok({ alunos: [], outros: [], recebido: 0, aReceber: 0 });
     if (p === '/api/admin/particulares/ano') return ok({ ano: '2026', meses: [], dadas: 0, recebido: 0 });
-    if (p === '/api/admin/students') return ok({ students: [{ id: 'ana', name: 'Ana Souza' }, { id: 'ana2', name: 'Ana Lima' }], summary: {} });
+    if (p === '/api/admin/students') return ok({ students: [{ id: 'ana', name: 'Ana Souza', particular: { plano: '2x por semana' } }, { id: 'ana2', name: 'Ana Lima', particular: { plano: '1x por semana' } }, { id: 'outro', name: 'Ana Cadastro' }], summary: {} });
     if (p === '/api/admin/aulas') return ok({ tabela: true, aulas: new URL(req.url()).searchParams.get('aluno') === 'ana' ? DA_ANA : [] });
     return ok({});
   });
@@ -48,6 +48,8 @@ test('fala → formulário preenchido → o professor lança', async ({ page }) 
   await expect(form).toContainText('Confira e toque em "Lançar aula"');
   await expect(form.getByLabel('O que você contou da aula')).toHaveValue('Aula com a Ana ontem, lição 20.');
   await expect(form.getByLabel('Aluno')).toHaveValue('ana');
+  // Só os particulares aparecem para escolher (29/dez): o cadastro comum fica de fora.
+  await expect(form.getByLabel('Aluno').locator('option', { hasText: 'Ana Cadastro' })).toHaveCount(0);
   await expect(form.getByLabel('Dia')).toHaveValue('2026-12-23');
   // O curso não foi dito: vale o da última aula da Ana.
   await expect(form.getByLabel('Curso')).toHaveValue('business');
