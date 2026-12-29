@@ -244,8 +244,25 @@ test('the compatibility CSP never reaches a hardened page and allows no npm/GitH
   const hardened = strict.source.slice('/:page('.length, -1).split('|');
   assert.ok(hardened.includes('admin-antigo.html') && hardened.length >= 7, hardened.join(','));
   const laxRules = config.headers.filter(group => (group.headers || []).some(h => h.key === 'Content-Security-Policy' && /unsafe-inline' https:\/\/cdn\.tailwindcss\.com/.test(h.value)));
-  assert.equal(laxRules.length, 1);
-  const lax = new RegExp(`^${laxRules[0].source}$`);
+  const { fonteParaRegex } = require('../scripts/cabecalhos-para-routes.js');
+  const expected = new Map([
+    ['/:page(classes_diplomacy.html|diplomacy_aula_01.html|diplomacy_aula_02.html)', []],
+    ['/course_review.html', [{type:'query', key:'course', value:'diplomacy'}]],
+    ['/preparacao.html', [{type:'query', key:'aula', value:'diplomacy_aula_0[12]'}]]
+  ]);
+  const pilot = laxRules.filter(group => expected.has(group.source));
+  const defaults = laxRules.filter(group => !expected.has(group.source));
+  assert.equal(defaults.length, 1);
+  assert.equal(pilot.length, expected.size);
+  const lax = new RegExp('^' + defaults[0].source + '$');
+  const defaultCsp = defaults[0].headers.find(h => h.key === 'Content-Security-Policy').value;
+  for (const rule of pilot) {
+    assert.deepEqual(rule.has, [{type:'query', key:'capy-guia', value:'1'}, ...expected.get(rule.source)]);
+    assert.equal(rule.headers.find(h => h.key === 'Content-Security-Policy').value,
+      defaultCsp.replace("frame-ancestors 'none'", "frame-ancestors 'self'"));
+    assert.equal(rule.headers.find(h => h.key === 'X-Frame-Options').value, 'SAMEORIGIN');
+    for (const page of hardened) assert.equal(new RegExp(fonteParaRegex(rule.source)).test('/' + page), false, page);
+  }
   for (const page of hardened) assert.equal(lax.test(`/${page}`), false, page);
   assert.equal(lax.test('/leaderboard.html'), true);
 });

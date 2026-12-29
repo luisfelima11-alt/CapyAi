@@ -41,6 +41,8 @@ function fonteParaRegex(source) {
 function rotasDeCabecalho(config) {
   return (config.headers || []).map(regra => ({
     src: fonteParaRegex(regra.source),
+    ...(regra.has ? { has: regra.has } : {}),
+    ...(regra.missing ? { missing: regra.missing } : {}),
     headers: Object.fromEntries(regra.headers.map(h => [h.key, h.value])),
     continue: true,
   }));
