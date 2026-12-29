@@ -262,7 +262,9 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
   }
 
   // ── Tela #aulas: todas as aulas, por mês e por aluno ───────────────────
-  const filtro = { mes: null, aluno: '' };
+  // verTodos: por padrão a escolha do aluno mostra só os particulares (29/dez,
+  // pedido do Luis: o site tem muitos cadastros e ele procurava o aluno no meio deles).
+  const filtro = { mes: null, aluno: '', verTodos: false };
   async function telaAulas() {
     const S = 'secao-aulas';
     if (!$(S).childElementCount) carregando(S);
@@ -275,14 +277,19 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
       ]);
     } catch (e) { return mostrarErro(S, e, telaAulas); }
     if (!aindaEm('aulas')) return;
-    const todos = (alunos.students || []).map(a => ({ id: a.id, name: a.name, email: a.email }));
+    const cadastros = (alunos.students || []).map(a => ({ id: a.id, name: a.name, email: a.email, particular: !!a.particular }));
+    const particulares = cadastros.filter(a => a.particular);
+    // Sem nenhum particular marcado, mostra todos (para não deixar a lista vazia).
+    const soParticulares = !filtro.verTodos && particulares.length > 0;
+    const escolhido = filtro.aluno && cadastros.find(a => a.id === filtro.aluno);
+    const todos = soParticulares ? particulares.concat(escolhido && !escolhido.particular ? [escolhido] : []) : cadastros;
     const aulas = r.aulas || [];
     const [ano, mes] = filtro.mes.split('-').map(Number);
     const mudarMes = delta => { const d = new Date(Date.UTC(ano, mes - 1 + delta, 1)); filtro.mes = d.toISOString().slice(0, 7); telaAulas(); };
 
     const espacoForm = el('div');
     const abrirForm = async () => {
-      const form = await formAula({ alunos: todos, alunoFixo: filtro.aluno || null, aoSalvar: () => telaAulas(), aoCancelar: () => { espacoForm.textContent = ''; } });
+      const form = await formAula({ alunos: todos, alunoFixo: filtro.aluno || null, aoSalvar: aula => { if (aula && /^\d{4}-\d{2}/.test(aula.data || '')) filtro.mes = aula.data.slice(0, 7); telaAulas(); }, aoCancelar: () => { espacoForm.textContent = ''; } });
       espacoForm.textContent = '';
       espacoForm.appendChild(form);
       form.scrollIntoView && form.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -302,6 +309,9 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
         el('h2', { class: 'cal__mes', text: `${NOMES_MES[mes - 1].charAt(0).toUpperCase()}${NOMES_MES[mes - 1].slice(1)} de ${ano}` }),
         el('button', { type: 'button', class: 'botao-icone', 'aria-label': 'Próximo mês', onclick: () => mudarMes(1) }, icone('seta'))),
       el('div', { class: 'linha-campos' }, el('div', { class: 'campo' }, el('label', { for: 'aulas-filtro-aluno', text: 'Aluno' }), escolheAluno)),
+      particulares.length ? el('label', { class: 'nota-meta', style: 'display:flex;gap:6px;align-items:center' },
+        el('input', { type: 'checkbox', id: 'aulas-ver-todos', checked: filtro.verTodos, onchange: ev => { filtro.verTodos = ev.target.checked; telaAulas(); } }),
+        `Mostrar todos os cadastros do site (agora: ${soParticulares ? `${particulares.length} particulares` : `${cadastros.length} cadastros`})`) : null,
       el('button', { type: 'button', class: 'botao botao--principal', style: 'align-self:flex-start', onclick: abrirForm }, icone('mais', 16), 'Lançar aula'),
       espacoForm,
       calendario && !filtro.aluno ? calendario.cartaoResumo(filtro.mes) : null,
