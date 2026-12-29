@@ -258,7 +258,13 @@
 
       const local = getLocalPlayer();
       const merged = [...remote];
-      const dup = merged.findIndex(u => u.name.toLowerCase() === local.name.toLowerCase());
+      // O servidor manda só o primeiro nome ("Luis"); a sessão tem o nome inteiro
+      // ("Luis Felipe"), e a pessoa aparecia 2 vezes (29/dez). Só o primeiro nome não
+      // basta: outra pessoa com o mesmo primeiro nome herdaria o XP e as medalhas.
+      // Então vale o nome inteiro igual, ou o primeiro nome igual com o mesmo XP.
+      const primeiro = n => String(n || '').trim().split(/\s+/)[0].toLowerCase();
+      const dup = merged.findIndex(u => u.name.toLowerCase() === local.name.toLowerCase()
+        || (primeiro(u.name) === primeiro(local.name) && Number(u.xp) === Number(local.xp)));
       if (dup >= 0) {
         merged[dup].xp = Math.max(merged[dup].xp, local.xp);
         merged[dup].isYou = true;

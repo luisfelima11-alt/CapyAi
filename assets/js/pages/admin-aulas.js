@@ -275,14 +275,17 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
       ]);
     } catch (e) { return mostrarErro(S, e, telaAulas); }
     if (!aindaEm('aulas')) return;
-    const todos = (alunos.students || []).map(a => ({ id: a.id, name: a.name, email: a.email }));
+    const cadastros = (alunos.students || []).map(a => ({ id: a.id, name: a.name, email: a.email, particular: !!a.particular }));
+    // Aulas são só dos particulares (29/dez, pedido do Luis): o site tem muitos cadastros
+    // e ele procurava o aluno no meio deles. Quem vira particular é marcado na ficha do aluno.
+    const todos = cadastros.filter(a => a.particular);
     const aulas = r.aulas || [];
     const [ano, mes] = filtro.mes.split('-').map(Number);
     const mudarMes = delta => { const d = new Date(Date.UTC(ano, mes - 1 + delta, 1)); filtro.mes = d.toISOString().slice(0, 7); telaAulas(); };
 
     const espacoForm = el('div');
     const abrirForm = async () => {
-      const form = await formAula({ alunos: todos, alunoFixo: filtro.aluno || null, aoSalvar: () => telaAulas(), aoCancelar: () => { espacoForm.textContent = ''; } });
+      const form = await formAula({ alunos: todos, alunoFixo: filtro.aluno || null, aoSalvar: aula => { if (aula && /^\d{4}-\d{2}/.test(aula.data || '')) filtro.mes = aula.data.slice(0, 7); telaAulas(); }, aoCancelar: () => { espacoForm.textContent = ''; } });
       espacoForm.textContent = '';
       espacoForm.appendChild(form);
       form.scrollIntoView && form.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -302,6 +305,7 @@ window.CapyAdminAulas = function CapyAdminAulas(f) {
         el('h2', { class: 'cal__mes', text: `${NOMES_MES[mes - 1].charAt(0).toUpperCase()}${NOMES_MES[mes - 1].slice(1)} de ${ano}` }),
         el('button', { type: 'button', class: 'botao-icone', 'aria-label': 'Próximo mês', onclick: () => mudarMes(1) }, icone('seta'))),
       el('div', { class: 'linha-campos' }, el('div', { class: 'campo' }, el('label', { for: 'aulas-filtro-aluno', text: 'Aluno' }), escolheAluno)),
+      todos.length ? null : el('p', { class: 'aviso', text: 'Nenhum aluno particular ainda. Em Alunos, abra a ficha do aluno e toque em "Marcar particular".' }),
       el('button', { type: 'button', class: 'botao botao--principal', style: 'align-self:flex-start', onclick: abrirForm }, icone('mais', 16), 'Lançar aula'),
       espacoForm,
       calendario && !filtro.aluno ? calendario.cartaoResumo(filtro.mes) : null,
