@@ -226,6 +226,7 @@
     function desenhar() {
         $('nb-carregando').classList.add('hidden');
         const agora = Date.now();
+        $('nb-visitante').classList.toggle('hidden', logado || !palavras.length);
         $('nb-total').textContent = palavras.length;
         const dominadas = palavras.filter(w => w.mastered).length;
         $('nb-dominadas').textContent = dominadas;
@@ -370,6 +371,95 @@
     }
 
     // ── Ligações ────────────────────────────────────────────────────────────
+    function limparFiltros() {
+        filtro.busca = filtro.lang = filtro.origem = filtro.status = '';
+        $('nb-busca').value = $('nb-idioma').value = $('nb-origem').value = '';
+    }
+
+    function ligarCadastro() {
+        const abrir = $('nb-add'), form = $('nb-new'), aviso = $('nb-result');
+        const termo = $('nb-term'), traducao = $('nb-pt'), idioma = $('nb-lang');
+        const normalizar = v => v.trim().normalize('NFC').replace(/\s+/g, ' ');
+        const identidade = () => JSON.parse(localStorage.getItem('capySession') || 'null')?.id || '';
+        const dono = identidade();
+        const mesmaSessao = () => identidade() === dono && logado === nb.logado();
+        Object.entries(IDIOMAS).forEach(([lang, nome]) => idioma.add(new Option(nome, lang)));
+        abrir.disabled = false;
+        function mostrar(aberto) {
+            aviso.textContent = '';
+            form.hidden = !aberto;
+            abrir.setAttribute('aria-expanded', String(aberto));
+            if (aberto) {
+                idioma.value = filtro.lang || idioma.value || 'en';
+                termo.focus();
+            } else {
+                termo.value = traducao.value = $('nb-context').value = '';
+                abrir.focus();
+            }
+        }
+        abrir.onclick = () => mostrar(form.hidden);
+        $('nb-cancel').onclick = () => mostrar(false);
+        form.onkeydown = e => {
+            if (e.key === 'Escape' && !abrir.disabled) mostrar(false);
+        };
+        form.oninput = () => { aviso.textContent = ''; };
+        form.onsubmit = async e => {
+            e.preventDefault();
+            if (abrir.disabled) return;
+            const en = normalizar(termo.value), pt = traducao.value.trim();
+            if (!en || !pt) {
+                aviso.textContent = 'Preencha a expressão e a tradução.';
+                (!en ? termo : traducao).focus();
+                return;
+            }
+            const item = { en, pt, lang: idioma.value, ctx: $('nb-context').value.trim(),
+                origem: { titulo: 'Adicionada no caderno', url: '' } };
+            const contem = lista => lista.some(w => chave(normalizar(w.en)) === chave(en));
+            aviso.textContent = 'Salvando…';
+            form.setAttribute('aria-busy', 'true');
+            abrir.disabled = true;
+            for (const el of form.elements) el.disabled = true;
+            try {
+                // A chave no serviço é a expressão, não o par expressão/idioma.
+                // Confira também inclusões de outra aba antes de enviar.
+                let atuais;
+                if (logado) {
+                    const r = await fetch('/api/memory', { credentials: 'same-origin', cache: 'no-store' });
+                    if (!r.ok) throw new Error();
+                    atuais = (await r.json()).words.filter(noCaderno);
+                } else {
+                    atuais = JSON.parse(localStorage.getItem(nb.LOCAL) || '[]');
+                }
+                if (!mesmaSessao()) throw new Error();
+                if (contem(atuais)) {
+                    aviso.textContent = 'Essa expressão já está no caderno. Mantivemos a tradução e o progresso.';
+                    return;
+                }
+                if (atuais.length >= (logado ? 2000 : 500)) {
+                    aviso.textContent = 'Caderno cheio. Remova uma palavra para guardar outra.';
+                    return;
+                }
+                const resultado = await nb.salvar(item);
+                if (!resultado.ok || !mesmaSessao()) throw new Error();
+                const lista = resultado.local ? localComoPalavras() : resultado.words;
+                if (!Array.isArray(lista) || !contem(lista)) throw new Error();
+                palavras = lista;
+                limparFiltros();
+                preencherSelects();
+                desenhar();
+                abrir.disabled = false;
+                mostrar(false);
+                aviso.textContent = 'Salva: ' + en + ' · ' + pt;
+            } catch {
+                aviso.textContent = 'Não foi possível confirmar o salvamento. Confira a conexão e tente novamente.';
+            } finally {
+                form.removeAttribute('aria-busy');
+                abrir.disabled = false;
+                for (const el of form.elements) el.disabled = false;
+            }
+        };
+    }
+
     function ligar() {
         $('nb-busca').addEventListener('input', e => { filtro.busca = e.target.value.trim(); desenhar(); });
         $('nb-status').addEventListener('click', e => {
@@ -381,8 +471,7 @@
         $('nb-idioma').addEventListener('change', e => { filtro.lang = e.target.value; desenhar(); });
         $('nb-origem').addEventListener('change', e => { filtro.origem = e.target.value; desenhar(); });
         $('nb-limpar').addEventListener('click', () => {
-            filtro.busca = filtro.lang = filtro.origem = filtro.status = '';
-            $('nb-busca').value = $('nb-idioma').value = $('nb-origem').value = '';
+            limparFiltros();
             desenhar();
             $('nb-busca').focus();
         });
@@ -399,9 +488,11 @@
     async function iniciar() {
         if (!nb) return;
         ligar();
+        if (window.Auth?.ready) await window.Auth.ready().catch(() => null);
         try { await carregar(); } catch (e) { return; }
         preencherSelects();
         desenhar();
+        if ($('nb-add')) ligarCadastro();
         if (/[?&]revisar=1\b/.test(location.search)) iniciarRevisao();
     }
 
