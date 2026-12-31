@@ -146,7 +146,7 @@ botão, SEO, PDF ou fala da Yara.
 - Endereço que não existe mostra o `404.html` (últimas rotas do `vercel.json`: `handle: filesystem` e depois o
   404; o dev-server faz o mesmo). Ele usa só caminhos absolutos, porque aparece em qualquer pasta.
 
-## Curso de francês: sem pronúncia escrita, e voz da OpenAI (regra do Luis, 19/out/2026)
+## Curso de francês: sem pronúncia escrita, e voz da ElevenLabs (regra do Luis, 19/out/2026)
 
 O curso de francês **não mostra a pronúncia escrita** ("Bonjour [bon-JUR]"): nem nos cards de vocabulário,
 nem na tabela de verbos, na aba Speak, nos padrões, nos quizzes, na trilha diária ou nas folhas em PDF.
@@ -162,8 +162,10 @@ O aluno aprende ouvindo (botão 🔊) e vendo o francês escrito.
   reescrito com palavras ("O E soa como A"). Aula nova de francês não leva campo `phon`.
 - Mudou dado da trilha? Troque a etiqueta `?v=` do `fetch('data/lessons/…')` em `lessons.html` e `quadro.html`
   (o `/data/` fica em cache por 1 dia).
-- **Voz:** `tts-fr.js` usa a voz da OpenAI com sotaque francês (`/api/tts?lang=fr`, `gpt-4o-mini-tts`) pelo
-  `CapyAudio` (funciona no iPhone) e cai na voz do navegador só se a OpenAI falhar. Ela lê só a frase em
+- **Voz:** `tts-fr.js` usa a voz francesa da ElevenLabs (`/api/tts?lang=fr`, `ELEVENLABS_VOICE_FR`) pelo
+  `CapyAudio` (funciona no iPhone) e cai na voz do navegador só se o servidor falhar. Desde 31/dez/2026 o
+  `/api/tts` é só ElevenLabs, em todas as línguas: o `tts-1` e o `gpt-4o-mini-tts` da OpenAI saem do ar em
+  06/jan/2027. Não volte a pôr a OpenAI de reserva no `/v1/audio/speech`. Ela lê só a frase em
   francês: o que está entre parênteses (tradução, "(e)" de Enchanté(e)) fica na tela e a voz pula.
 - Teste: `tests/frances-sem-pronuncia.test.js`.
 - **Dialogue sem tradução à vista (pedido do Luis, 19/dez/2026):** a tradução de cada fala nasce escondida
