@@ -1891,7 +1891,7 @@ function icsDaAgenda(hora, agora = new Date()) {
 }
 
 const API_KEY = process.env.OPENAI_API_KEY;
-// ElevenLabs (optional): Yara's voice in /api/tts. Server-only; OpenAI is the fallback.
+// ElevenLabs: the only voice in /api/tts (31/dez/2026). Server-only; if it fails, the page uses the browser's voice.
 // The key Luis created in Dec/2026 is ELEVENLABS_API_KEY2 (an older ELEVENLABS_API_KEY also exists).
 const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY2 || process.env.ELEVENLABS_API_KEY || '';
 const ELEVENLABS_VOICE_ID = /^[A-Za-z0-9]{10,40}$/.test(process.env.ELEVENLABS_VOICE_ID || '')
@@ -1917,7 +1917,7 @@ function vozElevenLabs(voice, lang) {
     if (lang === 'fr') return ELEVENLABS_VOICE_FR;
     return Object.prototype.hasOwnProperty.call(VOZES_ELEVENLABS, voice) ? VOZES_ELEVENLABS[voice] : ELEVENLABS_VOICE_ID;
 }
-const IDIOMAS_ELEVENLABS = new Set(['en', 'fr', 'es', 'it', 'tr', 'pt']);
+const IDIOMAS_ELEVENLABS = new Set(['en', 'fr', 'es', 'it', 'tr', 'pt', 'de']);
 // Request body for ElevenLabs TTS: the lesson's language goes as language_code
 // so a French or Turkish line isn't read with an English accent.
 function corpoElevenLabs(text, lang) {
@@ -2015,9 +2015,9 @@ const REALTIME_MODEL = process.env.OPENAI_REALTIME_MODEL || 'gpt-realtime-2.1-mi
 // Chat/completions pode rodar na OpenRouter (mais barato, troca de modelo sem
 // mudar codigo). Basta definir OPENROUTER_API_KEY no .env; sem ela, cai de
 // volta na OpenAI automaticamente.
-// Audio (TTS, Whisper) e a voz Realtime continuam SEMPRE na OpenAI: a
+// Transcricao (Whisper) e a voz Realtime continuam SEMPRE na OpenAI: a
 // OpenRouter nao expoe esses endpoints. Por isso OPENAI_API_KEY continua
-// necessaria para essas rotas.
+// necessaria para essas rotas. O TTS (/api/tts) e so da ElevenLabs.
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 const USE_OPENROUTER = !!OPENROUTER_API_KEY;
 const CHAT_KEY   = USE_OPENROUTER ? OPENROUTER_API_KEY : API_KEY;
@@ -9453,13 +9453,12 @@ Rules:
         return;
     }
 
-    // ── OpenAI TTS ───────────────────────────────────────────────────────────
-    // GET /api/tts?text=hello&voice=nova&lang=en  → streams MP3 from OpenAI TTS
-    // lang=fr uses gpt-4o-mini-tts with native French accent instructions
-    // With ELEVENLABS_API_KEY set, ElevenLabs speaks first (Yara's voice);
-    // OpenAI stays as the fallback when ElevenLabs is missing or fails.
+    // ── TTS (ElevenLabs) ─────────────────────────────────────────────────────
+    // GET /api/tts?text=hello&voice=nova&lang=en  → streams MP3 from ElevenLabs
+    // (Yara's voice; French has a voice of its own). Without ELEVENLABS_API_KEY
+    // the route answers 503 and the page uses the browser's voice.
     if (req.method === 'GET' && url === '/api/tts') {
-        if (!API_KEY && !ELEVENLABS_API_KEY) { res.status(503).json({ error: 'tts_not_configured' }); return; }
+        if (!ELEVENLABS_API_KEY) { res.status(503).json({ error: 'tts_not_configured' }); return; }
         const qs2 = new URL(req.url, 'http://localhost').searchParams;
         const text = (qs2.get('text') || '').slice(0, 500);
         if (!text.trim()) { res.status(400).json({ error: 'text required' }); return; }
@@ -9471,62 +9470,19 @@ Rules:
         const _rl = await checkRateLimit(req, 'tts', null);
         if (!_rl.ok) { rateLimitedResponse(res, _rl); return; }
 
-        const isFr = lang === 'fr';
-        const isTr = lang === 'tr';
-        const isEs = lang === 'es';
-        const isIt = lang === 'it';
-        const isDe = lang === 'de';
-
-        function doOpenAiTts() {
-            if (!API_KEY) { res.status(502).json({ error: 'tts_unavailable' }); return; }
-            const ttsModel = (isFr || isTr || isEs || isIt || isDe) ? 'gpt-4o-mini-tts' : 'tts-1';
-            const bodyObj = { model: ttsModel, input: text, voice, response_format: 'mp3' };
-            if (isFr) {
-                bodyObj.instructions = 'You are a native French speaker. Pronounce every word with a perfect, authentic French accent — no English influence. Speak clearly and naturally like a French teacher.';
-            }
-            if (isTr) {
-                bodyObj.instructions = 'You are a native Turkish speaker from Istanbul. Pronounce Turkish letters, vowels and suffixes clearly and naturally for a Brazilian beginner. Do not use an English accent.';
-            }
-            if (isEs || isIt) {
-                bodyObj.instructions = 'Speak in native '+idiomaDe(lang)+'. Read only the supplied text, clearly and naturally for a Brazilian beginner. Do not translate it or use an English accent.';
-            }
-            if (isDe) {
-                bodyObj.instructions = 'You are a native German speaker. Pronounce every German word clearly and naturally with standard German pronunciation, without an English accent.';
-            }
-            const body = JSON.stringify(bodyObj);
-            const ttsReq = https.request({
-                hostname: 'api.openai.com',
-                path: '/v1/audio/speech',
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${API_KEY}`,
-                    'Content-Type': 'application/json',
-                    'Content-Length': Buffer.byteLength(body),
-                },
-            }, ttsRes => {
-                if (ttsRes.statusCode !== 200) {
-                    let d = '';
-                    ttsRes.on('data', c => d += c);
-                    ttsRes.on('end', () => {
-                        // The provider's text can name the org/key or the model: log it, don't send it.
-                        console.error('[tts] upstream', ttsRes.statusCode, String(d).slice(0, 300));
-                        res.status(502).json({ error: 'tts_unavailable' });
-                    });
-                    return;
-                }
-                res.setHeader('Content-Type', 'audio/mpeg');
-                res.setHeader('X-TTS-Provider', 'openai');
-                res.setHeader('Cache-Control', 'public, max-age=86400');
-                ttsRes.pipe(res);
-            });
-            ttsReq.on('error', e => { console.error('[tts] request', e.message); res.status(502).json({ error: 'tts_unavailable' }); });
-            ttsReq.write(body);
-            ttsReq.end();
+        // Sem voz da OpenAI desde 31/dez/2026: o tts-1 e o gpt-4o-mini-tts saem
+        // do ar em 06/jan/2027, e o substituto da OpenAI (gpt-realtime-2.1-mini)
+        // não roda no /v1/audio/speech. A ElevenLabs já falava primeiro em todas
+        // as línguas; a OpenAI só cobria falhas. Agora, se a ElevenLabs falhar,
+        // a rota responde 502 e a página cai na voz do navegador (CapyTTS e
+        // tts-fr.js já fazem isso), em vez de chamar um modelo desligado.
+        function semVoz() {
+            if (!res.headersSent) res.status(502).json({ error: 'tts_unavailable' });
         }
 
-        // ElevenLabs first. Anything other than a 200 before the audio starts
-        // (no credits, bad key, timeout) falls back to OpenAI, so the student
-        // always hears something. The key stays on the server (xi-api-key).
+        // ElevenLabs only. Anything other than a 200 before the audio starts
+        // (no credits, bad key, timeout) answers 502, and the page speaks with
+        // the browser's voice. The key stays on the server (xi-api-key).
         // A voice of its own (the French one) that fails first tries Yara's
         // ElevenLabs voice; that stand-in is CDN-cached for a day only, so the
         // right voice takes over as soon as it works.
@@ -9538,7 +9494,7 @@ Rules:
                 caiu = true;
                 console.error('[tts] elevenlabs', motivo);
                 if (!substituta && vozId !== ELEVENLABS_VOICE_ID) doElevenLabsTts(ELEVENLABS_VOICE_ID, true);
-                else doOpenAiTts();
+                else semVoz();
             };
             const elReq = https.request({
                 hostname: 'api.elevenlabs.io',
@@ -9564,7 +9520,7 @@ Rules:
                 res.setHeader('Cache-Control', 'public, max-age=86400');
                 // Same text + voice = same audio: Vercel's CDN keeps it for a year,
                 // so each lesson line costs ElevenLabs credits once, not on every play.
-                // Only on ElevenLabs success: an OpenAI fallback never gets stuck in cache.
+                // Only on success: an error never gets stuck in cache.
                 // Never when this response carries cookies (a session refreshed on
                 // this request): the CDN would hand them to the next visitor.
                 if (!res.getHeader('Set-Cookie')) res.setHeader('Vercel-CDN-Cache-Control', substituta ? 'max-age=86400' : 'max-age=31536000');
@@ -9576,8 +9532,7 @@ Rules:
             elReq.end();
         }
 
-        if (ELEVENLABS_API_KEY) doElevenLabsTts();
-        else doOpenAiTts();
+        doElevenLabsTts();
         return;
     }
 

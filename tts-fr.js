@@ -1,8 +1,8 @@
 /**
  * tts-fr.js — a voz das aulas de francês: a ElevenLabs com uma voz francesa nativa (14/dez/2026),
- * pelo /api/tts; a OpenAI (gpt-4o-mini-tts, sotaque francês) fica de reserva no servidor.
+ * pelo /api/tts (desde 31/dez/2026 o servidor não tem mais voz da OpenAI de reserva).
  * Include DEPOIS do components.js (usa o CapyAudio, o áudio que o primeiro toque libera no
- * iPhone) e do lesson-engine.js, para trocar window.speak. Se a voz da OpenAI falhar, cai na
+ * iPhone) e do lesson-engine.js, para trocar window.speak. Se a voz do servidor falhar, cai na
  * voz do navegador (fr-FR), uma vez só.
  *
  *   speakFr(texto)       fala e esquece.

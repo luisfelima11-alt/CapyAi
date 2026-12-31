@@ -1845,7 +1845,7 @@ window.CapyAudio = (function () {
     return { element, prepare, release, unlock, stop, play };
 })();
 
-// ── CapyTTS: shared OpenAI voice helper (Nova/gpt-4o-mini-tts) ─────────────
+// ── CapyTTS: shared voice helper (/api/tts, ElevenLabs) ────────────────────
 // speak(text, lang) — lang: 'en-US' | 'fr-FR' | 'pt-BR' (also accepts 'en'/'fr'/'pt')
 // Caches audio via Cache API (capy-tts-v1). Falls back to speechSynthesis on
 // fetch failure/rate limit/offline so the student is never left without audio.

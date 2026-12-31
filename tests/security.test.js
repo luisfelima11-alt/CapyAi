@@ -777,7 +777,7 @@ test('the security headers reach the static pages: vercel.json routes carry ever
   assert.throws(() => fonteParaRegex('/(.*)\\.js\\?v=:version'), /query string/);
 });
 
-test('TTS: ElevenLabs key stays on the server and OpenAI remains the fallback', () => {
+test('TTS: ElevenLabs key stays on the server and is the only voice (no OpenAI audio/speech)', () => {
   const api = fs.readFileSync(path.join(ROOT, 'api', 'index.js'), 'utf8');
   const { corpoElevenLabs } = require(path.join(ROOT, 'api', 'index.js'))._internos;
   assert.deepEqual(Object.keys(corpoElevenLabs('Bonjour', 'fr')).sort(), ['language_code', 'model_id', 'text']);
@@ -785,7 +785,12 @@ test('TTS: ElevenLabs key stays on the server and OpenAI remains the fallback', 
   assert.equal(corpoElevenLabs('x'.repeat(900), 'xx').text.length, 500);
   assert.equal(corpoElevenLabs('hi', 'xx').language_code, undefined);
   assert.match(api, /'xi-api-key': ELEVENLABS_API_KEY/);
-  assert.match(api, /if \(ELEVENLABS_API_KEY\) doElevenLabsTts\(\);\s*else doOpenAiTts\(\);/);
+  // OpenAI's tts-1 / gpt-4o-mini-tts shut down on 06/jan/2027: /api/tts is ElevenLabs only,
+  // and a failure answers 502 so the page falls back to the browser's voice.
+  assert.match(api, /if \(!ELEVENLABS_API_KEY\) \{ res\.status\(503\)\.json\(\{ error: 'tts_not_configured' \}\); return; \}/);
+  assert.match(api, /\n\s*doElevenLabsTts\(\);\s*return;/);
+  assert.doesNotMatch(api, /doOpenAiTts|\/v1\/audio\/speech'|gpt-4o-mini-tts'|'tts-1'/);
+  assert.match(api, /res\.status\(502\)\.json\(\{ error: 'tts_unavailable' \}\)/);
   // The key never reaches a page.
   for (const f of fs.readdirSync(ROOT).filter(n => /\.(html|js)$/.test(n))) {
     assert.doesNotMatch(fs.readFileSync(path.join(ROOT, f), 'utf8'), /ELEVENLABS_API_KEY|xi-api-key/, f);
@@ -803,15 +808,15 @@ test('TTS: dialogue characters get their own ElevenLabs voice, and only ElevenLa
   for (const v of ['nova', 'alloy', 'shimmer', 'constructor', '__proto__', undefined]) assert.equal(vozElevenLabs(v), yara, String(v));
   assert.match(api, /function doElevenLabsTts\(vozId = vozElevenLabs\(voice, lang\), substituta = false\)/);
   assert.match(api, /text-to-speech\/\$\{encodeURIComponent\(vozId\)\}/);
-  // The long CDN cache sits inside the ElevenLabs success branch, never on the OpenAI fallback.
-  const el = api.slice(api.indexOf('function doElevenLabsTts('), api.indexOf('if (ELEVENLABS_API_KEY) doElevenLabsTts();'));
+  // The long CDN cache sits inside the ElevenLabs success branch, never on an error.
+  const el = api.slice(api.indexOf('function doElevenLabsTts('), api.indexOf('\n        doElevenLabsTts();\n        return;'));
   assert.ok(el.length > 200);
   assert.match(el, /Vercel-CDN-Cache-Control/);
   // A response that refreshed the session carries Set-Cookie: it must never be CDN-cached.
   assert.match(el, /if \(!res\.getHeader\('Set-Cookie'\)\) res\.setHeader\('Vercel-CDN-Cache-Control'/);
-  const oa = api.slice(api.indexOf('function doOpenAiTts()'), api.indexOf('function doElevenLabsTts('));
-  assert.ok(oa.length > 200);
-  assert.doesNotMatch(oa, /CDN-Cache-Control/);
+  const erro = api.slice(api.indexOf('function semVoz()'), api.indexOf('function doElevenLabsTts('));
+  assert.ok(erro.length > 50);
+  assert.doesNotMatch(erro, /CDN-Cache-Control/);
 });
 
 test('TTS: the French course speaks with a native French ElevenLabs voice, on a new address', () => {
@@ -824,10 +829,10 @@ test('TTS: the French course speaks with a native French ElevenLabs voice, on a 
   assert.equal(vozElevenLabs('nova', 'en'), yara);
   assert.equal(vozElevenLabs('onyx', 'en'), vozElevenLabs('onyx'));
   assert.match(api, /process\.env\.ELEVENLABS_VOICE_FR/);
-  // A French voice that fails tries Yara's ElevenLabs voice once, then OpenAI;
+  // A French voice that fails tries Yara's ElevenLabs voice once, then answers 502;
   // the stand-in is CDN-cached for a day, not a year.
-  const el = api.slice(api.indexOf('function doElevenLabsTts('), api.indexOf('if (ELEVENLABS_API_KEY) doElevenLabsTts();'));
-  assert.match(el, /if \(!substituta && vozId !== ELEVENLABS_VOICE_ID\) doElevenLabsTts\(ELEVENLABS_VOICE_ID, true\);\s*else doOpenAiTts\(\);/);
+  const el = api.slice(api.indexOf('function doElevenLabsTts('), api.indexOf('\n        doElevenLabsTts();\n        return;'));
+  assert.match(el, /if \(!substituta && vozId !== ELEVENLABS_VOICE_ID\) doElevenLabsTts\(ELEVENLABS_VOICE_ID, true\);\s*else semVoz\(\);/);
   assert.match(el, /substituta \? 'max-age=86400' : 'max-age=31536000'/);
   // Every page path that asks for French audio uses the new address and device-cache key,
   // so nobody keeps hearing the American voice cached under the old one.
