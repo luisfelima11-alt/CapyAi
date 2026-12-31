@@ -13,12 +13,16 @@ test.use({ serviceWorkers: 'block' });
 
 const TIPOS = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 
-async function montar(page, { idDeTeste = true } = {}) {
+async function montar(page, { idDeTeste = true, meta = null } = {}) {
   const google = [];
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (/googletagmanager\.com|google-analytics\.com/.test(url.host)) {
       google.push(url.href);
+      return route.fulfill({ status: 200, contentType: 'application/javascript', body: '' });
+    }
+    if (/facebook\.(net|com)$/.test(url.host)) {
+      if (meta) meta.push(url.href);
       return route.fulfill({ status: 200, contentType: 'application/javascript', body: '' });
     }
     if (url.origin !== SITE) return route.fulfill({ status: 204, body: '' });
@@ -64,13 +68,56 @@ test('Recusar não carrega nada, não volta a perguntar, e a política reabre o 
   expect(google).toEqual([]);
 });
 
-test('com o ID provisório o analytics.js não faz nada (pode ir ao ar antes do ID)', async ({ page }) => {
+test('com o ID provisório do GA nada do Google carrega, nem depois do Aceitar (o pixel da Meta segue)', async ({ page }) => {
   const google = await montar(page, { idDeTeste: false });
   await page.goto(SITE + '/privacidade.html');
-  await page.waitForLoadState('load');
-  await expect(page.locator('#capy-cookies')).toHaveCount(0);
-  expect(await page.evaluate(() => window.CapyAnalytics && window.CapyAnalytics.ativo)).toBe(false);
+  await page.locator('#capy-cookies').getByRole('button', { name: 'Aceitar' }).click();
+  await expect.poll(() => page.evaluate(() => typeof window.fbq)).toBe('function');
   expect(google).toEqual([]);
+});
+
+test('pixel da Meta: nada antes do Aceitar; depois, PageView e o cadastro uma vez só', async ({ page }) => {
+  const meta = [];
+  await montar(page, { meta });
+  await page.addInitScript(() => { if (!sessionStorage.getItem('jaMarcou')) { sessionStorage.setItem('jaMarcou', '1'); localStorage.setItem('capyContaNova', String(Date.now())); } });
+  await page.goto(SITE + '/privacidade.html');
+  await expect(page.locator('#capy-cookies')).toContainText('Meta');
+  expect(meta).toEqual([]);
+  expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
+
+  await page.locator('#capy-cookies').getByRole('button', { name: 'Aceitar' }).click();
+  await expect.poll(() => meta.some(u => u.includes('connect.facebook.net/en_US/fbevents.js'))).toBe(true);
+  const chamadas = await page.evaluate(() => window.fbq.queue.map(a => Array.from(a)));
+  expect(chamadas).toContainEqual(['init', '1199430359267999']);
+  expect(chamadas).toContainEqual(['track', 'PageView']);
+  expect(chamadas).toContainEqual(['track', 'CompleteRegistration']);
+  expect(await page.evaluate(() => localStorage.getItem('capyContaNova'))).toBe(null);
+
+  // Próxima página: sem a marca, o cadastro não conta de novo.
+  await page.goto(SITE + '/termos.html');
+  await expect.poll(() => page.evaluate(() => typeof window.fbq)).toBe('function');
+  const depois = await page.evaluate(() => window.fbq.queue.map(a => Array.from(a)));
+  expect(depois).not.toContainEqual(['track', 'CompleteRegistration']);
+});
+
+test('volta do Google com #conta-nova conta o cadastro e limpa o endereço', async ({ page }) => {
+  await montar(page);
+  await page.addInitScript(() => localStorage.setItem('capyCookies', 'aceito'));
+  await page.goto(SITE + '/privacidade.html#conta-nova');
+  await expect.poll(() => page.evaluate(() => typeof window.fbq)).toBe('function');
+  const chamadas = await page.evaluate(() => window.fbq.queue.map(a => Array.from(a)));
+  expect(chamadas).toContainEqual(['track', 'CompleteRegistration']);
+  expect(await page.evaluate(() => location.hash)).toBe('');
+});
+
+test('Recusar não carrega o pixel da Meta', async ({ page }) => {
+  const meta = [];
+  await montar(page, { meta });
+  await page.goto(SITE + '/privacidade.html');
+  await page.locator('#capy-cookies').getByRole('button', { name: 'Recusar' }).click();
+  await page.goto(SITE + '/termos.html');
+  expect(meta).toEqual([]);
+  expect(await page.evaluate(() => typeof window.fbq)).toBe('undefined');
 });
 
 test('eventos do funil e cliques de WhatsApp vão para o GA só depois do Aceitar, sem dado pessoal', async ({ page }) => {

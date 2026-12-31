@@ -170,7 +170,7 @@ function buildLessonHtml(l) {
 <meta name="twitter:title" content="${escAttr(pageTitle)}"/>
 <meta name="twitter:description" content="${escAttr(metaDesc)}"/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
-<script src="analytics.js?v=ga1" defer></script>
+<script src="analytics.js?v=meta1" defer></script>
 </head>
 <body class="bg-slate-50 min-h-screen">
 <div id="top-nav-placeholder"></div>

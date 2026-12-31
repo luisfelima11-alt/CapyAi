@@ -175,7 +175,7 @@ const html = `<!DOCTYPE html>
 <meta name="twitter:title" content="${esc(D.seo.titulo)}"/>
 <meta name="twitter:description" content="${esc(D.seo.descricao)}"/>
 <meta name="twitter:image" content="https://www.capyenglish.com.br/og-cover.png?v=og2"/>
-<script src="analytics.js?v=ga1" defer></script>
+<script src="analytics.js?v=meta1" defer></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>tailwind.config={theme:{extend:{colors:{navy:'#001f3f'},fontFamily:{sans:['Plus Jakarta Sans','sans-serif']}}}}</script>
 </head>

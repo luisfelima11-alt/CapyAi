@@ -338,6 +338,9 @@ async function handleSignup() {
   }
 
   gravarUltimoLogin('email');
+  // Conta nova: o analytics.js da próxima página conta o cadastro (pixel da Meta),
+  // só se a pessoa aceitou os cookies. Vai só a hora, nenhum dado pessoal.
+  try { localStorage.setItem('capyContaNova', String(Date.now())); } catch (e) {}
   // Só o nome vai para a conta nova. O estado do aparelho não é trocado por
   // {playerName} (21/dez/2026): isso apagava o que o visitante tinha feito. O
   // store.js da próxima página adota esse estado na conta e o envia.

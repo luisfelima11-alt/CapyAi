@@ -1,4 +1,5 @@
-/* Google Analytics 4 com aviso de cookies (LGPD), regra do Luis em 19/out/2026.
+/* Google Analytics 4 e pixel da Meta com aviso de cookies (LGPD), regra do Luis em 19/out/2026.
+ * Pixel da Meta e analytics da Vercel: pedido do Luis em 31/dez/2026, para medir os anúncios.
  *
  * Nada do Google carrega antes de o visitante aceitar: o gtag.js só é baixado depois do
  * "Aceitar" (Consent Mode no modo básico). Recusar fica guardado e o aviso não volta.
@@ -9,19 +10,32 @@
  * mesmo nome, e os cliques em checkout (Kiwify) e WhatsApp viram begin_checkout e
  * generate_lead. Nunca vai dado pessoal: só o nome do evento e o id da lição.
  *
- * Sem um ID de medição de verdade em GA_ID, ou fora do domínio de produção, não faz nada.
+ * Pixel da Meta (META_PIXEL_ID): mesmo aviso, mesma regra. Só carrega depois do "Aceitar".
+ * Eventos: PageView; CompleteRegistration quando uma conta nasce (marca capyContaNova, gravada pelo
+ * cadastro por e-mail, ou #conta-nova na volta do Google); InitiateCheckout na Kiwify; Lead no WhatsApp.
+ * Nunca vai dado pessoal à Meta: nem nome, nem e-mail, nem o que o aluno escreve.
+ *
+ * Analytics da Vercel: não usa cookie, então carrega sem o aviso (só conta visitas e de onde vêm).
+ * Precisa estar ligado no projeto da Vercel (Analytics → Enable).
+ *
+ * Fora do domínio de produção (Preview, localhost) não faz nada. GA e pixel ligam cada um com o seu ID.
  */
 (function () {
     if (window.CapyAnalytics) return;
 
     const GA_ID = 'G-XXXXXXXXXX';   // trocar pelo ID do fluxo da Web (Admin → Fluxos de dados)
+    const META_PIXEL_ID = '1199430359267999';   // conjunto de dados "Capy English - site" (conta Capy Yara)
     const DOMINIOS = ['www.capyenglish.com.br', 'capyenglish.com.br'];
     const CHAVE = 'capyCookies';
+    const CONTA_NOVA = 'capyContaNova';
 
-    const ativo = /^G-[A-Z0-9]{6,12}$/.test(GA_ID) && GA_ID !== 'G-XXXXXXXXXX'
-        && DOMINIOS.includes(location.hostname) && window.top === window.self;
+    const noSite = DOMINIOS.includes(location.hostname) && window.top === window.self;
+    const gaAtivo = noSite && /^G-[A-Z0-9]{6,12}$/.test(GA_ID) && GA_ID !== 'G-XXXXXXXXXX';
+    const metaAtivo = noSite && /^\d{10,20}$/.test(META_PIXEL_ID);
+    const ativo = gaAtivo || metaAtivo;
 
     let carregado = false;
+    let contaNovaAgora = false;
     const fila = [];
 
     function lerEscolha() { try { return localStorage.getItem(CHAVE); } catch (e) { return null; } }
@@ -30,26 +44,83 @@
     window.dataLayer = window.dataLayer || [];
     function gtag() { window.dataLayer.push(arguments); }
 
+    // Analytics da Vercel: sem cookie e sem dado pessoal, então não espera o aviso.
+    function carregarVercel() {
+        if (!noSite || window.va) return;
+        window.va = function () { (window.vaq = window.vaq || []).push(arguments); };
+        const v = document.createElement('script');
+        v.defer = true;
+        v.src = '/_vercel/insights/script.js';
+        document.head.appendChild(v);
+    }
+
+    // Código base do pixel da Meta (o mesmo do Gerenciador de Eventos, sem script inline).
+    function carregarMeta() {
+        if (!metaAtivo || window.fbq) return;
+        const f = window.fbq = function () {
+            f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments);
+        };
+        if (!window._fbq) window._fbq = f;
+        f.push = f; f.loaded = true; f.version = '2.0'; f.queue = [];
+        const s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+        document.head.appendChild(s);
+        window.fbq('init', META_PIXEL_ID);
+        window.fbq('track', 'PageView');
+    }
+
+    function meta(nome) {
+        if (carregado && metaAtivo && window.fbq) window.fbq('track', nome);
+    }
+
+    // A conta nasceu agora: o cadastro por e-mail grava a marca, e a volta do Google
+    // chega com #conta-nova. Conta uma vez só, e só depois do "Aceitar".
+    function contaNova() {
+        let nova = false;
+        if (location.hash === '#conta-nova') {
+            nova = true;
+            try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+        }
+        try {
+            const marca = Number(localStorage.getItem(CONTA_NOVA) || 0);
+            if (marca) {
+                localStorage.removeItem(CONTA_NOVA);
+                if (Date.now() - marca < 30 * 60000) nova = true;
+            }
+        } catch (e) {}
+        return nova;
+    }
+
     function carregar() {
         if (carregado || !ativo) return;
         carregado = true;
-        window.gtag = gtag;
-        gtag('consent', 'default', {
-            analytics_storage: 'granted', ad_storage: 'denied',
-            ad_user_data: 'denied', ad_personalization: 'denied',
-        });
-        gtag('js', new Date());
-        gtag('config', GA_ID);
-        const s = document.createElement('script');
-        s.async = true;
-        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
-        document.head.appendChild(s);
-        while (fila.length) { const [n, p] = fila.shift(); gtag('event', n, p); }
+        if (gaAtivo) {
+            window.gtag = gtag;
+            gtag('consent', 'default', {
+                analytics_storage: 'granted', ad_storage: 'denied',
+                ad_user_data: 'denied', ad_personalization: 'denied',
+            });
+            gtag('js', new Date());
+            gtag('config', GA_ID);
+            const s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA_ID);
+            document.head.appendChild(s);
+        }
+        carregarMeta();
+        while (fila.length) { const [n, p] = fila.shift(); if (gaAtivo) gtag('event', n, p); }
+        if (contaNovaAgora) { contaNovaAgora = false; meta('CompleteRegistration'); if (gaAtivo) gtag('event', 'sign_up', {}); }
     }
 
     function apagarCookiesDoGa() {
         const dominio = '.' + location.hostname.replace(/^www\./, '');
         document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => /^_ga/.test(n)).forEach(n => {
+            document.cookie = `${n}=; Max-Age=0; path=/; domain=${dominio}`;
+            document.cookie = `${n}=; Max-Age=0; path=/`;
+        });
+        // Cookies do pixel da Meta (_fbp, _fbc).
+        document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => /^_fb[pc]$/.test(n)).forEach(n => {
             document.cookie = `${n}=; Max-Age=0; path=/; domain=${dominio}`;
             document.cookie = `${n}=; Max-Age=0; path=/`;
         });
@@ -60,7 +131,7 @@
         const p = {};
         if (params && params.lessonId != null && /^[A-Za-z0-9_.-]{1,40}$/.test(String(params.lessonId))) p.lesson_id = String(params.lessonId);
         if (params && typeof params.valor === 'string' && /^[a-z0-9_-]{1,40}$/.test(params.valor)) p.valor = params.valor;
-        if (carregado) gtag('event', nome, p);
+        if (carregado) { if (gaAtivo) gtag('event', nome, p); }
         else if (lerEscolha() !== 'recusado' && fila.length < 20) fila.push([nome, p]);
     }
 
@@ -89,7 +160,7 @@
             + 'font:500 14px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:12px;align-items:center';
         const texto = document.createElement('p');
         texto.style.cssText = 'margin:0;flex:1 1 260px';
-        texto.append('🍪 Usamos cookies do Google Analytics para entender como o site é usado e melhorar as aulas. ');
+        texto.append('🍪 Usamos cookies do Google Analytics e do pixel da Meta (Facebook e Instagram) para entender como o site é usado e medir nossos anúncios. ');
         const link = document.createElement('a');
         link.href = '/privacidade.html#cookies';
         link.textContent = 'Saiba mais';
@@ -110,8 +181,9 @@
         const antes = lerEscolha();
         try { localStorage.removeItem(CHAVE); } catch (e) {}
         if (antes === 'aceito' && carregado) {
-            // Para de medir já; o gtag.js carregado só sai com um novo carregamento da página.
-            gtag('consent', 'update', { analytics_storage: 'denied' });
+            // Para de medir já; o gtag.js e o pixel carregados só saem com um novo carregamento da página.
+            if (gaAtivo) gtag('consent', 'update', { analytics_storage: 'denied' });
+            if (window.fbq) window.fbq('consent', 'revoke');
         }
         mostrarAviso();
     }
@@ -131,15 +203,17 @@
             const a = e.target && e.target.closest && e.target.closest('a[href]');
             if (!a) return;
             const href = a.getAttribute('href') || '';
-            if (/kiwify\.com|pay\.kiwify/i.test(href)) evento('begin_checkout', {});
-            else if (/wa\.me|api\.whatsapp\.com/i.test(href)) evento('generate_lead', { valor: 'whatsapp' });
+            if (/kiwify\.com|pay\.kiwify/i.test(href)) { evento('begin_checkout', {}); meta('InitiateCheckout'); }
+            else if (/wa\.me|api\.whatsapp\.com/i.test(href)) { evento('generate_lead', { valor: 'whatsapp' }); meta('Lead'); }
         }, true);
     }
 
     window.CapyAnalytics = { evento, preferencias, ativo };
 
     function iniciar() {
+        carregarVercel();
         if (!ativo) return;
+        contaNovaAgora = contaNova();
         ligarEventos();
         const escolha = lerEscolha();
         if (escolha === 'aceito') carregar();

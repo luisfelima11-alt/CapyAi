@@ -14,7 +14,7 @@ function head(title,description,slug){return `<!DOCTYPE html><html lang="pt-BR">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script><script>tailwind.config={theme:{extend:{colors:{navy:'#001f3f'},fontFamily:{sans:['Plus Jakarta Sans','sans-serif']}}}}</script>
-<link rel="stylesheet" href="romance-course.css?v=rc1"><script src="analytics.js?v=ga1" defer></script></head>
+<link rel="stylesheet" href="romance-course.css?v=rc1"><script src="analytics.js?v=meta1" defer></script></head>
 <body><div id="top-nav-placeholder"></div><div id="side-nav-placeholder"></div><div id="mobile-nav-placeholder"></div>`;}
 const scripts=`<script src="auth-secure.js?v=sexp1"></script><script src="store.js?v=j2312"></script><script src="capy-skins.js?v=skins2"></script><script src="components.js?v=j2312"></script>`;
 function makeData(lang,config,i,units){

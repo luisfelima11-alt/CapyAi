@@ -125,7 +125,7 @@ test('cada aula de francês tem o botão "Preparar esta aula" (e o gerador tamb�
   }
   const gerador = fs.readFileSync(path.join(RAIZ, 'scripts', 'build-fr-aulas.mjs'), 'utf8');
   assert.match(gerador, /preparacao\.html\?aula=\$\{l\.slug\}/);
-  assert.match(gerador, /analytics\.js\?v=ga1/, 'o gerador mantém o analytics que antes só entrava depois');
+  assert.match(gerador, /analytics\.js\?v=meta1/, 'o gerador mantém o analytics que antes só entrava depois');
 });
 
 test('a nota da fala aceita como o Whisper escreve: sem apóstrofo, número em algarismo, sem acento', () => {

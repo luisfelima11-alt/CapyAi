@@ -763,6 +763,9 @@ async function ensureAppAccount(authUser, requested = {}, opcoes = {}) {
     });
     const conta = Array.isArray(created) && created[0] ? created[0] : row;
     await concederOfertaDeCadastro(conta.id);
+    // Marca só em memória (não enumerável, não vai ao banco nem ao JSON): a volta
+    // do Google usa para avisar o analytics.js que a conta nasceu agora.
+    Object.defineProperty(conta, 'contaNova', { value: true });
     return conta;
 }
 
@@ -4637,6 +4640,7 @@ module.exports = async (req, res) => {
             return;
         }
         let session;
+        let contaNovaGoogle = false;
         if (st !== null) {
             // Login social: qualquer falha volta à tela de login com um aviso,
             // sem deixar meia sessão para trás.
@@ -4650,7 +4654,8 @@ module.exports = async (req, res) => {
                 // antes da reivindicação, que a exige.
                 if (session.user) {
                     session.user = await provarEmail(session);
-                    await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
+                    const conta = await ensureAppAccount(session.user, {}, { podeReivindicarPorEmail: true });
+                    contaNovaGoogle = Boolean(conta && conta.contaNova);
                 }
             } catch (e) {
                 if (!(e instanceof HttpError)) throw e;
@@ -4659,7 +4664,8 @@ module.exports = async (req, res) => {
             }
             setSessionCookies(res, session);
             res.statusCode = 302;
-            res.setHeader('Location', destinoOAuth(qs.get('next')));
+            // #conta-nova: o analytics.js conta o cadastro (só com o aceite dos cookies) e apaga a marca.
+            res.setHeader('Location', destinoOAuth(qs.get('next')) + (contaNovaGoogle ? '#conta-nova' : ''));
             res.end();
             return;
         }
